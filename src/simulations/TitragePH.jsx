@@ -6,6 +6,8 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import { SchemaBurette } from "./titrageCommun";
 import * as M from "./titragePhModele";
+import { PariDessine } from "../PariDessine";
+import { analyserPariPH, traceValide } from "../pariModele";
 import { SvgReaction, SvgComposition, SvgRepererVE, SvgPhEquivalence, SvgIndicateur } from "./titragePhSchemas";
 
 const SIM_ID = 119, CLE_GUIDE = 'titrage-ph-tg-guide-v1';
@@ -29,8 +31,28 @@ const FORM_ACIDE = { hcl: 'HCl', benz: 'C₆H₅COOH', etha: 'CH₃COOH', form: 
 const NOMS_COUL = { '#dc2626': 'rouge', '#facc15': 'jaune', '#2563eb': 'bleu', '#f8fafc': 'incolore', '#db2777': 'rose', '#b45309': 'brun-orangé' };
 const nomCouleur = c => NOMS_COUL[c] || 'colorée';
 
+// ---------- le pari dessiné (parcours 2, première étape) ----------
+const P_PARI = { acide: 'etha', C0: 0.080, V0: 20.0, Cb: 0.100 };
+const phPari = v => M.pHa(P_PARI, v);
+const TITRES_PARI = { depart: 'Le départ', saut: 'La forme', fin: 'La fin' };
+const TXT_PARI = {
+  depart: { juste: 'Avant tout ajout, l’acide n’a pas réagi : le pH est bien inférieur à 7.',
+    'pas-acide': 'l’erlenmeyer ne contient que l’acide au départ, le pH est donc bien inférieur à 7.',
+    haut: 'le pH de départ est plus bas : la solution d’acide est nettement acide.',
+    bas: 'le pH de départ est moins bas : l’acide éthanoïque est un acide faible, il réagit peu avec l’eau.' },
+  saut: { juste: 'Le pH grimpe d’un coup, et vous avez placé ce saut au bon endroit.',
+    aucun: 'le pH ne monte pas régulièrement. Il change peu pendant longtemps, puis il grimpe d’un coup.',
+    descend: 'on verse une base dans un acide : le pH augmente.',
+    tot: 'vous avez prévu un saut de pH, c’est l’essentiel. Il arrive plus tard : il faut assez d’ions HO⁻ pour consommer tout l’acide.',
+    tard: 'vous avez prévu un saut de pH, c’est l’essentiel. Il arrive plus tôt, dès que tout l’acide est consommé.' },
+  fin: { juste: 'Les ions HO⁻ sont en excès et la solution est très basique.',
+    haut: 'le pH final reste en dessous de 13, le pH de la soude versée, car elle est diluée dans l’erlenmeyer.',
+    bas: 'le pH final est plus élevé : les ions HO⁻ en excès rendent la solution très basique.' },
+};
+const retoursPari = t => analyserPariPH(t, { ref: phPari, VE: M.volumeEq(P_PARI), xMax: VMAX }).map(c => ({ cle: c.cle, ok: c.ok, titre: TITRES_PARI[c.cle], txt: TXT_PARI[c.cle][c.code] }));
+
 // ---------- graphe pH = f(V) ----------
-function CourbePH({ pts, ptsCmp, Vb, ph, VE, montrerVE, deriv, ind }) {
+function CourbePH({ pari = null, pts, ptsCmp, Vb, ph, VE, montrerVE, deriv, ind }) {
   const W = 480, H = 340, mx = 50, my = 14, bas = H - 62;
   const X = v => mx + (W - mx - 12) * v / VMAX, Y = p => my + (bas - my) * (1 - p / 14);
   const dmax = Math.max(...pts.map(p => p.d));
@@ -52,6 +74,7 @@ function CourbePH({ pts, ptsCmp, Vb, ph, VE, montrerVE, deriv, ind }) {
         <text x={mx + 24} y={Y(ind.zone[0]) + 18} fontSize="17" fill="#334155">pH &lt; {nbf(ind.zone[0], 1)} : {nomCouleur(ind.acide)} </text>
         <rect x={mx + 6} y={Y(ind.zone[1]) - 21} width="14" height="14" rx="2" fill={ind.base} stroke="#475569"/>
         <text x={mx + 24} y={Y(ind.zone[1]) - 8} fontSize="17" fill="#334155">pH &gt; {nbf(ind.zone[1], 1)} : {nomCouleur(ind.base)} </text></>}
+      {pari && <path d={pari.map((y, i) => `${i ? 'L' : 'M'}${X(i / (pari.length - 1) * VMAX).toFixed(1)},${Y(y).toFixed(1)}`).join('')} fill="none" stroke="#ea8a0c" strokeWidth="2.6" strokeDasharray="2 6" strokeLinecap="round"/>}
       {ptsCmp && <path d={trace(ptsCmp, p => Y(p.pH))} fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 4"/>}
       {ptsCmp && <text x={X(20.5)} y={Y(2.2)} fontSize="17" fill="#64748b">acide fort (HCl)</text>}
       {deriv && <path d={trace(pts, p => Yd(p.d))} fill="none" stroke="#15803d" strokeWidth="1.8" strokeDasharray="5 3"/>}
@@ -158,6 +181,7 @@ export function SimulationTitragePH() {
   const [g1, setG1] = useEtatPersistant(CLE_GUIDE, VIDE), [g2, setG2] = useEtatPersistant(CLE_GUIDE + '-p2', VIDE), [g3, setG3] = useEtatPersistant(CLE_GUIDE + '-p3', VIDE);
   const [parcBrut, setParc] = useEtatPersistant(CLE_GUIDE + '-parcours-choix', 1);
   const parc = [1, 2, 3].includes(parcBrut) ? parcBrut : 1;
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const guide = [g1, g2, g3][parc - 1], setGuide = [setG1, setG2, setG3][parc - 1];
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('conc');
   const [hypoOuv, setHypoOuv] = useState(false), [revoirScene, setRevoirScene] = useState(false);
@@ -169,7 +193,7 @@ export function SimulationTitragePH() {
 
   // ---------- étapes du parcours ----------
   const ORDRE_PARC = [['montage', 'verser', 'nhoh', 'limitant', 'compo', 'exces', 'equiv', 'bilan1'],
-    ['courbe', 'derivee', 'ca', 'phe', 'predom', 'bilan2'],
+    ['pari', 'courbe', 'derivee', 'ca', 'phe', 'predom', 'bilan2'],
     ['fort', 'fortph', 'indic', 'bbtfort', 'bbtfaible', 'choix', 'bravo']];
   const IDS = ORDRE_PARC[parc - 1];
   // étape d’un autre parcours : déjà passée (parcours précédent) ou pas encore atteinte (parcours suivant)
@@ -245,8 +269,11 @@ export function SimulationTitragePH() {
         expl: 'À l’équivalence, n(HO⁻) versé = n(acide) initial : ni l’un ni l’autre ne reste (transformation totale). Rien n’impose que le pH vaille 7 : on le verra plus loin.', indice: 'Dans le tableau, cherchez le volume où les lignes « acide » et « HO⁻ » valent toutes deux 0.' } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       texte: <>Vous savez établir la composition du système au cours d’un titrage et définir l’équivalence. Le parcours 2 repère l’équivalence sur la courbe, en déduit la concentration et le pH à l’équivalence.</>, tache: null },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>En pratique, on ne voit pas les quantités de matière : on mesure le <strong>pH</strong> pendant qu’on verse la soude. Avant de regarder la courbe, <strong>dessinez celle que vous prévoyez</strong>, de 0 à 25{NB}mL. Rappel : 1,60{NB}mmol d’acide éthanoïque dans l’erlenmeyer, soude à 0,100{NB}mol·L⁻¹ dans la burette.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
     { id: 'courbe', titre: 'Repérer l’équivalence par le pH', focus: ['scene'],
-      texte: <>En pratique, on ne voit pas les quantités de matière : on mesure le <strong>pH</strong>. La courbe pH = f(<em>V</em><sub>B</sub>) apparaît ; le point orange suit le curseur. Déplacez le curseur de volume jusqu’à l’endroit où le pH <strong>augmente le plus vite</strong> : c’est le <strong>saut de pH</strong>.</>,
+      texte: <>Voici la courbe pH = f(<em>V</em><sub>B</sub>) ; le point orange suit le curseur. Déplacez le curseur de volume jusqu’à l’endroit où le pH <strong>augmente le plus vite</strong> : c’est le <strong>saut de pH</strong>.</>,
       tache: { type: 'action', ok: Math.abs(Vb - 16) <= 0.5, label: 'Aller au saut de pH', faire: () => setV(16), consigne: 'Placez le curseur au milieu du saut de pH' } },
     { id: 'derivee', titre: 'Lire V_E avec la dérivée', focus: ['reglages', 'scene'],
       texte: <>Pour lire <em>V</em><sub>E</sub> plus précisément, on trace la dérivée dpH/d<em>V</em><sub>B</sub> : elle passe par un <strong>maximum</strong> à l’équivalence. Cliquez sur « Afficher la dérivée » (dans les réglages), puis lisez <em>V</em><sub>E</sub>.</>,
@@ -466,12 +493,22 @@ export function SimulationTitragePH() {
   const graphiqueCourbe = (!enGuide || deja('courbe')) && (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Courbe de titrage pH = f(V<sub>B</sub>)</div>
-      <CourbePH pts={pts} ptsCmp={ptsCmp} Vb={Vb} ph={ph} VE={VE} montrerVE={montrerVE} deriv={ti.deriv && (peutDeriv)} ind={indEff}/>
+      <CourbePH pari={idE === 'courbe' && pari.revele && traceValide(pari.t) ? pari.t : null} pts={pts} ptsCmp={ptsCmp} Vb={Vb} ph={ph} VE={VE} montrerVE={montrerVE} deriv={ti.deriv && (peutDeriv)} ind={indEff}/>
       {mode === 'explore' && indEff && (() => {
         const v = M.virage(indEff, P), etat = (x, acide, base) => (x < indEff.zone[0] ? `${nomCouleur(acide)}` : x > indEff.zone[1] ? `${nomCouleur(base)}` : 'de teinte intermédiaire (dans la zone de virage)');
         return <div style={{ fontSize: 13, color: KIT.txt, marginTop: 6, lineHeight: 1.5 }}>Indicateur choisi : {indEff.nom}. Au début du titrage (pH = {nbf(M.pHa(P, 0), 2)}), la solution est <strong>{etat(M.pHa(P, 0), indEff.acide, indEff.base)}</strong> ; après l’équivalence (V<sub>B</sub> = {VMAX} mL, pH = {nbf(M.pHa(P, VMAX), 2)}), elle est <strong>{etat(M.pHa(P, VMAX), indEff.acide, indEff.base)}</strong>. Le virage {v.v1 == null || v.v2 == null ? 'a lieu hors de la plage 0 – 25 mL' : <>s’étend de {nbf(v.v1, 2)} à {nbf(v.v2, 2)} mL</>}, pour V<sub>E</sub> = {nbf(VE, 1)} mL : {M.convient(indEff, P) ? <strong style={{ color: '#15803d' }}>l’indicateur convient (sa zone contient pH<sub>E</sub> = {nbf(phE, 2)})</strong> : <strong style={{ color: '#b91c1c' }}>il ne convient pas (pH<sub>E</sub> = {nbf(phE, 2)} est hors de sa zone)</strong>}.</div>;
       })()}
-      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Bleu : pH. Le point orange suit le curseur de volume.{ti.deriv ? ' Vert pointillé : dérivée dpH/dV_B (échelle libre).' : ''}</div>
+      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>{idE === 'courbe' && pari.revele ? 'Orange : votre pari. ' : ''}Bleu : pH. Le point orange suit le curseur de volume.{ti.deriv ? ' Vert pointillé : dérivée dpH/dV_B (échelle libre).' : ''}</div>
+    </div>);
+  // Étape du pari : seul le graphique à dessiner est à l'écran
+  const enPari = idE === 'pari';
+  const panneauPari = enPari && (
+    <div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
+      <PariDessine xMax={VMAX} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`}
+        conclusion="Ce saut brutal du pH va servir à repérer l’équivalence : c’est l’étape suivante."
+        indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? À partir de quel volume les 1,60{NB}mmol d’acide auront-elles toutes réagi ? À la fin, qu’est-ce qui est en excès ?</>}/>
     </div>);
   const graphiqueQuantites = (!enGuide || deja('equiv')) && !enDefi && (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
@@ -552,7 +589,7 @@ export function SimulationTitragePH() {
                 {predom && <div>{predom}</div>}
               </div>
             </>
-          ) : (
+          ) : enPari ? panneauPari : (
             <>
               <div className="tph-pri pile">
                 {sceneBox}

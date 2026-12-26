@@ -6,7 +6,7 @@ import './sceneGuide.css';
 // on la marque (data-scene-haut) ; le CSS la colle en bas de l'écran, en taille réduite, avec un bouton pour la replier.
 // Seul l'ordre d'affichage change (CSS « order »), le contenu et le code des simulations ne sont pas touchés.
 const grandSchema = (c) => [...c.querySelectorAll('svg, canvas, img')].some((e) => {
-  if (e.closest('button, [data-carte-parcours]')) return false;
+  if (e.closest('button, [data-carte-parcours], [data-pari]')) return false;
   const r = e.getBoundingClientRect(); return r.width >= 150 && r.height >= 90;
 });
 // Petit bouton « Replier / Voir le schéma » ajouté dans la scène (hors React : ajouté à nouveau s'il disparaît)
