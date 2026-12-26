@@ -4,6 +4,8 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
   BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, FormuleEnLigne, Curseur, LigneMesure, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
 import { SchemaBurette } from "./titrageCommun";
+import { PariDessine } from "../PariDessine";
+import { retoursPH } from "../pariModele";
 import { Pic } from "../Pictos";
 import { FICHES } from "./AcidesBasesFiches";
 import * as M from "./acidesBasesModele";
@@ -86,6 +88,9 @@ const INTROS = {
 };
 const LIB_DEFI = { tau: 'Taux d’avancement', nature: 'Acide fort ou faible ?', rapport: 'Rapport des deux formes', espece: 'Espèce prédominante', tampon: 'Préparer un tampon', ajout: 'pH après un ajout', pka: 'pKa d’un acide inconnu', conc: 'Concentration d’un acide' };
 
+const phPari = v => M.pHTitrage({ C0: PRESET_TI.C0, V0: PRESET_TI.V0 * 1e-3, pKas: ACIDES.etha.pKas, Cb: PRESET_TI.Cb, Vb: v * 1e-3 });
+const retoursPari = t => retoursPH(t, { ref: phPari, xMax: VMAX });
+
 function SimulationBase({ partie }) {
   const SIM_ID = ID_AB[partie], CLE = `ab-${partie}-guide-v1`, [D1, D2] = DEFIS_PART[partie];
   const [mode, setMode] = useState(() => modeOuverture(CLE));
@@ -93,6 +98,7 @@ function SimulationBase({ partie }) {
   const [suivi1, noter1] = useCompteurDefi(), [suivi2, noter2] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [defi, setDefi] = useState(null);
+  const [pari, setPari] = useEtatPersistant(CLE + '-pari', { t: null, revele: false });
   const [typeDefi, setTypeDefi] = useState(D1);
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ac, setAc] = useState(PRESET_AC);
@@ -250,6 +256,9 @@ function SimulationBase({ partie }) {
       texte: <>Un tampon contient l’acide et sa base conjuguée en quantités comparables ; son pH est proche du pKa de son couple (pKa ± 1) et il limite les variations de pH tant qu’une des deux réserves n’est pas épuisée. Vous pouvez maintenant explorer ou passer aux défis.</>, tache: null },
   ];
   const ETAPES_TITRAGE = [
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>On va doser 20,0{NB}mL d’une solution d’acide éthanoïque de concentration inconnue par de la soude à 0,100{NB}mol·L⁻¹. Avant de voir la courbe, <strong>dessinez</strong> le pH que vous prévoyez quand on verse la soude de 0 à 25{NB}mL.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe du titrage.' : 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
     { id: 'titrage', titre: 'Titrer un acide', focus: ['scene'],
       texte: <>On dose 20,0{NB}mL d’une solution d’acide éthanoïque de concentration inconnue par de la soude à 0,100{NB}mol·L⁻¹, versée à la burette. La courbe ci-dessous donne le pH en fonction du volume de soude versé.</>,
       tache: { type: 'qcm', indice: 'Pensez à la réaction de titrage HO⁻ + AH → H₂O + A⁻ : à l’équivalence, les réactifs sont dans les proportions stœchiométriques.', q: 'À l’équivalence, on a introduit…', options: ['autant de matière de soude que d’acide au départ', 'le même volume de soude que de solution d’acide', 'une quantité de soude égale à la moitié de celle de l’acide'], bonne: 0,
@@ -674,6 +683,16 @@ function SimulationBase({ partie }) {
       </ul>
     </ARetenir>);
 
+  // Étape du pari : seul le graphique à dessiner est à l'écran
+  const enPari = enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].id === 'pari';
+  const panneauPari = enPari && (
+    <div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
+      <PariDessine xMax={VMAX} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`}
+        conclusion="La place du saut dépend de la concentration cherchée : c’est justement ce que le titrage va permettre de trouver."
+        indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>}/>
+    </div>);
   const colonne = reglagesVisibles || mesuresVisibles || incertBox;
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
@@ -696,12 +715,12 @@ function SimulationBase({ partie }) {
         {enGuide ? <div className="acb-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="acb-carte">{panneauHypo}</div> : null}
         <div className="acb-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === D1 ? suivi1 : suivi2}/></div>}
-          <div className={`acb-pri${mode !== 'explore' || !sceneVisible ? ' pile' : ''}`}>
+          {enPari ? panneauPari : <div className={`acb-pri${mode !== 'explore' || !sceneVisible ? ' pile' : ''}`}>
             {sceneBox}
             {colonne && (!enGuide || depuis(GR[partie])) && <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {reglagesVisibles && (!enGuide || depuis(GR[partie])) && <div className="acb-in">{reglages}</div>}
               {mesuresVisibles && (!enGuide || depuis(GM[partie])) && <div className="acb-in">{mesures}</div>}{incertBox}</div>}
-          </div>
+          </div>}
         </div>
       </div>
       {mode === 'explore' && <div className="acb-l2">{panneauHypo}{aEssayer}{retenir}</div>}

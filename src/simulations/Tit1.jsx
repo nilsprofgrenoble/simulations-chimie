@@ -4,6 +4,8 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./tit1Modele";
 import { SchemaBurette } from "./titrageCommun";
+import { PariDessine } from "../PariDessine";
+import { retoursPH } from "../pariModele";
 import { I as Ind, CourbePH, TableauQuantites, BarresQuantites, Histogrammes, CarteTitrage, CarteEquivalence, CarteCourbe, CarteMethodes, COUL } from "./Tit1Scene";
 import { Chips, StyleAnim } from "./exploAnim";
 
@@ -110,12 +112,16 @@ function Exploration() {
     </div>);
 }
 
+const phPari = v => M.pH({ ...P0, Vb: v });
+const retoursPari = t => retoursPH(t, { ref: phPari, xMax: 25 });
+
 export function SimulationTit1() {
   const [mode, setMode] = useState(() => modeOuverture(CLES[0]));
   useSignalerMode(mode);
   const [suivi, noter] = useCompteurDefi();
   const [parc, setParc] = useEtatPersistant('tit1-parcours-choix', 1);
   const [g1, setG1] = useEtatPersistant(CLES[0], VIDE), [g2, setG2] = useEtatPersistant(CLES[1], VIDE);
+  const [pari, setPari] = useEtatPersistant(CLES[0] + '-pari', { t: null, revele: false });
   const [r, setR] = useState({ Vb1: 0, Vb3: 0, Vc: 0 });
   const set = (k, v) => setR(o => ({ ...o, [k]: v }));
   const [defi, setDefi] = useState(null);
@@ -164,6 +170,9 @@ export function SimulationTit1() {
         options: ['Titré et titrant ont été introduits en proportions stœchiométriques', 'La solution devient neutre, de pH égal à 7, quel que soit l’acide titré', 'La réaction support s’arrête car l’erlenmeyer contient trop d’eau', 'Il reste juste autant d’acide que d’ions HO⁻ en excès dans l’erlenmeyer'],
         expl: 'À l’équivalence, les réactifs ont été introduits dans les proportions de l’équation : tous deux sont entièrement consommés. Le pH n’y vaut pas forcément 7 : ici l’ion lactate formé est une base faible.',
         indice: 'Comparez la quantité d’ions HO⁻ versée à la quantité d’acide initiale.' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe',
+      texte: <>Un pH-mètre va plonger dans l’erlenmeyer. Avant de mesurer, <strong>dessinez</strong> le pH que vous prévoyez quand on verse la soude de 0 à 25{NB}mL. La quantité d’acide est inconnue : c’est la <strong>forme</strong> de la courbe qui compte.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe mesurée.' : 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
     { id: 'courbe', titre: 'Tracer la courbe pH-métrique',
       retenirTitre: 'L’équivalence', retenir: <><CarteEquivalence /><ul style={ULS}><li>À l’équivalence, titré et titrant ont été introduits en proportions stœchiométriques.</li><li>Avant : le titrant versé est limitant ; après : il est en excès.</li></ul></>,
       texte: <>Un pH-mètre étalonné plonge dans l’erlenmeyer. On mesure le pH après chaque ajout, en resserrant les ajouts quand le pH varie vite. Versez la soude <strong>jusqu’à au moins 20{NB}mL</strong>.</>,
@@ -264,6 +273,12 @@ export function SimulationTit1() {
           <TableauQuantites q={q} a={LAC} cache={idE === 'avant' ? ['AH', 'A'] : ['AH']} />
           {idE === 'eq' && <BarresQuantites q={q} sansValeurs label={`Quantités après ${nb(Vb, 1)} mL : barres de l’acide restant, des ions lactate formés et des ions hydroxyde en excès.`} />}</>);
       }
+      if (idE === 'pari') return b(<div style={{ padding: '4px 8px' }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
+        <PariDessine xMax={25} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
+          libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nb(v, 1)}${NB}mL versés · pH ${nb(y, 1)}`}
+          conclusion="La place du saut dépend de la quantité d’acide : c’est justement ce que le titrage va mesurer."
+          indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>}/></div>);
       if (idE === 'courbe') return b(<><Montage V2={r.Vb3} pHaff={M.pH({ ...P0, Vb: r.Vb3 })} />
         <div style={{ margin: '4px 8px' }}><Curseur nom="Volume de soude versé V (mL)" valeur={r.Vb3} onChange={v => set('Vb3', v)} min={0} max={25} pas={0.5} decimales={1} couleur="#ea580c" /></div>
         <CourbePH p={P0} Vb={r.Vb3} /></>);

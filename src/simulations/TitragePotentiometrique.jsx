@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, avecIndices, lireNombre, ARetenir, IndiceDefi, LigneMesure, Curseur, fmt, ORANGE_GUIDE } from "../commun";
 import { Pic } from "../Pictos";
+import { PariDessine } from "../PariDessine";
+import { analyserPariPot } from "../pariModele";
 import * as M from "./tptModele";
 import { QCM_PARCOURS as Q } from "./tptQcm";
 import { StylesTpt, SceneDosagePotentio, GraphE, SvgMontageCarte, SvgCourbeCarte, SvgDeriveeCarte, SvgStandardCarte, SvgCalculCarte } from "./tptSchemas";
@@ -18,7 +20,7 @@ declarerDefis(SIM_ID, [['dosage', 'Doser une solution de fer(II)'], ['standard',
 //  Modèle : tptModele.js. Situation originale : fer(II) dosé par le cérium(IV), suivi par une électrode de platine et une électrode de référence.
 // ====================================================
 
-const IDS = ['montage', 'reaction', 'mesure', 'verser', 'saut', 'derivee', 'demi', 'nCe', 'cA', 'apres', 'bilan'];
+const IDS = ['montage', 'reaction', 'mesure', 'pari', 'verser', 'saut', 'derivee', 'demi', 'nCe', 'cA', 'apres', 'bilan'];
 const DEBIT = 1.5;
 const mouvementReduit = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Ul = ({ children }) => <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>{children}</ul>;
@@ -41,6 +43,19 @@ const EquationCe = () => (
     <Pastille t="Ce⁴⁺" c="#b45309" f="#fef3c7"/><span>+</span><Pastille t="Fe²⁺" c="#0f766e" f="#ccfbf1"/><span style={{ fontSize: 20 }}>→</span><Pastille t="Ce³⁺" c="#b45309" f="#fef3c7"/><span>+</span><Pastille t="Fe³⁺" c="#0f766e" f="#ccfbf1"/>
   </div>);
 
+// ---------- pari dessiné : la courbe du parcours avant de la voir ----------
+const ePari = v => M.etat(SG, v).E;
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'Avant tout ajout, E ≈ 0,61 V, comme vous venez de le calculer.',
+    haut: 'avant tout ajout, E ≈ 0,61 V, comme vous venez de le calculer.', bas: 'avant tout ajout, E ≈ 0,61 V, comme vous venez de le calculer.' }],
+  saut: ['La forme', { juste: 'Le potentiel monte d’un coup à un moment du titrage.',
+    aucun: 'E ne monte pas régulièrement : il change lentement, bondit d’un coup, puis change de nouveau lentement.',
+    descend: 'le potentiel monte quand on verse le cérium(IV).' }],
+  fin: ['La fin', { juste: 'À la fin, E se stabilise un peu au-dessus de 1,4 V.',
+    haut: 'à la fin, E se stabilise un peu au-dessus de 1,4 V.', bas: 'à la fin, E monte jusqu’à un peu plus de 1,4 V.' }],
+};
+const retoursPari = t => analyserPariPot(t, { ref: ePari, xMax: M.V_BURETTE }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 // ====================================================
 export function SimulationTitragePotentiometrique() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -49,6 +64,7 @@ export function SimulationTitragePotentiometrique() {
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('dosage');
   const [hypoOuv, setHypoOuv] = useState(false);
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const [ouv, setOuv] = useState({ essayer: false, retenir: false, solution: false, tableur: false });
   const [reduit] = useState(mouvementReduit);
   const [par, setPar] = useState({ cA: 0.05, VA: 20, cB: 0.08, couple: 'fe' });
@@ -118,6 +134,9 @@ export function SimulationTitragePotentiometrique() {
         calcul: () => ['U = E(Pt) − E(ECS), donc E(Pt) = U + E(ECS).', `E = ${fmt(U_AV, 3)} + 0,245 = ${fmt(E_AV, 3)} V.`],
         pieges: [[U_AV - M.E_ECS, 'Vous avez soustrait 0,245 V : E(Pt) = U + E(ECS).'], [U_AV, 'C’est la tension U lue sur le voltmètre ; le potentiel E est U + 0,245 V.']],
         expl: `E = U + 0,245 = ${fmt(U_AV, 3)} + 0,245 = ${fmt(E_AV, 3)} V.`, indice: 'U = E(Pt) − E(ECS) : isolez E(Pt) en ajoutant E(ECS) = 0,245 V de chaque côté.' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>Avant tout ajout, E ≈ {fmt(E_AV, 2)} V. On va verser de 0 à 25 mL de cérium(IV) dans la solution de fer(II). Avant de le faire, <strong>dessinez</strong> le potentiel E que vous prévoyez. La concentration en fer(II) est inconnue : c’est la <strong>forme</strong> de la courbe qui compte.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe mesurée.' : 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
     { id: 'verser', titre: 'Verser et regarder la courbe', focus: ['burette', 'voltmetre'],
       texte: <>Les commandes et le graphique sont apparus. <strong>Versez le cérium(IV)</strong> (par 1 mL ou avec le robinet) <strong>jusqu’à 15 mL</strong> et regardez ce qui arrive à U et à la courbe E = f(V), où E = U + 0,245 V.</>,
       tache: { type: 'action', ok: V >= 15, consigne: V >= 15 ? `✅ ${fmt(V, 1)} mL versés` : `Versé : ${fmt(V, 2)} mL (objectif : 15 mL)` } },
@@ -372,7 +391,14 @@ export function SimulationTitragePotentiometrique() {
         {enGuide ? <div className="tpt-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : null}
         <div className="tpt-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'dosage' ? suiviD : suiviC}/></div>}
-          {(!enDefi || defiDosage) && <div className="tpt-col">
+          {idE === 'pari' && <div className="tpt-sc" style={styleBoite}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le potentiel va-t-il évoluer ?</div>
+            <PariDessine xMax={M.V_BURETTE} yMax={1.6} pasX={5} pasY={0.4} unX="mL" nomY="E" unY="V" nomX="volume de cérium(IV) versé (mL)" reference={ePari} etat={pari} setEtat={setPari} retours={retoursPari}
+              libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${fmt(v, 1)} mL · E ${fmt(y, 2)} V`}
+              conclusion="La place de ce bond dépend de la concentration cherchée. À vous maintenant de verser."
+              indice={<>Le cérium(IV) est-il un oxydant ou un réducteur ? Comment le potentiel de la solution varie-t-il quand on en ajoute ? Que se passe-t-il quand il n’y a plus de Fe²⁺ à transformer ?</>}/>
+          </div>}
+          {(!enDefi || defiDosage) && idE !== 'pari' && <div className="tpt-col">
             {boxScene}
             {(!enGuide || vu('verser')) && <div className="tpt-sc">{commandes}</div>}
             {(!enGuide || vu('mesure')) && <div className="tpt-sc">{mesures}</div>}
