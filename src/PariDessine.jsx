@@ -18,7 +18,7 @@ const ParisClasse = lazy(() => import('./ParisClasse'));
 const OR = '#ea8a0c', BLEU = '#0369a1', DUREE = 5000;
 const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX, gradY, plage, cle, direct }) {
+export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX, gradY, plage, cle, direct, zones, repere }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const svgRef = useRef(null), dernier = useRef(null), anim = useRef(0);
   const garde = T.traceValide(etat.t) ? etat.t : null;
@@ -35,7 +35,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
   const poserEtat = (t, r) => setEtat({ t, revele: r, premier: etat.premier || (r ? t : null) });     // le 1er pari reste celui montré à la classe, même si l'élève recommence
   const xi = i => i / (T.N - 1) * xMax;
 
-  const axes = { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY };
+  const axes = { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, zones, repere };
 
   // ---------- dessiner ----------
   const point = ev => {
