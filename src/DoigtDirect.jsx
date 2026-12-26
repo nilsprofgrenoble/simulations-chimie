@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KIT, styleBouton, stylePetitBouton } from './commun';
 import { FigureDirect } from './simulations/DirectFigures';
+import { useDimensions } from './useDimensions';
 import { contour, situer, bilanDoigt, lisibles, pointsExemple } from './doigtModele';
 
 // ====================================================
@@ -12,16 +13,6 @@ import { contour, situer, bilanDoigt, lisibles, pointsExemple } from './doigtMod
 const VERT = '#15803d', BLEU = '#0b4f94', OR = '#c2410c', MIN = 3, MARGE_FIGURE = 9;        // FigureDirect : 8 de marge + 1 de bordure
 const phrase = t => `${t[0].toUpperCase()}${t.slice(1)}.`;
 const eleves = n => `${n} élève${n > 1 ? 's' : ''}`;
-
-// Dimensions (viewBox) du schéma affiché dans le bloc qui porte la référence
-function useDimensions() {
-  const [dim, setDim] = useState(null);
-  const ref = useCallback(n => {
-    const v = n?.querySelector('[data-figure-direct] svg')?.getAttribute('viewBox')?.split(' ').map(Number);
-    if (v?.length === 4) setDim([v[2], v[3]]);
-  }, []);
-  return [dim, ref];
-}
 
 // Schéma + calque de même viewBox. onPoint : le schéma devient touchable (doigt, souris, flèches du clavier).
 export function SchemaDoigt({ q, moi, points = [], zones = false, onPoint, largeurMax = 1600, hauteurMax }) {
