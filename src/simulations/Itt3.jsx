@@ -18,6 +18,8 @@ import {
 
 import { SceneRheo } from "./Itt3Scene";
 import { useTemps } from "./itt3Temps";
+import { PariDessine } from "../PariDessine";
+import { analyserPari3itt } from "../pariModele";
 const SIM_ID = 218;
 declarerDefis(SIM_ID, [["principal", "La peinture mystère"]]);
 
@@ -33,6 +35,24 @@ const TEMPS = DONNEES_3ITT.A.map((q) => q[0]); // mêmes instants pour A et B
 // ---------------------------------------------------------------------------
 // Graphes du test : gradient imposé et viscosité mesurée.
 // ---------------------------------------------------------------------------
+// Pari dessiné : la viscosité de la peinture A (mesures, en Pa·s), avec les deux sauts aux changements de gradient ; axe non gradué.
+const PARIA = DONNEES_3ITT.A;
+function cPari(x) {
+  const pts = PARIA.filter(q => (x < 20 ? q[0] < 20 : x < 40 ? q[0] > 20 && q[0] < 40 : q[0] > 40));
+  if (x <= pts[0][0]) return pts[0][1] / 1000;
+  const i = pts.findIndex(q => q[0] >= x);
+  if (i < 0) return pts[pts.length - 1][1] / 1000;
+  const [a, ya] = pts[i - 1], [b, yb] = pts[i];
+  return (ya + (yb - ya) * (x - a) / (b - a)) / 1000;
+}
+const sansGrad = () => "";
+const TXT_PARI = {
+  chute: ["Sous fort cisaillement", { juste: "La viscosité chute : la structure est détruite.", monte: "la viscosité ne monte pas : le fort cisaillement détruit la structure, elle chute.", plat: "de 20 à 40 s, la viscosité chute nettement : la structure est détruite." }],
+  remontee: ["Le retour au repos", { juste: "La viscosité remonte peu à peu, le temps que la structure se reforme.", immediate: "la viscosité ne revient pas d’un coup : la structure met du temps à se reformer, la courbe monte peu à peu.", absente: "après 40 s, la peinture est de nouveau au repos : sa structure se reforme et la viscosité remonte." }],
+  fin: ["La fin du test", { juste: "La peinture retrouve sa structure, sans dépasser la viscosité de départ.", depasse: "la peinture ne devient pas plus visqueuse qu’au départ.", bas: "en 80 s de repos, la viscosité retrouve une bonne partie de sa valeur de départ." }],
+};
+const retoursPari = t => analyserPari3itt(t).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 function GraphesITT({ cles, avecEta, tc, ligne25, yLog, xMax = DEBUT3 + D3, serieExtra = [] }) {
   const t = TEMPS[tc];
   const sEta = [];
@@ -321,6 +341,7 @@ export function SimulationITT3() {
   useSignalerMode(mode);
   const [suiviDefi, noterDefi] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant("itt3-v1", { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [pari, setPari] = useEtatPersistant("itt3-v1-pari", { t: null, revele: false, premier: null });
   const [tc, setTc] = useState(() => TEMPS.findIndex((q) => q >= 10));
   const [yLog, setYLog] = useState(false);
   const [ouvHyp, setOuvHyp] = useState(false);
@@ -349,6 +370,11 @@ export function SimulationITT3() {
         indice: "Un fort gradient de vitesse correspond à un fort cisaillement : quel geste cisaille fortement la peinture ?",
         expl: <>Au pinceau, au rouleau ou au pistolet, la peinture est <strong>fortement cisaillée</strong> : c’est l’intervalle 2. Les intervalles 1 et 3 imitent le repos, avant et après l’application.</>,
       },
+    },
+    {
+      titre: "Votre pari sur la viscosité",
+      texte: <>On impose à la peinture A les trois gradients : 1{NB}s⁻¹ pendant 20{NB}s, puis 256{NB}s⁻¹ pendant 20{NB}s, puis de nouveau 1{NB}s⁻¹ pendant 80{NB}s. Avant de voir les mesures, <strong>dessinez l’allure de sa viscosité η</strong> au cours du temps.</>,
+      tache: { type: "action", ok: !!pari.revele, consigne: pari.revele ? "✓ Votre pari est comparé aux mesures." : "Tracez votre pari sur le graphique, puis lancez le test." },
     },
     {
       titre: "La viscosité de la peinture A",
@@ -482,7 +508,14 @@ export function SimulationITT3() {
     : null;
 
   const panneauGuide = () => {
-    const e = Math.min(guide.etape, etapes.length - 1);
+    const rang = Math.min(guide.etape, etapes.length - 1);
+    if (rang === 1) return (
+      <PariDessine cle="itt3-v1-pari" xMax={120} yMax={20} pasX={20} pasY={5} gradY={sansGrad} nomX="temps t (s)" nomY="viscosité η" unX="s" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        libelleLancer="Lancer le test" nomReference="les mesures" lecture={t => `${Math.round(t)} s`}
+        conclusion="La vitesse à laquelle la viscosité remonte est ce que la suite du parcours mesure."
+        indice="Au repos, la peinture est structurée. Que fait un fort cisaillement à cette structure ? Se reforme-t-elle instantanément ?" />
+    );
+    const e = rang > 1 ? rang - 1 : rang;     // les vues gardent leur numérotation d’avant le pari
     if (e === 0) return <GraphesITT cles={[]} avecEta={false} tc={tc} yLog={false} />;
     const cles = e >= 7 ? ["A", "B"] : ["A"];
     return (

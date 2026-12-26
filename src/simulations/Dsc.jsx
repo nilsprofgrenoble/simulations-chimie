@@ -5,6 +5,8 @@ import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import { reduitMouvement, usePhase } from "./hookHorloge";
 import * as M from "./dscModele";
+import { PariDessine } from "../PariDessine";
+import { analyserPariDsc } from "../pariModele";
 import { SvgThermogramme, SvgChaines, SvgBarreau, SvgAppareil } from "./DscScenes";
 import { SvgRetenirPrincipe, SvgRetenirSaut, SvgRetenirTangentes, SvgRetenirPics, SvgRetenirAmorphe, SvgRetenirPlastifiant } from "./DscSchemas";
 
@@ -18,6 +20,15 @@ import { SvgRetenirPrincipe, SvgRetenirSaut, SvgRetenirTangentes, SvgRetenirPics
 //  Notations (ordre d'apparition) : φ (flux thermique différentiel, axe non gradué), T (température), Tg (transition vitreuse), Tc (cristallisation), Tf (fusion).
 // ====================================================
 const SIM_ID = 437, CLE = 'dsc-guide-v1';
+// Pari dessiné : thermogramme du PET trempé de 0 à 300 °C, flux décalé de 3 pour tenir dans le cadre (axe non gradué).
+const cPari = x => 3 + M.flux(M.polymere('pet-t'), Math.max(20, x));
+const sansGrad = () => '';
+const TXT_PARI = {
+  saut: ['La transition vitreuse', { juste: 'La ligne de base monte d’une petite marche quand les chaînes deviennent mobiles.', aucun: 'comme pour le PS, la ligne de base monte d’une petite marche à Tg (vers 78 °C pour le PET).', pic: 'à Tg, la ligne de base fait seulement une petite marche, ce n’est pas un pic.' }],
+  cristallisation: ['La cristallisation', { juste: 'Devenues mobiles, des chaînes s’organisent et libèrent de l’énergie : un pic à l’opposé de « endo ».', sens: 'les chaînes qui s’organisent libèrent de l’énergie : le pic va à l’opposé de « endo », vers le bas.', aucun: 'ce PET trempé peut encore cristalliser : vers 135 °C, un pic descend (il libère de l’énergie).' }],
+  fusion: ['La fusion', { juste: 'Faire fondre les cristaux demande de l’énergie : un grand pic dans le sens « endo ».', sens: 'la fusion absorbe de l’énergie : le pic va dans le sens « endo », vers le haut.', aucun: 'à plus haute température (vers 250 °C), les cristaux fondent : un grand pic monte, puis la courbe redescend.' }],
+};
+const retoursPari = t => analyserPariDsc(t).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 declarerDefis(SIM_ID, [['tg', 'Lire la température de transition vitreuse'], ['evt', 'Reconnaître un événement du thermogramme']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
@@ -52,6 +63,7 @@ export function SimulationDsc() {
   useSignalerMode(mode);
   const [suiviTg, noterTg] = useCompteurDefi(), [suiviEv, noterEv] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
+  const [pari, setPari] = useEtatPersistant(CLE + '-pari', { t: null, revele: false, premier: null });
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false });
   const refL = useRef(null), etroit = useEtroit(refL, 560);
@@ -93,8 +105,11 @@ export function SimulationDsc() {
         calcul: ['La droite orange (mi-hauteur) coupe la courbe vers 100 °C : T_g ≈ 100 °C.', 'Lecture graphique : une valeur entre 95 et 105 °C est acceptée.'],
         pieges: [[91, 'Vous avez lu le début du saut : T_g se lit à mi-hauteur, là où la droite orange coupe la courbe.', 0.03], [109, 'Vous avez lu la fin du saut : T_g se lit à mi-hauteur, là où la droite orange coupe la courbe.', 0.03]],
         expl: 'La droite à mi-hauteur coupe la courbe vers 100 °C : T_g ≈ 100 °C pour ce PS.', indice: 'Placez le repère violet sur le point où la droite orange croise la courbe noire, puis lisez la température affichée en haut.' } },
-    { id: 'pet', titre: 'Chauffer un PET trempé',
+    { id: 'pari', titre: 'Votre pari sur la courbe',
       retenirTitre: 'La méthode des tangentes', retenir: <><SvgRetenirTangentes/><ul style={ULS}><li>On prolonge la ligne de base avant et après le saut.</li><li>T<sub>g</sub> : là où la droite à mi-hauteur coupe la courbe.</li></ul></>,
+      texte: <>Le <strong>PET</strong> (celui des bouteilles) peut former des zones <strong>cristallines</strong>, où les chaînes sont alignées. Cet échantillon a été <strong>trempé</strong> : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser. Avant de le chauffer, <strong>dessinez le thermogramme que vous attendez</strong>, en partant de la ligne de base.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé au thermogramme.' : 'Tracez votre pari sur le graphique, puis lancez la chauffe.' } },
+    { id: 'pet', titre: 'Chauffer un PET trempé',
       texte: <>Le <strong>PET</strong> (celui des bouteilles) peut former des zones <strong>cristallines</strong>, où les chaînes sont repliées et alignées. Cet échantillon a été <strong>trempé</strong> : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser. Il est presque entièrement amorphe. Lancez la chauffe et regardez les chaînes vers 130{'\u00a0'}°C.</>,
       tache: { type: 'qcm', q: 'Vers 135 °C, la courbe forme un pic vers le bas (sens opposé à « endo »). Que se passe-t-il ?', ordreFixe: true, bonne: 0, bloque: bloqueVoir('pet'),
         options: ['Des chaînes mobiles s’alignent en cristaux et libèrent de l’énergie', 'Le PET fond : il absorbe de l’énergie pour devenir un liquide visqueux', 'Le PET passe sa transition vitreuse une deuxième fois, plus haut', 'Le PET se dégrade et ses chaînes se cassent sous la chaleur'],
@@ -230,6 +245,10 @@ export function SimulationDsc() {
   const sceneGuide = () => {
     if (idE === 'appareil') return <SvgAppareil etroit={etroit}/>;
     if (idE === 'lire') return thermo(PS, { titre: 'Thermogramme du polystyrène (PS)' });
+    if (idE === 'pari') return <PariDessine cle={CLE + '-pari'} xMax={300} yMax={10} pasX={50} pasY={2} gradY={sansGrad} nomX="température T (°C)" nomY="flux φ (endo vers le haut)" unX="°C" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
+      libelleLancer="Lancer la chauffe" nomReference="le thermogramme" plage="de 0 à 300 °C" lecture={x => `${Math.round(x)} °C`}
+      conclusion="Les températures exactes se découvrent aux étapes suivantes, en chauffant ce PET."
+      indice="Pensez aux trois choses qui peuvent arriver : les chaînes deviennent mobiles, s’organisent en cristaux, puis les cristaux fondent. Laquelle absorbe de l’énergie, laquelle en libère ?"/>;
     if (idE === 'chauffe' || idE === 'pet') {
       const p = idE === 'chauffe' ? PS : PETT, T = Tde(p);
       return <div style={{ display: 'grid', gap: 8 }}>{thermo(p, { Tcur: T, titre: idE === 'chauffe' ? 'Polystyrène (PS), amorphe' : 'PET trempé' })}{barreChauffe(p)}{vues(p, T, !C.joue && reduitMouvement())}</div>;
