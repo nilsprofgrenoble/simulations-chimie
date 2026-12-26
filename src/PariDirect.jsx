@@ -4,6 +4,7 @@ import { KIT, styleBouton, stylePetitBouton } from './commun';
 import { Pic } from './Pictos';
 import { rest, rpcPublic } from './serveur';
 import { PariDessine } from './PariDessine';
+import { traceValide } from './pariModele';
 import ParisClasse from './ParisClasse';
 import { DoigtClasse, DoigtEleve, SchemaDoigt } from './DoigtDirect';
 import { useDimensions } from './useDimensions';
@@ -28,13 +29,36 @@ function useChargement(cle) {
   const [charge, setCharge] = useState({ cle: null, pari: null });
   useEffect(() => {
     let vivant = true;
-    pariDe(cle)?.charger().then(pari => { if (vivant) setCharge({ cle, pari }); }).catch(() => {});
+    pariDe(cle)?.charger().then(p => { if (vivant) setCharge({ cle, pari: { ...p, retours: p.retoursDirect || p.retours } }); }).catch(() => {});
     return () => { vivant = false; };
   }, [cle]);
   return charge.cle === cle ? charge.pari : null;
 }
 
 // ---------- professeur ----------
+// Juge les courbes pas encore jugées : un point si TOUS les traits sont réussis (supabase/90). Le verdict est posé par l'appareil du
+// professeur, avec les mêmes critères que dans la simulation.
+async function juger(id, cle) {
+  const p = await pariDe(cle).charger(), retours = p.retoursDirect || p.retours;
+  const courbes = await post('direct_pari_a_juger', { p_pari: id });
+  if (!courbes?.length) return;
+  const justes = [], faux = [];
+  for (const t of courbes) (traceValide(t) && retours(t).every(r => r.ok) ? justes : faux).push(t);
+  await post('direct_pari_juger', { p_pari: id, p_justes: justes, p_faux: faux });
+}
+function Juge({ id, cle, onEchec }) {
+  useEffect(() => {
+    let vivant = true, timer = null;
+    const tour = async () => {
+      try { await juger(id, cle); } catch { if (vivant) onEchec(); }
+      if (vivant) timer = setTimeout(tour, RYTHME);
+    };
+    tour();
+    return () => { vivant = false; clearTimeout(timer); };
+  }, [id, cle, onEchec]);
+  return null;
+}
+
 function Ecran({ seanceId, id, cle, onFermer }) {
   const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
   const lire = useCallback(async () => {
@@ -78,9 +102,11 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
     post('direct_pari_traces', { p_seance: seanceId }).then(r => { if (vivant && r) setEnCours({ id: r.id, cle: r.cle }); }).catch(() => {});
     return () => { vivant = false; };
   }, [seanceId]);
+  const sansClassement = useCallback(() => setMsg('Cette question ne comptera pas au classement (le serveur n’a pas reçu le corrigé).'), []);
   const lancer = async cle => {
     setMsg(''); setOccupe(true);
-    try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); noterFaite(cle); }
+    const avant = enCours;
+    try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); noterFaite(cle); if (avant && pariDe(avant.cle)) juger(avant.id, avant.cle).catch(() => {}); }
     catch (e) { setMsg(e?.message || 'Activité non lancée, réessayez.'); }
     setOccupe(false);
   };
@@ -88,15 +114,19 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
   useEffect(() => { if (lanceurRef) lanceurRef.current = lancer; });
   const terminer = async () => {
     setOuvert(false);
-    try { await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' }); setEnCours(null); }
+    try {
+      await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' });
+      if (pariDe(enCours.cle)) await juger(enCours.id, enCours.cle).catch(sansClassement);
+      setEnCours(null);
+    }
     catch (e) { setMsg(e?.message || 'L’activité n’a pas pu être terminée, réessayez.'); }
   };
-  const sansClassement = useCallback(() => setMsg('Cette question ne comptera pas au classement (le serveur n’a pas reçu le corrigé).'), []);
   const courant = enCours && (activiteDe(enCours.cle) || doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []);
   return (
     <div data-pari-direct-prof style={{ border: `1.5px solid ${KIT.bord}`, borderRadius: 12, padding: '10px 12px', margin: '8px 0', display: 'grid', gap: 8 }}>
       <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Questions interactives</b>
-      {enCours && <Corrige key={enCours.id} id={enCours.id} cle={enCours.cle} onEchec={sansClassement}/>}
+      {enCours && (pariDe(enCours.cle) ? <Juge key={enCours.id} id={enCours.id} cle={enCours.cle} onEchec={sansClassement}/>
+        : <Corrige key={enCours.id} id={enCours.id} cle={enCours.cle} onEchec={sansClassement}/>)}
       {enCours && <>
         <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {courant?.nom}. Les élèves la voient sur leur téléphone.</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
