@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KIT, styleBouton, stylePetitBouton } from './commun';
+import { Pic } from './Pictos';
 import { PariDessine } from './PariDessine';
 import { SchemaDoigt, DoigtClasse } from './DoigtDirect';
 import { situer } from './doigtModele';
@@ -112,26 +113,50 @@ export default function CatalogueInteractif({ onLancer, occupe }) {
     </div>);
 }
 
-// ---------- sur la page d'un chapitre : à essayer seul, rangées par sous-thème ----------
-export function InteractifChapitre({ chap, prof }) {
+// ---------- sur la page d'un chapitre : à essayer seul ----------
+function useEssai() {
   const [essai, setEssai] = useState(null);
   const fermer = useCallback(() => setEssai(null), []), aller = useCallback(i => setEssai(e => ({ ...e, i })), []);
+  return { essai, ouvrir: (liste, i) => setEssai({ liste, i }), fermer, aller };
+}
+const VERT_I = '#15803d';
+
+// Puce de filtre à côté de « Toutes » : absente si le chapitre n'a pas de question interactive
+export function PuceInteractif({ chap, active, onClick }) {
+  const n = activitesDuChapitre(chap).length;
+  if (!n) return null;
+  return <button type="button" className="en-chip" data-filtre="interactives" aria-pressed={active} onClick={onClick} style={active ? { background: VERT_I, borderColor: VERT_I } : { borderColor: VERT_I, color: VERT_I }}><Pic n="hand"/>Interactives · {n}</button>;
+}
+
+// Au pied d'une carte de sous-thème
+export function PiedInteractif({ chap, sousTheme, prof }) {
+  const e = useEssai();
+  const liste = activitesDuChapitre(chap).filter(a => a.sousTheme === sousTheme);
+  if (!liste.length) return null;
+  return (<>
+    <button type="button" data-pied-interactif onClick={() => e.ouvrir(liste, 0)} style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 14px 12px', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `1.5px solid ${VERT_I}`, background: '#f0fdf4', color: '#14532d', font: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' }}><Pic n="hand"/>{liste.length} question{liste.length > 1 ? 's' : ''} interactive{liste.length > 1 ? 's' : ''}</button>
+    {e.essai && <Essai liste={e.essai.liste} i={e.essai.i} setI={e.aller} onFermer={e.fermer} prof={prof}/>}
+  </>);
+}
+
+// La liste complète, rangée par sous-thème
+export function InteractifChapitre({ chap, prof }) {
+  const e = useEssai();
   const groupes = (sousThemesDe(chap) || []).map(s => ({ ...s, activites: activitesDuChapitre(chap).filter(a => a.sousTheme === s.id) })).filter(g => g.activites.length);
   const liste = groupes.flatMap(g => g.activites);
   if (!liste.length) return null;
   return (
-    <details data-interactif-chapitre style={{ margin: '14px 0', border: `1.5px solid ${KIT.bord}`, borderRadius: 14, padding: '10px 12px', background: '#fff' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16, minHeight: 32 }}>Questions interactives ({liste.length})</summary>
+    <div data-interactif-chapitre style={{ margin: '4px 0 14px', maxWidth: 760 }}>
       <p style={{ margin: '6px 0', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Toucher un schéma, dessiner une courbe, composer un bécher ou trouver l’erreur d’un TP : la correction s’affiche tout de suite.</p>
       {groupes.map(g => <section key={g.id} aria-label={g.nom} style={{ marginTop: 10 }}>
         <h4 style={{ margin: '0 0 6px', fontSize: 14.5, color: '#0b4f94' }}>{g.nom}</h4>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
-          {g.activites.map(a => <li key={a.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '6px 10px' }}>
+          {g.activites.map(a => <li key={a.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', border: `1px solid ${KIT.bord}`, borderLeft: `5px solid ${VERT_I}`, borderRadius: 10, padding: '6px 10px' }}>
             <span style={{ flex: '1 1 200px', minWidth: 0, lineHeight: 1.4 }}><b style={{ fontSize: 15 }}>{a.nom}</b><br/><span style={{ fontSize: 13.5, color: KIT.txt2 }}>{TYPES[a.type]}</span></span>
-            <button type="button" data-essayer onClick={() => setEssai({ i: liste.findIndex(x => x.id === a.id) })} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
+            <button type="button" data-essayer onClick={() => e.ouvrir(liste, liste.findIndex(x => x.id === a.id))} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
           </li>)}
         </ul>
       </section>)}
-      {essai && <Essai liste={liste} i={essai.i} setI={aller} onFermer={fermer} prof={prof}/>}
-    </details>);
+      {e.essai && <Essai liste={e.essai.liste} i={e.essai.i} setI={e.aller} onFermer={e.fermer} prof={prof}/>}
+    </div>);
 }

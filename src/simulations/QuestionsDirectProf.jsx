@@ -445,7 +445,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
                   <div key={a.id} data-interactive-banque style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderLeft: '5px solid #15803d', paddingLeft: 8 }}>
                     <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                       <div style={{ fontSize: 14.5 }}>{a.nom}</div>
-                      <div style={{ fontSize: 12.5, margin: '2px 0' }}><span style={{ fontWeight: 800, borderRadius: 8, padding: '1px 8px', background: '#dcfce7', color: '#14532d' }}>Interactive</span> <span style={{ color: GRIS }}>{TYPES_INTERACTIFS[a.type]}</span></div>
+                      <div style={{ fontSize: 12.5, margin: '2px 0' }}><span style={{ fontWeight: 800, borderRadius: 8, padding: '1px 8px', background: '#dcfce7', color: '#14532d' }}><Pic n="hand"/>Interactive</span> <span style={{ color: GRIS }}>{TYPES_INTERACTIFS[a.type]}</span></div>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button type="button" data-essayer onClick={() => setEssai({ i: interactives.indexOf(a) })} style={{ ...stylePetitBouton(false, ACCENT), minHeight: 44 }}>Essayer</button>
