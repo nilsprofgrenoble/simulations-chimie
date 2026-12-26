@@ -7,6 +7,9 @@
 //  Une nouvelle activité doit être ajoutée ici (interactifChapitres.test.mjs échoue sinon).
 // ═══════════════════════════════════════════════════════════════════
 export const RATTACHEMENTS = {
+  'veq-eau-oxygenee': '1g-evolution titrage =, tstl-oxydoreduction tcr-calcul calc-direct, bts-titrages potentiometrie =',
+  'veq-acide-oxalique': 'tstl-acides-bases titrage equiv',
+  'veq-fer-permanganate': 'tstl-oxydoreduction tcr-calcul calc-direct, bts-titrages potentiometrie =',
   // Montre du doigt
   fusion: '2gt-transformation-physique noms =',
   palier: '2gt-transformation-physique energie =',
@@ -102,6 +105,8 @@ export const PAR_JEU = {
   'invisible-acide-faible': 'stl1-analyses tit1-equivalence, tstl-acides-bases titrage equiv',
   'invisible-precipitation': 'tstl-conductivite precip-equation allure-pr',
   'invisible-diiode': '1g-evolution titrage =',
+  'invisible-acide-oxalique': 'tstl-acides-bases titrage equiv',
+  'invisible-fer-permanganate': 'tstl-oxydoreduction tcr-calcul calc-direct, bts-titrages potentiometrie =',
   'rate-conductimetrie': 'tg-composition titrage-cdt =',
   'rate-tit1': 'stl1-analyses tit1-methodes',
   'rate-ab': 'tstl-acides-bases titrage protocole',

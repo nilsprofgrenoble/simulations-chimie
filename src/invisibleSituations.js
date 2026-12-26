@@ -29,3 +29,20 @@ export const INVISIBLE_DIIODE = {
   regle: 'Une molécule I₂ réagit avec deux ions S₂O₃²⁻ : il se forme deux ions I⁻ et un ion S₄O₆²⁻.', enonce: 'On verse du thiosulfate de sodium dans une solution de diiode : I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻.',
   moments: moments(2, 4, 6),
 };
+
+// Titrages qui ne sont pas en 1 pour 1
+export const INVISIBLE_OXALIQUE = {
+  especes: { AH: E('H₂C₂O₄', 0, '#c2410c', { molecule: true }), A: E('C₂O₄²⁻', -2, '#15803d'), Na: ion('Na'), HO: ion('HO') },
+  depart: { AH: 3 }, goutte: { Na: 1, HO: 1 }, reactifs: { AH: 1, HO: 2 }, produits: { A: 1 }, eau: '2 H₂O', titrant: 'la soude',
+  regle: 'Une molécule H₂C₂O₄ réagit avec deux ions HO⁻ : il se forme un ion C₂O₄²⁻.', enonce: 'On verse de la soude dans une solution d’acide oxalique, un diacide : H₂C₂O₄ + 2 HO⁻ → C₂O₄²⁻ + 2 H₂O.',
+  // pas de moment « avant » : il s'y formerait surtout HC₂O₄⁻, que ce bécher ne dessine pas
+  moments: moments(0, 6, 8).slice(1),
+};
+export const INVISIBLE_FER_PERMANGANATE = {
+  especes: { Fe2: E('Fe²⁺', 2, '#4d7c0f'), MnO4: E('MnO₄⁻', -1, '#86198f'), Fe3: E('Fe³⁺', 3, '#b45309'), Mn: E('Mn²⁺', 2, '#be185d') },
+  depart: { Fe2: 10 }, goutte: { MnO4: 1 }, reactifs: { Fe2: 5, MnO4: 1 }, produits: { Fe3: 5, Mn: 1 }, titrant: 'le permanganate',
+  sansCharge: true,   // H⁺ et les ions spectateurs ne sont pas dessinés : le bécher n'a pas à être neutre
+  regle: 'Un ion MnO₄⁻ réagit avec cinq ions Fe²⁺ : il se forme cinq ions Fe³⁺ et un ion Mn²⁺.',
+  enonce: 'On verse du permanganate dans une solution d’ions fer(II), en milieu acide : MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O. On ne dessine ni H⁺, ni l’eau, ni les ions qui ne réagissent pas.',
+  moments: moments(1, 2, 3),
+};

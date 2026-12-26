@@ -151,7 +151,20 @@ function EtatsMatiere() {
     </Cadre>);
 }
 
+// ── Axe du volume versé, pour placer l'équivalence d'un titrage ─────────────
+function VolumeVerse() {
+  const x = v => 30 + v * 380 / 30;
+  return (
+    <Cadre hauteur={150} titre="Axe gradué du volume de solution titrante versé, de 0 à 30 millilitres, un trait par millilitre.">
+      <Fleche x1={x(0)} y1={80} x2={434} y2={80} c={MUR} />
+      {Array.from({ length: 31 }, (_, v) => <line key={v} x1={x(v)} x2={x(v)} y1={v % 5 ? 73 : 66} y2={v % 5 ? 87 : 94} stroke={MUR} strokeWidth={v % 5 ? 1.2 : 2.5} />)}
+      {[0, 5, 10, 15, 20, 25, 30].map(v => <Texte key={v} x={x(v)} y={114} gras taille={15}>{v}</Texte>)}
+      <Texte x={220} y={140} c={GRIS} taille={14}>volume versé (mL)</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_7 = {
+  'doigt-volume-verse': VolumeVerse,
   'circuit-serie-amperemetres': CircuitSerieAmperemetres, 'circuit-derivation-tensions': CircuitDerivationTensions, 'voltmetre-a-brancher': VoltmetreABrancher,
   'oeil-reduit': OeilReduit, 'ampoule-decanter': AmpouleDecanter, 'cram-legende': CramLegende, 'ccm-alcool-ester': CcmAlcoolEster, 'ccm-polaire': CcmPolaire,
   'test-flamme': TestFlamme, 'test-eau-chaux': TestEauDeChaux, 'etats-matiere': EtatsMatiere,

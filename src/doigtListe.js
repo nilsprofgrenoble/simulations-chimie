@@ -561,6 +561,30 @@ export const QUESTIONS_DOIGT = [
     erreurs: [
       [[122, 114, 52, 76], 'le premier pic', 'cette espèce sort la première : elle est la moins retenue'],
     ] },
+  // Équivalence d'un titrage qui n'est pas en 1 pour 1 : toutes les données sont dans la question
+  { cle: 'veq-eau-oxygenee-doigt', niveaux: ['1G', 'TSTL', 'BTS'], figure: 'doigt-volume-verse', nom: 'Équivalence : eau oxygénée et permanganate',
+    question: 'On dose 10,0 mL d’eau oxygénée à 0,020 mol/L par du permanganate à 0,020 mol/L : 5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O. Touchez le volume versé à l’équivalence.',
+    explication: 'Il y a 0,20 mmol de H₂O₂. Il faut 2 ions MnO₄⁻ pour 5 molécules, soit 0,080 mmol : le volume à verser est 4,0 mL.',
+    ok: [[77, 55, 8, 75]],
+    erreurs: [
+      [[147, 55, 20, 75], '10 mL', 'la réaction n’est pas en 1 pour 1 : il faut moins de permanganate que d’eau oxygénée'],
+      [[337, 55, 20, 75], '25 mL', 'les coefficients sont inversés : il faut 2 MnO₄⁻ pour 5 H₂O₂, et non 5 pour 2'],
+    ] },
+  { cle: 'veq-acide-oxalique-doigt', niveaux: ['TSTL'], figure: 'doigt-volume-verse', nom: 'Équivalence : acide oxalique et soude',
+    question: 'On dose 10,0 mL d’acide oxalique à 0,050 mol/L par de la soude à 0,10 mol/L : H₂C₂O₄ + 2 HO⁻ → C₂O₄²⁻ + 2 H₂O. Touchez le volume versé à l’équivalence.',
+    explication: 'Il y a 0,50 mmol d’acide oxalique. Il faut 2 ions HO⁻ par molécule, soit 1,0 mmol : le volume à verser est 10,0 mL.',
+    ok: [[153, 55, 8, 75]],
+    erreurs: [
+      [[83, 55, 20, 75], '5 mL', 'c’est le résultat d’une réaction en 1 pour 1 : chaque molécule de diacide consomme deux ions HO⁻'],
+      [[52, 55, 20, 75], '2,5 mL', 'le coefficient 2 est du mauvais côté : il faut deux fois plus de soude, et non deux fois moins'],
+    ] },
+  { cle: 'veq-fer-permanganate-doigt', niveaux: ['TSTL', 'BTS'], figure: 'doigt-volume-verse', nom: 'Équivalence : fer(II) et permanganate',
+    question: 'On dose 10,0 mL d’ions Fe²⁺ à 0,050 mol/L par du permanganate à 0,020 mol/L : MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O. Touchez le volume versé à l’équivalence.',
+    explication: 'Il y a 0,50 mmol d’ions Fe²⁺. Il faut 1 ion MnO₄⁻ pour 5 ions Fe²⁺, soit 0,10 mmol : le volume à verser est 5,0 mL.',
+    ok: [[89, 55, 8, 75]],
+    erreurs: [
+      [[337, 55, 20, 75], '25 mL', 'c’est le résultat d’une réaction en 1 pour 1 : un ion MnO₄⁻ oxyde cinq ions Fe²⁺'],
+    ] },
 ];
 export const NIVEAUX_DOIGT = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'];
 export const doigtDe = cle => QUESTIONS_DOIGT.find(q => q.cle === cle) || null;

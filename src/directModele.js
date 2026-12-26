@@ -20,6 +20,8 @@ const INVISIBLES = [
   { cle: 'acide-faible', D: S.INVISIBLE_ACIDE_FAIBLE, niveaux: ['1STL', 'TSTL'], nom: 'Acide méthanoïque et soude' },
   { cle: 'precipitation', D: S.INVISIBLE_PRECIPITATION, niveaux: ['TSTL'], nom: 'Précipitation du chlorure d’argent' },
   { cle: 'diiode', D: S.INVISIBLE_DIIODE, niveaux: ['1G'], nom: 'Diiode et thiosulfate' },
+  { cle: 'acide-oxalique', D: S.INVISIBLE_OXALIQUE, niveaux: ['TSTL'], nom: 'Acide oxalique et soude' },
+  { cle: 'fer-permanganate', D: S.INVISIBLE_FER_PERMANGANATE, niveaux: ['TSTL', 'BTS'], nom: 'Fer(II) et permanganate' },
 ];
 
 export const ACTIVITES_SIM = [
