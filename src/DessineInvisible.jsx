@@ -31,7 +31,8 @@ export function Becher({ label, children }) {
 }
 const lister = (D, c) => Object.keys(D.especes).filter(k => c[k]).map(k => `${c[k]} ${M.nomEspece(D, k, c[k])}`).join(', ') || 'aucun ion';
 const Ion = ({ D, k }) => <strong style={{ color: D.especes[k].couleur, whiteSpace: 'nowrap' }}>{D.especes[k].f}</strong>;
-export const Entites = ({ D, c }) => Object.keys(c).map((k, i, t) => <span key={k}>{i ? (i === t.length - 1 ? ' et ' : ', ') : ''}<strong>{c[k]}</strong>{'\u00a0'}<Ion D={D} k={k}/></span>);
+export const Entites = ({ D, c }) => Object.keys(c).map((k, i, t) => <span key={k}>{i ? (i === t.length - 1 ? ' et ' : ', ') : ''}<strong>{c[k]}{'\u00a0'}mol</strong>{/^[AEIOU]/.test(D.especes[k].f) ? '\u00a0d’' : '\u00a0de\u00a0'}<Ion D={D} k={k}/></span>);
+export const UNE_PASTILLE = 'Chaque pastille représente 1 mol.';
 
 // Un bécher d'après sa liste de cases ; onRetirer : on peut toucher un ion pour l'enlever
 export function BecherListe({ D, liste, label, onRetirer, children }) {
@@ -106,7 +107,7 @@ export function DessineInvisible({ D, etat, setEtat, indice, conclusion }) {
       <div ref={haut} role="group" aria-label="Moment du titrage" style={{ scrollMarginTop: 100, display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {D.moments.map((m, i) => <button key={m.cle} onClick={() => aller(i)} aria-pressed={i === im} style={{ ...stylePetitBouton(i === im, BLEU), minHeight: 40 }}>{etat.fini?.[m.cle] && <Pic n="ok"/>}{m.titre}</button>)}
       </div>
-      <div style={{ fontSize: 15, color: KIT.txt, lineHeight: 1.5, marginBottom: 8 }}>On a versé en tout <Entites D={D} c={M.verses(D, mo.ajouts)}/>. Que contient le bécher ?</div>
+      <div style={{ fontSize: 15, color: KIT.txt, lineHeight: 1.5, marginBottom: 8 }}>On a versé en tout <Entites D={D} c={M.verses(D, mo.ajouts)}/>. {UNE_PASTILLE} Que contient le bécher ?</div>
       <div className="iv-deux">
         <div>
           <div style={legende}>{enFilm ? 'La réaction' : 'Au départ'}</div>

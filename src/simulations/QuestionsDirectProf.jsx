@@ -531,6 +531,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const [expressFait, setExpressFait] = useState(false);
   // Chapitre proposé d'office : celui demandé (page de chapitre), sinon le chapitre en cours de la classe, sinon le dernier choisi sur cet appareil
   const lanceurInteractif = useRef(null);
+  const [resteInteractives, setResteInteractives] = useState(0);
   const [chapExpress, setChapExpress] = useState(() => {
     const enCours = (!essai && (classe?.chapitres || []).find(k => BANQUE_DIRECT[k])) || '';
     if (essai && essaiPartage) return essaiPartage.chapitre;   // lien d'un collègue : son chapitre, ses questions
@@ -781,6 +782,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     : sv ? { lib: `Question suivante : l’ouvrir (${questions.indexOf(sv) + 1}/${point.total})`, couleur: VERT, fn: () => (sv.etat === 'prete' ? changer(sv, 'ouverte') : setFocusId(sv.id)) }
     : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaireBarre = cq?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(cq, 'ouverte') } : null;
+  // Après le dernier QCM, on enchaîne sur les interactives choisies, avec le même bouton
+  const versInteractive = !essai && !brouillon && resteInteractives > 0
+    ? { lib: 'Question suivante (interactive)', couleur: ACCENT, fn: () => { setProjection(false); lanceurInteractif.current?.(); } } : null;
+  const finDesQcm = f => (versInteractive && f?.lib === 'Terminer et montrer le classement' ? versInteractive : f);
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
   const pasCommence = !brouillon && questions.length > 0 && questions.every(x => x.etat === 'prete');
   // « Passer au tableau » : la projection s'ouvre sur le code (séance avec code), puis la question 1 ; sans code, directement la question 1
@@ -808,8 +813,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       {!brouillon && <style>{'[data-signaler],[data-calculatrice-bouton]{display:none!important}'}</style>}
       {/* Séance lancée, rien d'ouvert encore : une seule chose à faire, passer au tableau (le code d'abord, puis la question 1) */}
       {pasCommence && <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={tous.length} classeNom={sansClasse ? null : classe.nom} onTableau={passerAuTableau} occupe={occupe} />}
-      {codeActif && seance.code && !pasCommence && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
-      {point && !pasCommence && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setDiapoCode(false); setProjection(true); }} occupe={occupe} />}
+      {codeActif && seance.code && !pasCommence && !(!questions.length && resteInteractives > 0 && !lireSeanceInteractive().faites.length) && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
+      {point && !pasCommence && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={finDesQcm(action)} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setDiapoCode(false); setProjection(true); }} occupe={occupe} />}
       {brouillon && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         {brouillon
           ? <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -865,7 +870,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       </section>}
       {!questions.length && !(brouillon ? duBrouillon : interactives).length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
-      {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} lanceurRef={lanceurInteractif} />}
+      {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} lanceurRef={lanceurInteractif} seul={!questions.length} code={codeActif ? seance.code : null} nb={invites.length}
+        onClassement={!questions.length || toutCorrige ? terminerEtClasser : null} onReste={setResteInteractives}
+        depart={ouvrir => <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={tous.length} classeNom={sansClasse ? null : classe.nom} onTableau={ouvrir} occupe={occupe} />} />}
       {!essai && <details data-ajouter-questions open={(!questions.length && !(brouillon ? duBrouillon : interactives).length) || undefined} style={{ margin: '4px 0 0' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
         <BanqueDirect onLancerInteractif={essai || brouillon ? undefined : cle => lanceurInteractif.current?.(cle)} interactivesGardees={seance.interactives || []} onGarderInteractif={brouillon ? cle => reglerSeance({ interactives: [...(seance.interactives || []), cle] }) : undefined} chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
@@ -899,7 +906,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>
         </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
-      {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeActif ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : avancer} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeActif ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
+      {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeActif ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : finDesQcm(avancer)} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeActif ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
 }
 

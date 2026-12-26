@@ -7,6 +7,7 @@ import { PariDessine } from './PariDessine';
 import { traceValide } from './pariModele';
 import ParisClasse from './ParisClasse';
 import { DoigtClasse, DoigtEleve, SchemaDoigt } from './DoigtDirect';
+import { CodeContenu } from './simulations/CodeDirect';
 import { useDimensions } from './useDimensions';
 import { corrigeDoigt, corrigeSim } from './corrigeModele';
 import CatalogueInteractif from './CatalogueInteractif';
@@ -59,19 +60,19 @@ function Juge({ id, cle, onEchec }) {
   return null;
 }
 
-function Ecran({ seanceId, id, cle, onFermer }) {
+function Ecran({ seanceId, id, cle, onFermer, suite }) {
   const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
   const lire = useCallback(async () => {
     const r = await post('direct_pari_traces', { p_seance: seanceId });
     return r && r.id === id ? { eleves: null, recus: r.recus, traces: r.traces, etat: r.etat } : { eleves: null, recus: 0, traces: [], etat: 'clos' };
   }, [seanceId, id]);
   const reveler = useCallback(v => post('direct_pari_changer', { p_pari: id, p_etat: v ? 'revele' : 'ouvert' }), [id]);
-  if (sim) return <SimClasse a={sim} lire={lire} reveler={reveler} onFermer={onFermer}/>;
-  if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer}/>;
+  if (sim) return <SimClasse a={sim} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
+  if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
   return <ParisClasse cle={cle} axes={{ xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY }} reference={reference} retours={retours} nomReference={nomReference}
-    direct={{ lire, reveler, enonce: ENONCES[cle] }} onFermer={onFermer}/>;
+    direct={{ lire, reveler, enonce: ENONCES[cle] }} onFermer={onFermer} suite={suite}/>;
 }
 
 // Envoie au serveur les zones justes de l'activité lancée, pour qu'elle compte au classement (supabase/89). Le serveur ne les montre
@@ -86,7 +87,10 @@ function Corrige({ id, cle, onEchec }) {
   return doigt ? <div ref={boite} aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', visibility: 'hidden' }}><SchemaDoigt q={doigt}/></div> : null;
 }
 
-export function PariDirectProf({ seanceId, lanceurRef }) {
+// code, nb : séance avec code (montré en grand avant la première question) ; seul : aucune question classique dans la séance
+// depart(ouvrir) : la carte « passez au tableau » ; onClassement : terminer la séance ; onReste : nombre de questions choisies pas encore lancées
+export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, onClassement, onReste }) {
+  const [diapo, setDiapo] = useState(false);
   const [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   // les questions choisies sur la page « Questions interactives », à lancer une par une
   const [liste, setListe] = useState(lireSeanceInteractive);
@@ -103,7 +107,10 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
     return () => { vivant = false; };
   }, [seanceId]);
   const sansClassement = useCallback(() => setMsg('Cette question ne comptera pas au classement (le serveur n’a pas reçu le corrigé).'), []);
-  const lancer = async cle => {
+  const reste = choisies.filter(a => !liste.faites.includes(a.cle)).length;
+  useEffect(() => { onReste?.(reste); }, [reste, onReste]);
+  const lancer = async (cle = suivante?.cle) => {   // sans clé : la suivante de la liste
+    if (!cle) return;
     setMsg(''); setOccupe(true);
     const avant = enCours;
     try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); noterFaite(cle); if (avant && pariDe(avant.cle)) juger(avant.id, avant.cle).catch(() => {}); }
@@ -122,7 +129,21 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
     catch (e) { setMsg(e?.message || 'L’activité n’a pas pu être terminée, réessayez.'); }
   };
   const courant = enCours && (activiteDe(enCours.cle) || doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []);
-  return (
+  const rang = enCours ? choisies.findIndex(a => a.cle === enCours.cle) + 1 : 0;
+  const suite = { rang, total: rang ? choisies.length : 0, onSuivante: suivante ? () => lancer(suivante.cle) : null,
+    onClassement: onClassement ? async () => { await terminer(); onClassement(); } : null };
+  const commencer = () => { if (code) setDiapo(true); else lancer(); };
+  const pasCommence = seul && !enCours && choisies.length > 0 && !liste.faites.length;
+  return (<>
+    {pasCommence && depart?.(commencer)}
+    {diapo && createPortal(
+      <div data-diapo-code role="dialog" aria-modal="true" aria-label="Code de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100002, background: '#fff', color: KIT.txt, overflowY: 'auto', padding: 20, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 20 }}>
+        <CodeContenu code={code} nb={nb}/>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button type="button" data-ouvrir-premiere onClick={() => { setDiapo(false); lancer(); }} disabled={occupe} style={{ ...styleBouton(true, '#15803d'), minHeight: 50, fontSize: 18 }}>Ouvrir la question 1</button>
+          <button type="button" onClick={() => setDiapo(false)} style={{ ...styleBouton(false), minHeight: 50 }}>Fermer</button>
+        </div>
+      </div>, document.body)}
     <div data-pari-direct-prof style={{ border: `1.5px solid ${KIT.bord}`, borderRadius: 12, padding: '10px 12px', margin: '8px 0', display: 'grid', gap: 8 }}>
       <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Questions interactives</b>
       {enCours && (pariDe(enCours.cle) ? <Juge key={enCours.id} id={enCours.id} cle={enCours.cle} onEchec={sansClassement}/>
@@ -136,7 +157,7 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
       </>}
       {choisies.length > 0 && <div data-liste-seance style={{ display: 'grid', gap: 6 }}>
         <span style={{ fontWeight: 800, fontSize: 14.5, color: KIT.txt }}>Vos questions choisies ({choisies.filter(a => liste.faites.includes(a.cle)).length} sur {choisies.length} lancées)</span>
-        {suivante && <button type="button" data-lancer-suivante onClick={() => lancer(suivante.cle)} disabled={occupe} style={{ ...styleBouton(true, '#15803d'), minHeight: 48 }}>Lancer la question suivante</button>}
+        {suivante && !pasCommence && <button type="button" data-lancer-suivante onClick={() => lancer(suivante.cle)} disabled={occupe} style={{ ...styleBouton(true, '#15803d'), minHeight: 48 }}>Lancer la question suivante</button>}
         <ol style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 6 }}>
           {choisies.map(a => <li key={a.cle}>
             <span style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
@@ -151,8 +172,8 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
         <CatalogueInteractif onLancer={lancer} occupe={occupe}/>
       </details>
       {msg && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{msg}</div>}
-      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer}/>}
-    </div>);
+      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer} suite={suite}/>}
+    </div></>);
 }
 
 // ---------- élève (avec compte : jeton absent ; avec code : jeton) ----------

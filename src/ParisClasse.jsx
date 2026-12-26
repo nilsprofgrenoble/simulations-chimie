@@ -6,6 +6,7 @@ import { rest } from './serveur';
 import { PariPapier } from './PariPapier';
 import { W, H, echelles } from './pariGeometrie';
 import { N } from './pariModele';
+import { BarreSuite } from './CadreClasse';
 import { MIN_AFFICHE, nettoyer, mediane, bilan, parisExemple } from './pariClasseModele';
 
 // ====================================================
@@ -18,7 +19,7 @@ const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 const minuit = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
 const pluriel = (n, mot) => `${n} ${n > 1 ? mot.replace(/(?= |$)/g, 's') : mot}`;
 
-export default function ParisClasse({ cle, axes, reference, retours, nomReference, onFermer, direct }) {
+export default function ParisClasse({ cle, axes, reference, retours, nomReference, onFermer, direct, suite }) {
   const { xMax, yMax } = axes;
   const [choix, setChoix] = useEtatPersistant('bandeau-paris-classe', { classe: null });     // préfixe « bandeau- » : reste sur cet appareil
   const [classes, setClasses] = useState(null);              // null : en cours de lecture
@@ -136,7 +137,7 @@ export default function ParisClasse({ cle, axes, reference, retours, nomReferenc
           </div>
           {!enExemple && !direct && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {[[true, 'Aujourd’hui'], [false, 'Depuis le début']].map(([v, t]) => <button key={t} type="button" aria-pressed={jour === v} onClick={() => { cacher(); setJour(v); }} style={{ ...stylePetitBouton(jour === v, '#475569'), minHeight: 44, flex: 1 }}>{t}</button>)}</div>}
-          {n > 0 && (prog === 0
+          {n > 0 && !(suite && prog === 0) && (prog === 0
             ? <button type="button" onClick={reveler} style={{ ...styleBouton(true, '#15803d'), minHeight: 50, fontSize: 17 }}>Montrer {nomReference}</button>
             : <button type="button" onClick={cacher} style={{ ...styleBouton(false), minHeight: 44 }}><Pic n="refresh"/>Cacher {nomReference}</button>)}
           {n > 0 && <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, fontSize: 15, color: KIT.txt, cursor: 'pointer' }}>
@@ -150,5 +151,6 @@ export default function ParisClasse({ cle, axes, reference, retours, nomReferenc
             </div>)}</div>}
         </div>
       </div>
+      {suite && <BarreSuite suite={suite} revele={prog > 0} reveler={reveler}/>}
     </div>, document.body);
 }
