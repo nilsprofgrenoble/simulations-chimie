@@ -3,6 +3,7 @@ import { KIT, styleBouton, stylePetitBouton } from '../commun';
 import { ACTIVITES, TYPES } from '../interactifListe';
 import { lieuxDe } from '../interactifChapitres';
 import { CHAPITRES } from '../chapitres';
+import { Pic } from '../Pictos';
 import { Essai } from '../CatalogueInteractif';
 import { BANQUE_DIRECT, versQuestion } from './directBanque';
 import { selectionExpress, NB_EXPRESS } from './directExpress';
@@ -24,6 +25,8 @@ const GESTES = ACTIVITES.map(a => ({ id: `i:${a.cle}`, chaps: lieuxDe(a.cle).map
 const TOUT = [...BANQUE, ...GESTES];
 const PAR_ID = new Map(TOUT.map(x => [x.id, x]));
 const GENRES = [['', 'Tous types'], ['geste', 'Interactives'], ['quali', 'QCM'], ['calcul', 'Calcul']];
+// Le type de chaque question se lit d'un coup d'œil : étiquette et liseré de couleur (un calcul casse le rythme, il doit se repérer)
+const ETIQUETTES = { quali: ['chat', 'Qualitative', '#dbeafe', '#1e40af', '#60a5fa'], calcul: ['abacus', 'Calcul', '#fef3c7', '#92400e', '#f59e0b'], geste: ['hand', 'Interactive', '#dcfce7', '#14532d', '#15803d'] };
 const nomChapitre = id => BANQUE_DIRECT[id]?.titre || CHAPITRES.find(c => c.id === id)?.label || id;
 // Chapitres qui ont au moins une question, dans l'ordre du menu du site
 const TOUS_CHAPITRES = [...new Set([...CHAPITRES.map(c => c.id), ...Object.keys(BANQUE_DIRECT)])].filter(id => TOUT.some(x => x.chaps.includes(id)));
@@ -104,13 +107,17 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {liste.map(x => {
           const pris = choisies.includes(x.id);
-          return <li key={x.id} style={{ display: 'flex', alignItems: 'stretch', borderRadius: 10, border: `1px solid ${pris ? VERT : KIT.bord}`, boxShadow: pris ? `0 0 0 1px ${VERT}` : 'none', background: pris ? '#f0fdf4' : '#fff', overflow: 'hidden' }}>
+          const [picto, genreNom, fond, encre, lisere] = ETIQUETTES[x.genre];
+          return <li key={x.id} data-genre={x.genre} style={{ borderLeft: `6px solid ${lisere}`, display: 'flex', alignItems: 'stretch', borderRadius: 10, borderTop: `1px solid ${pris ? VERT : KIT.bord}`, borderRight: `1px solid ${pris ? VERT : KIT.bord}`, borderBottom: `1px solid ${pris ? VERT : KIT.bord}`, boxShadow: pris ? `0 0 0 1px ${VERT}` : 'none', background: pris ? '#f0fdf4' : '#fff', overflow: 'hidden' }}>
             <button type="button" data-quiz-question={x.genre} aria-pressed={pris} onClick={() => basculer(x.id)} style={{ flex: 1, minWidth: 0, textAlign: 'left', font: 'inherit', color: KIT.txt, cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 10px', minHeight: 48, border: 0, background: 'transparent' }}>
               <b aria-hidden="true" style={{ flex: 'none', width: 24, color: VERT, fontSize: 18 }}>{pris ? '✓' : '+'}</b>
               <span style={{ minWidth: 0, lineHeight: 1.4 }}>
                 <span style={{ fontSize: 14.5 }}>{x.q ? <TexteDirect t={x.texte}/> : <b>{x.texte}</b>}</span>
                 {x.q?.figure && pris && <FigureDirect cle={x.q.figure} largeurMax={280} style={{ margin: '6px 0' }}/>}
-                <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2 }}>{x.niveaux.join(', ')} · {x.a ? TYPES[x.a.type] : `${nomChapitre(x.chaps[0])}${x.q.type === 'num' ? ' · calcul' : ''}${x.q.figure ? ' · avec schéma' : ''}`}</span>
+                <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>
+                  <span data-etiquette style={{ display: 'inline-block', fontWeight: 800, borderRadius: 8, padding: '1px 8px', marginRight: 6, background: fond, color: encre }}><Pic n={picto}/>{genreNom}</span>
+                  {x.niveaux.join(', ')} · {x.a ? TYPES[x.a.type] : `${nomChapitre(x.chaps[0])}${x.q.figure ? ' · avec schéma' : ''}`}
+                </span>
               </span>
             </button>
             <button type="button" data-quiz-apercu onClick={() => voir(x)} aria-label={x.a ? 'Essayer la question' : 'Voir la question et son corrigé'} style={{ flex: 'none', width: 56, font: 'inherit', fontSize: 13.5, fontWeight: 800, color: BLEU, cursor: 'pointer', border: 0, borderLeft: `1px solid ${KIT.bord}`, background: 'transparent' }}>Voir</button>
