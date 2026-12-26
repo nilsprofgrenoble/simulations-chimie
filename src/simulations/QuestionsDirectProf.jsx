@@ -268,14 +268,15 @@ function ApercuQuestion({ q }) {
 // ── Séances préparées à l'avance (brouillons) ──
 function Brouillons({ liste, onOuvrir, onLancer, onSupprimer, occupe }) {
   // une séance préparée sans aucune question n'a rien à montrer : on ne l'affiche pas
-  const utiles = (liste || []).filter(b => (b.direct_questions?.[0]?.count ?? 0) > 0);
+  const nbDe = b => (b.direct_questions?.[0]?.count ?? 0) + (b.interactives?.length || 0);
+  const utiles = (liste || []).filter(b => nbDe(b) > 0);
   if (!utiles.length) return null;
   return (
     <details data-brouillons style={{ ...styleBoite, maxWidth: 640, marginTop: 12 }}>
       <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700 }}>Séances préparées ({utiles.length})</summary>
       <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 8 }}>
         {utiles.map(b => {
-          const n = b.direct_questions?.[0]?.count ?? 0;
+          const n = nbDe(b);
           return (
             <li key={b.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
               <span style={{ flex: '1 1 220px' }}><b>{b.titre}</b><br /><span style={{ color: GRIS, fontSize: 13.5 }}>{n} question{n > 1 ? 's' : ''}{b.prevue_le ? ` · prévue le ${new Date(b.prevue_le + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}</span></span>
@@ -363,7 +364,7 @@ function FormQuestion({ onAjouter, occupe }) {
 
 // ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
 const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
-function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, points, chapitrePoints, onLancerInteractif }) {
+function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, points, chapitrePoints, onLancerInteractif, onGarderInteractif, interactivesGardees }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
   const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null), [essai, setEssai] = useState(null);
@@ -452,6 +453,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button type="button" data-essayer onClick={() => setEssai({ i: interactives.indexOf(a) })} style={{ ...stylePetitBouton(false, ACCENT), minHeight: 44 }}>Essayer</button>
+                      {onGarderInteractif && <button type="button" data-garder-interactive onClick={() => onGarderInteractif(a.cle)} disabled={occupe || interactivesGardees.includes(a.cle)} style={{ ...stylePetitBouton(!interactivesGardees.includes(a.cle), '#15803d'), minHeight: 44 }}>{interactivesGardees.includes(a.cle) ? '✓ Ajoutée' : 'Ajouter'}</button>}
                       {onLancerInteractif && <button type="button" data-lancer onClick={e => { const d = e.currentTarget.closest('details[data-ajouter-questions]'); if (d) d.open = false; onLancerInteractif(a.cle); }} disabled={occupe} style={{ ...stylePetitBouton(true, '#15803d'), minHeight: 44 }}>Lancer</button>}
                     </div>
                   </div>))}
@@ -563,6 +565,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       try {
         const s = await A.seanceActive(classeId); const qs = s ? await A.questionsDe(s.id) : [];
         const br = await A.seancesPreparees(classeId).catch(() => []);
+        if (vivant && s?.interactives?.length) reprendreInteractives(s.interactives);
         if (vivant) { setSeance(s); setQuestions(qs); setBrouillons(br); }
       }
       catch (e) { if (vivant) { setErreur(messageErreur(e)); setSeance(null); } }
@@ -598,6 +601,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   useEffect(() => { questionsRef.current = questions; }, [questions]);
   const seanceId = seance && !seance.preparee ? seance.id : undefined;   // un brouillon n'a rien à suivre en direct
   const brouillon = !!seance?.preparee;
+  const duBrouillon = brouillon ? (seance.interactives || []).map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean) : [];
   // Élèves sans compte : la liste (numéros seulement) se met à jour toutes les 3 s pendant une séance avec code
   useEffect(() => {
     if (!seanceId || !codeActif || !A.invitesDe) { setInvites([]); return undefined; }
@@ -647,15 +651,21 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   // Questions interactives de la séance (choisies ici ou sur leur page ?sim=601) : lancées ensuite une par une
   const [interactives, setInteractives] = useState(() => (essai ? [] : lireSeanceInteractive().cles.map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean)));
   const abandonnerInteractives = () => { oublierSeanceInteractive(); setInteractives([]); };
+  const reprendreInteractives = cles => {   // liste gardée avec la séance (supabase/91) ; ce qui est déjà lancé sur cet appareil est conservé
+    const ici = lireSeanceInteractive();
+    if (ici.cles.join() !== cles.join()) ecrireSeanceInteractive({ cles, faites: ici.faites.filter(c => cles.includes(c)) });
+    setInteractives(cles.map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean));
+  };
   const oublierSiLancees = () => { if (lireSeanceInteractive().faites.length) abandonnerInteractives(); };   // fin de séance : la liste a servi
   // La séance à partir des questions choisies (ComposerQuiz) : lancée tout de suite, ou enregistrée en brouillon (« preparee »)
   const creerDepuisChoix = ({ questions: deBanque, cles, titre, chapitre: chap, express }, preparee) => agir(async () => {
     if (!essai && preparee) noterEvenement('direct_prepare');
     if (!essai && express && !preparee) noterEvenement('direct_express');
     if (chap) ecrireMemo(MEMO_CHAPITRE, chap);
-    const s = await A.creerSeance(classeId, titre || `Séance du ${new Date().toLocaleDateString('fr-FR')}`, preparee, avecCode); const rows = [];
+    const s = await A.creerSeance(classeId, titre || `Séance du ${new Date().toLocaleDateString('fr-FR')}`, preparee, avecCode, cles); const rows = [];
     for (const [i, bq] of deBanque.entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
-    if (!preparee) {
+    if (preparee) abandonnerInteractives();   // elles sont désormais dans la séance préparée
+    else {
       ecrireSeanceInteractive({ cles, faites: [] }); setInteractives(cles.map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean));
       if (!essai) marquerDejaLance();
     }
@@ -676,7 +686,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const ouvrirBrouillon = b => agir(async () => { const qs = await A.questionsDe(b.id); setSeance(b); setQuestions(qs); setApercus(new Set()); setFocusId(null); });
   const quitterBrouillon = () => agir(async () => { setSeance(null); setQuestions([]); await rechargerBrouillons(); });
   const lancerBrouillon = b => agir(async () => {
-    try { const row = await A.lancerSeance(b.id); const qs = await A.questionsDe(b.id); setSeance(row); setQuestions(qs); setFocusId(null); setApercus(new Set()); }
+    try { const row = await A.lancerSeance(b.id); const qs = await A.questionsDe(b.id);
+      ecrireSeanceInteractive({ cles: row.interactives || [], faites: [] }); setInteractives((row.interactives || []).map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean));
+      setSeance(row); setQuestions(qs); setFocusId(null); setApercus(new Set()); }
     catch (e) { throw /une_active|duplicate/.test(e?.message || '') ? new Error(sansClasse ? 'Une séance avec code est déjà en cours : terminez-la avant d’en lancer une autre.' : 'Une séance est déjà en cours dans cette classe : terminez-la avant d’en lancer une autre.') : e; }
   });
   const supprimerBrouillon = b => { if (!window.confirm(`Supprimer la séance préparée « ${b.titre} » et ses questions ?`)) return; agir(async () => { await A.supprimerSeance(b.id); await rechargerBrouillons(); }); };
@@ -809,7 +821,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           {brouillon
             ? <>
                 <button type="button" onClick={quitterBrouillon} disabled={occupe} style={styleBouton(false, GRIS)}>Enregistrer et fermer</button>
-                <button type="button" data-lancer-brouillon onClick={() => lancerBrouillon(seance)} disabled={occupe || !questions.length} style={styleBouton(true, VERT)}>Lancer la séance</button>
+                <button type="button" data-lancer-brouillon onClick={() => lancerBrouillon(seance)} disabled={occupe || (!questions.length && !duBrouillon.length)} style={styleBouton(true, VERT)}>Lancer la séance</button>
               </>
             : null}
         </span>
@@ -843,12 +855,20 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
             </li>);
         })}
       </ol>
-      {!questions.length && !interactives.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
+      {duBrouillon.length > 0 && <section data-interactives-brouillon style={{ ...styleBoite, margin: '0 0 12px', padding: '10px 14px', borderLeft: '6px solid #15803d', display: 'grid', gap: 6 }}>
+        <b style={{ fontSize: 15 }}><Pic n="hand"/>Questions interactives ({duBrouillon.length})</b>
+        <span style={{ fontSize: 13.5, color: GRIS }}>Vous les lancerez une par une pendant la séance.</span>
+        {duBrouillon.map(a => <div key={a.cle} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ minWidth: 0, fontSize: 14.5 }}>{a.nom}</span>
+          <button type="button" onClick={() => reglerSeance({ interactives: seance.interactives.filter(c => c !== a.cle) })} disabled={occupe} style={{ ...stylePetitBouton(false, '#b91c1c'), minHeight: 44, flex: 'none' }}>Retirer</button>
+        </div>)}
+      </section>}
+      {!questions.length && !(brouillon ? duBrouillon : interactives).length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
       {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} lanceurRef={lanceurInteractif} />}
-      {!essai && <details data-ajouter-questions open={(!questions.length && !interactives.length) || undefined} style={{ margin: '4px 0 0' }}>
+      {!essai && <details data-ajouter-questions open={(!questions.length && !(brouillon ? duBrouillon : interactives).length) || undefined} style={{ margin: '4px 0 0' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
-        <BanqueDirect onLancerInteractif={essai ? undefined : cle => lanceurInteractif.current?.(cle)} chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+        <BanqueDirect onLancerInteractif={essai || brouillon ? undefined : cle => lanceurInteractif.current?.(cle)} interactivesGardees={seance.interactives || []} onGarderInteractif={brouillon ? cle => reglerSeance({ interactives: [...(seance.interactives || []), cle] }) : undefined} chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
         <FormQuestion onAjouter={ajouter} occupe={occupe} />
       </details>}
       {!brouillon && (

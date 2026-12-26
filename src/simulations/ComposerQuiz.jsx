@@ -125,8 +125,7 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
         })}
       </ul>
       {!voirListe && trouvees.length > n && <button type="button" data-quiz-plus onClick={() => setN(n + PAS)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Afficher la suite ({trouvees.length - n})</button>}
-      <button type="button" data-preparer onClick={() => onPreparer(envoi())} disabled={occupe || cles.length > 0} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start', opacity: cles.length ? .5 : 1 }}>{choisies.length ? 'Enregistrer pour plus tard (ou ajouter mes questions)' : 'Écrire mes propres questions'}</button>
-      {cles.length > 0 && <small style={{ marginTop: -8, color: KIT.txt2 }}>Avec une question interactive, la séance se lance tout de suite : elle ne s’enregistre pas pour plus tard.</small>}
+      <button type="button" data-preparer onClick={() => onPreparer(envoi())} disabled={occupe} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start' }}>{choisies.length ? 'Enregistrer pour plus tard (ou ajouter mes questions)' : 'Écrire mes propres questions'}</button>
       {(choisies.length > 0 || voirListe || erreur) && <div data-quiz-barre style={{ position: 'sticky', bottom: 64, zIndex: 20, display: 'grid', gap: 6, padding: 10, borderRadius: 14, background: '#f0fdf4', border: `2px solid ${VERT}` }}>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
