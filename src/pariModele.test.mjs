@@ -110,3 +110,23 @@ console.log('pariModele : OK');
   assert.equal(code(tr.map((_, i) => 200 - i)), 'plat,descend');
 }
 console.log('pariModele conductimétrie : OK');
+
+// ---------- DSC et test 3ITT ----------
+{
+  const { analyserPariDsc, analyserPari3itt } = await import('./pariModele.js');
+  const M = await import('./simulations/dscModele.js');
+  const trace = f => Array.from({ length: 101 }, (_, i) => f(i / 100));
+  const codes = l => l.map(c => c.code).join(',');
+  const lin = pts => trace(u => { const x = u * pts[pts.length - 1][0]; let i = 1; while (x > pts[i][0]) i++; const [a, ya] = pts[i - 1], [b, yb] = pts[i]; return ya + (yb - ya) * (x - a) / (b - a); });
+  const vrai = trace(u => 3 + M.flux(M.polymere('pet-t'), Math.max(20, u * 300)));
+  assert.equal(codes(analyserPariDsc(vrai)), 'juste,juste,juste');
+  // dessin approximatif et décalé en température
+  assert.equal(codes(analyserPariDsc(lin([[0, 3], [60, 3], [70, 4], [110, 4], [125, 2], [140, 4], [200, 4.2], [220, 8], [240, 4.5], [300, 4.8]]))), 'juste,juste,juste');
+  assert.equal(codes(analyserPariDsc(trace(() => 3))), 'aucun,aucun,aucun');
+  assert.equal(codes(analyserPariDsc(lin([[0, 3], [120, 3], [135, 6], [150, 3], [235, 3], [250, 0.5], [265, 3], [300, 3]]))), 'pic,sens,sens');
+  const itt = lin([[0, 16], [20, 16], [21, 1], [40, 1], [50, 6], [70, 11], [90, 13], [120, 14]]);
+  assert.equal(codes(analyserPari3itt(itt)), 'juste,juste,juste');
+  assert.equal(codes(analyserPari3itt(lin([[0, 10], [20, 10], [21, 2], [40, 2], [41, 10], [120, 10]]))), 'juste,immediate,juste');
+  assert.equal(codes(analyserPari3itt(lin([[0, 5], [20, 5], [21, 15], [40, 15], [41, 5], [120, 5]]))), 'monte,absente,bas');
+  console.log('pariModele DSC et 3ITT : OK');
+}

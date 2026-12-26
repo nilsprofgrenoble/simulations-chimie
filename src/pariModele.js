@@ -186,3 +186,32 @@ export function analyserPariConductimetrie(t, { yMax }) {
   const apres = t[N - 1] - min >= 0.08 * yMax ? 'juste' : t[N - 1] < t[0] - 0.1 * yMax ? 'descend' : 'plat';
   return [['avant', avant], ['apres', apres]].map(([cle, code]) => ({ cle, code, ok: code === 'juste' }));
 }
+
+// Thermogramme DSC d'un polymère trempé (endo vers le haut, abscisse 0 à 300 °C) : un saut, un pic vers le bas puis un grand pic vers le haut.
+// Les températures ne sont pas jugées (l'élève les découvre) ; on juge la présence, le sens et l'ordre des trois événements.
+export function analyserPariDsc(t) {
+  const L = t.map((_, i) => val(t, i / (N - 1) * 300, 300)), depart = L[1];
+  let p = 0; for (let i = 1; i < N; i++) if (L[i] > L[p]) p = i;                                // sommet
+  const apresPic = Math.min(...L.slice(p)), pic = p > 0.45 * N && L[p] - depart >= 2 && L[p] - apresPic >= 1;
+  const borne = pic ? p : Math.round(0.75 * N);
+  // creux avant le sommet : le point le plus enfoncé entre le niveau qui précède et la remontée qui suit
+  let c = 0, fond = 0; for (let i = Math.round(0.15 * N); i < borne; i++) { const f = Math.min(Math.max(...L.slice(0, i + 1)), Math.max(...L.slice(i, borne + 1))) - L[i]; if (f > fond) { fond = f; c = i; } }
+  const creux = fond >= 1;
+  // un pic vers le haut bien avant la fusion : ça monte puis ça redescend
+  let bosse = false; for (let i = 1, haut = depart; i < borne - 8; i++) { haut = Math.max(haut, L[i]); if (haut - depart >= 1.2 && haut - L[i] >= 1) bosse = true; }
+  const marche = Math.max(...L.slice(0, creux ? c : Math.round(0.5 * N))) - depart;
+  return constats([
+    ['saut', (creux ? marche > 2.5 : bosse) ? 'pic' : marche >= 0.4 ? 'juste' : 'aucun'],
+    ['cristallisation', creux ? 'juste' : bosse ? 'sens' : 'aucun'],
+    ['fusion', pic ? 'juste' : depart - Math.min(...L.slice(Math.round(0.6 * N))) >= 1.2 ? 'sens' : 'aucun'],
+  ]);
+}
+
+// Test 3ITT (abscisse 0 à 120 s ; gradient fort de 20 à 40 s) : la viscosité chute, puis remonte peu à peu, sans dépasser le départ.
+export function analyserPari3itt(t) {
+  const m = (a, b) => { let s = 0, n = 0; for (let x = a; x <= b; x++) { s += t[col(x, 120)]; n++; } return s / n; };
+  const repos = m(5, 15), fort = m(25, 35), debut = val(t, 44, 120), fin = m(105, 120), gain = fin - fort;
+  const chute = fort < 0.6 * repos ? 'juste' : fort > 1.15 * repos ? 'monte' : 'plat';
+  const remontee = gain < 0.25 * repos ? 'absente' : debut - fort > 0.65 * gain ? 'immediate' : 'juste';
+  return constats([['chute', chute], ['remontee', remontee], ['fin', fin > 1.1 * repos ? 'depasse' : remontee === 'absente' ? 'bas' : 'juste']]);
+}
