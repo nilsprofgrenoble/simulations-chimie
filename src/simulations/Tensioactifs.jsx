@@ -395,7 +395,7 @@ export function SimulationTensioactifs() {
           <div className="ta-col">
             {idE === 'pari' && <div style={styleBoite}>
               <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la tension superficielle va-t-elle évoluer ?</div>
-              <PariDessine xMax={4} yMax={120} pasX={1} pasY={20} gradX={v => GRAD_C[v] ?? ''} plage="de 0,01 à 100 mmol/L" unX="" nomY="γ (eau pure = 100)" nomX="concentration en SDS (mmol·L⁻¹)" reference={gammaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+              <PariDessine cle={CLE_GUIDE + '-pari'} xMax={4} yMax={120} pasX={1} pasY={20} gradX={v => GRAD_C[v] ?? ''} plage="de 0,01 à 100 mmol/L" unX="" nomY="γ (eau pure = 100)" nomX="concentration en SDS (mmol·L⁻¹)" reference={gammaPari} etat={pari} setEtat={setPari} retours={retoursPari}
                 libelleLancer="Lancer la mesure" nomReference="la courbe mesurée" lecture={(x, y) => `${sig2(10 ** (x - 2))} mmol·L⁻¹ · γ ${Math.round(y)}`}
                 conclusion="Cette cassure permet de mesurer la CMC d’un tensioactif."
                 indice={<>Que fait le tensioactif à la surface de l’eau ? Que se passe-t-il quand la surface est pleine ? Placez d’abord la CMC sur l’axe.</>}/>

@@ -393,7 +393,7 @@ export function SimulationTitragePotentiometrique() {
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'dosage' ? suiviD : suiviC}/></div>}
           {idE === 'pari' && <div className="tpt-sc" style={styleBoite}>
             <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le potentiel va-t-il évoluer ?</div>
-            <PariDessine xMax={M.V_BURETTE} yMax={1.6} pasX={5} pasY={0.4} unX="mL" nomY="E" unY="V" nomX="volume de cérium(IV) versé (mL)" reference={ePari} etat={pari} setEtat={setPari} retours={retoursPari}
+            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={M.V_BURETTE} yMax={1.6} pasX={5} pasY={0.4} unX="mL" nomY="E" unY="V" nomX="volume de cérium(IV) versé (mL)" reference={ePari} etat={pari} setEtat={setPari} retours={retoursPari}
               libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${fmt(v, 1)} mL · E ${fmt(y, 2)} V`}
               conclusion="La place de ce bond dépend de la concentration cherchée. À vous maintenant de verser."
               indice={<>Le cérium(IV) est-il un oxydant ou un réducteur ? Comment le potentiel de la solution varie-t-il quand on en ajoute ? Que se passe-t-il quand il n’y a plus de Fe²⁺ à transformer ?</>}/>

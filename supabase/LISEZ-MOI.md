@@ -248,3 +248,7 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 - `82-etablissements-connus.sql` : liste (noms seulement) des établissements déjà saisis, proposée aux enseignants connectés.
 - `83-etablissements-annuaire.sql` (+ `83-…-donnees-1` à `4`, `83-…-rattachement`) : annuaire des lycées et EREA ouverts (Éducation nationale, Licence Ouverte Etalab 2.0) et rattachement facultatif d'une classe à son établissement (`classes.etablissement_uai`).
 - `84-carte-etablissements.sql` : fonction publique de la page « Les établissements » (nom, commune, position, rien d'autre). Un établissement y figure s'il a de l'activité d'élèves depuis le 1er septembre. Retirer un établissement de la carte : `update public.etablissements set masque = true where uai = '…';`
+
+## Paris de la classe (script 86, 26/12/2026)
+
+`86-paris-classe.sql` ajoute une seule fonction de lecture, `paris_classe` : le professeur d'une classe reçoit les tracés des « paris dessinés » de ses élèves connectés, **sans identifiant, pseudo ni heure**, rangés d'après leur contenu. En dessous de 3 paris, seul leur nombre est donné. Aucune table ni donnée nouvelle, aucune règle d'accès modifiée. Test : `tests/86-paris-classe-test.sql` (tout est annulé). Retour en arrière : `86-paris-classe-retour.sql`.

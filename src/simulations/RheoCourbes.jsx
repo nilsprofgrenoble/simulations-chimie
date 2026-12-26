@@ -1093,7 +1093,7 @@ export function SimulationRheoCourbes() {
     if (rang === ETAPE_PARI) return (
       <div style={styleBoite}>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la viscosité va-t-elle évoluer ?</div>
-        <PariDessine xMax={300} yMax={3} pasX={100} pasY={1} unX="s⁻¹" nomY="η" unY="Pa·s" nomX="gradient de vitesse (s⁻¹)" reference={etaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        <PariDessine cle={'rheo-courbes-pari'} xMax={300} yMax={3} pasX={100} pasY={1} unX="s⁻¹" nomY="η" unY="Pa·s" nomX="gradient de vitesse (s⁻¹)" reference={etaPari} etat={pari} setEtat={setPari} retours={retoursPari}
           libelleLancer="Lancer la mesure" nomReference="les mesures" lecture={(g, y) => `${fmt(g, 0)}${NB}s⁻¹ · ${fmt(y, 2)}${NB}Pa·s`}
           conclusion="Ce comportement a un nom : c’est l’étape suivante."
           indice={<>Un shampooing au repos tient dans la main. Quand on le frotte vite, résiste-t-il plus ou moins ? Peut-il devenir aussi fluide que l’air ?</>} />

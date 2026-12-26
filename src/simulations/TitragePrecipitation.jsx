@@ -432,7 +432,7 @@ export function SimulationTitragePrecipitation() {
           {dd && <div className="tp-col">{boxDefiEq}{boxDefiGraph}{boxDefiDonnees}</div>}
           {idE === 'pari' && <div style={styleBoite}>
             <div style={titreCarte}>Comment la conductivité va-t-elle évoluer ?</div>
-            <PariDessine xMax={M.V_BURETTE} yMax={100} pasX={5} pasY={20} unX="mL" nomY="σ" unY="mS·m⁻¹" nomX="volume de nitrate d’argent versé (mL)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={M.V_BURETTE} yMax={100} pasX={5} pasY={20} unX="mL" nomY="σ" unY="mS·m⁻¹" nomX="volume de nitrate d’argent versé (mL)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
               libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL · σ ${nbf(y, 0)}${NB}mS·m⁻¹`}
               conclusion="Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer."
               indice={<>Quels ions sont dans le bécher au départ ? Que deviennent les Cl⁻ quand on verse des ions Ag⁺, et quel ion arrive avec eux ? Que se passe-t-il quand il n’y a plus de Cl⁻ ?</>}/>
