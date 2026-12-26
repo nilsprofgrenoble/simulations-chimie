@@ -5,9 +5,10 @@ import { Pic } from './Pictos';
 import { rest, rpcPublic } from './serveur';
 import { PariDessine } from './PariDessine';
 import ParisClasse from './ParisClasse';
-import { DoigtClasse, DoigtEleve, SchemaDoigt } from './DoigtDirect';
-import { QUESTIONS_DOIGT, NIVEAUX_DOIGT, doigtDe } from './doigtListe';
-import { PARIS, NIVEAUX_PARI, ENONCES, pariDe } from './pariListe';
+import { DoigtClasse, DoigtEleve } from './DoigtDirect';
+import CatalogueInteractif from './CatalogueInteractif';
+import { doigtDe } from './doigtListe';
+import { ENONCES, pariDe } from './pariListe';
 
 // ====================================================
 //  LE PARI EN DIRECT (supabase/87) : pendant une séance de questions en direct, le professeur lance un pari, les élèves dessinent
@@ -43,14 +44,14 @@ function Ecran({ seanceId, id, cle, onFermer }) {
 }
 
 export function PariDirectProf({ seanceId }) {
-  const [genre, setGenre] = useState('doigt'), [cle, setCle] = useState(''), [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [exemple, setExemple] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
+  const [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   // un pari déjà lancé (page rechargée) : on le retrouve
   useEffect(() => {
     let vivant = true;
     post('direct_pari_traces', { p_seance: seanceId }).then(r => { if (vivant && r) setEnCours({ id: r.id, cle: r.cle }); }).catch(() => {});
     return () => { vivant = false; };
   }, [seanceId]);
-  const lancer = async () => {
+  const lancer = async cle => {
     setMsg(''); setOccupe(true);
     try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); }
     catch (e) { setMsg(e?.message || 'Activité non lancée, réessayez.'); }
@@ -61,40 +62,23 @@ export function PariDirectProf({ seanceId }) {
     try { await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' }); setEnCours(null); }
     catch (e) { setMsg(e?.message || 'L’activité n’a pas pu être terminée, réessayez.'); }
   };
-  const doigt = doigtDe(cle), courant = enCours && (doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []), fermerExemple = useCallback(() => setExemple(false), []);
-  const listes = genre === 'doigt' ? NIVEAUX_DOIGT.map(n => [n, QUESTIONS_DOIGT.filter(q => q.niveaux.includes(n))]) : NIVEAUX_PARI.map(n => [n, PARIS.filter(p => p.niveau === n)]);
-  const style = { flex: '1 1 240px', minWidth: 0, minHeight: 44, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px' };
+  const courant = enCours && (doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []);
   return (
     <div data-pari-direct-prof style={{ border: `1.5px solid ${KIT.bord}`, borderRadius: 12, padding: '10px 12px', margin: '8px 0', display: 'grid', gap: 8 }}>
-      <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Répondre par un geste</b>
-      {enCours ? <>
-        <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {courant?.nom}. Les élèves le voient sur leur téléphone.</span>
+      <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Questions interactives</b>
+      {enCours && <>
+        <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {courant?.nom}. Les élèves la voient sur leur téléphone.</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => setOuvert(true)} style={{ ...styleBouton(true, '#0b4f94'), minHeight: 44 }}>{doigtDe(enCours.cle) ? 'Voir les réponses' : 'Voir les courbes'}</button>
           <button type="button" onClick={terminer} style={{ ...styleBouton(false), minHeight: 44 }}>Terminer</button>
         </div>
-      </> : <>
-        <div role="group" aria-label="Type d’activité" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {[['doigt', 'Montre du doigt'], ['pari', 'Pari dessiné']].map(([g, t]) => <button key={g} type="button" aria-pressed={genre === g} onClick={() => { setGenre(g); setCle(''); }} style={{ ...stylePetitBouton(genre === g, '#0b4f94'), minHeight: 44 }}>{t}</button>)}
-        </div>
-        <span style={{ fontSize: 14, color: KIT.txt2 }}>{genre === 'doigt' ? 'Les élèves touchent un endroit du schéma sur leur téléphone, vous projetez les points de la classe puis la réponse.' : 'Les élèves dessinent la courbe qu’ils prévoient, vous projetez toutes les courbes puis la vraie.'}</span>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <select value={cle} onChange={e => setCle(e.target.value)} aria-label={genre === 'doigt' ? 'Choisir une question' : 'Choisir un pari'} style={style}>
-            <option value="">{genre === 'doigt' ? 'Choisir une question…' : 'Choisir un pari…'}</option>
-            {listes.map(([n, l]) => <optgroup key={n} label={n}>{l.map(p => <option key={p.cle} value={p.cle}>{p.nom}</option>)}</optgroup>)}
-          </select>
-          <button type="button" onClick={lancer} disabled={!cle || occupe} style={{ ...styleBouton(true, cle ? '#15803d' : '#64748b'), minHeight: 44 }}>{genre === 'doigt' ? 'Lancer la question' : 'Lancer le pari'}</button>
-        </div>
-        {doigt && <div data-apercu-doigt style={{ display: 'grid', gap: 8 }}>
-          <b style={{ fontSize: 15 }}>{doigt.question}</b>
-          <SchemaDoigt key={doigt.cle} q={doigt} zones largeurMax={380}/>
-          <span style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.45 }}>Réponse attendue en vert, que les élèves ne voient pas encore. {doigt.explication}</span>
-          <button type="button" onClick={() => setExemple(true)} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start' }}>Voir un exemple avec des élèves fictifs</button>
-        </div>}
       </>}
+      <details data-choisir-interactif>
+        <summary style={{ cursor: 'pointer', fontWeight: 800, color: '#0b4f94', fontSize: 15, minHeight: 44, display: 'flex', alignItems: 'center' }}>{enCours ? 'Lancer une autre question' : 'Choisir et lancer (montrer du doigt, dessiner une courbe…)'}</summary>
+        <CatalogueInteractif onLancer={lancer} occupe={occupe}/>
+      </details>
       {msg && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{msg}</div>}
       {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer}/>}
-      {exemple && doigt && <DoigtClasse q={doigt} exemple onFermer={fermerExemple}/>}
     </div>);
 }
 

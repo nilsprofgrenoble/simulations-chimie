@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { PariDirectProf } from '../PariDirect';
+import CatalogueInteractif from '../CatalogueInteractif';
 import { createPortal } from "react-dom";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { useCarnet, nomAffiche } from "../carnetEleves";
@@ -791,6 +792,11 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions depuis chez vous, puis vous la lancez en classe en un clic.</p>
         </div>}
       </section>
+      <details data-interactives style={{ maxWidth: 760, margin: '14px 0', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#fff', padding: '4px 14px' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 16, minHeight: 48, display: 'flex', alignItems: 'center' }}><Pic n="pencil"/>Questions interactives : essayer sans élèves</summary>
+        <p style={{ margin: '0 0 8px', color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Montrer du doigt, dessiner une courbe, trouver une erreur. Pour les envoyer aux élèves, lancez d’abord une séance.</p>
+        <div style={{ paddingBottom: 10 }}><CatalogueInteractif /></div>
+      </details>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
       {!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
       </>);
