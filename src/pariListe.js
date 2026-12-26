@@ -2,6 +2,8 @@
 // dans sa simulation (export PARI) et n'est chargée qu'au besoin. Un nouveau pari s'ajoute ici : src/pariListe.test.mjs le vérifie.
 const P = (cle, niveau, nom, charger) => ({ cle, niveau, nom, charger: () => charger().then(m => ({ ...m.PARI, conclusion: CONCLUSIONS[cle] })) });
 
+const thermique = nom => () => import('./pariThermique').then(m => ({ PARI: m[nom] }));
+
 export const PARIS = [
   P('titrage-ph-tg-guide-v1-pari', 'TG', 'Titrage pH-métrique : la courbe du pH', () => import('./simulations/TitragePH')),
   P('conductimetrie-tg-guide-v1-pari', 'TG', 'Titrage conductimétrique : la conductivité', () => import('./simulations/Conductimetrie')),
@@ -16,6 +18,10 @@ export const PARIS = [
   P('tensioactifs-guide-v1-pari', 'BTS', 'Tensioactifs : la tension superficielle et la CMC', () => import('./simulations/Tensioactifs')),
   P('rmat-guide-v1-pari', 'BTS', 'Résistance mécanique : la courbe de traction', () => import('./simulations/ResistanceMecaBts')),
   P('bcin-guide-v1-pari', 'BTS', 'Suivi cinétique : la concentration en ions hydroxyde', () => import('./simulations/SuiviCinBts')),
+  P('therm-mur-pari', 'TSTL', 'Paroi : la température à travers le mur', thermique('PARI_MUR')),
+  P('therm-isolant-pari', 'TSTL', 'Isolation : la puissance perdue', thermique('PARI_ISOLANT')),
+  P('therm-ebullition-pari', 'TSTL', 'Chauffer de l’eau jusqu’à l’ébullition', thermique('PARI_EAU')),
+  P('therm-contre-pari', 'TSTL', 'Échangeur à contre-courant : le fluide froid', thermique('PARI_CONTRE')),
   P('dsc-guide-v1-pari', 'BTS', 'DSC : le thermogramme d’un PET trempé', () => import('./simulations/Dsc')),
   P('itt3-v1-pari', 'BTS', 'Thixotropie : la viscosité pendant le test 3ITT', () => import('./simulations/Itt3')),
 ];
@@ -38,6 +44,10 @@ export const ENONCES = {
   'tensioactifs-guide-v1-pari': 'On prépare des solutions d’un tensioactif, le SDS, de 0,01 à 100 mmol/L (échelle logarithmique). Sa CMC vaut environ 8 mmol/L. La tension superficielle de l’eau pure est notée 100. Dessinez la tension superficielle.',
   'rmat-guide-v1-pari': 'On étire une éprouvette de PVC rigide (celui des tuyaux) jusqu’à sa rupture, à 40 % d’allongement. Dessinez la contrainte en fonction de l’allongement.',
   'bcin-guide-v1-pari': 'Des ions hydroxyde, à 5,0 mmol/L au départ, saponifient un ester introduit en grand excès (0,100 mol/L). La transformation est presque terminée au bout de 400 s. Dessinez la concentration en ions hydroxyde.',
+  'therm-mur-pari': 'Un mur : béton puis laine de verre. 20 °C à gauche, 0 °C à droite. Dessinez la température.',
+  'therm-isolant-pari': 'Sans isolant, un mur perd 500 W. On ajoute de la laine de verre. Dessinez la puissance perdue.',
+  'therm-ebullition-pari': 'On chauffe de l’eau à 20 °C. Elle bout au bout de 3 min, et on continue. Dessinez sa température.',
+  'therm-contre-pari': 'Échangeur à contre-courant. Le fluide froid entre à droite, à 20 °C. Dessinez sa température.',
   'dsc-guide-v1-pari': 'On chauffe en DSC, jusqu’à 300 °C, un PET trempé : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser en cristaux. Dessinez le thermogramme, en partant de la ligne de base.',
   'itt3-v1-pari': 'Une peinture est cisaillée à 1 s⁻¹ pendant 20 s, puis à 256 s⁻¹ pendant 20 s, puis de nouveau à 1 s⁻¹ pendant 80 s. Dessinez sa viscosité au cours du temps.',
 };
@@ -57,6 +67,10 @@ const CONCLUSIONS = {
   'tensioactifs-guide-v1-pari': 'La cassure de la courbe donne la CMC.',
   'rmat-guide-v1-pari': 'La courbe monte très vite, passe par un maximum, puis redescend avant la rupture.',
   'bcin-guide-v1-pari': 'La disparition est rapide quand il reste beaucoup d’ions, puis de plus en plus lente.',
+  'therm-mur-pari': 'Plus une couche résiste au transfert, plus la température y chute.',
+  'therm-isolant-pari': 'La puissance perdue diminue vite au début, puis lentement, sans atteindre zéro.',
+  'therm-ebullition-pari': 'Pendant un changement d’état, la température ne change pas.',
+  'therm-contre-pari': 'À contre-courant, les fluides vont en sens opposés et le froid reste sous le chaud.',
   'dsc-guide-v1-pari': 'Dans l’ordre : transition vitreuse, cristallisation, puis fusion.',
   'itt3-v1-pari': 'La structure est détruite vite, et se reforme lentement.',
 };
