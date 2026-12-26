@@ -61,8 +61,10 @@ export function CarteAvantLancer({ onEssai, occupe, dejaServeur }) {
   // dejaLance() : mémoire de cet appareil ; dejaServeur : séance déjà lancée avec ce compte, sur n'importe quel appareil
   if (dejaLance() || dejaServeur) return <p style={{ margin: '0 0 10px', fontSize: 13.5, color: GRIS }}>Envie de revoir le déroulé ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Essayer sans élèves</button></p>;
   return (
-    <div data-avant-lancer style={{ display: 'grid', gap: 8, maxWidth: 640, margin: '0 0 12px', padding: '12px 16px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc' }}>
-      <b style={{ fontSize: 15.5 }}>Avant votre première séance</b>
+    // Repliée : la préparation de la séance doit rester sous les yeux
+    <details data-avant-lancer style={{ maxWidth: 760, margin: '0 0 12px', padding: '0 14px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc' }}>
+      <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 800, color: ACCENT, minHeight: 44, display: 'flex', alignItems: 'center' }}>{fait ? '✓ Essai terminé · revoir le déroulé ▾' : 'Première séance ? Le déroulé et un essai ▾'}</summary>
+      <div style={{ display: 'grid', gap: 8, paddingBottom: 12 }}>
       {fait && <div style={{ fontSize: 14.5 }}>{coche} : vous avez déjà fait le tour avec la séance fictive.</div>}
       <ul style={{ margin: 0, paddingLeft: 20, color: KIT.txt, fontSize: 14.5, lineHeight: 1.6 }}>
         <li>Les élèves répondent <b>sur leur téléphone ou ordinateur, connectés avec l’identifiant que vous leur remettez</b> (onglet « Élèves » : « Imprimer les fiches » donne identifiants et QR codes ; deux minutes en début de cours).</li>
@@ -71,5 +73,6 @@ export function CarteAvantLancer({ onEssai, occupe, dejaServeur }) {
       </ul>
       <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(!fait, ACCENT)}>{fait ? 'Refaire l’essai' : 'Essayer sans élèves (2 minutes)'}</button></div>
       <small style={{ color: GRIS }}>Une séance fictive avec une classe imaginaire (30 élèves) : vous utilisez les vrais boutons, rien n’est enregistré.</small>
-    </div>);
+      </div>
+    </details>);
 }
