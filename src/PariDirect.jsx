@@ -5,7 +5,9 @@ import { Pic } from './Pictos';
 import { rest, rpcPublic } from './serveur';
 import { PariDessine } from './PariDessine';
 import ParisClasse from './ParisClasse';
-import { DoigtClasse, DoigtEleve } from './DoigtDirect';
+import { DoigtClasse, DoigtEleve, SchemaDoigt } from './DoigtDirect';
+import { useDimensions } from './useDimensions';
+import { corrigeDoigt, corrigeSim } from './corrigeModele';
 import CatalogueInteractif from './CatalogueInteractif';
 import { ACTIVITES, TYPES } from './interactifListe';
 import { lireSeanceInteractive, ecrireSeanceInteractive } from './seanceInteractive';
@@ -48,6 +50,18 @@ function Ecran({ seanceId, id, cle, onFermer }) {
     direct={{ lire, reveler, enonce: ENONCES[cle] }} onFermer={onFermer}/>;
 }
 
+// Envoie au serveur les zones justes de l'activité lancée, pour qu'elle compte au classement (supabase/89). Le serveur ne les montre
+// jamais aux élèves et ne les enregistre qu'une fois. Pour un schéma, il faut d'abord ses dimensions : on le dessine hors de l'écran.
+function Corrige({ id, cle, onEchec }) {
+  const doigt = doigtDe(cle), sim = activiteDe(cle), [dim, boite] = useDimensions();
+  const W = dim?.[0], H = dim?.[1];
+  useEffect(() => {
+    const corrige = sim ? corrigeSim(sim) : doigt && W ? corrigeDoigt(doigt, W, H) : null;
+    if (corrige) post('direct_pari_corriger', { p_pari: id, p_corrige: corrige }).catch(onEchec);
+  }, [id, sim, doigt, W, H, onEchec]);
+  return doigt ? <div ref={boite} aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', visibility: 'hidden' }}><SchemaDoigt q={doigt}/></div> : null;
+}
+
 export function PariDirectProf({ seanceId, lanceurRef }) {
   const [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   // les questions choisies sur la page « Questions interactives », à lancer une par une
@@ -77,10 +91,12 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
     try { await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' }); setEnCours(null); }
     catch (e) { setMsg(e?.message || 'L’activité n’a pas pu être terminée, réessayez.'); }
   };
+  const sansClassement = useCallback(() => setMsg('Cette question ne comptera pas au classement (le serveur n’a pas reçu le corrigé).'), []);
   const courant = enCours && (activiteDe(enCours.cle) || doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []);
   return (
     <div data-pari-direct-prof style={{ border: `1.5px solid ${KIT.bord}`, borderRadius: 12, padding: '10px 12px', margin: '8px 0', display: 'grid', gap: 8 }}>
       <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Questions interactives</b>
+      {enCours && <Corrige key={enCours.id} id={enCours.id} cle={enCours.cle} onEchec={sansClassement}/>}
       {enCours && <>
         <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {courant?.nom}. Les élèves la voient sur leur téléphone.</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

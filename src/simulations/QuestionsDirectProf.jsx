@@ -967,7 +967,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <section data-fin-seance style={{ margin: '18px 0 0', padding: '14px 16px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#fff', display: 'grid', gap: 10 }}>
           <b style={{ fontSize: 15.5 }}>Fin de la séance</b>
           <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
+            <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || (essai && !questions.length)} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
             <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
           </span>
           <details data-aide-seance>
