@@ -5,22 +5,17 @@ import { PariDessine } from './PariDessine';
 import { SchemaDoigt, DoigtClasse } from './DoigtDirect';
 import { situer } from './doigtModele';
 import { useDimensions } from './useDimensions';
-import { QUESTIONS_DOIGT } from './doigtListe';
-import { ACTIVITES_SIM } from './directModele';
+import { CHAPITRES } from './chapitres';
+import { sousThemesDe } from './sousThemes';
+import { TYPES, ACTIVITES, activitesDuChapitre, aDesActivites } from './interactifListe';
 import { SimEleve, SimClasse } from './DirectSim';
-import { PARIS, ENONCES, pariDe } from './pariListe';
+import { ENONCES, pariDe } from './pariListe';
 
 // ====================================================
 //  LES QUESTIONS INTERACTIVES en un seul endroit (page « Questions en direct ») : filtre par type et par niveau, essai une par une,
 //  lancement pendant une séance. Une nouvelle activité « TP raté » ou « invisible » s'ajoute dans directModele.js.
 // ====================================================
-const TYPES = { doigt: 'Montre du doigt', pari: 'Pari dessiné', invisible: 'Dessine l’invisible', rate: 'Le TP raté' };
 const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'];
-const ACTIVITES = [
-  ...QUESTIONS_DOIGT.map(q => ({ id: q.cle, cle: q.cle, type: 'doigt', niveaux: q.niveaux, nom: q.nom, q })),
-  ...PARIS.map(p => ({ id: p.cle, cle: p.cle, type: 'pari', niveaux: [p.niveau], nom: p.nom })),
-  ...ACTIVITES_SIM.map(a => ({ id: a.cle, cle: a.cle, type: a.type, niveaux: a.niveaux, nom: a.nom, sim: a })),
-];
 
 // ---------- essayer (comme un élève, rien n'est envoyé ni enregistré) ----------
 function EssaiDoigt({ q, onFictifs }) {
@@ -37,7 +32,7 @@ function EssaiDoigt({ q, onFictifs }) {
     </div>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
       {moi && <button type="button" onClick={() => setMoi(null)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Recommencer</button>}
-      <button type="button" data-fictifs onClick={onFictifs} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Voir le tableau avec des élèves fictifs</button>
+      {onFictifs && <button type="button" data-fictifs onClick={onFictifs} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Voir le tableau avec des élèves fictifs</button>}
     </div>
   </>);
 }
@@ -50,7 +45,7 @@ function EssaiPari({ cle }) {
   </>);
 }
 
-function Essai({ liste, i, setI, onFermer }) {
+export function Essai({ liste, i, setI, onFermer, prof = true }) {
   const a = liste[i];
   const [fictifs, setFictifs] = useState(false);
   const fermerFictifs = () => setFictifs(false);
@@ -68,8 +63,8 @@ function Essai({ liste, i, setI, onFermer }) {
           <b style={{ fontSize: 15, color: '#0b4f94', minWidth: 0 }}>{TYPES[a.type]} · {a.niveaux.join(', ')} · {i + 1} sur {liste.length}</b>
           <button type="button" onClick={onFermer} style={{ ...stylePetitBouton(false), minHeight: 44, flex: 'none' }}>Fermer</button>
         </div>
-        {a.type === 'doigt' ? <EssaiDoigt key={a.id} q={a.q} onFictifs={() => setFictifs(true)}/> : a.sim ? <div key={a.id}><SimEleve a={a.sim}/>
-          <button type="button" data-fictifs onClick={() => setFictifs(true)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Voir le tableau avec des élèves fictifs</button></div> : <EssaiPari key={a.id} cle={a.cle}/>}
+        {a.type === 'doigt' ? <EssaiDoigt key={a.id} q={a.q} onFictifs={prof ? () => setFictifs(true) : undefined}/> : a.sim ? <div key={a.id}><SimEleve a={a.sim}/>
+          {prof && <button type="button" data-fictifs onClick={() => setFictifs(true)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Voir le tableau avec des élèves fictifs</button>}</div> : <EssaiPari key={a.id} cle={a.cle}/>}
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>{nav(-1, '← Précédente')}{nav(1, 'Suivante →')}</div>
       </div>
       {fictifs && a.q && <DoigtClasse q={a.q} exemple onFermer={fermerFictifs}/>}
@@ -80,8 +75,10 @@ function Essai({ liste, i, setI, onFermer }) {
 // ---------- la liste ----------
 // onLancer(cle) : présent pendant une séance seulement
 export default function CatalogueInteractif({ onLancer, occupe }) {
-  const [type, setType] = useState(''), [niveau, setNiveau] = useState(''), [essai, setEssai] = useState(null);
-  const liste = ACTIVITES.filter(a => (!type || a.type === type) && (!niveau || a.niveaux.includes(niveau)));
+  const [type, setType] = useState(''), [niveau, setNiveau] = useState(''), [chap, setChap] = useState(''), [essai, setEssai] = useState(null);
+  const chapitres = CHAPITRES.filter(c => aDesActivites(c.id) && (!niveau || c.niveau === niveau));
+  const duChapitre = chap ? activitesDuChapitre(chap) : ACTIVITES;
+  const liste = duChapitre.filter(a => (!type || a.type === type) && (!niveau || a.niveaux.includes(niveau)));
   const fermer = useCallback(() => setEssai(null), []), aller = useCallback(i => setEssai(e => ({ ...e, i })), []);
   const champ = { minHeight: 44, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px', minWidth: 0 };
   return (
@@ -91,9 +88,13 @@ export default function CatalogueInteractif({ onLancer, occupe }) {
           <option value="">Tous les types</option>
           {Object.entries(TYPES).map(([k, t]) => <option key={k} value={k}>{t} ({ACTIVITES.filter(a => a.type === k).length})</option>)}
         </select>
-        <select data-filtre-niveau aria-label="Niveau" value={niveau} onChange={e => setNiveau(e.target.value)} style={{ ...champ, flex: '1 1 130px' }}>
+        <select data-filtre-niveau aria-label="Niveau" value={niveau} onChange={e => { setNiveau(e.target.value); setChap(''); }} style={{ ...champ, flex: '1 1 130px' }}>
           <option value="">Tous les niveaux</option>
           {NIVEAUX.map(n => <option key={n} value={n}>{n}</option>)}
+        </select>
+        <select data-filtre-chapitre aria-label="Chapitre" value={chap} onChange={e => setChap(e.target.value)} style={{ ...champ, flex: '1 1 200px' }}>
+          <option value="">Tous les chapitres</option>
+          {chapitres.map(c => <option key={c.id} value={c.id}>{c.niveau} · {c.label}</option>)}
         </select>
         <button type="button" data-essayer-suite onClick={() => setEssai({ liste: liste, i: 0 })} disabled={!liste.length} style={{ ...styleBouton(!!liste.length, '#0b4f94'), minHeight: 44, flex: '1 1 200px' }}>Essayer à la suite ({liste.length})</button>
       </div>
@@ -109,4 +110,28 @@ export default function CatalogueInteractif({ onLancer, occupe }) {
       {!liste.length && <p style={{ margin: 0, color: KIT.txt2 }}>Aucune question de ce type à ce niveau pour l’instant.</p>}
       {essai && <Essai liste={essai.liste} i={essai.i} setI={aller} onFermer={fermer}/>}
     </div>);
+}
+
+// ---------- sur la page d'un chapitre : à essayer seul, rangées par sous-thème ----------
+export function InteractifChapitre({ chap, prof }) {
+  const [essai, setEssai] = useState(null);
+  const fermer = useCallback(() => setEssai(null), []), aller = useCallback(i => setEssai(e => ({ ...e, i })), []);
+  const groupes = (sousThemesDe(chap) || []).map(s => ({ ...s, activites: activitesDuChapitre(chap).filter(a => a.sousTheme === s.id) })).filter(g => g.activites.length);
+  const liste = groupes.flatMap(g => g.activites);
+  if (!liste.length) return null;
+  return (
+    <details data-interactif-chapitre style={{ margin: '14px 0', border: `1.5px solid ${KIT.bord}`, borderRadius: 14, padding: '10px 12px', background: '#fff' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16, minHeight: 32 }}>Questions interactives ({liste.length})</summary>
+      <p style={{ margin: '6px 0', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Toucher un schéma, dessiner une courbe, composer un bécher ou trouver l’erreur d’un TP : la correction s’affiche tout de suite.</p>
+      {groupes.map(g => <section key={g.id} aria-label={g.nom} style={{ marginTop: 10 }}>
+        <h4 style={{ margin: '0 0 6px', fontSize: 14.5, color: '#0b4f94' }}>{g.nom}</h4>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+          {g.activites.map(a => <li key={a.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '6px 10px' }}>
+            <span style={{ flex: '1 1 200px', minWidth: 0, lineHeight: 1.4 }}><b style={{ fontSize: 15 }}>{a.nom}</b><br/><span style={{ fontSize: 13.5, color: KIT.txt2 }}>{TYPES[a.type]}</span></span>
+            <button type="button" data-essayer onClick={() => setEssai({ i: liste.findIndex(x => x.id === a.id) })} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
+          </li>)}
+        </ul>
+      </section>)}
+      {essai && <Essai liste={liste} i={essai.i} setI={aller} onFermer={fermer} prof={prof}/>}
+    </details>);
 }

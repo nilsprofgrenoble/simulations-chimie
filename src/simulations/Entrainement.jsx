@@ -17,6 +17,7 @@ import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCom
 import { exosDeSim } from "../exosDeSim";
 import { Pic } from "../Pictos";
 const VignettesMontages = lazy(() => import("./VignettesMontages"));
+const InteractifChapitre = lazy(() => import("../CatalogueInteractif").then(m => ({ default: m.InteractifChapitre })));
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
 import { JEUX_CATALOGUE } from "./jeuxCatalogue";
@@ -452,6 +453,7 @@ export function SimulationChapitre({ naviguer }) {
               <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>
             </div>)}
           <DetailChapitre key={`${c.id}:${depuis || ''}`} c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre depuis={depuis} />
+          <Suspense fallback={null}><InteractifChapitre key={c.id} chap={c.id} prof={session?.profil?.role === 'prof'} /></Suspense>
         </>
       ) : (
         <>

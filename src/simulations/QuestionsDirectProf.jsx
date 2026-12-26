@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { PariDirectProf } from '../PariDirect';
-import CatalogueInteractif from '../CatalogueInteractif';
+import CatalogueInteractif, { Essai } from '../CatalogueInteractif';
+import { TYPES as TYPES_INTERACTIFS, activitesDuChapitre } from '../interactifListe';
 import { createPortal } from "react-dom";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { useCarnet, nomAffiche } from "../carnetEleves";
@@ -359,17 +360,20 @@ function FormQuestion({ onAjouter, occupe }) {
 
 // ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
 const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
-function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, points, chapitrePoints }) {
+function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, points, chapitrePoints, onLancerInteractif }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
-  const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null);
+  const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null), [essai, setEssai] = useState(null);
+  const fermerEssai = useCallback(() => setEssai(null), []), allerEssai = useCallback(i => setEssai(e => ({ ...e, i })), []);
   const B0 = BANQUE_DIRECT[chap];
   if (!B0) return null;
   const B = B0;
   const pointsActifs = chap === chapitrePoints && points && points.size ? points : null;   // points traités cochés : les autres sont repliés, jamais cachés
   const deja = bq => dejaPresentes.has(bq.enonce);
   const capTheme = Object.fromEntries(B.capacites.map(c => [c[0], c[2]]));
-  const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv) && (!genre || (genre === 'calcul') === (q.type === 'num')));
+  const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv) && (!genre || (genre !== 'geste' && (genre === 'calcul') === (q.type === 'num'))));
+  // Questions interactives du chapitre : rangées avec les autres, sous la même capacité ; elles se lancent une par une (pas de case à cocher)
+  const interactives = niv || (genre && genre !== 'geste') ? [] : activitesDuChapitre(chap).filter(a => !theme || capTheme[a.cap] === theme);
   const ajoutables = visibles.filter(q => !deja(q));
   const aAjouter = ajoutables.filter(q => choisies.has(q.id));
   const toutes = ajoutables.length > 0 && aAjouter.length === ajoutables.length;
@@ -396,7 +400,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
             <select value={niv} onChange={e => filtrer(() => setNiv(e.target.value))} style={champ} aria-label="Filtrer par difficulté"><option value="">Toutes</option>{[1, 2, 3].map(n => <option key={n} value={String(n)}>{NIVEAUX_Q[n]}</option>)}</select>
           </label>
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Type de question
-            <select value={genre} onChange={e => filtrer(() => setGenre(e.target.value))} style={champ} aria-label="Filtrer par type de question"><option value="">Toutes</option><option value="quali">Qualitatives seulement (rythme rapide)</option><option value="calcul">Avec calcul seulement</option></select>
+            <select value={genre} onChange={e => filtrer(() => setGenre(e.target.value))} style={champ} aria-label="Filtrer par type de question"><option value="">Toutes</option><option value="geste">Interactives seulement</option><option value="quali">Qualitatives seulement (rythme rapide)</option><option value="calcul">Avec calcul seulement</option></select>
           </label>
         </div>
         <div data-barre-banque style={{ position: 'sticky', top: 0, zIndex: 2, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '8px 12px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -410,10 +414,10 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
         </div>
         {msg && <div role="status" style={{ color: msg.includes('ajout') ? VERT : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
         <b style={{ fontSize: 15 }}>{B.niveau} · {B.rubrique} · {B.titre}</b>
-        {!visibles.length && <p style={{ color: GRIS, margin: 0 }}>Aucune question avec ces filtres.</p>}
+        {!visibles.length && !interactives.length && <p style={{ color: GRIS, margin: 0 }}>Aucune question avec ces filtres.</p>}
         {B.capacites.map(([cle, texte]) => {
-          const qs = visibles.filter(q => q.cap === cle);
-          if (!qs.length) return null;
+          const qs = visibles.filter(q => q.cap === cle), gestes = interactives.filter(a => a.cap === cle);
+          if (!qs.length && !gestes.length) return null;
           const replie = !!pointsActifs && !pointsActifs.has(capTheme[cle]);
           return (
             <section key={cle} aria-label={texte} data-point-replie={replie || undefined} style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
@@ -437,11 +441,23 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
                       </details>
                     </div>
                   </div>))}
+                {gestes.map(a => (
+                  <div key={a.id} data-interactive-banque style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderLeft: '5px solid #15803d', paddingLeft: 8 }}>
+                    <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+                      <div style={{ fontSize: 14.5 }}>{a.nom}</div>
+                      <div style={{ fontSize: 12.5, margin: '2px 0' }}><span style={{ fontWeight: 800, borderRadius: 8, padding: '1px 8px', background: '#dcfce7', color: '#14532d' }}>Interactive</span> <span style={{ color: GRIS }}>{TYPES_INTERACTIFS[a.type]}</span></div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="button" data-essayer onClick={() => setEssai({ i: interactives.indexOf(a) })} style={{ ...stylePetitBouton(false, ACCENT), minHeight: 44 }}>Essayer</button>
+                      {onLancerInteractif && <button type="button" data-lancer onClick={e => { const d = e.currentTarget.closest('details[data-ajouter-questions]'); if (d) d.open = false; onLancerInteractif(a.cle); }} disabled={occupe} style={{ ...stylePetitBouton(true, '#15803d'), minHeight: 44 }}>Lancer</button>}
+                    </div>
+                  </div>))}
               </div>
               </details>
             </section>);
         })}
       </div>
+      {essai && interactives[essai.i] && <Essai liste={interactives} i={essai.i} setI={allerEssai} onFermer={fermerEssai} />}
       {vueEleve && <ApercuEleveDirect liste={vueEleve.liste} debut={vueEleve.i} onFermer={() => setVueEleve(null)} note="L’ordre des propositions d’un QCM est mélangé quand la question est ajoutée à la séance." />}
     </details>);
 }
@@ -510,6 +526,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const [titre, setTitre] = useState(() => `Séance du ${new Date().toLocaleDateString('fr-FR')}`);
   const [expressFait, setExpressFait] = useState(false);
   // Chapitre proposé d'office : celui demandé (page de chapitre), sinon le chapitre en cours de la classe, sinon le dernier choisi sur cet appareil
+  const lanceurInteractif = useRef(null);
   const [chapExpress, setChapExpress] = useState(() => {
     const enCours = (!essai && (classe?.chapitres || []).find(k => BANQUE_DIRECT[k])) || '';
     if (essai && essaiPartage) return essaiPartage.chapitre;   // lien d'un collègue : son chapitre, ses questions
@@ -897,10 +914,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
-      {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} />}
+      {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} lanceurRef={lanceurInteractif} />}
       {!essai && <details data-ajouter-questions open={!questions.length || undefined} style={{ margin: '4px 0 0' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
-        <BanqueDirect chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+        <BanqueDirect onLancerInteractif={essai ? undefined : cle => lanceurInteractif.current?.(cle)} chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
         <FormQuestion onAjouter={ajouter} occupe={occupe} />
       </details>}
       {!brouillon && (

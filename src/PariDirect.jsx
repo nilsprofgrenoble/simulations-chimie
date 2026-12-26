@@ -46,7 +46,7 @@ function Ecran({ seanceId, id, cle, onFermer }) {
     direct={{ lire, reveler, enonce: ENONCES[cle] }} onFermer={onFermer}/>;
 }
 
-export function PariDirectProf({ seanceId }) {
+export function PariDirectProf({ seanceId, lanceurRef }) {
   const [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   // un pari déjà lancé (page rechargée) : on le retrouve
   useEffect(() => {
@@ -60,6 +60,8 @@ export function PariDirectProf({ seanceId }) {
     catch (e) { setMsg(e?.message || 'Activité non lancée, réessayez.'); }
     setOccupe(false);
   };
+  // La banque de questions (plus bas dans la page) peut lancer une activité : elle appelle lanceurRef.current(cle)
+  useEffect(() => { if (lanceurRef) lanceurRef.current = lancer; });
   const terminer = async () => {
     setOuvert(false);
     try { await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' }); setEnCours(null); }
