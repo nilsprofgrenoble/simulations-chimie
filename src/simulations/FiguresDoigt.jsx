@@ -48,4 +48,32 @@ function BromoethaneHydroxyde() {
     </Cadre>);
 }
 
-export const DESSINS_DOIGT = { 'doigt-pile-zn-cu': PileZnCu, 'doigt-distillation': DistillationSansThermometre, 'doigt-bromoethane': BromoethaneHydroxyde };
+function ParoiProfil() {
+  return (
+    <Cadre largeur={480} hauteur={315} titre="Profil de la température à travers un mur de trois couches A, B et C de même épaisseur, en régime permanent. La température baisse peu dans A, beaucoup dans B, moyennement dans C.">
+      <rect x="90" y="40" width="100" height="230" fill="#e7e5e4" stroke={MUR} strokeWidth="2.5" /><rect x="190" y="40" width="100" height="230" fill="#fde68a" stroke={MUR} strokeWidth="2.5" /><rect x="290" y="40" width="100" height="230" fill="#d6d3d1" stroke={MUR} strokeWidth="2.5" />
+      <path d="M20,65 H90 L190,79 L290,199 L390,254 H460" fill="none" stroke="#b91c1c" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <Texte x={50} y={50} taille={17} gras>T int.</Texte><Texte x={432} y={240} taille={17} gras>T ext.</Texte>
+      <Texte x={140} y={300} taille={20} gras>A</Texte><Texte x={240} y={300} taille={20} gras>B</Texte><Texte x={340} y={300} taille={20} gras>C</Texte>
+      <Texte x={240} y={26} taille={16}>température dans le mur</Texte>
+    </Cadre>);
+}
+
+function PieceTroisTransferts() {
+  return (
+    <Cadre largeur={480} hauteur={300} titre="Une pièce en hiver : la lumière du Soleil entre par la fenêtre et éclaire le sol, de l’air monte au-dessus d’un radiateur, une cuillère métallique trempe dans une tasse de thé chaud.">
+      <path d="M5,275 H475" stroke={MUR} strokeWidth="4" />
+      <rect x="15" y="30" width="90" height="120" fill="#dbeafe" stroke={MUR} strokeWidth="4" /><path d="M60,30 V150 M15,90 H105" stroke={MUR} strokeWidth="3" />
+      <circle cx="40" cy="60" r="17" fill="#fbbf24" />
+      <path d="M58,74 L150,262 M76,68 L182,262 M46,82 L118,262" stroke="#f59e0b" strokeWidth="3.5" strokeDasharray="10 6" fill="none" />
+      <ellipse cx="150" cy="268" rx="44" ry="6" fill="#fde68a" />
+      <g fill="#cbd5e1" stroke={MUR} strokeWidth="2.5">{[212, 230, 248, 266].map(x => <rect key={x} x={x} y="190" width="15" height="72" rx="6" />)}</g>
+      <path d="M215,262 V275 M278,262 V275" stroke={MUR} strokeWidth="4" />
+      {[222, 248, 274].map(x => <g key={x}><path d={`M${x},180 q-12,-22 0,-44 t0,-44 v-12`} fill="none" stroke="#ea580c" strokeWidth="3.5" strokeLinecap="round" /><path d={`M${x - 7},82 L${x},68 L${x + 7},82 Z`} fill="#ea580c" /></g>)}
+      <path d="M335,220 H470 M350,220 V275 M455,220 V275" stroke={MUR} strokeWidth="5" />
+      <path d="M416,192 L446,118" stroke="#94a3b8" strokeWidth="9" strokeLinecap="round" />
+      <path d="M372,170 H428 L422,217 H378 Z" fill="#fff" stroke={MUR} strokeWidth="3" /><path d="M376,182 H425" stroke="#b45309" strokeWidth="5" /><path d="M373,180 q-18,2 -13,16 q4,11 17,8" fill="none" stroke={MUR} strokeWidth="3" />
+    </Cadre>);
+}
+
+export const DESSINS_DOIGT = { 'doigt-paroi-profil': ParoiProfil, 'doigt-trois-transferts': PieceTroisTransferts, 'doigt-pile-zn-cu': PileZnCu, 'doigt-distillation': DistillationSansThermometre, 'doigt-bromoethane': BromoethaneHydroxyde };

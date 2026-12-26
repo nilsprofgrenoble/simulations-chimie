@@ -9,6 +9,7 @@ import { analyserPariConductimetrie } from "../pariModele";
 import { DessineInvisible, INVISIBLE_VIDE, invisibleFini } from "../DessineInvisible";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieModele";
+import { INVISIBLE_CONDUCTIMETRIE as INVISIBLE } from "../invisibleSituations";
 import { QCM_PARCOURS as Q } from "./conductimetrieQcm";
 import { SceneConductimetrie, GraphiqueConductivite, BarresContribution, SvgKohlrauschCarte, SvgRemplacerCarte, SvgConcentrationCarte, SvgGrotthuss, SvgDroitesCarte } from "./conductimetrieSchemas";
 
@@ -45,13 +46,7 @@ const TXT_PARI = {
 const retoursPari = t => analyserPariConductimetrie(t, { yMax: 250 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 
 // ---------- dessine l'invisible : le contenu du bécher à l'échelle des ions ----------
-const ion = id => ({ f: M.IONS[id].f, q: M.IONS[id].z, couleur: M.IONS[id].couleur });
-const INVISIBLE = {
-  especes: { H3O: ion('H3O'), Cl: ion('Cl'), Na: ion('Na'), HO: ion('HO') },
-  depart: { H3O: 4, Cl: 4 }, goutte: { Na: 1, HO: 1 }, reactifs: { H3O: 1, HO: 1 }, eau: '2 H₂O', titrant: 'la soude',
-  regle: 'Chaque ion HO⁻ versé consomme un ion H₃O⁺.',
-  moments: [{ cle: 'avant', titre: 'Avant l’équivalence', ajouts: 2 }, { cle: 'equivalence', titre: 'À l’équivalence', ajouts: 4 }, { cle: 'apres', titre: 'Après l’équivalence', ajouts: 6 }],
-};
+
 
 // ---------- formules (MathML) ----------
 const FKohl = <Formule><mi>σ</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><mo>×</mo><msub><mi>c</mi><mi>i</mi></msub></Formule>;

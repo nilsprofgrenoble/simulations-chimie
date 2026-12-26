@@ -8,6 +8,8 @@ import ParisClasse from './ParisClasse';
 import { DoigtClasse, DoigtEleve } from './DoigtDirect';
 import CatalogueInteractif from './CatalogueInteractif';
 import { doigtDe } from './doigtListe';
+import { activiteDe } from './directModele';
+import { SimClasse, SimEleve } from './DirectSim';
 import { ENONCES, pariDe } from './pariListe';
 
 // ====================================================
@@ -30,12 +32,13 @@ function useChargement(cle) {
 
 // ---------- professeur ----------
 function Ecran({ seanceId, id, cle, onFermer }) {
-  const pari = useChargement(cle), doigt = doigtDe(cle);
+  const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
   const lire = useCallback(async () => {
     const r = await post('direct_pari_traces', { p_seance: seanceId });
     return r && r.id === id ? { eleves: null, recus: r.recus, traces: r.traces, etat: r.etat } : { eleves: null, recus: 0, traces: [], etat: 'clos' };
   }, [seanceId, id]);
   const reveler = useCallback(v => post('direct_pari_changer', { p_pari: id, p_etat: v ? 'revele' : 'ouvert' }), [id]);
+  if (sim) return <SimClasse a={sim} lire={lire} reveler={reveler} onFermer={onFermer}/>;
   if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
@@ -62,14 +65,14 @@ export function PariDirectProf({ seanceId }) {
     try { await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' }); setEnCours(null); }
     catch (e) { setMsg(e?.message || 'L’activité n’a pas pu être terminée, réessayez.'); }
   };
-  const courant = enCours && (doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []);
+  const courant = enCours && (activiteDe(enCours.cle) || doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []);
   return (
     <div data-pari-direct-prof style={{ border: `1.5px solid ${KIT.bord}`, borderRadius: 12, padding: '10px 12px', margin: '8px 0', display: 'grid', gap: 8 }}>
       <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Questions interactives</b>
       {enCours && <>
         <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {courant?.nom}. Les élèves la voient sur leur téléphone.</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => setOuvert(true)} style={{ ...styleBouton(true, '#0b4f94'), minHeight: 44 }}>{doigtDe(enCours.cle) ? 'Voir les réponses' : 'Voir les courbes'}</button>
+          <button type="button" onClick={() => setOuvert(true)} style={{ ...styleBouton(true, '#0b4f94'), minHeight: 44 }}>{pariDe(enCours.cle) ? 'Voir les courbes' : 'Voir les réponses'}</button>
           <button type="button" onClick={terminer} style={{ ...styleBouton(false), minHeight: 44 }}>Terminer</button>
         </div>
       </>}
@@ -131,14 +134,24 @@ export function PariDirectEleve({ jeton }) {
     tour();
     return () => { vivant = false; clearTimeout(timer); };
   }, [jeton, tic]);
-  const doigt = q && doigtDe(q.cle), cacher = () => setMasque(`${q.id}|${q.etat}`);
-  if (!q || !(doigt || pariDe(q.cle)) || masque === `${q.id}|${q.etat}`) return null;
-  if (doigt) {
+  const doigt = q && doigtDe(q.cle), sim = q && activiteDe(q.cle), cacher = () => setMasque(`${q.id}|${q.etat}`);
+  if (!q || !(sim || doigt || pariDe(q.cle)) || masque === `${q.id}|${q.etat}`) return null;
+  if (doigt || sim) {
     const envoyer = async p => {
       const corps = { p_pari: q.id, p_trace: p, p_jeton: jeton || null };
       await (jeton ? rpcPublic('direct_pari_repondre', corps) : post('direct_pari_repondre', corps));
       setTic(t => t + 1);
     };
+    if (sim) return createPortal(
+      <section data-sim-eleve role="dialog" aria-modal="true" aria-label="Question interactive" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+        <div style={{ maxWidth: 560, margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <b style={{ fontSize: 15, color: '#b91c1c' }}>● {sim.type === 'rate' ? 'Le TP raté' : 'Dessine l’invisible'}</b>
+            <button type="button" onClick={cacher} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Revenir au site</button>
+          </div>
+          <SimEleve key={q.id} a={sim} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer}/>
+        </div>
+      </section>, document.body);
     return <DoigtEleve key={q.id} q={doigt} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer} onMasquer={cacher}/>;
   }
   return <Dessin key={q.id} q={q} jeton={jeton} apresEnvoi={() => setTic(t => t + 1)} onMasquer={cacher}/>;

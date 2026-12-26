@@ -402,6 +402,48 @@ export const QUESTIONS_DOIGT = [
     erreurs: [
       [[30, 30, 170, 170], 'la série A', 'ses barres sont hautes mais resserrées : la dispersion est faible'],
     ] },
+  { cle: 'isolant-profil-doigt', niveaux: ['TSTL'], figure: 'doigt-paroi-profil', nom: 'Paroi : la couche la plus isolante',
+    question: 'Les trois couches ont la même épaisseur. Touchez la plus isolante.',
+    explication: 'Le même flux traverse les trois couches. La plus isolante a la plus grande résistance thermique : la température y chute le plus.',
+    ok: [[192, 40, 96, 230]],
+    erreurs: [
+      [[92, 40, 96, 230], 'la couche A', 'la température y baisse à peine : elle résiste peu au transfert'],
+      [[292, 40, 96, 230], 'la couche C', 'sa chute de température est moyenne : une autre couche résiste bien davantage'],
+    ] },
+  { cle: 'conducteur-profil-doigt', niveaux: ['TSTL'], figure: 'doigt-paroi-profil', nom: 'Paroi : la plus grande conductivité',
+    question: 'Les trois couches ont la même épaisseur. Touchez celle qui a la plus grande conductivité thermique λ.',
+    explication: 'À épaisseur, surface et flux égaux, la plus petite chute de température correspond à la plus petite résistance thermique, donc à la plus grande conductivité.',
+    ok: [[92, 40, 96, 230]],
+    erreurs: [
+      [[192, 40, 96, 230], 'la couche B', 'une forte chute de température signale au contraire une conductivité faible'],
+      [[292, 40, 96, 230], 'la couche C', 'elle conduit mieux que B, mais la température y baisse plus que dans une autre couche'],
+    ] },
+  { cle: 'conduction-piece-doigt', niveaux: ['1STL', 'TSTL'], figure: 'doigt-trois-transferts', nom: 'Transferts thermiques : la conduction',
+    question: 'Touchez l’endroit où l’énergie se propage par conduction.',
+    explication: 'Dans la cuillère métallique, l’énergie passe de proche en proche, sans déplacement de matière.',
+    ok: [[350, 110, 110, 108]],
+    erreurs: [
+      [[200, 60, 95, 214], 'l’air au-dessus du radiateur', 'l’air se déplace et emporte l’énergie : c’est la convection'],
+      [[104, 160, 90, 112], 'les rayons du Soleil au sol', 'l’énergie voyage sans avoir besoin de matière : c’est le rayonnement'],
+      [[20, 30, 80, 118], 'la fenêtre', 'ce qui la traverse ici est la lumière du Soleil : c’est le rayonnement'],
+    ] },
+  { cle: 'convection-piece-doigt', niveaux: ['1STL', 'TSTL'], figure: 'doigt-trois-transferts', nom: 'Transferts thermiques : la convection',
+    question: 'Touchez l’endroit où l’énergie est transportée par convection.',
+    explication: 'L’air chauffé au contact du radiateur s’élève : l’énergie est transportée par un déplacement de matière dans un fluide.',
+    ok: [[200, 60, 95, 214]],
+    erreurs: [
+      [[350, 110, 110, 108], 'la cuillère dans la tasse', 'le métal ne se déplace pas : l’énergie y passe par conduction'],
+      [[104, 160, 90, 112], 'les rayons du Soleil au sol', 'aucune matière ne transporte cette énergie : c’est le rayonnement'],
+      [[20, 30, 80, 118], 'la fenêtre', 'ce qui la traverse ici est la lumière du Soleil : c’est le rayonnement'],
+    ] },
+  { cle: 'rayonnement-piece-doigt', niveaux: ['1STL', 'TSTL'], figure: 'doigt-trois-transferts', nom: 'Transferts thermiques : le rayonnement',
+    question: 'Touchez l’endroit où l’énergie arrive par rayonnement.',
+    explication: 'La lumière du Soleil traverse le vide puis l’air : le rayonnement transporte l’énergie sans avoir besoin de matière.',
+    ok: [[20, 30, 80, 118], [104, 160, 90, 112]],
+    erreurs: [
+      [[200, 60, 95, 214], 'l’air au-dessus du radiateur', 'ici l’air chaud monte : c’est surtout la convection'],
+      [[350, 110, 110, 108], 'la cuillère dans la tasse', 'l’énergie passe de proche en proche dans le métal : c’est la conduction'],
+    ] },
 ];
 export const NIVEAUX_DOIGT = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'];
 export const doigtDe = cle => QUESTIONS_DOIGT.find(q => q.cle === cle) || null;
