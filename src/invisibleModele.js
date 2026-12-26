@@ -70,7 +70,9 @@ export const reussi = js => js.every(j => j.ok);
 const mol = (D, k) => !!D.especes[k]?.molecule;      // k peut manquer : la phrase correspondante n'est alors pas celle qui est choisie
 const s = x => (x > 1 ? 's' : '');
 export const nomEspece = (D, k, x = 2) => `${D.especes[k]?.solide ? 'grain' : mol(D, k) ? 'molécule' : 'ion'}${s(x)}\u00a0${D.especes[k]?.f}`;
-const lesN = (D, k, x) => (x > 1 ? `les ${x}\u00a0${nomEspece(D, k, x)}` : `l’${nomEspece(D, k, 1)}`);
+// les pastilles sont des moles : toute quantité chiffrée s'écrit en mol
+const qte = (D, k, x) => `${x}\u00a0mol ${/^[AEIOU]/.test(D.especes[k]?.f) ? 'd’' : 'de '}${D.especes[k]?.f}`;
+const lesN = (D, k, x) => (x > 1 ? `les ${qte(D, k, x)}` : `la mole ${/^[AEIOU]/.test(D.especes[k]?.f) ? 'd’' : 'de '}${D.especes[k]?.f}`);
 const fem = (D, k) => mol(D, k) && !D.especes[k]?.solide;
 const de = (D, k) => (mol(D, k) ? 'de ' : 'd’') + nomEspece(D, k), ils = (D, k) => (fem(D, k) ? 'elles' : 'ils');
 const des = (D, k) => `des ${nomEspece(D, k)}`, les = (D, k) => `les ${nomEspece(D, k)}`;
@@ -80,15 +82,15 @@ export const TITRES = { spectateurs: 'Les ions spectateurs', verses: 'Ce qui est
 export function phrase(D, ajouts, j) {
   const a = attendu(D, ajouts), v = verses(D, ajouts), k = j.k, re = cles(D.reactifs), titre = re.find(x => n(D.depart, x)), titrant = re.find(x => n(D.goutte, x));
   if (j.cle === 'spectateurs') return {
-    juste: `${Maj(lesN(D, k, a[k]))} du départ ${a[k] > 1 ? 'sont toujours là : ils ne réagissent' : 'est toujours là : il ne réagit'} pas.`,
+    juste: `${Maj(lesN(D, k, a[k]))} du départ ${a[k] > 1 ? 'sont toujours là : elles ne réagissent' : 'est toujours là : elle ne réagit'} pas.`,
     presque: `${les(D, k)} sont bien restés dans le bécher. Recomptez-les : leur nombre n’a pas changé depuis le départ.`,
     absent: `il n’y a plus ${de(D, k)} dans votre bécher. Cherchez-les dans l’équation de la réaction : peuvent-ils disparaître ?`,
     trop: `il y a trop ${de(D, k)}. En verse-t-on pendant le titrage ?`,
     manque: `il manque ${des(D, k)}. Cherchez-les dans l’équation de la réaction : peuvent-ils disparaître ?`,
   }[j.code];
   if (j.cle === 'verses') return {
-    juste: `${Maj(lesN(D, k, a[k]))} apporté${s(a[k])} par ${D.titrant} ${a[k] > 1 ? 'sont tous' : 'est'} dans le bécher.`,
-    presque: `${les(D, k)} versés sont bien dans le bécher. Recomptez-les : on en a versé ${a[k]}.`,
+    juste: `${Maj(lesN(D, k, a[k]))} apportée${s(a[k])} par ${D.titrant} ${a[k] > 1 ? 'sont toutes' : 'est'} dans le bécher.`,
+    presque: `${les(D, k)} versés sont bien dans le bécher. Recomptez-les : on en a versé ${a[k]}\u00a0mol.`,
     absent: `${D.titrant} apporte aussi ${des(D, k)}. Où sont-${ils(D, k)} passé${mol(D, k) ? 'e' : ''}s ?`,
     trop: `il y a trop ${de(D, k)}. Combien en a-t-on versé en tout ?`,
     manque: `il manque ${des(D, k)}. Combien en a-t-on versé en tout, et peuvent-ils réagir ?`,
@@ -100,15 +102,15 @@ export function phrase(D, ajouts, j) {
   }[j.code];
   const r = j.reste, exces = r === titrant;
   const bilan = !r ? `Tous ${les(D, titre)} et tous ${les(D, titrant)} ont réagi : il n’en reste aucun.`
-    : exces ? `Il n’y a plus ${de(D, titre)} à consommer : ${a[r] > 1 ? `${a[r]}\u00a0${nomEspece(D, r)} versés restent` : `1\u00a0${nomEspece(D, r, 1)} versé reste`} en excès.`
-      : `${Maj(les(D, titrant))} versés ont tous réagi. Il reste ${a[r]}\u00a0${nomEspece(D, r, a[r])}.`;
-  const formes = cles(D.produits).filter(x => a[x] > 0).map(x => ` Il s’est formé ${a[x]}\u00a0${nomEspece(D, x, a[x])}.`).join('');
+    : exces ? `Il n’y a plus ${de(D, titre)} à consommer : ${qte(D, r, a[r])} ${a[r] > 1 ? 'versées restent' : 'versée reste'} en excès.`
+      : `${Maj(les(D, titrant))} versés ont tous réagi. Il reste ${qte(D, r, a[r])}.`;
+  const formes = cles(D.produits).filter(x => a[x] > 0).map(x => ` Il s’est formé ${qte(D, x, a[x])}.`).join('');
   const estProduit = k && n(D.produits, k) > 0;
   return {
     juste: bilan + formes,
     presque: estProduit ? `il se forme bien ${des(D, k)}. Recomptez-les. ${D.regle}` : `il reste bien ${des(D, k)}. Recomptez-les. ${D.regle}`,
     ensemble: `${les(D, titre)} et ${les(D, titrant)} ne peuvent pas rester ensemble : la réaction est totale, elle continue tant qu’il y a des deux.`,
-    intrus: k === titre ? `il ne devrait plus y avoir ${de(D, k)}. On a versé en tout ${n(v, titrant)}\u00a0${nomEspece(D, titrant, n(v, titrant))} : est-ce assez pour tous les consommer ?`
+    intrus: k === titre ? `il ne devrait plus y avoir ${de(D, k)}. On a versé en tout ${qte(D, titrant, n(v, titrant))} : est-ce assez pour tous les consommer ?`
       : !r ? `il ne devrait pas rester ${de(D, k)}. En a-t-on versé plus qu’il n’en fallait pour consommer tous ${les(D, titre)} ?`
         : `il ne devrait pas rester ${de(D, k)}. Rencontrent-${ils(D, k)} encore ${des(D, titre)} quand on les verse ?`,
     epuise: exces ? `${les(D, titre)} ont bien disparu. Mais a-t-on versé juste assez ${de(D, titrant)}, ou plus qu’il n’en fallait ?`

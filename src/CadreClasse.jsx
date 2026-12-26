@@ -14,7 +14,28 @@ export const Barre = ({ titre, nb, total, couleur = VERT }) => (
     <div style={{ height: 10, borderRadius: 5, background: '#e2e8f0', overflow: 'hidden', marginTop: 4 }}><div style={{ width: `${total ? 100 * nb / total : 0}%`, height: '100%', background: couleur }}/></div>
   </div>);
 
-export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, onFermer, visuel, children }) {
+// Barre du bas de l'écran projeté, comme pour les QCM : une seule action à la fois (montrer la réponse, puis question suivante ou classement).
+// suite = { rang, total, onSuivante?, onClassement? } ; flèche droite, espace ou télécommande déclenchent l'action.
+export function BarreSuite({ suite, revele, reveler }) {
+  const action = !revele ? { lib: 'Montrer la réponse', fn: reveler }
+    : suite.onSuivante ? { lib: 'Question suivante', fn: suite.onSuivante }
+    : suite.onClassement ? { lib: 'Terminer et montrer le classement', fn: suite.onClassement } : null;
+  useEffect(() => {
+    const f = e => {
+      if (e.target?.closest?.('input, textarea, select, button')) return;
+      if ((e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') && action) { e.preventDefault(); action.fn(); }
+    };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  });
+  return (<>
+    <style>{'[data-doigt-classe]:has([data-barre-suite]), [data-paris-classe]:has([data-barre-suite]) { padding-bottom: 0; }'}</style>
+    <div data-barre-suite style={{ position: 'sticky', bottom: 0, zIndex: 3, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '10px 0 max(6px, env(safe-area-inset-bottom))', marginTop: 12, background: '#fff', borderTop: '1px solid #e2e8f0' }}>
+      {suite.total > 0 && <b style={{ color: '#475569' }}>Question interactive {suite.rang} / {suite.total}</b>}
+      {action && <button type="button" data-action-suite onClick={action.fn} style={{ ...styleBouton(true, revele ? BLEU : VERT), minHeight: 50, fontSize: 18, padding: '10px 22px', flex: '0 1 420px' }}>{action.lib}</button>}
+    </div></>);
+}
+
+export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, onFermer, visuel, children, suite }) {
   const [recu, setRecu] = useState(null), [erreur, setErreur] = useState(null);
   const [points, setPoints] = useState(false), [zone, setZone] = useState(false);
   const fermerRef = useRef(null);
@@ -67,10 +88,11 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
           </div>
           {!points && tous.length > 0 && <button type="button" onClick={() => setPoints(true)} style={{ ...styleBouton(true, BLEU), minHeight: 50, fontSize: 17 }}>{nomVoir}</button>}
           {zone ? <button type="button" onClick={() => montrerZone(false)} style={{ ...styleBouton(false), minHeight: 44 }}>Cacher la réponse</button>
-            : <button type="button" onClick={() => montrerZone(true)} style={{ ...styleBouton(points, VERT), minHeight: 50, fontSize: 17 }}>Montrer la réponse</button>}
+            : suite ? null : <button type="button" onClick={() => montrerZone(true)} style={{ ...styleBouton(points, VERT), minHeight: 50, fontSize: 17 }}>Montrer la réponse</button>}
           {erreur && recu && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{erreur}</div>}
           {children(vue)}
         </div>
       </div>
+      {suite && <BarreSuite suite={suite} revele={zone} reveler={() => montrerZone(true)}/>}
     </div>, document.body);
 }

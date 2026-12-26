@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { KIT, styleBouton, avecIndices } from './commun';
 import { CadreClasse, Barre } from './CadreClasse';
 import { GrapheTp } from './TpRate';
 import { DessinErreur } from './TpRateDessins';
-import { BecherListe, Palette, Entites } from './DessineInvisible';
+import { BecherListe, Palette, Entites, UNE_PASTILLE } from './DessineInvisible';
 import * as T from './tpRateModele';
 import * as M from './invisibleModele';
 import * as D from './directModele';
@@ -13,7 +13,6 @@ import * as D from './directModele';
 //  Lancement et envoi : PariDirect.jsx. Activités et codage des réponses : directModele.js.
 // ====================================================
 const VERT = '#15803d', BLEU = '#0369a1', OR = '#c2410c';
-const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const eleves = n => `${n} élève${n > 1 ? 's' : ''}`;
 const bloc = fond => ({ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: fond });
 const choixBouton = actif => ({ ...styleBouton(actif, BLEU), minHeight: 44, textAlign: 'left', justifyContent: 'flex-start', whiteSpace: 'normal', fontSize: 15, padding: '8px 12px' });
@@ -27,28 +26,15 @@ const Legende = ({ essai, correct }) => <div style={{ display: 'flex', gap: '4px
 // ---------- élève : TP raté ----------
 function ChoixRate({ a, revele, rep, setRep }) {
   const { jeu, k } = a, err = rep && T.erreurDe(jeu, rep.id), [bonId, bonT] = jeu.dossiers[k], bon = T.erreurDe(jeu, bonId);
-  const [part, setPart] = useState(1), anim = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(anim.current), []);
-  const rejouer = id => {
-    cancelAnimationFrame(anim.current);
-    setRep({ id, i: rep?.id === id ? rep.i : Math.min(1, T.erreurDe(jeu, id).tailles.length - 1) });
-    if (calme()) { setPart(1); return; }
-    let t0 = null;
-    const pas = t => { t0 ??= t; const p = Math.max(0, Math.min(1, (t - t0) / 1400)); setPart(p); if (p < 1) anim.current = requestAnimationFrame(pas); };
-    setPart(0); anim.current = requestAnimationFrame(pas);
-  };
-  const courbe = revele ? T.courbeDe(jeu, bonId, bonT) : rep && T.courbeDe(jeu, rep.id, rep.i);
+  // Aucune courbe d'essai avant la correction : elle dirait si le choix est le bon, et l'élève n'aurait qu'à les essayer toutes
+  const choisir = id => setRep({ id, i: Math.min(1, T.erreurDe(jeu, id).tailles.length - 1) });
+  const courbe = revele ? T.courbeDe(jeu, bonId, bonT) : null;
   return <>
-    <GrapheTp jeu={jeu} k={k} essai={courbe || null} part={revele ? 1 : part} desc="Points mesurés par le groupe en orange, courbe des autres groupes en pointillés, essai en bleu."/>
+    <GrapheTp jeu={jeu} k={k} essai={courbe} part={1} desc="Points mesurés par le groupe en orange, courbe des autres groupes en pointillés, et à la correction la courbe avec l’erreur."/>
     <Legende essai={!!courbe} correct={revele}/>
     {!revele && <>
-      <div style={{ display: 'grid', gap: 6, marginTop: 6 }}>{jeu.erreurs.map(e => <button key={e.id} type="button" data-erreur aria-pressed={rep?.id === e.id} onClick={() => rejouer(e.id)} style={choixBouton(rep?.id === e.id)}>{e.nom}</button>)}</div>
-      {err && <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-        <div style={{ width: 130, flex: 'none' }}><DessinErreur err={err} i={rep.i}/></div>
-        {err.reglage ? <label style={{ flex: '1 1 180px', fontWeight: 700, fontSize: 15 }}>{err.reglage} : <span style={{ color: BLEU, whiteSpace: 'nowrap' }}>{err.dire(err.tailles[rep.i])}</span>
-          <input type="range" min="0" max={err.tailles.length - 1} step="1" value={rep.i} onChange={ev => { cancelAnimationFrame(anim.current); setPart(1); setRep({ id: rep.id, i: Number(ev.target.value) }); }} aria-valuetext={err.dire(err.tailles[rep.i])} style={{ width: '100%', height: 44, accentColor: BLEU, display: 'block' }}/></label>
-          : <p style={{ flex: '1 1 180px', margin: 0, fontSize: 14.5 }}>{err.sansEffet || 'Compare la courbe bleue aux points orange.'}</p>}
-      </div>}
+      <div style={{ display: 'grid', gap: 6, marginTop: 6 }}>{jeu.erreurs.map(e => <button key={e.id} type="button" data-erreur aria-pressed={rep?.id === e.id} onClick={() => choisir(e.id)} style={choixBouton(rep?.id === e.id)}>{e.nom}</button>)}</div>
+      {err && <div style={{ width: 130, margin: '8px auto 0' }}><DessinErreur err={err} i={rep.i}/></div>}
     </>}
     {revele && <RetourRate a={a} rep={rep} bon={bon}/>}
   </>;
@@ -56,7 +42,7 @@ function ChoixRate({ a, revele, rep, setRep }) {
 function RetourRate({ a, rep, bon }) {
   const j = rep && D.jugerRate(a, rep);
   return <div style={{ fontSize: 15.5, lineHeight: 1.5 }}>
-    {j && <p style={bloc(j.erreur ? '#dcfce7' : '#ffedd5')}><b>{j.exact ? 'Bien vu, ta courbe passe par les points du groupe.' : j.erreur ? 'C’est la bonne erreur, mais pas la bonne taille.' : `Tu as choisi : ${T.erreurDe(a.jeu, rep.id).nom.toLowerCase()}. Ce n’est pas elle.`}</b></p>}
+    {j && <p style={bloc(j.erreur ? '#dcfce7' : '#ffedd5')}><b>{j.erreur ? 'Bien vu, c’est cette erreur.' : `Tu as choisi : ${T.erreurDe(a.jeu, rep.id).nom.toLowerCase()}. Ce n’est pas elle.`}</b></p>}
     <p style={{ margin: '0 0 8px' }}><b>{bon.nom}.</b> {avecIndices(bon.expl)}</p>
     <p style={{ ...bloc('#f0fdf4'), borderLeft: `4px solid ${VERT}` }}><b>Le bon geste : </b>{bon.geste}</p>
   </div>;
@@ -68,7 +54,7 @@ function ChoixInvisible({ a, revele, rep, setRep }) {
   const depart = useMemo(() => liste(Dn, Dn.depart), [Dn]);
   const titre = { fontSize: 14, fontWeight: 700, textAlign: 'center', marginBottom: 2 };
   return <>
-    <p style={{ fontSize: 15.5, margin: '0 0 8px', lineHeight: 1.5 }}>On a versé en tout <Entites D={Dn} c={M.verses(Dn, moment.ajouts)}/>.</p>
+    <p style={{ fontSize: 15.5, margin: '0 0 8px', lineHeight: 1.5 }}>On a versé en tout <Entites D={Dn} c={M.verses(Dn, moment.ajouts)}/>. {UNE_PASTILLE}</p>
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 6 }}>
       <div><div style={titre}>Au départ</div><BecherListe D={Dn} liste={depart}/></div>
       <div><div style={{ ...titre, color: '#9a5a05' }}>Ton bécher</div><BecherListe D={Dn} liste={mienne} onRetirer={revele ? undefined : setRep}/></div>
@@ -121,7 +107,6 @@ function ClasseRate({ a, ...p }) {
         {points ? b.choix.map(c => <Barre key={c.id} titre={`${zone && c.id === bonId ? '✓ ' : ''}${c.nom}`} nb={c.nb} total={b.total} couleur={zone && c.id === bonId ? VERT : BLEU}/>)
           : <ul style={{ margin: 0, paddingLeft: 18 }}>{jeu.erreurs.map(e => <li key={e.id}>{e.nom}</li>)}</ul>}
         {zone && <>
-          {b.total > 0 && <div><b>{eleves(b.exact)} sur {b.total}</b> {b.exact > 1 ? 'ont' : 'a'} aussi trouvé la bonne taille.</div>}
           <p style={{ margin: 0 }}><b>{bon.nom}{bon.reglage ? ` (${bon.dire(bon.tailles[bonT])})` : ''}.</b> {avecIndices(bon.expl)}</p>
           <p style={{ ...bloc('#f0fdf4'), margin: 0 }}><b>Le bon geste : </b>{bon.geste}</p>
           <div style={{ ...bloc('#eff6ff'), margin: 0 }}><b>À demander à la classe : </b>{bon.q}
@@ -142,7 +127,7 @@ function ClasseInvisible({ a, ...p }) {
     visuel={({ tous, points, zone }) => {
       const b = D.bilanInvisible(a, tous);
       return <div style={{ minWidth: 0, display: 'grid', gap: 12, alignContent: 'start' }}>
-        <p style={{ margin: 0, fontSize: 'clamp(16px, 1.5vw, 22px)' }}>On a versé en tout <Entites D={Dn} c={M.verses(Dn, moment.ajouts)}/>.</p>
+        <p style={{ margin: 0, fontSize: 'clamp(16px, 1.5vw, 22px)' }}>On a versé en tout <Entites D={Dn} c={M.verses(Dn, moment.ajouts)}/>. {UNE_PASTILLE}</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 45%), 1fr))', gap: 12 }}>
           <div><div style={titre}>Au départ</div><BecherListe D={Dn} liste={liste(Dn, Dn.depart)}/></div>
           {zone && <div><div style={{ ...titre, color: VERT }}>Le bon bécher</div><BecherListe D={Dn} liste={liste(Dn, juste)}/></div>}
