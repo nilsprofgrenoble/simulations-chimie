@@ -74,4 +74,12 @@ for (const [p, faux] of [[R.PARI_PERTES, [x => 0.4 * x, () => 0.4, x => 1.6 - 0.
     if (!ok(tracer(p, p.reference, 0.005))) throw new Error(p.cle + ' : vraie courbe refusée ' + JSON.stringify(p.retours(tracer(p, p.reference)).map(r => [r.cle, r.ok])));
     for (const f of faux) if (ok(tracer(p, f))) throw new Error(p.cle + ' : faux tracé accepté');
   } }
+{ const { PARIS_BANQUE } = await import('./pariBanque.js');
+  for (const { pari: p } of PARIS_BANQUE) {
+    const ok = f => p.retours(tracer(p, f, 0.005)).every(r => r.ok);
+    if (!ok(p.reference)) throw new Error(p.cle + ' : vraie courbe refusée');
+    for (let i = 0; i <= 20; i++) { const y = p.reference(i / 20 * p.xMax); if (!(y >= 0 && y <= p.yMax)) throw new Error(p.cle + ' : courbe hors cadre'); }
+    const faux = [() => 0, () => p.yMax / 2, x => p.yMax * x / p.xMax, x => Math.max(0, p.yMax - p.reference(x))];
+    if (faux.some(ok)) throw new Error(p.cle + ' : faux tracé accepté ' + faux.findIndex(ok));
+  } }
 console.log('paris sans simulation : OK');

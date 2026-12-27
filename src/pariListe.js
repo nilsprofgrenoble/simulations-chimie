@@ -1,5 +1,6 @@
 // Tous les paris dessinés du site, pour le « pari en direct » (supabase/87). Chaque description (axes, vraie courbe, retours) reste
 // dans sa simulation (export PARI) et n'est chargée qu'au besoin. Un nouveau pari s'ajoute ici : src/pariListe.test.mjs le vérifie.
+import { PARIS_BANQUE } from './pariBanque.js';
 const P = (cle, niveau, nom, charger) => ({ cle, niveau, nom, charger: () => charger().then(m => ({ ...m.PARI, conclusion: CONCLUSIONS[cle] })) });
 
 const matiere = nom => () => import('./pariMatiere').then(m => ({ PARI: m[nom] }));
@@ -54,6 +55,7 @@ export const PARIS = [
   P('milieux-stokes-pari', 'BTS', 'Émulsions : la vitesse de crémage', () => import('./pariMilieux')),
   P('dsc-guide-v1-pari', 'BTS', 'DSC : le thermogramme d’un PET trempé', () => import('./simulations/Dsc')),
   P('itt3-v1-pari', 'BTS', 'Thixotropie : la viscosité pendant le test 3ITT', () => import('./simulations/Itt3')),
+  ...PARIS_BANQUE.map(b => P(b.cle, b.niveau, b.nom, () => Promise.resolve({ PARI: b.pari }))),
 ];
 export const pariDe = cle => PARIS.find(p => p.cle === cle) || null;
 export const NIVEAUX_PARI = [...new Set(PARIS.map(p => p.niveau))];
@@ -61,6 +63,7 @@ export const NIVEAUX_PARI = [...new Set(PARIS.map(p => p.niveau))];
 // Énoncé affiché aux élèves, qui n'ont pas le texte du parcours sous les yeux : il doit contenir TOUTES les données qui permettent de prévoir
 // (quantités, concentrations, volumes), avec les mêmes valeurs que la simulation.
 export const ENONCES = {
+  ...Object.fromEntries(PARIS_BANQUE.map(b => [b.cle, b.enonce])),
   'titrage-ph-tg-guide-v1-pari': 'L’erlenmeyer contient 1,60 mmol d’acide éthanoïque (acide faible). On y verse de 0 à 25 mL de soude à 0,100 mol/L. Dessinez le pH en fonction du volume de soude versé.',
   'conductimetrie-tg-guide-v1-pari': 'Le bécher contient 1,0 mmol d’acide chlorhydrique (H₃O⁺ + Cl⁻) dans 200 mL. On y verse de 0 à 20 mL de soude (Na⁺ + HO⁻) à 0,100 mol/L. Dessinez la conductivité en fonction du volume de soude versé.',
   'vitesse-ordre1-tg-guide-v1-pari': 'Un réactif, à 40 mmol/L au départ, se transforme peu à peu. La transformation est totale et presque terminée au bout de 20 min. Dessinez sa concentration en fonction du temps.',
@@ -110,6 +113,7 @@ export const ENONCES = {
 
 // Phrase de fin hors du parcours (celle de la simulation annonce « l'étape suivante ») : elle dit comment on pouvait prévoir.
 const CONCLUSIONS = {
+  ...Object.fromEntries(PARIS_BANQUE.map(b => [b.cle, b.pari.conclusion])),
   'titrage-ph-tg-guide-v1-pari': 'La place du saut se calcule : il faut verser autant d’ions HO⁻ qu’il y a d’acide, soit 1,60 mmol divisé par 0,100 mol/L = 16 mL.',
   'conductimetrie-tg-guide-v1-pari': 'La courbe change de pente à l’équivalence : 1,0 mmol divisé par 0,100 mol/L = 10 mL de soude.',
   'vitesse-ordre1-tg-guide-v1-pari': 'La disparition est rapide quand il reste beaucoup de réactif, puis de plus en plus lente.',
