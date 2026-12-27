@@ -385,9 +385,9 @@ export const RATTACHEMENTS = {
   'cin1-guide-p1-pari': 'stl1-pcm-cinetique cin1-vitesse =',
   'rheo-courbes-pari': 'bts-rheologie comportements =',
   'tensioactifs-guide-v1-pari': 'bts-tensioactifs cmc =',
-  'rmat-guide-v1-pari': 'bts-materiaux rmat-traction',
+  'rmat-guide-v1-pari': 'bts-materiaux rmat-traction =',
   'bcin-guide-v1-pari': 'bts-cinetique bcin-suivi conditions',
-  'dsc-guide-v1-pari': 'bts-polymeres poly-dsc',
+  'dsc-guide-v1-pari': 'bts-polymeres poly-dsc =',
   'itt3-v1-pari': 'bts-rheologie itt =',
 };
 // Bécher à composer et TP raté : une entrée par jeu (toutes les étapes ou tous les groupes vont au même endroit).
