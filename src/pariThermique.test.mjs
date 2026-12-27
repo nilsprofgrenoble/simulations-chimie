@@ -69,7 +69,7 @@ for (const [p, faux] of [[R.PARI_PERTES, [x => 0.4 * x, () => 0.4, x => 1.6 - 0.
     for (const f of faux) if (ok(tracer(p, f))) throw new Error(p.cle + ' : faux tracé accepté');
   } }
 { const R = await import('./pariPhysiqueT.js');
-  for (const [p, faux] of [[R.PARI_GAZ, [() => 2, T => T * T / 180000]], [R.PARI_CAFE, [() => 80, t => 80 - t]], [R.PARI_CHUTE, [() => 19.6, t => 4.9 * t * t]], [R.PARI_INTERFRANGE, [() => 9, D => D * D]], [R.PARI_EC, [() => 8, x => 2 * x]], [R.PARI_PENDULE, [l => 1.42 * l, () => 2.8]], [R.PARI_SOLUBILITE, [T => 2 * T, () => 100]]]) {
+  for (const [p, faux] of [[R.PARI_GAZ, [() => 2, T => T * T / 180000]], [R.PARI_CAFE, [() => 80, t => 80 - t]], [R.PARI_CHUTE, [() => 19.6, t => 4.9 * t * t]], [R.PARI_INTERFRANGE, [() => 9, D => D * D]], [R.PARI_EC, [() => 8, x => 2 * x]], [R.PARI_PENDULE, [l => 1.42 * l, () => 2.8]], [R.PARI_SOLUBILITE, [T => 2 * T, () => 100]], [R.PARI_FILM, [() => 60, x => 0.012 * x * x]]]) {
     const ok = t => p.retours(t).every(r => r.ok);
     if (!ok(tracer(p, p.reference, 0.005))) throw new Error(p.cle + ' : vraie courbe refusée ' + JSON.stringify(p.retours(tracer(p, p.reference)).map(r => [r.cle, r.ok])));
     for (const f of faux) if (ok(tracer(p, f))) throw new Error(p.cle + ' : faux tracé accepté');

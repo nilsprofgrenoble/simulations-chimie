@@ -89,3 +89,14 @@ export const PARI_SOLUBILITE = pari({
     fin: ['À 80 °C', 'environ 175 g.', 'à 80 °C on dissout environ 175 g dans 100 g d’eau.'],
   },
 });
+
+export const PARI_FILM = pari({
+  cle: 'phy-film-pari', xMax: 100, yMax: 130, pasX: 20, pasY: 20, nomX: 'extrait sec volumique (%)', nomY: 'épaisseur sèche', unY: 'µm', unX: '%', plage: 'de 0 à 100 %',
+  reference: x => 1.2 * x, ecart: 8, lecture: (x, y) => `${Math.round(x)} % : ${Math.round(y)} µm`,
+  conclusion: 'e(sèche) = e(humide) × extrait sec volumique : à épaisseur humide fixée, l’épaisseur sèche est proportionnelle à l’extrait sec.',
+  txt: {
+    depart: ['Sans matière sèche', 'aucun film.', 'sans extrait sec, il ne reste rien après séchage.'],
+    allure: ['L’allure', 'une droite.', 'l’épaisseur sèche est proportionnelle à l’extrait sec : droite.'],
+    fin: ['À 100 %', '120 µm, comme le film humide.', 'à 100 % rien ne s’évapore : on garde 120 µm.'],
+  },
+});
