@@ -57,4 +57,9 @@ for (const [p, faux] of [[R.PARI_PERTES, [x => 0.4 * x, () => 0.4, x => 1.6 - 0.
     const r = PARI_PAS.retours(tracer(PARI_PAS, x.f, 0.005));
     if (r.every(y => y.ok) !== x.ok) throw new Error('pas-pari ' + JSON.stringify(r.map(y => [y.cle, y.ok])));
   } }
+{ const { PARI_COMBUSTION: p } = await import('./pariCombustion.js');
+  for (const x of [{ f: m => 50 * m, ok: true }, { f: () => 200, ok: false }, { f: m => 12.5 * m * m, ok: false }]) {
+    const r = p.retours(tracer(p, x.f, 0.005));
+    if (r.every(y => y.ok) !== x.ok) throw new Error('combustion-pari ' + JSON.stringify(r.map(y => [y.cle, y.ok])));
+  } }
 console.log('paris sans simulation : OK');
