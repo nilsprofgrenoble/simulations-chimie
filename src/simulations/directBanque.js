@@ -8,6 +8,8 @@
 //  attendue (jamais de valeur écrite « de mémoire »). Conventions du site : g = 9,81 N·kg⁻¹ ; ρ_eau = 1 000 kg·m⁻³.
 //  Les hypothèses (fluide incompressible, parfait…) sont dites dans l'énoncé ou le corrigé.
 // ═══════════════════════════════════════════════════════════════════════════
+import { BROUILLONS_OUVERTS } from '../niveauxBrouillon.js';
+import { BANQUE_BB1 } from './directBanqueBb1.js';
 import { BANQUE_BTSW } from './directBanqueBtsw.js';
 import { BANQUE_STLW } from './directBanqueStlw.js';
 import { BANQUE_STI2M } from './directBanqueSti2m.js';
@@ -5226,6 +5228,7 @@ const QUESTIONS_BTS_CINET = [
 ];
 
 export const BANQUE_DIRECT = {
+  ...(BROUILLONS_OUVERTS ? BANQUE_BB1 : {}),
   ...BANQUE_BTSW,
   ...BANQUE_STLW,
   ...BANQUE_STI2M,
