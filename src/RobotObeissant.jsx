@@ -24,7 +24,7 @@ const SCENE = { x: X.repos, d: 0, pipette: 0, becher: 0, vol: 0, bas: 0, haut: 0
 const nb2 = v => v.toFixed(2).replace('.', ',').replace('-', '−');
 
 function Scene({ P, S, desc }) {
-  const id = `rob-${P.cle}`, V = P.couleur, dil = P.cle === 'dilution', leve = 45 * Math.min(1, Math.abs(S.ang) / 90);
+  const id = `rob-${P.cle}`, V = P.couleur, dil = P.forme === 'dilution', leve = 45 * Math.min(1, Math.abs(S.ang) / 90);
   const y = (S.ang ? niveau(S.vol) * (1 - S.sur) + 203 * S.sur : niveau(S.vol)) - leve, bas = Math.max(0, 408 - y);
   const tourne = `translate(0 ${-leve}) rotate(${S.ang} 370 275)`, pointe = 150 + S.d, yo = pointe - 112;
   const nom = (x, t) => <text x={x} y="392" textAnchor="middle" fontSize="19" fontWeight="700" fill={KIT.txt}>{t}</text>;
@@ -78,7 +78,7 @@ function Scene({ P, S, desc }) {
 }
 
 // ---------- les gestes : suite de [changements, durée en ms] ----------
-const liquide = (P, e) => { const c = (e.vol ? e.n / e.vol : 0) * (P.cle === 'dilution' ? 1 : 6);
+const liquide = (P, e) => { const c = (e.vol ? e.n / e.vol : 0) * (P.forme === 'dilution' ? 1 : 6);
   return { vol: e.vol, fond: (e.solide || 0) / 2.5, bas: opacite(e.mix ? c : Math.min(1, c * 2.6)), haut: e.mix ? opacite(c) : 0 }; };
 const reste = (P, e) => (P.cle === 'dissolution' ? { tas: e.coupelle / 2.5 } : {});
 function gestes(P, geste, e) {
@@ -167,7 +167,7 @@ function Verdict({ P, bilan }) {
     {bilan.conseil && <li style={pave('#eff6ff', BLEU)}>Un bon geste en plus : verser l’eau jusqu’aux trois quarts et agiter avant de compléter. Le mélange se fait bien mieux.</li>}
   </ul>;
 }
-const Exagere = ({ P }) => <p style={{ fontSize: 13.5, color: KIT.txt2, margin: '10px 0 0', lineHeight: 1.45 }}>{P.cle === 'dilution' ? 'Dans ce dessin, l’effet d’une pipette ou d’une fiole mal rincée est grossi pour bien se voir.' : 'Dans ce dessin, la masse de la coupelle (1,30 g) et le solide qui y reste collé sont des valeurs choisies pour bien se voir.'}</p>;
+const Exagere = ({ P }) => <p style={{ fontSize: 13.5, color: KIT.txt2, margin: '10px 0 0', lineHeight: 1.45 }}>{P.forme === 'dilution' ? 'Dans ce dessin, l’effet d’une pipette ou d’une fiole mal rincée est grossi pour bien se voir.' : 'Dans ce dessin, la masse de la coupelle (1,30 g) et le solide qui y reste collé sont des valeurs choisies pour bien se voir.'}</p>;
 
 // ---------- élève ----------
 const Grand = ({ onClick, plein, actif = true, children }) => <button type="button" onClick={onClick} disabled={!actif} style={{ ...styleBouton(plein, actif ? VERT : '#64748b'), minHeight: 50, fontSize: 16, flex: '1 1 180px' }}>{children}</button>;
@@ -185,7 +185,7 @@ export function EleveRobot({ a, revele: reveleDirect, envoye, envoyer }) {
   return <div data-sim-direct="robot">
     <p style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.45, margin: '10px 0 4px' }}>{P.enonce}</p>
     <p style={{ fontSize: 15, lineHeight: 1.45, margin: '0 0 4px' }}>{a.debut.length ? 'Un élève a commencé le programme, mais il y a des erreurs. ' : ''}Le robot fait exactement ce qui est écrit, rien de plus. {P.depart}</p>
-    <div ref={scene} style={{ scrollMargin: '8px 0' }}><Scene P={P} S={S} desc={`Paillasse avec un robot, ${P.cle === 'dilution' ? 'un flacon de solution mère, un bécher' : 'une balance, un pot de sulfate de cuivre'} et une fiole jaugée. ${info.dit}`}/>
+    <div ref={scene} style={{ scrollMargin: '8px 0' }}><Scene P={P} S={S} desc={`Paillasse avec un robot, ${P.forme === 'dilution' ? 'un flacon de solution mère, un bécher' : 'une balance, un pot de sulfate de cuivre'} et une fiole jaugée. ${info.dit}`}/>
       <Bulle>{info.dit}</Bulle></div>
     {(essai || revele) && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
       {(essai || mien.length > 0) && <Grand onClick={() => jouer(mien)} plein actif={info.enCours || mien.length > 0}>{info.enCours ? 'Arrêter' : revele ? 'Regarder mon programme' : 'Lancer le robot'}</Grand>}

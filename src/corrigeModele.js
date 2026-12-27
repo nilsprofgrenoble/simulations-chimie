@@ -15,7 +15,7 @@ export function corrigeSim(a) {
     const n = a.jeu.erreurs.findIndex(e => e.id === a.jeu.dossiers[a.k][0]), N = a.jeu.erreurs.length;
     return { w: 1, h: 1, m: 0, ok: [carre(n / N, -0.1, (n + 1) / N, 1.1)], ko: [] };
   }
-  if (a.type === 'charge') return { w: 1, h: 1, m: 0, ko: [], ok: zonesJustes(a.charges).map(z => carre(...z)) };
+  if (a.type === 'charge') return { w: 1, h: 1, m: 0, ko: [], ok: zonesJustes(a).map(z => carre(...z)) };
   if (a.type === 'robot') {      // tous les programmes réussis, chacun codé par un point
     const e = 2e-6, r = v => Math.round(v * 1e7) / 1e7;
     return { w: 1, h: 1, m: 0, ko: [], ok: reussis(a.P).map(p => { const [x, y] = coderProgramme(a.P, p); return carre(r(x - e), r(y - e), r(x + e), r(y + e)); }) };

@@ -22,7 +22,8 @@ for (const a of ACTIVITES_SIM) {
       assert.equal(juste(c, R.coderProgramme(a.P, p)), R.juger(a.P, p).ok, p.join('>'));
     }
   } else if (a.type === 'charge') {
-    for (const inverse of [1, -1]) { const r = a.charges.map(x => ({ ...x, s: x.s * inverse })); assert.equal(juste(c, C.coderReperes(r)), inverse === 1, a.cle); }
+    for (const inverse of a.masse ? [1] : [1, -1]) { const r = a.charges.map(x => ({ ...x, s: x.s * inverse })); assert.equal(juste(c, C.coderReperes(r, a)), inverse === 1, a.cle); }
+    if (a.pareils) assert(juste(c, C.coderReperes([...a.charges].reverse(), a)), a.cle);
   } else {
     assert(juste(c, coderCompo(a.D, attendu(a.D, a.moment.ajouts))), a.cle);
     assert(!juste(c, coderCompo(a.D, {})), a.cle);

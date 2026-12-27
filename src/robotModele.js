@@ -8,7 +8,7 @@ const PLEIN = 100, QUARTS = 75;                      // mL
 export const FAUTES = {
   flacon: ['Solution mère polluée', 'Le robot a travaillé directement dans le flacon : toute la solution mère risque d’être polluée. On en verse d’abord un peu dans un bécher.'],
   pipetteEau: ['Pipette pas rincée avec la solution mère', 'La pipette contenait encore des gouttes d’eau : le prélèvement est un peu moins concentré que la solution mère. On la rince avec la solution à prélever.'],
-  prelevementPerdu: ['Prélèvement jeté', 'La pipette a été rincée après le prélèvement : les 10,0 mL ont été jetés.'],
+  prelevementPerdu: ['Prélèvement jeté', 'La pipette a été rincée après le prélèvement : ce qu’elle contenait a été jeté.'],
   pipetteVide: ['Pipette vidée sans prélèvement', 'Le robot a vidé une pipette vide : il manquait le prélèvement juste avant.'],
   fioleMere: ['Fiole rincée avec la solution mère', 'Il reste de la solution mère sur les parois de la fiole : la solution sera trop concentrée. Une fiole jaugée se rince à l’eau distillée.'],
   depasse: ['Trait de jauge dépassé', 'La fiole était déjà pleine : le niveau dépasse le trait de jauge. Le volume n’est plus de 100,0 mL.'],
@@ -60,13 +60,14 @@ const COMMUNES = {
 };
 
 const source = s => { if (!s.becher) noter(s, 'flacon'); return s.becher ? 'becher' : 'flacon'; };
-const DILUTION = {
-  cle: 'dilution', nom: 'Préparer une solution par dilution',
-  enonce: 'Fais préparer au robot 100,0 mL d’une solution de permanganate de potassium diluée 10 fois.',
-  depart: 'La pipette jaugée de 10,0 mL et la fiole jaugée viennent d’être rincées à l’eau distillée.',
-  reussite: '100,0 mL de solution homogène, diluée 10 fois.', couleur: '#6d1b9b', cible: 10,
+// V : volume de la pipette jaugée (mL) ; la fiole fait 100,0 mL, donc la solution est diluée 100 / V fois.
+const dilution = ({ cle, nom, V, texte, solute, couleur }) => ({
+  cle, forme: 'dilution', nom,
+  enonce: `Fais préparer au robot 100,0 mL d’une solution de ${solute} diluée ${PLEIN / V} fois.`,
+  depart: `La pipette jaugée de ${texte} et la fiole jaugée viennent d’être rincées à l’eau distillée.`,
+  reussite: `100,0 mL de solution homogène, diluée ${PLEIN / V} fois.`, couleur, cible: V,
   cartes: {
-    retourner: 'Retourner la fiole plusieurs fois', prelever: 'Prélever 10,0 mL à la pipette jaugée', eau: 'Verser de l’eau distillée jusqu’aux trois quarts',
+    retourner: 'Retourner la fiole plusieurs fois', prelever: `Prélever ${texte} à la pipette jaugée`, eau: 'Verser de l’eau distillée jusqu’aux trois quarts',
     boucher: 'Boucher la fiole', rincerFiole: 'Rincer la fiole avec la solution mère', becher: 'Verser un peu de solution mère dans le bécher',
     completer: 'Compléter à l’eau distillée jusqu’au trait de jauge', vider: 'Vider la pipette dans la fiole', rincerPipette: 'Rincer la pipette avec la solution mère', agiter: 'Agiter doucement la fiole, sans la retourner',
   },
@@ -81,14 +82,14 @@ const DILUTION = {
       s.rincee = true; return ['Je rince la pipette avec la solution mère et je jette ce rinçage.', ou === 'becher' ? 'rinceBecher' : 'rinceFlacon'];
     },
     prelever(s) {
-      const ou = source(s); s.pipette = 10; s.purete = s.rincee ? 1 : 0.96; if (!s.rincee) noter(s, 'pipetteEau');
-      return [`Je prélève 10,0 mL ${s.becher ? 'dans le bécher' : 'directement dans le flacon'}.`, ou === 'becher' ? 'preleveBecher' : 'preleveFlacon'];
+      const ou = source(s); s.pipette = V; s.purete = s.rincee ? 1 : 0.96; if (!s.rincee) noter(s, 'pipetteEau');
+      return [`Je prélève ${texte} ${s.becher ? 'dans le bécher' : 'directement dans le flacon'}.`, ou === 'becher' ? 'preleveBecher' : 'preleveFlacon'];
     },
     vider(s) {
       if (!s.pipette) { noter(s, 'pipetteVide'); return ['La pipette est vide. Je la vide quand même.', 'vide']; }
       const n = s.pipette * s.purete; s.pipette = 0;
       if (surBouchon(s)) return ['La fiole est bouchée. Je vide la pipette sur le bouchon.', 'videACote'];
-      const reste = s.vol; s.n += n; s.vol += 10; s.mix = reste > 2 ? 0 : 1;
+      const reste = s.vol; s.n += n; s.vol += V; s.mix = reste > 2 ? 0 : 1;
       if (s.vol > PLEIN) noter(s, 'depasse');
       return ['Je vide la pipette dans la fiole.', 'vide'];
     },
@@ -97,7 +98,9 @@ const DILUTION = {
       s.vol = 1; s.n = 1; s.mix = 1; noter(s, 'fioleMere'); return ['Je rince la fiole avec la solution mère. Il en reste un peu au fond.', 'rinceFiole'];
     },
   },
-};
+});
+const DILUTION = dilution({ cle: 'dilution', nom: 'Préparer une solution par dilution', V: 10, texte: '10,0 mL', solute: 'permanganate de potassium', couleur: '#6d1b9b' });
+const DILUTION5 = dilution({ cle: 'dilution5', nom: 'Diluer 5 fois une solution de sulfate de cuivre', V: 20, texte: '20,0 mL', solute: 'sulfate de cuivre(II)', couleur: '#1478c8' });
 
 const M = 2.5, COUPELLE = 1.3;                       // g
 const DISSOLUTION = {
@@ -140,7 +143,7 @@ const DISSOLUTION = {
   },
 };
 
-export const PROTOCOLES = { dilution: DILUTION, dissolution: DISSOLUTION };
+export const PROTOCOLES = { dilution: DILUTION, dilution5: DILUTION5, dissolution: DISSOLUTION };
 export const cartesDe = P => Object.keys(P.cartes);
 export const depart = P => ({ vol: 0, n: 0, mix: 1, solide: 0, bouchon: false, fautes: [], ...P.etat });
 
@@ -203,6 +206,6 @@ export function bilanRobot(a, programmes) {
 }
 export function exemplesRobot(a) {
   const { bon, panne } = a.P, sans = (...c) => bon.filter(x => !c.includes(x));
-  const v = [bon, sans('boucher'), bon, sans('retourner', 'boucher'), bon, panne, sans('eau', 'agiter'), sans(a.P.cle === 'dilution' ? 'rincerPipette' : 'rincer')];
+  const v = [bon, sans('boucher'), bon, sans('retourner', 'boucher'), bon, panne, sans('eau', 'agiter'), sans(a.P.forme === 'dilution' ? 'rincerPipette' : 'rincer')];
   return Array.from({ length: 24 }, (_, n) => v[(n * 3) % v.length]);
 }
