@@ -46,4 +46,10 @@ for (const [p, faux] of [[G.PARI_OHM, [() => 11, x => 0.22 * x + 4, x => 0.0044 
   assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
   for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
 }
+const R = await import('./pariProcede.js');
+for (const [p, faux] of [[R.PARI_PERTES, [x => 0.4 * x, () => 0.4, x => 1.6 - 0.1 * x * x, x => 0.8 * Math.sqrt(x)]], [R.PARI_ECHELON, [() => 70, t => 20 + 50 * t / 60, t => 70 - 50 * Math.exp(-t / 2), t => 20 + 50 * (1 - Math.exp(-t / 12) * Math.cos(t / 5))]]]) {
+  const ok = t => p.retours(t).every(r => r.ok);
+  assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
+  for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
+}
 console.log('paris sans simulation : OK');
