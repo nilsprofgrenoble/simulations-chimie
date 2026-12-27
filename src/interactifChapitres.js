@@ -109,6 +109,8 @@ export const RATTACHEMENTS = {
   'lumiere-refraction-pari': '2gt-lumiere reflexion-refraction =',
   'son-aigu': '2gt-son hauteur =',
   'son-faible': '2gt-son hauteur =',
+  'fluide-pertes-pari': 'tstl-fluides pertes pertes-docs',
+  'procede-echelon-pari': 'tstl-regulation rapidite mesure-crit',
   'milieux-stokes-pari': 'bts-milieux-disperses causes =',
   'pac-puissance': 'tstl-thermique pac conservation',
   'refraction-vitesse': '2gt-lumiere indice =',

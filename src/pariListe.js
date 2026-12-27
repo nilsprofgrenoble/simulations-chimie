@@ -5,6 +5,7 @@ const P = (cle, niveau, nom, charger) => ({ cle, niveau, nom, charger: () => cha
 const matiere = nom => () => import('./pariMatiere').then(m => ({ PARI: m[nom] }));
 const mouvement = nom => () => import('./pariMouvement').then(m => ({ PARI: m[nom] }));
 const signaux = nom => () => import('./pariSignaux').then(m => ({ PARI: m[nom] }));
+const procede = nom => () => import('./pariProcede').then(m => ({ PARI: m[nom] }));
 const thermique = nom => () => import('./pariThermique').then(m => ({ PARI: m[nom] }));
 
 export const PARIS = [
@@ -31,6 +32,8 @@ export const PARIS = [
   P('mouvement-chute-pari', '2GT', 'Chute libre : la vitesse', mouvement('PARI_CHUTE')),
   P('circuit-ohm-pari', '2GT', 'Circuits : la caractéristique d’un résistor', signaux('PARI_OHM')),
   P('lumiere-refraction-pari', '2GT', 'Lumière : la réfraction dans le verre', signaux('PARI_REFRACTION')),
+  P('fluide-pertes-pari', 'TSTL', 'Fluides : pertes de charge et débit', procede('PARI_PERTES')),
+  P('procede-echelon-pari', 'TSTL', 'Régulation : la réponse à un échelon', procede('PARI_ECHELON')),
   P('tensio-sigma-pari', 'BTS', 'Tensioactifs : la conductivité et la CMC', () => import('./pariTensio')),
   P('solubilite-melange-pari', 'BTS', 'Solvants : δ d’un mélange', () => import('./pariSolubilite')),
   P('mouillage-zisman-pari', 'BTS', 'Mouillage : la droite de Zisman', () => import('./pariMouillage')),
@@ -70,6 +73,8 @@ export const ENONCES = {
   'mouvement-chute-pari': 'On lâche une bille sans vitesse initiale (chute libre, g = 9,81 m/s²). Dessinez sa vitesse au cours du temps.',
   'circuit-ohm-pari': 'On fait varier l’intensité dans un résistor de 220 Ω. Dessinez la tension à ses bornes selon l’intensité.',
   'lumiere-refraction-pari': 'Un rayon passe de l’air (n₁ = 1,00) dans le verre (n₂ = 1,50). Dessinez l’angle réfracté selon l’angle d’incidence.',
+  'fluide-pertes-pari': 'Une conduite en régime turbulent a 0,4 bar de pertes de charge à 2 L/s. Dessinez les pertes de charge selon le débit.',
+  'procede-echelon-pari': 'Procédé du premier ordre, τ = 12 s : la température passe de 20 °C à une valeur finale de 70 °C. Dessinez sa température au cours du temps.',
   'milieux-stokes-pari': 'Des gouttes d’huile montent dans l’eau. Pour un rayon de 5 µm, la vitesse est d’environ 5 µm/s. Dessinez la vitesse selon le rayon.',
   'dsc-guide-v1-pari': 'On chauffe en DSC, jusqu’à 300 °C, un PET trempé : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser en cristaux. Dessinez le thermogramme, en partant de la ligne de base.',
   'itt3-v1-pari': 'Une peinture est cisaillée à 1 s⁻¹ pendant 20 s, puis à 256 s⁻¹ pendant 20 s, puis de nouveau à 1 s⁻¹ pendant 80 s. Dessinez sa viscosité au cours du temps.',
@@ -103,6 +108,8 @@ const CONCLUSIONS = {
   'mouvement-chute-pari': 'La vitesse augmente régulièrement : une droite qui part de zéro.',
   'circuit-ohm-pari': 'Une droite qui passe par l’origine : U = R × I.',
   'lumiere-refraction-pari': 'i₂ reste plus petit que i₁ et la courbe s’infléchit.',
+  'fluide-pertes-pari': 'Les pertes de charge augmentent comme le carré du débit.',
+  'procede-echelon-pari': 'Départ rapide, puis approche de 70 °C sans dépassement.',
   'milieux-stokes-pari': 'La vitesse est proportionnelle au carré du rayon.',
   'dsc-guide-v1-pari': 'Dans l’ordre : transition vitreuse, cristallisation, puis fusion.',
   'itt3-v1-pari': 'La structure est détruite vite, et se reforme lentement.',
