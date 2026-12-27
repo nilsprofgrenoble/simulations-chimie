@@ -104,6 +104,14 @@ export const SELON = insecables([
 ]);
 /** Ce que l'écran du professeur suit d'une situation à l'autre (options marquées suivi). */
 export const SUIVI = { force: 'Schémas avec une force dans le sens du mouvement', courant: 'Schémas où le courant faiblit en chemin', limitant: 'Schémas où le réactif en excès disparaît aussi', equilibre: 'Schémas où une espèce a totalement disparu', acides: 'Schémas qui confondent force, concentration et quantité' };
+/** Encart en haut des chapitres : le titre est montré à tous, l'idée testée au seul professeur (elle orienterait l'élève). */
+export const PRESENTATION = {
+  force: { titre: 'Forces et mouvement', idee: 'Pour bouger, il faut une force vers l’avant.' },
+  courant: { titre: 'Le courant dans un circuit', idee: 'La lampe use le courant.' },
+  limitant: { titre: 'Le réactif limitant', idee: 'Une transformation consomme tous les réactifs.' },
+  equilibre: { titre: 'L’équilibre chimique', idee: 'À l’équilibre, les quantités sont égales.' },
+  acides: { titre: 'La force des acides', idee: 'Un acide fort est un acide concentré.' },
+};
 /** Les situations de la même série, dans l'ordre. */
 export const serieDe = a => SELON.filter(b => b.serie === a.serie);
 
