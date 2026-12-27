@@ -67,7 +67,7 @@ function Ecran({ seanceId, id, cle, onFermer, suite }) {
     return r && r.id === id ? { eleves: null, recus: r.recus, traces: r.traces, etat: r.etat } : { eleves: null, recus: 0, traces: [], etat: 'clos' };
   }, [seanceId, id]);
   const reveler = useCallback(v => post('direct_pari_changer', { p_pari: id, p_etat: v ? 'revele' : 'ouvert' }), [id]);
-  if (sim) return <SimClasse a={sim} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
+  if (sim) return <SimClasse a={sim} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;

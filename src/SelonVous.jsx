@@ -3,7 +3,7 @@ import { KIT, styleBouton, stylePetitBouton } from './commun';
 import { CadreClasse, Barre } from './CadreClasse';
 import { DefsMeca } from './simulations/MecaDecor';
 import { reduitMouvement } from './simulations/hookHorloge';
-import { SUIVI, serieDe, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon } from './selonModele';
+import { SUIVI, serieDe, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon, exemplesApres } from './selonModele';
 import { SchemaCourant, SituationCourant, PisteCourant, LegendeCourant } from './SelonCourant';
 import { SchemaLimitant, SituationLimitant, PisteLimitant, LegendeLimitant } from './SelonLimitant';
 import { SchemaEquilibre, SituationEquilibre, PisteEquilibre, LegendeEquilibre } from './SelonEquilibre';
@@ -175,7 +175,8 @@ export function EleveSelon({ a, revele, envoye, envoyer }) {
       {o !== null && r !== null && <><Titre n="3">Tu hésites ?</Titre>
         <div role="radiogroup" aria-label="Tu hésites ?" style={{ display: 'flex', gap: 8 }}>{[[1, 'Non, c’est sûr'], [0, 'Oui, j’hésite']].map(([v, txt]) => <button key={v} type="button" role="radio" aria-checked={s === v} data-sur={v} onClick={() => setS(v)} style={{ ...ligne(s === v), flex: 1, textAlign: 'center', justifyContent: 'center' }}>{txt}</button>)}</div></>}
       {essai ? <button type="button" data-voir-suite onClick={() => avancer(1)} disabled={!pret} style={{ ...styleBouton(true, pret ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{pret ? 'Voir ce qui se passe' : manque.replace('Es-tu sûr de toi', 'Tu hésites')}</button>
-        : <BoutonEnvoi env={env} pret={pret} vide={manque.replace('Es-tu sûr de toi', 'Tu hésites')} point={() => coderSelon(a, { o, r, s })}/>}
+        : <><BoutonEnvoi env={env} pret={pret} vide={manque.replace('Es-tu sûr de toi', 'Tu hésites')} point={() => coderSelon(a, { o, r, s })}/>
+          {env.deja && <p data-voisin style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: '#eff6ff', fontSize: 15, lineHeight: 1.45 }}>Quand ton professeur le demande, convaincs un voisin. Tu peux changer ta réponse jusqu’à la correction.</p>}</>}
     </>}
     {montre && <>
       <Titre>Ce qui se passe{rep ? ', et ce que donnerait ton schéma' : ''}</Titre>
@@ -199,32 +200,38 @@ function Garder({ seance, cle, total, suivi }) {
 const nomCourt = a => a.nom.replace(/^\d\. /, '').replace(/ \(.*/, '');
 export function ClasseSelon({ a, seance, ...p }) {
   const fictifs = useMemo(() => exemplesSelon(a), [a]), ok = vraie(a);
+  const fictifsApres = useMemo(() => exemplesApres(a), [a]);
+  const lus = traces => bilanSelon(a, paires(traces).map(t => decoderSelon(a, t)));
   const avant = serieDe(a).slice(0, serieDe(a).indexOf(a)).map(b => {
     const m = p.exemple ? bilanSelon(b, exemplesSelon(b).map(t => decoderSelon(b, t))) : lireMemoire(seance, b.cle);
     return m && { cle: b.cle, nom: nomCourt(b), ...m };
   }).filter(Boolean);
-  return <CadreClasse {...p} titre={<>{a.enonce} {a.question}</>} nomVoir="Montrer les idées de la classe" fictifs={fictifs}
-    visuel={({ tous, points, zone }) => {
-      const b = bilanSelon(a, paires(tous).map(t => decoderSelon(a, t)));
+  return <CadreClasse {...p} titre={<>{a.enonce} {a.question}</>} nomVoir="Montrer les idées de la classe" fictifs={fictifs} fictifsApres={fictifsApres} debat
+    visuel={({ tous, points, zone, premier }) => {
+      const b = lus(tous), v1 = premier && lus(premier);
       return <div style={{ minWidth: 0, display: 'grid', gap: 14, alignContent: 'start' }}>
         <Equation a={a}/>
         {!points && !zone && <Situation a={a}/>}
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
           {a.options.map((q, i) => <div key={i} data-schema-classe style={{ border: `3px solid ${zone && q === ok ? VERT : KIT.bord}`, borderRadius: 14, padding: '6px 10px', background: zone && q === ok ? '#f0fdf4' : '#fff' }}>
             <b style={{ fontSize: 20, color: BLEU }}>{'ABC'[i]}{zone && q === ok ? ' ✓' : ''}</b><Schema a={a} o={q}/>
-            <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : q.forces?.length === 0 ? 'aucune force' : ''}</div></div>)}
+            <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${v1 ? `${v1.options[i]} → ` : ''}${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : q.forces?.length === 0 ? 'aucune force' : ''}</div></div>)}
         </div>
         {zone && <Voir key={a.cle} a={a} depart={a.options[b.idees.find(x => x.nb)?.o ?? a.options.findIndex(q => q.suivi)]}/>}
       </div>;
     }}>
-    {({ tous, points, zone }) => {
-      const b = bilanSelon(a, paires(tous).map(t => decoderSelon(a, t)));
+    {({ tous, points, zone, premier, enDiscussion }) => {
+      const b = lus(tous), v1 = premier && lus(premier);
       const petit = { margin: 0, fontWeight: 800, color: BLEU };
       return <div data-bilan-sim style={{ display: 'grid', gap: 10, fontSize: 16, lineHeight: 1.45 }}>
         {!p.exemple && <Garder seance={seance} cle={a.cle} total={b.total} suivi={b.suivi}/>}
-        {!points && !zone && <p style={{ margin: 0 }}>Chacun choisit un schéma, puis dit pourquoi.</p>}
+        {!points && !zone && !enDiscussion && <p style={{ margin: 0 }}>Chacun choisit un schéma, puis dit pourquoi.</p>}
+        {enDiscussion && <div data-discussion style={{ background: '#eff6ff', border: `2px solid ${BLEU}`, borderRadius: 14, padding: '12px 14px', fontSize: 'clamp(18px, 1.8vw, 26px)', fontWeight: 800, lineHeight: 1.4 }}>Trouve un voisin qui n’a pas choisi comme toi, et convaincs-le.<div style={{ fontSize: '.75em', fontWeight: 600, marginTop: 6 }}>Si tu changes d’avis, change ta réponse sur ton téléphone.</div></div>}
+        {v1 && points && b.total > 0 && <div data-avant-apres style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>{zone ? 'Bon schéma : avant et après la discussion' : 'Après la discussion'}</p>
+          {zone ? <><Barre titre="Avant" nb={v1.juste + v1.fragile} total={v1.total}/><Barre titre="Après" nb={b.juste + b.fragile} total={b.total}/></>
+            : <p style={{ margin: 0 }}>Les nombres sous chaque schéma montrent l’avant et l’après.</p>}</div>}
         {points && !zone && b.total > 0 && <><p style={petit}>Leurs raisons</p>{a.raisons.map((q, i) => <Barre key={i} titre={q.txt} nb={b.raisons[i]} total={b.total} couleur={BLEU}/>)}
-          <p style={{ margin: 0 }}><b>À faire débattre avant la réponse : </b>{a.debat}</p></>}
+          <p style={{ margin: 0 }}><b>{v1 ? 'Encore une question avant la réponse : ' : 'À faire débattre avant la réponse : '}</b>{a.debat}</p></>}
         {zone && <>
           {b.total > 0 && <><Barre titre="Bon schéma et bonne raison" nb={b.juste} total={b.total}/>{b.fragile > 0 && <Barre titre="Bon schéma, mais une autre raison" nb={b.fragile} total={b.total} couleur="#ca8a04"/>}
             {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={guillemets(a.idees[x.idee].nom)} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}

@@ -15,6 +15,8 @@ export const Barre = ({ titre, nb, total, couleur = VERT }) => (
   </div>);
 
 // Barre du bas de l'écran projeté, comme pour les QCM : une seule action à la fois (montrer la réponse, puis question suivante ou classement).
+// debat : avant la réponse, les élèves peuvent se convaincre à deux puis changer leur réponse ; on garde le premier vote (sans noms)
+// sur cet appareil, sous la clé memo, pour montrer l'avant et l'après.
 // suite = { rang, total, onSuivante?, onClassement? } ; flèche droite, espace ou télécommande déclenchent l'action.
 export function BarreSuite({ suite, revele, reveler }) {
   const action = !revele ? { lib: 'Montrer la réponse', fn: reveler }
@@ -35,7 +37,10 @@ export function BarreSuite({ suite, revele, reveler }) {
     </div></>);
 }
 
-export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, onFermer, visuel, children, suite }) {
+const lirePremier = cle => { try { return JSON.parse(sessionStorage.getItem(cle)); } catch { return null; } };
+export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo }) {
+  const cleMemo = !exemple && memo ? `vote1|${memo}` : null;
+  const [premier, setPremier] = useState(() => (cleMemo ? lirePremier(cleMemo) : null)), [second, setSecond] = useState(false);
   const [recu, setRecu] = useState(null), [erreur, setErreur] = useState(null);
   const [points, setPoints] = useState(false), [zone, setZone] = useState(false);
   const fermerRef = useRef(null);
@@ -61,8 +66,14 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
     return () => { window.removeEventListener('keydown', f); document.documentElement.style.overflow = avant; };
   }, [onFermer]);
 
-  const tous = exemple ? fictifs : recu?.traces ?? [], n = exemple ? fictifs.length : recu?.recus ?? 0;
-  const vue = { tous, points, zone };
+  const fictifsVus = premier && fictifsApres ? fictifsApres : fictifs;
+  const tous = exemple ? fictifsVus : recu?.traces ?? [], n = exemple ? fictifsVus.length : recu?.recus ?? 0;
+  const enDiscussion = !!premier && !second && !points && !zone;
+  const vue = { tous, points, zone, premier, enDiscussion };
+  const discuter = () => {
+    setPremier(tous); setSecond(false); setPoints(false);
+    if (cleMemo) { try { sessionStorage.setItem(cleMemo, JSON.stringify(tous)); } catch { /* stockage refusé : l'avant se perd si l'écran est fermé */ } }
+  };
   const montrerZone = async v => {
     setErreur(null);
     if (!exemple) { try { await reveler(v); } catch (e) { setErreur(e?.message || 'Action non enregistrée, réessayez.'); return; } }
@@ -86,7 +97,8 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
               <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.' : n < MIN ? `Les réponses s’affichent à partir de ${MIN}, pour que personne ne soit reconnaissable.` : 'Reçues en direct, sans aucun nom.'}</div></>
               : <div style={{ fontSize: 15, color: KIT.txt2 }}>{erreur ? 'Les réponses sont momentanément indisponibles.' : 'Lecture des réponses…'}</div>}
           </div>
-          {!points && tous.length > 0 && <button type="button" onClick={() => setPoints(true)} style={{ ...styleBouton(true, BLEU), minHeight: 50, fontSize: 17 }}>{nomVoir}</button>}
+          {debat && !premier && !zone && tous.length >= MIN && <button type="button" data-discuter onClick={discuter} style={{ ...styleBouton(true, BLEU), minHeight: 50, fontSize: 17 }}>Convaincre son voisin, puis revoter</button>}
+          {!points && tous.length > 0 && <button type="button" data-voir onClick={() => { setPoints(true); setSecond(true); }} style={{ ...styleBouton(!debat || !!premier, BLEU), minHeight: 50, fontSize: 17 }}>{premier ? 'Montrer le deuxième vote' : nomVoir}</button>}
           {zone ? <button type="button" onClick={() => montrerZone(false)} style={{ ...styleBouton(false), minHeight: 44 }}>Cacher la réponse</button>
             : suite ? null : <button type="button" onClick={() => montrerZone(true)} style={{ ...styleBouton(points, VERT), minHeight: 50, fontSize: 17 }}>Montrer la réponse</button>}
           {erreur && recu && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{erreur}</div>}
