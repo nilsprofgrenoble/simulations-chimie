@@ -3,7 +3,8 @@ import { KIT, styleBouton, stylePetitBouton } from './commun';
 import { CadreClasse, Barre } from './CadreClasse';
 import { DefsMeca } from './simulations/MecaDecor';
 import { reduitMouvement } from './simulations/hookHorloge';
-import { SELON, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon } from './selonModele';
+import { SUIVI, serieDe, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon } from './selonModele';
+import { SchemaCourant, SituationCourant, PisteCourant, LegendeCourant } from './SelonCourant';
 import { paires } from './directModele';
 import { useEnvoi } from './useEnvoi';
 import { BoutonEnvoi } from './BoutonEnvoi';
@@ -43,6 +44,7 @@ function Forces({ liste, x, y, u, objet, s = 15 }) {
 
 // Le petit schéma d'une réponse possible
 function Schema({ a, o }) {
+  if (a.montage) return <SchemaCourant a={a} o={o}/>;
   const horiz = o.forces.some(f => FORCES[f].d[0]), x = horiz ? (FORCES[o.forces.find(f => FORCES[f].d[0])].d[0] > 0 ? 58 : 182) : 120, y = 62;
   return <svg viewBox="0 0 240 122" aria-hidden="true" style={{ width: '100%', display: 'block' }}>
     <DefsMeca/>{a.objet === 'sonde' && etoiles(240, 122)}
@@ -53,6 +55,7 @@ function Schema({ a, o }) {
 
 // La situation, sans aucune flèche
 function Situation({ a }) {
+  if (a.montage) return <SituationCourant a={a}/>;
   return a.axe === 'y'
     ? <svg viewBox="0 0 480 170" role="img" aria-label="Une balle en l’air, qui monte." style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', borderRadius: 12, background: '#eff6ff' }}><DefsMeca/>
       <path d="M0 158H480V170H0z" fill="#a8a29e"/><path d="M240 142V88M228 134V98M252 134V98" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round"/><Objet quoi="balle" x={240} y={64}/></svg>
@@ -82,29 +85,30 @@ function Piste({ a, o, t, nom }) {
     <Fleche x={X} y={17} dx={v * 34} dy={0} c={VERT}/></g></svg>;
 }
 
-const Legende = () => <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 16px', fontSize: 14, color: KIT.txt2 }}><span><b style={{ color: ORANGE }}>➜</b> force</span><span><b style={{ color: VERT }}>➜</b> vitesse</span><span><b style={{ color: TXT }}>●</b> positions à intervalles de temps égaux</span></div>;
+const Legende = ({ a }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 16px', fontSize: 14, color: KIT.txt2 }}>{a.montage ? <LegendeCourant/> : <><span><b style={{ color: ORANGE }}>➜</b> force</span><span><b style={{ color: VERT }}>➜</b> vitesse</span><span><b style={{ color: TXT }}>●</b> positions à intervalles de temps égaux</span></>}</div>;
 
 /** Le vrai mouvement et celui que donnerait un schéma, lancés ensemble. depart : le schéma montré d'abord. */
 function Voir({ a, depart, onVu }) {
   const [o, setO] = useState(depart), [t, setT] = useState(() => (reduitMouvement() ? a.duree : 0)), [tour, setTour] = useState(0), image = useRef(0);
-  const duree = a.duree * (a.ralenti || 1), fini = t >= a.duree;
+  const duree = a.duree * (a.ralenti || 1), fini = t >= a.duree, Dessin = a.montage ? PisteCourant : Piste;
+  const tours = a.montage ? 6 : 1;       // un circuit continue de fonctionner un moment après la fin de la comparaison
   useEffect(() => {
     if (reduitMouvement()) return undefined;
     let t0 = null;
-    const pas = ms => { t0 ??= ms; const p = Math.min(1, (ms - t0) / 1000 / duree); setT(p * a.duree); if (p < 1) image.current = requestAnimationFrame(pas); };
+    const pas = ms => { t0 ??= ms; const p = Math.min(tours, (ms - t0) / 1000 / duree); setT(p * a.duree); if (p < tours) image.current = requestAnimationFrame(pas); };
     image.current = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(image.current);
-  }, [tour, a, duree]);
+  }, [tour, a, duree, tours]);
   useEffect(() => { if (fini) onVu?.(); }, [fini, onVu]);
   const jouer = q => { setO(q); if (!reduitMouvement()) { setT(0); setTour(n => n + 1); } };
   const titre = { fontSize: 15, fontWeight: 800, margin: '0 0 3px', color: TXT };
   const essais = [...a.options, ...(a.plus || [])];
   return <div data-voir data-fini={fini ? 'oui' : 'non'}>
-    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: a.axe === 'y' ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', alignItems: 'end', maxWidth: 620, margin: '0 auto' }}>
-      <div><p style={titre}>{a.vrai}</p><Piste a={a} o={vraie(a)} t={t} nom={a.vrai}/></div>
-      <div><p style={titre}>{a.options.includes(o) ? `Avec le schéma ${'ABC'[a.options.indexOf(o)]}` : `Sur une ${o.nom}`}</p><Piste a={a} o={o} t={t} nom="Avec ce schéma"/></div>
+    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: a.axe === 'y' ? 'minmax(0, 1fr) minmax(0, 1fr)' : a.montage ? 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' : 'minmax(0, 1fr)', alignItems: 'end', maxWidth: a.montage ? 1000 : 620, margin: '0 auto' }}>
+      <div><p style={titre}>{a.vrai}</p><Dessin a={a} o={vraie(a)} t={t} nom={a.vrai}/></div>
+      <div><p style={titre}>{a.options.includes(o) ? `Avec le schéma ${'ABC'[a.options.indexOf(o)]}` : `Sur une ${o.nom}`}</p><Dessin a={a} o={o} t={t} nom="Avec ce schéma"/></div>
     </div>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px auto 0', maxWidth: 620 }}><Legende/>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px auto 0', maxWidth: a.montage ? 1000 : 620 }}><Legende a={a}/>
       <button type="button" data-rejouer onClick={() => jouer(o)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Rejouer</button></div>
     <p role="status" style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.45, margin: '8px 0', minHeight: '4.4em' }}>{fini ? o.vu : ''}</p>
     <label style={{ display: 'grid', gap: 4, fontSize: 14.5, color: KIT.txt2 }}>Essayer autre chose :
@@ -145,12 +149,12 @@ export function EleveSelon({ a, revele, envoye, envoyer }) {
       <Situation a={a}/>
       <Titre n="1">{a.question}</Titre>
       <div role="radiogroup" aria-label={a.question} style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))' }}>
-        {a.options.map((q, i) => <button key={i} type="button" role="radio" aria-checked={o === i} data-schema={i} aria-label={`Schéma ${'ABC'[i]} : ${q.nom}`} onClick={() => setO(i)}
+        {a.options.map((q, i) => <button key={i} type="button" role="radio" aria-checked={o === i} data-schema={i} aria-label={`Schéma ${'ABC'[i]} : ${q.nom}${q.fils ? `, lampe : ${q.mots[0]}` : ''}`} onClick={() => setO(i)}
           style={{ position: 'relative', padding: '4px 8px', borderRadius: 12, border: `3px solid ${o === i ? BLEU : KIT.bord}`, background: o === i ? '#eff6ff' : '#fff', cursor: 'pointer', font: 'inherit', maxWidth: 330, width: '100%', margin: '0 auto' }}>
           <b style={{ position: 'absolute', left: 10, top: 6, fontSize: 16, color: BLEU }}>{'ABC'[i]}</b><Schema a={a} o={q}/>
-          {!q.forces.length && <span style={{ position: 'absolute', right: 12, bottom: 6, fontSize: 14.5, fontWeight: 700, color: ORANGE }}>aucune force</span>}</button>)}
+          {q.forces?.length === 0 && <span style={{ position: 'absolute', right: 12, bottom: 6, fontSize: 14.5, fontWeight: 700, color: ORANGE }}>aucune force</span>}</button>)}
       </div>
-      <p style={{ fontSize: 14, color: KIT.txt2, margin: '6px 0 0' }}>Chaque flèche est une force. Le mot dit ce qui l’exerce, ou son sens.</p>
+      <p style={{ fontSize: 14, color: KIT.txt2, margin: '6px 0 0' }}>{a.note || 'Chaque flèche est une force. Le mot dit ce qui l’exerce, ou son sens.'}</p>
       {o !== null && <><Titre n="2">Pourquoi ?</Titre>
         <div role="radiogroup" aria-label="Pourquoi ?" style={{ display: 'grid', gap: 6 }}>{a.raisons.map((q, i) => <button key={i} type="button" role="radio" aria-checked={r === i} data-raison={i} onClick={() => setR(i)} style={ligne(r === i)}>{q.txt}</button>)}</div></>}
       {o !== null && r !== null && <><Titre n="3">Tu hésites ?</Titre>
@@ -160,7 +164,7 @@ export function EleveSelon({ a, revele, envoye, envoyer }) {
     </>}
     {montre && <>
       <Titre>Ce qui se passe{rep ? ', et ce que donnerait ton schéma' : ''}</Titre>
-      <Voir a={a} depart={rep ? a.options[rep.o] : a.options.find(q => q.idee === 'force')} onVu={signaler}/>
+      <Voir a={a} depart={rep ? a.options[rep.o] : a.options.find(q => q.suivi)} onVu={signaler}/>
       {(!essai || phase > 1) && <><Titre>Comprendre</Titre><Comprendre a={a} rep={rep}/></>}
       {essai && (phase === 1
         ? <button type="button" data-comprendre-suite onClick={() => setPhase(2)} disabled={!vu} style={{ ...styleBouton(true, vu ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{vu ? 'Comprendre pourquoi' : 'Regarde jusqu’au bout'}</button>
@@ -173,14 +177,14 @@ export function EleveSelon({ a, revele, envoye, envoyer }) {
 // Les comptes de la situation précédente (sans noms), gardés sur l'appareil le temps de la séance : pour montrer l'évolution
 const memoire = (seance, cle) => `selon|${seance}|${cle}`;
 const lireMemoire = (seance, cle) => { try { return JSON.parse(sessionStorage.getItem(memoire(seance, cle))); } catch { return null; } };
-function Garder({ seance, cle, total, force }) {
-  useEffect(() => { if (seance && total) { try { sessionStorage.setItem(memoire(seance, cle), JSON.stringify({ total, force })); } catch { /* stockage refusé : pas de comparaison */ } } }, [seance, cle, total, force]);
+function Garder({ seance, cle, total, suivi }) {
+  useEffect(() => { if (seance && total) { try { sessionStorage.setItem(memoire(seance, cle), JSON.stringify({ total, suivi })); } catch { /* stockage refusé : pas de comparaison */ } } }, [seance, cle, total, suivi]);
   return null;
 }
 const nomCourt = a => a.nom.replace(/^\d\. /, '').replace(/ \(.*/, '');
 export function ClasseSelon({ a, seance, ...p }) {
   const fictifs = useMemo(() => exemplesSelon(a), [a]), ok = vraie(a);
-  const avant = SELON.slice(0, SELON.indexOf(a)).map(b => {
+  const avant = serieDe(a).slice(0, serieDe(a).indexOf(a)).map(b => {
     const m = p.exemple ? bilanSelon(b, exemplesSelon(b).map(t => decoderSelon(b, t))) : lireMemoire(seance, b.cle);
     return m && { cle: b.cle, nom: nomCourt(b), ...m };
   }).filter(Boolean);
@@ -192,24 +196,24 @@ export function ClasseSelon({ a, seance, ...p }) {
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
           {a.options.map((q, i) => <div key={i} data-schema-classe style={{ border: `3px solid ${zone && q === ok ? VERT : KIT.bord}`, borderRadius: 14, padding: '6px 10px', background: zone && q === ok ? '#f0fdf4' : '#fff' }}>
             <b style={{ fontSize: 20, color: BLEU }}>{'ABC'[i]}{zone && q === ok ? ' ✓' : ''}</b><Schema a={a} o={q}/>
-            <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : !q.forces.length ? 'aucune force' : ''}</div></div>)}
+            <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : q.forces?.length === 0 ? 'aucune force' : ''}</div></div>)}
         </div>
-        {zone && <Voir key={a.cle} a={a} depart={a.options[b.idees.find(x => x.nb)?.o ?? a.options.findIndex(q => q.idee === 'force')]}/>}
+        {zone && <Voir key={a.cle} a={a} depart={a.options[b.idees.find(x => x.nb)?.o ?? a.options.findIndex(q => q.suivi)]}/>}
       </div>;
     }}>
     {({ tous, points, zone }) => {
       const b = bilanSelon(a, paires(tous).map(t => decoderSelon(a, t)));
       const petit = { margin: 0, fontWeight: 800, color: BLEU };
       return <div data-bilan-sim style={{ display: 'grid', gap: 10, fontSize: 16, lineHeight: 1.45 }}>
-        {!p.exemple && <Garder seance={seance} cle={a.cle} total={b.total} force={b.force}/>}
+        {!p.exemple && <Garder seance={seance} cle={a.cle} total={b.total} suivi={b.suivi}/>}
         {!points && !zone && <p style={{ margin: 0 }}>Chacun choisit un schéma, puis dit pourquoi.</p>}
         {points && !zone && b.total > 0 && <><p style={petit}>Leurs raisons</p>{a.raisons.map((q, i) => <Barre key={i} titre={q.txt} nb={b.raisons[i]} total={b.total} couleur={BLEU}/>)}
           <p style={{ margin: 0 }}><b>À faire débattre avant la réponse : </b>{a.debat}</p></>}
         {zone && <>
           {b.total > 0 && <><Barre titre="Bon schéma et bonne raison" nb={b.juste} total={b.total}/>{b.fragile > 0 && <Barre titre="Bon schéma, mais une autre raison" nb={b.fragile} total={b.total} couleur="#ca8a04"/>}
             {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={`« ${a.idees[x.idee].nom} »`} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}
-          {avant.length > 0 && b.total > 0 && <div data-evolution style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>Schémas avec une force dans le sens du mouvement</p>
-            {[...avant, { cle: a.cle, nom: nomCourt(a), total: b.total, force: b.force }].map(x => <Barre key={x.cle} titre={x.nom} nb={x.force} total={x.total} couleur={ORANGE}/>)}</div>}
+          {avant.length > 0 && b.total > 0 && <div data-evolution style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>{SUIVI[a.serie]}</p>
+            {[...avant, { cle: a.cle, nom: nomCourt(a), total: b.total, suivi: b.suivi }].map(x => <Barre key={x.cle} titre={x.nom} nb={x.suivi} total={x.total} couleur={ORANGE}/>)}</div>}
           <p style={{ margin: 0 }}>{a.garder}</p>
           {a.reponse && <p style={{ margin: 0 }}><b>{a.debat}</b> {a.reponse}</p>}</>}
       </div>;

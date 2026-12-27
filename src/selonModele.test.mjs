@@ -1,6 +1,7 @@
 // node src/selonModele.test.mjs
 import assert from 'node:assert/strict';
 import * as S from './selonModele.js';
+import { iSerie, eclat, COURANT } from './selonCourant.js';
 const places = [];
 for (const a of S.SELON) {
   assert.match(a.cle, /^[a-z0-9-]{1,110}-doigt$/);
@@ -9,7 +10,9 @@ for (const a of S.SELON) {
   // chaque idée citée a son texte
   for (const i of [...a.options, ...a.raisons].filter(x => !x.ok)) { const d = a.idees[i.idee]; assert(d?.nom && d.marche && d.echoue, `${a.cle} ${i.idee}`); }
   // la bonne raison n'est ni la plus longue de loin, ni toujours à la même place
-  for (const o of a.options) for (const f of o.forces) assert(S.FORCES[f]);
+  for (const o of a.options) for (const f of o.forces || []) assert(S.FORCES[f]);
+  // au plus une question par série où la bonne raison est la plus longue ; une seule option suivie, et sa raison seconde existe
+  assert.equal(a.options.filter(o => o.suivi).length, 1); for (const o of a.options) for (const i of o.aussi || []) assert(a.raisons.some(r => r.idee === i) && a.idees[i], `${a.cle} ${i}`);
   // codage : on retrouve la réponse après l'arrondi du serveur, et la zone juste dit la même chose que le site
   const z = S.zoneSelon(a);
   for (let o = 0; o < 3; o++) for (let r = 0; r < 4; r++) for (const s of [0, 1]) {
@@ -21,7 +24,8 @@ for (const a of S.SELON) {
   const b = S.bilanSelon(a, S.exemplesSelon(a).map(t => S.decoderSelon(a, t)));
   assert.equal(b.total, 24); assert.equal(b.options.reduce((x, y) => x + y), 24); assert.equal(b.juste + b.fragile + b.idees.reduce((x, i) => x + i.nb, 0), 24);
 }
-assert.equal(new Set(places).size, 3);
+for (const k of [0, 3]) assert.equal(new Set(places.slice(k, k + 3)).size, 3);
+assert(S.SELON.filter(a => { const L = a.raisons.map(r => r.txt.length); return L[a.raisons.findIndex(r => r.ok)] === Math.max(...L); }).length <= 2);
 // physique
 const [palet, balle, sonde] = S.SELON, vit = (a, o, t) => S.mouvement(a, o, t).v, pos = (a, o, t) => S.mouvement(a, o, t).x;
 const par = (a, i) => a.options.find(o => (i ? o.idee === i : o.ok));
@@ -34,4 +38,14 @@ const [frein, pousse] = palet.plus; assert.equal(vit(palet, frein, 4), 0); asser
 // les flèches dessinées vont avec le mouvement : poids et soutien se compensent, main et frottements aussi
 const somme = o => o.forces.reduce(([x, y], f) => { const F = S.FORCES[f]; return [x + F.d[0] * F.n, y + F.d[1] * F.n]; }, [0, 0]);
 assert.deepEqual(somme(par(palet)), [0, 0]); assert.deepEqual(somme(pousse), [0, 0]); assert(somme(frein)[0] < 0 && somme(frein)[1] === 0);
+// circuits
+const [lampe, deux, res] = S.SELON.filter(a => a.serie === 'courant'); assert.equal(COURANT.length, 3);
+for (const a of [lampe, deux, res]) {
+  const v = a.options.find(o => o.ok); assert.equal(v.a1, v.a2); assert.equal(new Set(v.l).size, 1);
+  assert(S.circuit(a, v, a.duree).a1 === v.a1 && S.circuit(a, v, a.duree).d1 > 0);
+  if (a.change) assert.deepEqual(S.circuit(a, v, 0).l, [1]);
+}
+assert(Math.abs(iSerie(3.5, 1) - 0.2) < 1e-6 && Math.abs(iSerie(4.5, 1, 5) - 0.2) < 1e-6);      // états de départ
+assert.equal(deux.options[2].a1, 0.14); assert.equal(res.options[0].a1, 0.14); assert(Math.abs(iSerie(3.5, 2) - 0.1366) < 1e-3);
+assert(eclat(0.2) === 1 && eclat(0.14) < 0.5 && eclat(0.1) < eclat(0.14));
 console.log('selonModele : OK');
