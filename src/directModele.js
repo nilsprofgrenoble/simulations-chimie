@@ -35,7 +35,7 @@ export const ACTIVITES_SIM = [
   ...RATES.flatMap(r => r.jeu.dossiers.map((_, k) => ({ cle: `rate-${r.jeu.cle}-${k}-doigt`, type: 'rate', niveaux: r.niveaux, nom: `${r.nom} : groupe ${'ABCDEFGH'[k]}`, jeu: r.jeu, k }))),
   ...ROBOTS.map(a => ({ ...a, niveaux: NIVEAUX_ROBOT[a.P.cle] })),
   ...CHARGES.map(a => ({ ...a, niveaux: ['1G'] })),
-  ...SELON.map(a => Object.assign(a, { niveaux: ['2GT'] })),
+  ...SELON.map(a => Object.assign(a, { niveaux: a.niveaux || ['2GT'] })),
 ];
 export const activiteDe = cle => ACTIVITES_SIM.find(a => a.cle === cle);
 

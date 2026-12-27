@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as S from './selonModele.js';
 import { iSerie, eclat, COURANT } from './selonCourant.js';
+import { besoin, jetons } from './selonLimitant.js';
 const places = [];
 for (const a of S.SELON) {
   assert.match(a.cle, /^[a-z0-9-]{1,110}-doigt$/);
@@ -24,8 +25,8 @@ for (const a of S.SELON) {
   const b = S.bilanSelon(a, S.exemplesSelon(a).map(t => S.decoderSelon(a, t)));
   assert.equal(b.total, 24); assert.equal(b.options.reduce((x, y) => x + y), 24); assert.equal(b.juste + b.fragile + b.idees.reduce((x, i) => x + i.nb, 0), 24);
 }
-for (const k of [0, 3]) assert.equal(new Set(places.slice(k, k + 3)).size, 3);
-assert(S.SELON.filter(a => { const L = a.raisons.map(r => r.txt.length); return L[a.raisons.findIndex(r => r.ok)] === Math.max(...L); }).length <= 2);
+for (const k of [0, 3, 6]) assert.equal(new Set(places.slice(k, k + 3)).size, 3);
+assert(S.SELON.filter(a => { const L = a.raisons.map(r => r.txt.length); return L[a.raisons.findIndex(r => r.ok)] === Math.max(...L); }).length <= 3);
 // physique
 const [palet, balle, sonde] = S.SELON, vit = (a, o, t) => S.mouvement(a, o, t).v, pos = (a, o, t) => S.mouvement(a, o, t).x;
 const par = (a, i) => a.options.find(o => (i ? o.idee === i : o.ok));
@@ -48,4 +49,15 @@ for (const a of [lampe, deux, res]) {
 assert(Math.abs(iSerie(3.5, 1) - 0.2) < 1e-6 && Math.abs(iSerie(4.5, 1, 5) - 0.2) < 1e-6);      // états de départ
 assert.equal(deux.options[2].a1, 0.14); assert.equal(res.options[0].a1, 0.14); assert(Math.abs(iSerie(3.5, 2) - 0.1366) < 1e-3);
 assert(eclat(0.2) === 1 && eclat(0.14) < 0.5 && eclat(0.1) < eclat(0.14));
+// réactif limitant : le bon schéma est le seul où rien ne manque et où un réactif s'épuise ; l'équation conserve atomes et charge
+const compo = f => { const m = {}, n = f.replace(/[₀-₉]/g, c => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c))); m.q = f.endsWith('²⁺') ? 2 : f.endsWith('⁺') ? 1 : 0; for (const [, x, k] of n.matchAll(/([A-Z][a-z]?)(\d*)/g)) m[x] = (m[x] || 0) + (+k || 1); return m; };
+const bilan = l => l.reduce((m, { f, c }) => { for (const [x, n] of Object.entries(compo(f))) m[x] = (m[x] || 0) + n * c; return m; }, {});
+for (const a of S.SELON.filter(b => b.serie === 'limitant')) {
+  assert.deepEqual(bilan(a.produits), bilan(a.reactifs), a.cle);
+  for (const o of a.options) {
+    const { fois, manque } = besoin(a, o), l = jetons(a, o); assert.equal(manque.every(m => m === 0), !!o.ok, `${a.cle} ${o.nom}`); assert(fois >= 1 && fois <= 3);
+    assert.equal(l.filter(j => j.absent).length, manque[0] + manque[1]); assert.deepEqual([0, 1].map(i => l.filter(j => j.i === i && j.lot < 0).length), o.reste);
+    if (o.ok) assert(o.reste.includes(0));
+  }
+}
 console.log('selonModele : OK');
