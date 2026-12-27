@@ -735,7 +735,7 @@ export const QUESTIONS_DOIGT = [
       [[60, 20, 45, 70], 'le sous-pixel rouge', 'il faut du rouge pour faire du jaune'],
       [[120, 20, 45, 70], 'le sous-pixel vert', 'il faut du vert pour faire du jaune'],
     ] },
-  { cle: 'dispersion-series-doigt', niveaux: ['1G'], figure: 'histogrammes-ab', nom: 'Mesures : la plus dispersée',
+  { cle: 'dispersion-series-doigt', niveaux: ['1G', 'TG', 'TSTL'], figure: 'histogrammes-ab', nom: 'Mesures : la plus dispersée',
     question: 'Touchez la série de mesures la plus dispersée.',
     explication: 'La série dont les valeurs s’étalent le plus autour de la moyenne est la plus dispersée : ici la série B.',
     ok: [[246, 75, 168, 100]],
