@@ -727,6 +727,21 @@ export const QUESTIONS_DOIGT = [
     erreurs: [
       [[360, 162, 40, 40], 'l’autre bout de la droite', 'le courant y est grand : la tension est plus petite que E'],
     ] },
+  { cle: 'pixel-jaune-doigt', niveaux: ['1G'], figure: 'pi-ecran', nom: 'Écran : afficher du jaune',
+    question: 'Cet écran doit afficher du jaune. Touchez le sous-pixel qui reste éteint.',
+    explication: 'En synthèse additive, rouge + vert donne du jaune : le sous-pixel bleu reste éteint.',
+    ok: [[180, 20, 45, 70]],
+    erreurs: [
+      [[60, 20, 45, 70], 'le sous-pixel rouge', 'il faut du rouge pour faire du jaune'],
+      [[120, 20, 45, 70], 'le sous-pixel vert', 'il faut du vert pour faire du jaune'],
+    ] },
+  { cle: 'dispersion-series-doigt', niveaux: ['1G'], figure: 'histogrammes-ab', nom: 'Mesures : la plus dispersée',
+    question: 'Touchez la série de mesures la plus dispersée.',
+    explication: 'La série dont les valeurs s’étalent le plus autour de la moyenne est la plus dispersée : ici la série B.',
+    ok: [[246, 75, 168, 100]],
+    erreurs: [
+      [[86, 75, 70, 100], 'la série A', 'ses valeurs sont regroupées près de la moyenne'],
+    ] },
   { cle: 'isolant-profil-doigt', niveaux: ['TSTL'], figure: 'doigt-paroi-profil', nom: 'Paroi : la couche la plus isolante',
     question: 'Les trois couches ont la même épaisseur. Touchez la plus isolante.',
     explication: 'Le même flux traverse les trois couches. La plus isolante a la plus grande résistance thermique : la température y chute le plus.',
