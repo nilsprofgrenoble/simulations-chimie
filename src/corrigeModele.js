@@ -3,6 +3,8 @@
 // « Montre du doigt » : les zones du schéma. « TP raté » et « Dessine l'invisible » : les zones du carré [0, 1] qui codent une bonne réponse.
 import { contour, MARGE } from './doigtModele.js';
 import { coderCompo } from './directModele.js';
+import { reussis, coderProgramme } from './robotModele.js';
+import { zonesJustes } from './chargeModele.js';
 import { juger, reussi, attendu } from './invisibleModele.js';
 
 export const corrigeDoigt = (q, W, H) => ({ w: W, h: H, m: MARGE, ok: q.ok.map(contour), ko: q.erreurs.map(e => contour(e[0])) });
@@ -12,6 +14,11 @@ export function corrigeSim(a) {
   if (a.type === 'rate') {
     const n = a.jeu.erreurs.findIndex(e => e.id === a.jeu.dossiers[a.k][0]), N = a.jeu.erreurs.length;
     return { w: 1, h: 1, m: 0, ok: [carre(n / N, -0.1, (n + 1) / N, 1.1)], ko: [] };
+  }
+  if (a.type === 'charge') return { w: 1, h: 1, m: 0, ko: [], ok: zonesJustes(a.charges).map(z => carre(...z)) };
+  if (a.type === 'robot') {      // tous les programmes réussis, chacun codé par un point
+    const e = 2e-6, r = v => Math.round(v * 1e7) / 1e7;
+    return { w: 1, h: 1, m: 0, ko: [], ok: reussis(a.P).map(p => { const [x, y] = coderProgramme(a.P, p); return carre(r(x - e), r(y - e), r(x + e), r(y + e)); }) };
   }
   // toutes les compositions acceptées : à une entité près de l'attendue (la tolérance de juger)
   const juste = attendu(a.D, a.moment.ajouts);

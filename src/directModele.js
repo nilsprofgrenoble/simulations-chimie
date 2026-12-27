@@ -2,11 +2,14 @@
 //  « LE TP RATÉ » ET « DESSINE L'INVISIBLE » EN DIRECT. Aucun changement de base : une réponse tient dans les deux nombres
 //  entre 0 et 1 que le serveur accepte pour les clés finissant par « -doigt » (supabase/88).
 //  TP raté : [erreur choisie, taille réglée]. Invisible : le nombre de chaque espèce (6 au plus).
+//  Robot obéissant : les cartes du programme. Charge cachée : la case de chaque repère.
 //  Test : node src/directModele.test.mjs
 // ====================================================
 import * as T from './tpRateModele.js';
 import * as M from './invisibleModele.js';
 import * as S from './invisibleSituations.js';
+import { ROBOTS } from './robotModele.js';
+import { CHARGES } from './chargeModele.js';
 
 const RATES = [
   { jeu: T.JEU_TG_COND, niveaux: ['TG'], nom: 'Titrage conductimétrique' },
@@ -24,9 +27,13 @@ const INVISIBLES = [
   { cle: 'fer-permanganate', D: S.INVISIBLE_FER_PERMANGANATE, niveaux: ['TSTL', 'BTS'], nom: 'Fer(II) et permanganate' },
 ];
 
+const NIVEAUX_ROBOT = { dilution: ['2GT', '1G', '1STL', 'TSTI2D', 'BTS'], dissolution: ['2GT', '1G', '1STL', 'BTS'] };
+
 export const ACTIVITES_SIM = [
   ...INVISIBLES.flatMap(s => s.D.moments.map(m => ({ cle: `invisible-${s.cle}-${m.cle}-doigt`, type: 'invisible', niveaux: s.niveaux, nom: `${s.nom} : ${m.titre.toLowerCase()}`, D: s.D, moment: m }))),
   ...RATES.flatMap(r => r.jeu.dossiers.map((_, k) => ({ cle: `rate-${r.jeu.cle}-${k}-doigt`, type: 'rate', niveaux: r.niveaux, nom: `${r.nom} : groupe ${'ABCDEFGH'[k]}`, jeu: r.jeu, k }))),
+  ...ROBOTS.map(a => ({ ...a, niveaux: NIVEAUX_ROBOT[a.P.cle] })),
+  ...CHARGES.map(a => ({ ...a, niveaux: ['1G'] })),
 ];
 export const activiteDe = cle => ACTIVITES_SIM.find(a => a.cle === cle);
 

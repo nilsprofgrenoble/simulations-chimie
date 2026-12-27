@@ -7,9 +7,11 @@ import { BecherListe, Palette, Entites, UNE_PASTILLE } from './DessineInvisible'
 import * as T from './tpRateModele';
 import * as M from './invisibleModele';
 import * as D from './directModele';
+import { EleveRobot, ClasseRobot } from './RobotObeissant';
+import { EleveCharge, ClasseCharge } from './ChargeCachee';
 
 // ====================================================
-//  « LE TP RATÉ » et « DESSINE L'INVISIBLE » en direct (questions en direct) : l'écran de l'élève et celui à projeter.
+//  « LE TP RATÉ » et « DESSINE L'INVISIBLE » en direct ; « LE ROBOT OBÉISSANT » et « LA CHARGE CACHÉE » ont leur propre fichier (questions en direct) : l'écran de l'élève et celui à projeter.
 //  Lancement et envoi : PariDirect.jsx. Activités et codage des réponses : directModele.js.
 // ====================================================
 const VERT = '#15803d', BLEU = '#0369a1', OR = '#c2410c';
@@ -71,7 +73,11 @@ function ChoixInvisible({ a, revele, rep, setRep }) {
 }
 
 // envoyer(point) : promesse (en direct) ; absent : essai, la correction s'affiche à la demande et rien n'est envoyé
-export function SimEleve({ a, revele: reveleDirect = false, envoye, envoyer }) {
+export function SimEleve({ revele = false, ...p }) {
+  const Ecran = { robot: EleveRobot, charge: EleveCharge }[p.a.type] || EleveChoix;
+  return <Ecran revele={revele} {...p}/>;
+}
+function EleveChoix({ a, revele: reveleDirect, envoye, envoyer }) {
   const [rep, setRep] = useState(null), [parti, setParti] = useState(null), [envoi, setEnvoi] = useState(false), [msg, setMsg] = useState(''), [vu, setVu] = useState(false);
   const essai = !envoyer, revele = essai ? vu : reveleDirect;
   const pret = rep && (a.type === 'rate' || M.total(M.compter(rep)) > 0), change = pret && JSON.stringify(rep) !== JSON.stringify(parti);
@@ -146,5 +152,6 @@ function ClasseInvisible({ a, ...p }) {
   </CadreClasse>;
 }
 export function SimClasse({ a, ...p }) {
-  return a.type === 'rate' ? <ClasseRate a={a} {...p}/> : <ClasseInvisible a={a} {...p}/>;
+  const Ecran = { rate: ClasseRate, invisible: ClasseInvisible, robot: ClasseRobot, charge: ClasseCharge }[a.type];
+  return <Ecran a={a} {...p}/>;
 }
