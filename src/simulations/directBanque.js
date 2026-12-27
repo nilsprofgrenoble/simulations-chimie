@@ -8,6 +8,7 @@
 //  attendue (jamais de valeur écrite « de mémoire »). Conventions du site : g = 9,81 N·kg⁻¹ ; ρ_eau = 1 000 kg·m⁻³.
 //  Les hypothèses (fluide incompressible, parfait…) sont dites dans l'énoncé ou le corrigé.
 // ═══════════════════════════════════════════════════════════════════════════
+import { BANQUE_STI2 } from './directBanqueSti2.js';
 import { BANQUE_STI1B } from './directBanqueSti1b.js';
 import { BANQUE_STI1 } from './directBanqueSti1.js';
 import { melanger } from './directCalculs.js';
@@ -5217,6 +5218,7 @@ const QUESTIONS_BTS_CINET = [
 ];
 
 export const BANQUE_DIRECT = {
+  ...BANQUE_STI2,
   ...BANQUE_STI1B,
   ...BANQUE_STI1,
   'tstl-fluides': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Transport des fluides', themes: THEMES_FLUIDES, capacites: CAPACITES_FLUIDES, questions: QUESTIONS_FLUIDES },
