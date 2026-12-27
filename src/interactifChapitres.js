@@ -411,6 +411,7 @@ export const PAR_JEU = {
   'robot-dilution': '2gt-solutions dilution =, 1g-evolution concentration =, stl1-pcm-solutions sol1-dilution =, sti2-acido-basique sti2dil-mesure sti2acb-dil, bts-etalonnage solutions =',
   'robot-dilution5': '2gt-solutions dilution =, 1g-evolution concentration =, stl1-pcm-solutions sol1-dilution =, sti2-acido-basique sti2dil-mesure sti2acb-dil, bts-etalonnage solutions =',
   'robot-dissolution': '2gt-solutions dilution =, 1g-evolution concentration =, stl1-pcm-solutions sol1-concentration =, bts-etalonnage solutions =',
+  'selon-courant': '2gt-circuits noeuds =',
   selon: '2gt-forces inertie =',
   'charge-cachee': '1g-champ champ-e =',
   'masse-cachee': '1g-champ champ-g =',
