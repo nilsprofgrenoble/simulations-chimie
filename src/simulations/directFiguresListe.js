@@ -1589,6 +1589,8 @@ export const FIGURES_DIRECT = [
   ['sc-spectre', 'TSTI2D : spectre'],
   ['sc-cloison', 'TSTI2D : cloison'],
   ['sc-porteuses', 'TSTI2D : porteuses'],
+  ['bx-hydrate', 'Geste : hydrate'],
+  ['bx-synthese', 'Geste : synthese'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
