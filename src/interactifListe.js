@@ -5,7 +5,7 @@ import { PARIS } from './pariListe';
 import { lieuxDe } from './interactifChapitres';
 import { BROUILLONS_OUVERTS, niveauEnPreparation } from './niveauxBrouillon';
 
-export const TYPES = { doigt: 'Montre du doigt', pari: 'Pari dessiné', invisible: 'Dessine l’invisible', rate: 'Le TP raté', robot: 'Le robot obéissant', charge: 'La charge cachée' };
+export const TYPES = { doigt: 'Montre du doigt', pari: 'Pari dessiné', invisible: 'Dessine l’invisible', rate: 'Le TP raté', robot: 'Le robot obéissant', charge: 'La charge (ou la masse) cachée' };
 const TOUTES = [
   ...QUESTIONS_DOIGT.map(q => ({ id: q.cle, cle: q.cle, type: 'doigt', niveaux: q.niveaux, nom: q.nom, q })),
   ...PARIS.map(p => ({ id: p.cle, cle: p.cle, type: 'pari', niveaux: [p.niveau], nom: p.nom })),

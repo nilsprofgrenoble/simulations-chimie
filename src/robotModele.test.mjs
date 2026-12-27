@@ -6,12 +6,12 @@ for (const P of Object.values(R.PROTOCOLES)) {
   const cartes = R.cartesDe(P); assert.equal(cartes.length, 10);
   assert(R.juger(P, P.bon).ok, P.cle); assert(!R.juger(P, P.bon).conseil);
   // sans l'une des cartes du bon protocole, il manque quelque chose (sauf le remplissage aux trois quarts d'une dilution, seulement conseillé)
-  for (const c of P.bon) { const j = R.juger(P, P.bon.filter(x => x !== c)); if (c === 'eau' || (P.cle === 'dilution' && c === 'agiter')) assert(j.ok && j.conseil); else if (c === 'verser') assert(j.ok); /* rincer entraîne tout le solide : juste aussi */ else assert(!j.ok && j.fautes.length, `${P.cle} sans ${c}`); }
+  for (const c of P.bon) { const j = R.juger(P, P.bon.filter(x => x !== c)); if (c === 'eau' || (P.forme === 'dilution' && c === 'agiter')) assert(j.ok && j.conseil); else if (c === 'verser') assert(j.ok); /* rincer entraîne tout le solide : juste aussi */ else assert(!j.ok && j.fautes.length, `${P.cle} sans ${c}`); }
   assert(!R.juger(P, P.panne).ok); assert(!R.juger(P, []).ok);
   const l = R.reussis(P); assert(l.length); 
   for (const p of l) {
     assert(p.indexOf('retourner') > p.indexOf('boucher') && p.indexOf('boucher') > p.indexOf('completer'));
-    if (P.cle === 'dilution') assert(p.indexOf('becher') < p.indexOf('rincerPipette') && p.indexOf('rincerPipette') < p.indexOf('prelever') && p.indexOf('prelever') < p.indexOf('vider') && p.indexOf('vider') < p.indexOf('completer') && !p.includes('rincerFiole'));
+    if (P.forme === 'dilution') assert(p.indexOf('becher') < p.indexOf('rincerPipette') && p.indexOf('rincerPipette') < p.indexOf('prelever') && p.indexOf('prelever') < p.indexOf('vider') && p.indexOf('vider') < p.indexOf('completer') && !p.includes('rincerFiole'));
     else assert(p.indexOf('tarer') < p.indexOf('peser') && p.indexOf('peser') < p.indexOf('rincer') && p.indexOf('rincer') < p.indexOf('completer') && p.indexOf('agiter') < p.indexOf('completer'), p.join('>'));
   }
   console.log(P.cle, l.length, 'programmes réussis');

@@ -409,8 +409,10 @@ export const PAR_JEU = {
   'rate-ab': 'tstl-acides-bases titrage protocole',
   'rate-electro': 'bts-titrages potentiometrie =',
   'robot-dilution': '2gt-solutions dilution =, 1g-evolution concentration =, stl1-pcm-solutions sol1-dilution =, sti2-acido-basique sti2dil-mesure sti2acb-dil, bts-etalonnage solutions =',
+  'robot-dilution5': '2gt-solutions dilution =, 1g-evolution concentration =, stl1-pcm-solutions sol1-dilution =, sti2-acido-basique sti2dil-mesure sti2acb-dil, bts-etalonnage solutions =',
   'robot-dissolution': '2gt-solutions dilution =, 1g-evolution concentration =, stl1-pcm-solutions sol1-concentration =, bts-etalonnage solutions =',
   'charge-cachee': '1g-champ champ-e =',
+  'masse-cachee': '1g-champ champ-g =',
   'rate-dosage': '1g-evolution spectro =, bts-etalonnage droite =',
 };
 

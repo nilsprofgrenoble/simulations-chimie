@@ -27,7 +27,7 @@ const INVISIBLES = [
   { cle: 'fer-permanganate', D: S.INVISIBLE_FER_PERMANGANATE, niveaux: ['TSTL', 'BTS'], nom: 'Fer(II) et permanganate' },
 ];
 
-const NIVEAUX_ROBOT = { dilution: ['2GT', '1G', '1STL', 'TSTI2D', 'BTS'], dissolution: ['2GT', '1G', '1STL', 'BTS'] };
+const NIVEAUX_ROBOT = { dilution: ['2GT', '1G', '1STL', 'TSTI2D', 'BTS'], dilution5: ['2GT', '1G', '1STL', 'TSTI2D', 'BTS'], dissolution: ['2GT', '1G', '1STL', 'BTS'] };
 
 export const ACTIVITES_SIM = [
   ...INVISIBLES.flatMap(s => s.D.moments.map(m => ({ cle: `invisible-${s.cle}-${m.cle}-doigt`, type: 'invisible', niveaux: s.niveaux, nom: `${s.nom} : ${m.titre.toLowerCase()}`, D: s.D, moment: m }))),

@@ -11,18 +11,21 @@ assert(Math.hypot(...C.dessinee([1e6, 0], 30)) <= 30); assert.deepEqual(C.dessin
 const dans = ([x, y], z) => x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3];
 for (const a of C.CHARGES) {
   assert.match(a.cle, /^[a-z0-9-]{1,110}-doigt$/);
-  const zones = C.zonesJustes(a.charges); assert(JSON.stringify(zones).length < 12000, `${a.cle} ${JSON.stringify(zones).length}`);
+  const zones = C.zonesJustes(a); assert(JSON.stringify(zones).length < (a.pareils ? 20000 : 12000), `${a.cle} ${JSON.stringify(zones).length}`);
   assert(C.reussi(a.charges, a.charges.map(C.arrondir)));
-  assert(C.juger(a.charges, a.charges.map(c => ({ ...c, s: -c.s }))).every(j => j.code === 'signe'));
+  if (!a.masse) assert(C.juger(a.charges, a.charges.map(c => ({ ...c, s: -c.s }))).every(j => j.code === 'signe'));
   // le serveur (zones) et le site jugent pareil
   let ok = 0;
   for (let i = 0; i < 20000; i++) {
-    const r = a.charges.map(c => C.arrondir({ x: C.borner(c.x + (Math.random() - 0.5) * 150, 0, 480), y: C.borner(c.y + (Math.random() - 0.5) * 150, 0, 380), s: Math.random() < 0.9 ? c.s : -c.s })).reduce((l, x) => C.poser(l, x, a.charges.length), []);
-    const t = arrondi(C.coderReperes(r)); assert.deepEqual(C.decoderReperes(t), [...r].sort((x, y) => y.s - x.s));
+    const r = a.charges.map(c => C.arrondir({ x: C.borner(c.x + (Math.random() - 0.5) * 150, 0, 480), y: C.borner(c.y + (Math.random() - 0.5) * 150, 0, 380), s: a.masse || Math.random() < 0.9 ? c.s : -c.s })).reduce((l, x) => C.poser(l, x, a), []);
+    const t = arrondi(C.coderReperes(r, a)); assert.deepEqual(C.decoderReperes(t, a), a.pareils ? r : [...r].sort((x, y) => y.s - x.s));
     const j = C.reussi(a.charges, r); ok += j; assert.equal(zones.some(z => dans(t, z)), j);
   }
   assert(ok > 500);
-  const b = C.bilanCharge(a, C.exemplesCharge(a).map(C.decoderReperes)); assert(b.total === 24 && b.reussis > 0 && b.reussis < 24);
+  const b = C.bilanCharge(a, C.exemplesCharge(a).map(t => C.decoderReperes(t, a))); assert(b.total === 24 && b.reussis > 0 && b.reussis < 24);
 }
-for (let i = 0; i < 2000; i++) for (const nb of [1, 2]) { const l = C.boiteAuHasard(nb); assert(l.length === nb && l.every(c => c.x >= 70 && c.x <= 410 && c.y >= 70 && c.y <= 310)); if (nb === 2) assert(l[0].s === -l[1].s); }
+for (let i = 0; i < 300; i++) for (const a of C.CHARGES) {
+  const l = C.boiteAuHasard(a); assert(l.length === a.charges.length && l.every(c => c.x >= 70 && c.x <= 410 && c.y >= 70 && c.y <= 310));
+  if (a.masse) assert(l.every(c => c.s === -1)); else if (l.length === 2 && !a.pareils) assert(l[0].s === -l[1].s);
+}
 console.log('chargeModele : OK');
