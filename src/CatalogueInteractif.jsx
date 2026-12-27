@@ -11,6 +11,8 @@ import { sousThemesDe } from './sousThemes';
 import { TYPES, ACTIVITES, activitesDuChapitre, aDesActivites } from './interactifListe';
 import { SimEleve, SimClasse } from './DirectSim';
 import { ENONCES, pariDe } from './pariListe';
+import { PRESENTATION } from './selonModele';
+import { lireSeanceInteractive, ecrireSeanceInteractive } from './seanceInteractive';
 
 // ====================================================
 //  LES QUESTIONS INTERACTIVES en un seul endroit (page « Questions en direct ») : filtre par type et par niveau, essai une par une,
@@ -126,6 +128,37 @@ export function PuceInteractif({ chap, active, onClick }) {
   const n = activitesDuChapitre(chap).length;
   if (!n) return null;
   return <button type="button" className="en-chip" data-filtre="interactives" aria-pressed={active} onClick={onClick} style={active ? { background: VERT_I, borderColor: VERT_I } : { borderColor: VERT_I, color: VERT_I }}><Pic n="hand"/>Interactives · {n}</button>;
+}
+
+// En haut d'un chapitre : les séries « Selon vous », à faire avant le cours. Le professeur prépare sa séance avec les deux premières
+// situations (la troisième se donne plus tard) ; elles s'ajoutent à sa liste, puis « Mes classes » s'ouvre sur les questions en direct.
+export function EncartSelon({ chap, prof, naviguer }) {
+  const e = useEssai();
+  // une série s'affiche, entière, dans les chapitres où se trouve sa première situation
+  const serie = k => ACTIVITES.filter(a => a.type === 'selon' && a.sim.serie === k);
+  const series = Object.keys(PRESENTATION).map(k => ({ k, ...PRESENTATION[k], liste: serie(k) }))
+    .filter(g => g.liste.length && activitesDuChapitre(chap).some(a => a.id === g.liste[0].id));
+  if (!series.length) return null;
+  const preparer = liste => {
+    const avant = lireSeanceInteractive(), gardees = avant.faites.length ? [] : avant.cles;   // une liste déjà lancée est finie
+    ecrireSeanceInteractive({ cles: [...new Set([...gardees, ...liste.slice(0, 2).map(a => a.cle)])], faites: [] });
+    try { window.sessionStorage.setItem('direct-preset', 'interactives'); } catch { /* on arrive sur la vue d’ensemble */ }
+    naviguer(40);
+  };
+  return (
+    <div data-encart-selon style={{ margin: '0 0 16px', padding: '14px 16px', borderRadius: 20, border: `2px solid ${VERT_I}`, background: '#f0fdf4', textAlign: 'left' }}>
+      <div style={{ fontSize: 17, fontWeight: 800, color: '#14532d', lineHeight: 1.35 }}>{prof ? 'Avant de commencer : que pensent vos élèves ?' : 'Avant de commencer : et selon toi ?'}</div>
+      <div style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5, marginTop: 2 }}>{prof ? 'La classe prédit, dit pourquoi, puis voit. Deux situations maintenant, la troisième quelques semaines plus tard.' : 'Choisis ce que tu attends, puis regarde ce qui se passe.'}</div>
+      {series.map(g => <div key={g.k} data-serie={g.k} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10, padding: '10px 12px', borderRadius: 14, background: '#fff', border: `1px solid ${KIT.bord}` }}>
+        <div style={{ flex: '1 1 230px', minWidth: 0, lineHeight: 1.45 }}>
+          <b style={{ fontSize: 15.5 }}>{g.titre}</b> <span style={{ fontSize: 13.5, color: KIT.txt2, whiteSpace: 'nowrap' }}>· {g.liste.length} situations</span>
+          {prof && <div style={{ fontSize: 13.5, color: KIT.txt2 }}>Idée testée : « {g.idee} »</div>}
+        </div>
+        <button type="button" data-essayer onClick={() => e.ouvrir(g.liste, 0)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
+        {prof && <button type="button" data-preparer onClick={() => preparer(g.liste)} style={{ ...stylePetitBouton(true, VERT_I), minHeight: 44 }}>Préparer pour ma classe</button>}
+      </div>)}
+      {e.essai && <Essai liste={e.essai.liste} i={e.essai.i} setI={e.aller} onFermer={e.fermer} prof={prof}/>}
+    </div>);
 }
 
 // Au pied d'une carte de sous-thème
