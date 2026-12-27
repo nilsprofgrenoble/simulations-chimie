@@ -62,4 +62,10 @@ for (const [p, faux] of [[R.PARI_PERTES, [x => 0.4 * x, () => 0.4, x => 1.6 - 0.
     const r = p.retours(tracer(p, x.f, 0.005));
     if (r.every(y => y.ok) !== x.ok) throw new Error('combustion-pari ' + JSON.stringify(r.map(y => [y.cle, y.ok])));
   } }
+{ const R = await import('./pariPhysique1G.js');
+  for (const [p, faux] of [[R.PARI_PRESSION, [h => h / 10, () => 4, h => 1 + h * h / 300]], [R.PARI_VITESSE, [() => 10, t => 0.4 * t * t, () => 0]], [R.PARI_GENERATEUR, [() => 4.5, i => 1.5 + 1.5 * i, i => 4.5 - 0.75 * i * i]]]) {
+    const ok = t => p.retours(t).every(r => r.ok);
+    if (!ok(tracer(p, p.reference, 0.005))) throw new Error(p.cle + ' : vraie courbe refusée ' + JSON.stringify(p.retours(tracer(p, p.reference)).map(r => [r.cle, r.ok])));
+    for (const f of faux) if (ok(tracer(p, f))) throw new Error(p.cle + ' : faux tracé accepté');
+  } }
 console.log('paris sans simulation : OK');
