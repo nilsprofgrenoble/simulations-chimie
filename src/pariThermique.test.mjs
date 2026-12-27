@@ -34,4 +34,10 @@ for (const [p, faux] of [[M.PARI_SEL, [x => x, () => 36, x => 0.6 * x, x => Math
   assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
   for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
 }
+const V = await import('./pariMouvement.js');
+for (const [p, faux] of [[V.PARI_EBULLITION, [x => 20 + 12 * x, () => 100, () => 20, x => Math.max(20, 100 - 20 * x)]], [V.PARI_CHUTE, [() => 9.81, x => 9.81 * x * x, x => 9.81 * Math.sqrt(x), x => 10 - 9.81 * x]]]) {
+  const ok = t => p.retours(t).every(r => r.ok);
+  assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
+  for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
+}
 console.log('paris sans simulation : OK');
