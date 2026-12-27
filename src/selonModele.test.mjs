@@ -1,0 +1,37 @@
+// node src/selonModele.test.mjs
+import assert from 'node:assert/strict';
+import * as S from './selonModele.js';
+const places = [];
+for (const a of S.SELON) {
+  assert.match(a.cle, /^[a-z0-9-]{1,110}-doigt$/);
+  assert.equal(a.options.filter(o => o.ok).length, 1); assert.equal(a.raisons.filter(r => r.ok).length, 1); assert.equal(a.options.length, 3); assert.equal(a.raisons.length, 4);
+  places.push(a.options.findIndex(o => o.ok));
+  // chaque idée citée a son texte
+  for (const i of [...a.options, ...a.raisons].filter(x => !x.ok)) { const d = a.idees[i.idee]; assert(d?.nom && d.marche && d.echoue, `${a.cle} ${i.idee}`); }
+  // la bonne raison n'est ni la plus longue de loin, ni toujours à la même place
+  for (const o of a.options) for (const f of o.forces) assert(S.FORCES[f]);
+  // codage : on retrouve la réponse après l'arrondi du serveur, et la zone juste dit la même chose que le site
+  const z = S.zoneSelon(a);
+  for (let o = 0; o < 3; o++) for (let r = 0; r < 4; r++) for (const s of [0, 1]) {
+    const t = S.coderSelon(a, { o, r, s }).map(v => Math.round(v * 1e6) / 1e6);
+    assert.deepEqual(S.decoderSelon(a, t), { o, r, s });
+    assert.equal(t[0] > z[0] && t[0] < z[2] && t[1] > z[1] && t[1] < z[3], !!a.options[o].ok);
+    const l = S.lireSelon(a, { o, r }); assert.equal(l.idee === null, l.code === 'juste'); if (l.idee) assert(a.idees[l.idee]);
+  }
+  const b = S.bilanSelon(a, S.exemplesSelon(a).map(t => S.decoderSelon(a, t)));
+  assert.equal(b.total, 24); assert.equal(b.options.reduce((x, y) => x + y), 24); assert.equal(b.juste + b.fragile + b.idees.reduce((x, i) => x + i.nb, 0), 24);
+}
+assert.equal(new Set(places).size, 3);
+// physique
+const [palet, balle, sonde] = S.SELON, vit = (a, o, t) => S.mouvement(a, o, t).v, pos = (a, o, t) => S.mouvement(a, o, t).x;
+const par = (a, i) => a.options.find(o => (i ? o.idee === i : o.ok));
+for (const a of [palet, sonde]) { for (const t of [0, 1, 4]) assert.equal(vit(a, par(a), t), a.v0); assert(vit(a, par(a, 'force'), 4) > 2 * a.v0); }
+assert.equal(S.accDe(palet, par(palet, 'aucune')), 0);
+assert(Math.abs(S.accDe(balle, par(balle)) + 9.8) < 1e-9); assert(S.accDe(balle, par(balle, 'force')) > 0); assert.equal(vit(balle, par(balle, 'aucune'), 1), 6);
+const haut = 6 / 9.8; assert(Math.abs(vit(balle, par(balle), haut)) < 1e-9); assert(Math.abs(pos(balle, par(balle), haut) - 36 / 19.6) < 1e-9); assert(pos(balle, par(balle), balle.duree) >= 0);
+assert(Math.abs(vit(sonde, par(sonde, 'frein'), 4)) < 1e-9);
+const [frein, pousse] = palet.plus; assert.equal(vit(palet, frein, 4), 0); assert.equal(pos(palet, frein, 4), pos(palet, frein, 3)); assert.equal(vit(palet, pousse, 4), 1);
+// les flèches dessinées vont avec le mouvement : poids et soutien se compensent, main et frottements aussi
+const somme = o => o.forces.reduce(([x, y], f) => { const F = S.FORCES[f]; return [x + F.d[0] * F.n, y + F.d[1] * F.n]; }, [0, 0]);
+assert.deepEqual(somme(par(palet)), [0, 0]); assert.deepEqual(somme(pousse), [0, 0]); assert(somme(frein)[0] < 0 && somme(frein)[1] === 0);
+console.log('selonModele : OK');

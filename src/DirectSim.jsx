@@ -9,9 +9,10 @@ import * as M from './invisibleModele';
 import * as D from './directModele';
 import { EleveRobot, ClasseRobot } from './RobotObeissant';
 import { EleveCharge, ClasseCharge } from './ChargeCachee';
+import { EleveSelon, ClasseSelon } from './SelonVous';
 
 // ====================================================
-//  « LE TP RATÉ » et « DESSINE L'INVISIBLE » en direct ; « LE ROBOT OBÉISSANT » et « LA CHARGE CACHÉE » ont leur propre fichier (questions en direct) : l'écran de l'élève et celui à projeter.
+//  « LE TP RATÉ » et « DESSINE L'INVISIBLE » en direct ; « LE ROBOT OBÉISSANT » et « LA CHARGE CACHÉE », « SELON VOUS » ont leur propre fichier (questions en direct) : l'écran de l'élève et celui à projeter.
 //  Lancement et envoi : PariDirect.jsx. Activités et codage des réponses : directModele.js.
 // ====================================================
 const VERT = '#15803d', BLEU = '#0369a1', OR = '#c2410c';
@@ -74,7 +75,7 @@ function ChoixInvisible({ a, revele, rep, setRep }) {
 
 // envoyer(point) : promesse (en direct) ; absent : essai, la correction s'affiche à la demande et rien n'est envoyé
 export function SimEleve({ revele = false, ...p }) {
-  const Ecran = { robot: EleveRobot, charge: EleveCharge }[p.a.type] || EleveChoix;
+  const Ecran = { robot: EleveRobot, charge: EleveCharge, selon: EleveSelon }[p.a.type] || EleveChoix;
   return <Ecran revele={revele} {...p}/>;
 }
 function EleveChoix({ a, revele: reveleDirect, envoye, envoyer }) {
@@ -152,6 +153,6 @@ function ClasseInvisible({ a, ...p }) {
   </CadreClasse>;
 }
 export function SimClasse({ a, ...p }) {
-  const Ecran = { rate: ClasseRate, invisible: ClasseInvisible, robot: ClasseRobot, charge: ClasseCharge }[a.type];
+  const Ecran = { rate: ClasseRate, invisible: ClasseInvisible, robot: ClasseRobot, charge: ClasseCharge, selon: ClasseSelon }[a.type];
   return <Ecran a={a} {...p}/>;
 }
