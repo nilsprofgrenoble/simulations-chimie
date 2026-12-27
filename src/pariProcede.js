@@ -38,3 +38,20 @@ export const PARI_ECHELON = pari({
   fin: ['La valeur finale', { juste: '70 °C, sans dépassement.', faux: 'un premier ordre tend vers 70 °C sans les dépasser.' }],
   allure: ['À t = τ', { juste: 'environ 63 % de la variation à 12 s.', lent: 'le départ est le plus rapide : à 12 s on est déjà vers 52 °C.', vite: 'à 12 s, seulement 63 % de la variation : vers 52 °C.' }],
 });
+
+export const PARI_PAS = pari({
+  cle: 'procede-pas-pari', xMax: 1000, yMax: 350, pasX: 200, pasY: 50, nomX: 'fréquence (impulsions/s)', nomY: 'vitesse', unY: 'tr/min', unX: 'Hz', plage: 'de 0 à 1000 Hz',
+  reference: x => 0.3 * x, lecture: (x, y) => `${Math.round(x)} Hz : ${Math.round(y)} tr/min`,
+  conclusion: 'Sans pas perdu, la vitesse est proportionnelle à la fréquence des impulsions : n = f / N en tours par seconde.',
+}, t => {
+  const d = a(t, 0, 1000), m = a(t, 600, 1000), f = a(t, 1000, 1000);
+  return {
+    depart: d <= 20 ? 'juste' : 'haut',
+    allure: f > d + 60 && Math.abs(m - (d + 0.6 * (f - d))) <= 25 ? 'juste' : 'courbe',
+    valeur: Math.abs(f - 300) <= 25 ? 'juste' : 'faux',
+  };
+}, {
+  depart: ['Sans impulsion', { juste: 'le moteur ne tourne pas.', haut: 'sans impulsion, le rotor reste immobile.' }],
+  allure: ['L’allure', { juste: 'droite : la vitesse est proportionnelle à la fréquence.', courbe: 'chaque impulsion fait un pas égal : la courbe est une droite.' }],
+  valeur: ['À 1000 Hz', { juste: '5 tours par seconde, soit 300 tr/min.', faux: '1000 pas par seconde divisés par 200 pas par tour : 5 tr/s, soit 300 tr/min.' }],
+});
