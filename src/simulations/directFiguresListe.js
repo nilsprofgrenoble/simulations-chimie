@@ -1711,6 +1711,18 @@ export const FIGURES_DIRECT = [
   ['tv-s1d-ke', '1STL : s1d ke'],
   ['tv-s1d-pred', '1STL : s1d pred'],
   ['tv-s1d-tampon', '1STL : s1d tampon'],
+  ['ta-m1-juste', '1STI2D : m1 juste'],
+  ['ta-m1-source', '1STI2D : m1 source'],
+  ['ta-m1-serie', '1STI2D : m1 serie'],
+  ['ta-m1-typea', '1STI2D : m1 typea'],
+  ['ta-m1-ecriture', '1STI2D : m1 ecriture'],
+  ['ta-m1-reference', '1STI2D : m1 reference'],
+  ['tb-m2-juste', 'TSTI2D : m2 juste'],
+  ['tb-m2-source', 'TSTI2D : m2 source'],
+  ['tb-m2-serie', 'TSTI2D : m2 serie'],
+  ['tb-m2-typea', 'TSTI2D : m2 typea'],
+  ['tb-m2-ecriture', 'TSTI2D : m2 ecriture'],
+  ['tb-m2-reference', 'TSTI2D : m2 reference'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];

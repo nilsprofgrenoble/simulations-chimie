@@ -222,6 +222,22 @@ export default {
     { id: 'sti2enj-autonomie', nom: 'Autonomie et conversions', capacite: 'Estimer la durée de fonctionnement d’un système autonome ; exploiter un rendement ; définir une conversion réversible.',
       refs: ['34:sti2enj-sapp-drone', '37:prevoir:sti2enj-ana-batterie', '37:prevoir:sti2enj-ana-puissance', '37:prevoir:sti2enj-ana-descente', '77:plausible:sti2enj-val-drone', '77:plausible:sti2enj-val-moteur', '36:sti2enj-aire'] },
   ],
+  'sti1-mesure': [
+    { id: 'sti1mes-variabilite', nom: 'Variabilité, justesse et fidélité', capacite: 'Identifier les principales sources d’erreurs ; exploiter des séries de mesures indépendantes (histogramme, moyenne, écart-type) pour comparer des méthodes en termes de justesse et de fidélité.',
+      refs: ['34:sti1mes-sapp-balance', '37:prevoir:sti1mes-ana-cibles', '37:prevoir:sti1mes-ana-repeter'] },
+    { id: 'sti1mes-incertitude', nom: 'Incertitude-type et écriture du résultat', capacite: 'Procéder à une évaluation de type A d’une incertitude-type, estimer une incertitude-type sur une mesure unique et exprimer un résultat avec les chiffres significatifs, l’incertitude-type et l’unité.',
+      refs: ['37:prevoir:sti1mes-ana-n', '37:prevoir:sti1mes-ana-unite', '77:plausible:sti1mes-val-chiffres', '77:plausible:sti1mes-val-typea'] },
+    { id: 'sti1mes-reference', nom: 'Comparer à une valeur de référence', capacite: 'Discuter de la validité d’un résultat en comparant la différence entre le résultat d’une mesure et la valeur de référence à l’incertitude-type.',
+      refs: ['34:sti1mes-sapp-thermometres', '77:plausible:sti1mes-val-ecart'] },
+  ],
+  'sti2-mesure': [
+    { id: 'sti2mes-variabilite', nom: 'Variabilité, justesse et fidélité', capacite: 'Identifier les principales sources d’erreurs ; exploiter des séries de mesures indépendantes (histogramme, moyenne, écart-type) pour comparer des méthodes en termes de justesse et de fidélité.',
+      refs: ['34:sti2mes-sapp-debit', '34:sti2mes-sapp-protocole', '37:prevoir:sti2mes-ana-poids', '37:prevoir:sti2mes-ana-distance', '37:prevoir:sti2mes-ana-contexte'] },
+    { id: 'sti2mes-incertitude', nom: 'Incertitude-type et écriture du résultat', capacite: 'Procéder à une évaluation de type A d’une incertitude-type, estimer une incertitude-type sur une mesure unique et exprimer un résultat avec les chiffres significatifs, l’incertitude-type et l’unité.',
+      refs: ['37:prevoir:sti2mes-ana-logiciel', '77:plausible:sti2mes-val-compose', '77:plausible:sti2mes-val-mc'] },
+    { id: 'sti2mes-reference', nom: 'Comparer à une valeur de référence', capacite: 'Discuter de la validité d’un résultat en comparant la différence entre le résultat d’une mesure et la valeur de référence à l’incertitude-type.',
+      refs: ['77:plausible:sti2mes-val-ecart'] },
+  ],
   'sti1-enjeux': [
     { id: 'sti1tr-mesure', nom: 'TP : mesurer énergie et rendement', capacite: 'Déterminer le rendement d’une chaîne énergétique ou d’un convertisseur à partir de mesures.',
       refs: ['34:sti1tr-sapp-grue', '34:sti1tr-sapp-bouilloire', '37:prevoir:sti1tr-ana-amperemetre', '37:prevoir:sti1tr-ana-hauteur', '37:prevoir:sti1tr-ana-frottement', '37:prevoir:sti1tr-ana-chrono', '77:plausible:sti1tr-val-plus', '77:plausible:sti1tr-val-tiers', '77:plausible:sti1tr-val-grand', '36:sti1tr-moteur', '36:sti1tr-bouilloire'] },

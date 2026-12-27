@@ -8,6 +8,8 @@
 //  attendue (jamais de valeur écrite « de mémoire »). Conventions du site : g = 9,81 N·kg⁻¹ ; ρ_eau = 1 000 kg·m⁻³.
 //  Les hypothèses (fluide incompressible, parfait…) sont dites dans l'énoncé ou le corrigé.
 // ═══════════════════════════════════════════════════════════════════════════
+import { BANQUE_STI2M } from './directBanqueSti2m.js';
+import { BANQUE_STI1M } from './directBanqueSti1m.js';
 import { BANQUE_STL1D } from './directBanqueStl1d.js';
 import { BANQUE_STL1C } from './directBanqueStl1c.js';
 import { BANQUE_STL1B } from './directBanqueStl1b.js';
@@ -5222,6 +5224,8 @@ const QUESTIONS_BTS_CINET = [
 ];
 
 export const BANQUE_DIRECT = {
+  ...BANQUE_STI2M,
+  ...BANQUE_STI1M,
   ...BANQUE_STL1D,
   ...BANQUE_STL1C,
   ...BANQUE_STL1B,
