@@ -17,6 +17,7 @@ import { DESSINS_MOUVEMENT } from './FiguresMouvement';
 import { DESSINS_SIGNAUX } from './FiguresSignaux';
 import { DESSINS_PROCEDE } from './FiguresProcede';
 import { DESSINS_SEPARATION } from './FiguresSeparation';
+import { DESSINS_SOLUTIONS } from './FiguresSolutions';
 import { DESSINS_TENSIO } from './FiguresTensio';
 import { DESSINS_SOLUBILITE } from './FiguresSolubilite';
 import { DESSINS_MOUILLAGE } from './FiguresMouillage';
@@ -377,7 +378,7 @@ function SpectreRmnEster() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster, ...DESSINS_2, ...DESSINS_3, ...DESSINS_4, ...DESSINS_5, ...DESSINS_6, ...DESSINS_7, ...DESSINS_8, ...DESSINS_DOIGT, ...DESSINS_THERMIQUE, ...DESSINS_TENSIO, ...DESSINS_MILIEUX, ...DESSINS_MOUILLAGE, ...DESSINS_SOLUBILITE, ...DESSINS_MATIERE, ...DESSINS_MOUVEMENT, ...DESSINS_SIGNAUX, ...DESSINS_PROCEDE, ...DESSINS_SEPARATION };
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster, ...DESSINS_2, ...DESSINS_3, ...DESSINS_4, ...DESSINS_5, ...DESSINS_6, ...DESSINS_7, ...DESSINS_8, ...DESSINS_DOIGT, ...DESSINS_THERMIQUE, ...DESSINS_TENSIO, ...DESSINS_MILIEUX, ...DESSINS_MOUILLAGE, ...DESSINS_SOLUBILITE, ...DESSINS_MATIERE, ...DESSINS_MOUVEMENT, ...DESSINS_SIGNAUX, ...DESSINS_PROCEDE, ...DESSINS_SEPARATION, ...DESSINS_SOLUTIONS };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 // hauteurMax : plafond de hauteur du dessin (écran de projection : le schéma, l'énoncé et la ligne « ont répondu » doivent tenir ensemble)
