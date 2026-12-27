@@ -52,4 +52,9 @@ for (const [p, faux] of [[R.PARI_PERTES, [x => 0.4 * x, () => 0.4, x => 1.6 - 0.
   assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
   for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
 }
+{ const { PARI_PAS } = await import('./pariProcede.js');
+  for (const x of [{ f: q => 0.3 * q, ok: true }, { f: () => 200, ok: false }, { f: q => q * q / 3400, ok: false }]) {
+    const r = PARI_PAS.retours(tracer(PARI_PAS, x.f, 0.005));
+    if (r.every(y => y.ok) !== x.ok) throw new Error('pas-pari ' + JSON.stringify(r.map(y => [y.cle, y.ok])));
+  } }
 console.log('paris sans simulation : OK');
