@@ -1,0 +1,33 @@
+// Schémas des questions en direct de 1STL : les données, jamais la réponse.
+import { MUR, COTE, BLEU, EAU, Texte, Fleche, Cadre, ligne, cartes, transfo } from './figuresBriques';
+
+export const DESSINS_STL1C = {
+  'tu-s1c-vsepr': ligne('CH₄ : type AX₄E₀. La géométrie est… CH₄', 'CH₄', undefined, 24),
+  'tu-s1c-polar': ligne('CO₂ est linéaire. La molécule est… O=C=O', 'O=C=O', undefined, 24),
+  'tu-s1c-inter': cartes('Pourquoi l’eau bout-elle à 100 °C et H₂S à −60 °C ? H₂O 100 °C ; H₂S −60 °C', [['H₂O', '100 °C'], ['H₂S', '−60 °C']], 21),
+  'tu-s1c-famille': ligne('Le groupe —COOH caractérise… CH₃—COOH', 'CH₃—COOH', undefined, 24),
+  'tu-s1c-isomere': cartes('Butan-1-ol et butan-2-ol sont des isomères… butan-1-ol OH en 1 ; butan-2-ol OH en 2', [['butan-1-ol', 'OH en 1'], ['butan-2-ol', 'OH en 2']], 21),
+  'tu-s1c-carbone': ligne('Un carbone asymétrique porte… C lié à H, OH, CH₃, COOH', 'C lié à H, OH, CH₃, COOH', undefined, 24),
+  'tu-s1c-iso': cartes('¹²C  ; ¹⁴C', [['¹²C', ''], ['¹⁴C', '']], 21),
+  'tu-s1c-mole': cartes('Quelle quantité de matière, en mol ? eau 36 g ; M 18 g/mol', [['eau', '36 g'], ['M', '18 g/mol']], 21),
+  'tu-s1c-conc': cartes('Quelle concentration, en mol·L⁻¹ ? n 0,050 mol ; V 250 mL', [['n', '0,050 mol'], ['V', '250 mL']], 21),
+  'tu-s1c-dil': transfo('On dilue 10 fois. La concentration est… solution mère vers solution fille', 'solution mère', 'solution fille', 'volume × 10'),
+  'tu-s1c-ionique': ligne('NaCl(s) se dissout dans l’eau. Il donne… NaCl solide + eau', 'NaCl solide + eau', undefined, 24),
+  'tu-s1c-satur': ligne('Du solide reste au fond malgré l’agitation. La solution est… sel non dissous au fond', 'sel non dissous au fond', undefined, 24),
+  'tu-s1c-tangente': ligne('La vitesse de disparition à l’instant t se lit avec… courbe c(t)', 'courbe c(t)', undefined, 24),
+  'tu-s1c-demi': cartes('Quel est le temps de demi-réaction, en min ? t = 0 0,20 mol/L ; t = 12 min 0,10 mol/L', [['t = 0', '0,20 mol/L'], ['t = 12 min', '0,10 mol/L']], 21),
+  'tu-s1c-temp': cartes('On chauffe le milieu réactionnel. La réaction… 20 °C  ; 60 °C ', [['20 °C', ''], ['60 °C', '']], 21),
+  'tu-s1c-cata': ligne('Un catalyseur dissous avec les réactifs : la catalyse est… catalyseur en solution', 'catalyseur en solution', undefined, 24),
+  'tu-s1c-ref': ligne('Un voyageur assis dans un train est immobile par rapport… train en marche', 'train en marche', undefined, 24),
+  'tu-s1c-acc': cartes('Quelle accélération, en m·s⁻² ? de 0 à 20 m/s ; en 8 s', [['de 0 à', '20 m/s'], ['en', '8 s']], 21),
+  'tu-s1c-euler': cartes('Méthode d’Euler : on réduit le pas de temps. Le résultat est… Δt = 1 s  ; Δt = 0,1 s ', [['Δt = 1 s', ''], ['Δt = 0,1 s', '']], 21),
+  'tu-s1c-inertie': ligne('Vitesse constante en ligne droite. La somme des forces est… v = constante', 'v = constante', undefined, 24),
+  'tu-s1c-chute': ligne('Chute libre sans vitesse initiale. La vitesse… bille lâchée', 'bille lâchée', undefined, 24),
+  'tu-s1c-travail': ligne('Le travail d’une force perpendiculaire au mouvement est… F ⊥ déplacement', 'F ⊥ déplacement', undefined, 24),
+  'tu-s1c-retard': cartes('Quelle célérité, en m·s⁻¹ ? d 3,4 m ; retard 10 ms', [['d', '3,4 m'], ['retard', '10 ms']], 21),
+  'tu-s1c-lambda': cartes('f = 500 Hz, v = 340 m·s⁻¹. λ = v / f vaut… f 500 Hz ; v 340 m/s', [['f', '500 Hz'], ['v', '340 m/s']], 21),
+  'tu-s1c-audition': ligne('Le domaine audible va environ de… oreille humaine', 'oreille humaine', undefined, 24),
+  'tu-s1c-spectre': ligne('Fréquence croissante : quel ordre ? spectre électromagnétique', 'spectre électromagnétique', undefined, 24),
+  'tu-s1c-raies': ligne('Une lampe à vapeur de sodium donne un spectre… lampe au sodium', 'lampe au sodium', undefined, 24),
+  'tu-s1c-photon': cartes('Quel photon a le plus d’énergie ? bleu 450 nm ; rouge 650 nm', [['bleu', '450 nm'], ['rouge', '650 nm']], 21),
+};
