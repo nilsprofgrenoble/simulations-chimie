@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as S from './selonModele.js';
 import { iSerie, eclat, COURANT } from './selonCourant.js';
 import { besoin, jetons } from './selonLimitant.js';
+import { evolue, equilibre, quotient, K } from './selonEquilibre.js';
+import { pH, tauAcide } from './simulations/acidesBasesModele.js';
 const places = [];
 for (const a of S.SELON) {
   assert.match(a.cle, /^[a-z0-9-]{1,110}-doigt$/);
@@ -25,8 +27,8 @@ for (const a of S.SELON) {
   const b = S.bilanSelon(a, S.exemplesSelon(a).map(t => S.decoderSelon(a, t)));
   assert.equal(b.total, 24); assert.equal(b.options.reduce((x, y) => x + y), 24); assert.equal(b.juste + b.fragile + b.idees.reduce((x, i) => x + i.nb, 0), 24);
 }
-for (const k of [0, 3, 6]) assert.equal(new Set(places.slice(k, k + 3)).size, 3);
-assert(S.SELON.filter(a => { const L = a.raisons.map(r => r.txt.length); return L[a.raisons.findIndex(r => r.ok)] === Math.max(...L); }).length <= 3);
+for (const k of [0, 3, 6, 9, 12]) assert.equal(new Set(places.slice(k, k + 3)).size, 3);
+assert(S.SELON.filter(a => { const L = a.raisons.map(r => r.txt.length); return L[a.raisons.findIndex(r => r.ok)] === Math.max(...L); }).length <= 5);
 // physique
 const [palet, balle, sonde] = S.SELON, vit = (a, o, t) => S.mouvement(a, o, t).v, pos = (a, o, t) => S.mouvement(a, o, t).x;
 const par = (a, i) => a.options.find(o => (i ? o.idee === i : o.ok));
@@ -60,4 +62,19 @@ for (const a of S.SELON.filter(b => b.serie === 'limitant')) {
     if (o.ok) assert(o.reste.includes(0));
   }
 }
+// équilibre : seul le bon schéma ne bouge plus ; tous évoluent vers la vraie composition ; matière conservée
+const pres = (x, y, e = 0.006) => x.forEach((v, i) => assert(Math.abs(v - y[i]) < e, `${x} / ${y}`));
+for (const a of S.SELON.filter(b => b.serie === 'equilibre')) {
+  const fin = equilibre(a.depart); assert(Math.abs(quotient(fin) - K) < 1e-6);
+  for (const o of a.options) {
+    assert(Math.abs(o.fin[0] + o.fin[2] - a.depart[0] - a.depart[2]) < 1e-9 && Math.abs(o.fin[1] + o.fin[3] - a.depart[1] - a.depart[3]) < 1e-9, a.cle + o.nom);
+    pres(evolue(o.fin, a.duree - 1), fin); if (o.ok) pres(o.fin, fin); else assert(Math.max(...o.fin.map((v, i) => Math.abs(v - fin[i]))) > 0.05);
+  }
+  pres(evolue(a.depart, a.duree - 1), fin);
+}
+// acides : pH affichés et parts de molécules qui réagissent
+for (const a of S.SELON.filter(b => b.montage === 'ph')) {
+  const o = S.vraie(a); assert(Math.abs(pH({ ca: a.c[0] }) - o.g.ph) < 0.05); assert(Math.abs(pH({ C: a.c[1], pKas: [4.76] }) - o.d.ph) < 0.05, a.cle);
+}
+assert(Math.abs(tauAcide(0.01, 4.76) - 0.04) < 0.002); assert(tauAcide(0.1, 4.76) < 0.02); assert(Math.abs(0.1 * tauAcide(0.1, 4.76) / 1e-4 - 13) < 0.5);
 console.log('selonModele : OK');

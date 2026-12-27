@@ -6,6 +6,8 @@ import { reduitMouvement } from './simulations/hookHorloge';
 import { SUIVI, serieDe, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon } from './selonModele';
 import { SchemaCourant, SituationCourant, PisteCourant, LegendeCourant } from './SelonCourant';
 import { SchemaLimitant, SituationLimitant, PisteLimitant, LegendeLimitant } from './SelonLimitant';
+import { SchemaEquilibre, SituationEquilibre, PisteEquilibre, LegendeEquilibre } from './SelonEquilibre';
+import { SchemaAcides, SituationAcides, PisteAcides, LegendeAcides } from './SelonAcides';
 import { paires } from './directModele';
 import { useEnvoi } from './useEnvoi';
 import { BoutonEnvoi } from './BoutonEnvoi';
@@ -19,6 +21,8 @@ const VERT = '#15803d', BLEU = '#0b4f94', ORANGE = '#c2410c', TXT = '#1e293b';
 const DESSINS = {
   courant: { Schema: SchemaCourant, Situation: SituationCourant, Piste: PisteCourant, Legende: LegendeCourant, tours: 6 },
   limitant: { Schema: SchemaLimitant, Situation: SituationLimitant, Piste: PisteLimitant, Legende: LegendeLimitant, tours: 1 },
+  equilibre: { Schema: SchemaEquilibre, Situation: SituationEquilibre, Piste: PisteEquilibre, Legende: LegendeEquilibre, tours: 1, titre: 'En partant du schéma' },
+  acides: { Schema: SchemaAcides, Situation: SituationAcides, Piste: PisteAcides, Legende: LegendeAcides, tours: 1 },
 };
 
 // ---------- dessins ----------
@@ -112,8 +116,8 @@ function Voir({ a, depart, onVu }) {
   const essais = [...a.options, ...(a.plus || [])];
   return <div data-voir data-fini={fini ? 'oui' : 'non'}>
     <div style={{ display: 'grid', gap: 10, gridTemplateColumns: a.axe === 'y' ? 'minmax(0, 1fr) minmax(0, 1fr)' : D ? 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' : 'minmax(0, 1fr)', alignItems: 'end', maxWidth: D ? 1000 : 620, margin: '0 auto' }}>
-      <div><p style={titre}>{a.vrai}</p><Dessin a={a} o={vraie(a)} t={t} nom={a.vrai}/></div>
-      <div><p style={titre}>{a.options.includes(o) ? `Avec le schéma ${'ABC'[a.options.indexOf(o)]}` : `Sur une ${o.nom}`}</p><Dessin a={a} o={o} t={t} nom="Avec ce schéma"/></div>
+      <div><p style={titre}>{a.vrai}</p><Dessin vrai a={a} o={vraie(a)} t={t} nom={a.vrai}/></div>
+      <div><p style={titre}>{a.options.includes(o) ? `${D?.titre || 'Avec le schéma'} ${'ABC'[a.options.indexOf(o)]}` : `Sur une ${o.nom}`}</p><Dessin a={a} o={o} t={t} nom="Avec ce schéma"/></div>
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px auto 0', maxWidth: D ? 1000 : 620 }}><Legende a={a}/>
       <button type="button" data-rejouer onClick={() => jouer(o)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Rejouer</button></div>
@@ -124,6 +128,7 @@ function Voir({ a, depart, onVu }) {
   </div>;
 }
 
+const guillemets = v => `«\u00a0${v}\u00a0»`;
 const bloc = (fond, bord) => ({ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: fond, borderLeft: `4px solid ${bord}`, fontSize: 16, lineHeight: 1.5 });
 function Comprendre({ a, rep }) {
   const l = rep && lireSelon(a, rep), i = l?.idee && a.idees[l.idee];
@@ -131,7 +136,7 @@ function Comprendre({ a, rep }) {
     {l?.code === 'juste' && <p style={bloc('#f0fdf4', VERT)}><b>Bon schéma, et bonne raison.</b></p>}
     {l?.code === 'fragile' && <p style={bloc('#f0fdf4', VERT)}><b>Bon schéma.</b> Mais la raison choisie ne va pas avec lui.</p>}
     {i && <div style={bloc('#fff7ed', ORANGE)}>
-      <p style={{ margin: 0 }}>Beaucoup de gens pensent : <b>« {i.nom} »</b></p>
+      <p style={{ margin: 0 }}>Beaucoup de gens pensent : <b>{guillemets(i.nom)}</b></p>
       <p style={{ margin: '6px 0 0' }}><b>Où cette idée marche : </b>{i.marche}</p>
       <p style={{ margin: '6px 0 0' }}><b>Pourquoi elle échoue ici : </b>{i.echoue}</p></div>}
     <p style={bloc('#eff6ff', BLEU)}>{a.garder}</p>
@@ -222,7 +227,7 @@ export function ClasseSelon({ a, seance, ...p }) {
           <p style={{ margin: 0 }}><b>À faire débattre avant la réponse : </b>{a.debat}</p></>}
         {zone && <>
           {b.total > 0 && <><Barre titre="Bon schéma et bonne raison" nb={b.juste} total={b.total}/>{b.fragile > 0 && <Barre titre="Bon schéma, mais une autre raison" nb={b.fragile} total={b.total} couleur="#ca8a04"/>}
-            {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={`« ${a.idees[x.idee].nom} »`} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}
+            {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={guillemets(a.idees[x.idee].nom)} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}
           {avant.length > 0 && b.total > 0 && <div data-evolution style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>{SUIVI[a.serie]}</p>
             {[...avant, { cle: a.cle, nom: nomCourt(a), total: b.total, suivi: b.suivi }].map(x => <Barre key={x.cle} titre={x.nom} nb={x.suivi} total={x.total} couleur={ORANGE}/>)}</div>}
           <p style={{ margin: 0 }}>{a.garder}</p>

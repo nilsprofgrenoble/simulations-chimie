@@ -3,12 +3,14 @@
 //  mouvement à côté de celui que donnerait son schéma ; l'explication nomme son idée, dit où elle marche et où elle échoue.
 //  Série « force » (ici) : l'adhérence force-vitesse (« il faut une force pour avancer »), trois situations. La troisième se reprend des semaines plus tard.
 //  Série « courant » (« la lampe use le courant ») : selonCourant.js.
-//  Série « limitant » (« les réactifs disparaissent tous ») : selonLimitant.js.
+//  Série « limitant » (« les réactifs disparaissent tous ») : selonLimitant.js ; « equilibre » : selonEquilibre.js ; « acides » : selonAcides.js.
 //  Modèle sans dessin ; dessins : SelonVous.jsx. Test : node src/selonModele.test.mjs
 //  Ajouter une situation : une entrée dans SELON (3 schémas, 4 raisons), son objet dans SelonVous.jsx, son chapitre dans interactifChapitres.js.
 // ====================================================
 import { COURANT } from './selonCourant.js';
 import { LIMITANT } from './selonLimitant.js';
+import { EQUILIBRE } from './selonEquilibre.js';
+import { ACIDES } from './selonAcides.js';
 
 // Forces : qui l'exerce (écrit au bout de la flèche), direction [vers la droite, vers le haut], valeur (1 = le poids de l'objet)
 export const FORCES = {
@@ -97,9 +99,11 @@ export const SELON = insecables([
     debat: 'Pourquoi une voiture ralentit-elle, moteur coupé, alors que la sonde non ?', reponse: 'La voiture subit des frottements, qui ne sont plus compensés. La sonde n’en subit pas.' },
   ...COURANT,
   ...LIMITANT,
+  ...EQUILIBRE,
+  ...ACIDES,
 ]);
 /** Ce que l'écran du professeur suit d'une situation à l'autre (options marquées suivi). */
-export const SUIVI = { force: 'Schémas avec une force dans le sens du mouvement', courant: 'Schémas où le courant faiblit en chemin', limitant: 'Schémas où le réactif en excès disparaît aussi' };
+export const SUIVI = { force: 'Schémas avec une force dans le sens du mouvement', courant: 'Schémas où le courant faiblit en chemin', limitant: 'Schémas où le réactif en excès disparaît aussi', equilibre: 'Schémas où une espèce a totalement disparu', acides: 'Schémas qui confondent force, concentration et quantité' };
 /** Les situations de la même série, dans l'ordre. */
 export const serieDe = a => SELON.filter(b => b.serie === a.serie);
 
