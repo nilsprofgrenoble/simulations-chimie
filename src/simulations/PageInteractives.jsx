@@ -9,7 +9,7 @@ import { lireSeanceInteractive, ecrireSeanceInteractive } from '../seanceInterac
 //  TOUTES les questions interactives du site, rangées par TYPE (pas par chapitre) : ?sim=601, menu « Mes outils ».
 //  La liste vient d'interactifListe.js : une nouvelle activité apparaît ici sans rien ajouter.
 // ====================================================
-const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'];
+const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', '1STI2D', 'TSTI2D', 'BTS'];
 const GESTES = {
   doigt: 'Toucher le bon endroit sur un schéma ou une courbe.',
   pari: 'Dessiner la courbe attendue avant de voir la vraie.',
