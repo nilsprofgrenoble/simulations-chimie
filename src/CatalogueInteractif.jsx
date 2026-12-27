@@ -16,7 +16,7 @@ import { ENONCES, pariDe } from './pariListe';
 //  LES QUESTIONS INTERACTIVES en un seul endroit (page « Questions en direct ») : filtre par type et par niveau, essai une par une,
 //  lancement pendant une séance. Une nouvelle activité « TP raté » ou « invisible » s'ajoute dans directModele.js.
 // ====================================================
-const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'];
+const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', '1STI2D', 'TSTI2D', 'BTS'];
 
 // ---------- essayer (comme un élève, rien n'est envoyé ni enregistré) ----------
 function EssaiDoigt({ q, onFictifs }) {
