@@ -5,6 +5,7 @@ import { DefsMeca } from './simulations/MecaDecor';
 import { reduitMouvement } from './simulations/hookHorloge';
 import { SUIVI, serieDe, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon } from './selonModele';
 import { SchemaCourant, SituationCourant, PisteCourant, LegendeCourant } from './SelonCourant';
+import { SchemaLimitant, SituationLimitant, PisteLimitant, LegendeLimitant } from './SelonLimitant';
 import { paires } from './directModele';
 import { useEnvoi } from './useEnvoi';
 import { BoutonEnvoi } from './BoutonEnvoi';
@@ -13,6 +14,12 @@ import { BoutonEnvoi } from './BoutonEnvoi';
 //  « SELON VOUS » : écran de l'élève (prédire, dire pourquoi, voir, comprendre) et écran à projeter. Textes, modèle et codage : selonModele.js.
 // ====================================================
 const VERT = '#15803d', BLEU = '#0b4f94', ORANGE = '#c2410c', TXT = '#1e293b';
+
+// Dessins propres à une série (la série « force » est dessinée ici) ; tours : combien de fois la durée l'animation continue
+const DESSINS = {
+  courant: { Schema: SchemaCourant, Situation: SituationCourant, Piste: PisteCourant, Legende: LegendeCourant, tours: 6 },
+  limitant: { Schema: SchemaLimitant, Situation: SituationLimitant, Piste: PisteLimitant, Legende: LegendeLimitant, tours: 1 },
+};
 
 // ---------- dessins ----------
 const Fleche = ({ x, y, dx, dy, c = ORANGE, l = 4 }) => {
@@ -44,7 +51,7 @@ function Forces({ liste, x, y, u, objet, s = 15 }) {
 
 // Le petit schéma d'une réponse possible
 function Schema({ a, o }) {
-  if (a.montage) return <SchemaCourant a={a} o={o}/>;
+  const D = DESSINS[a.serie]; if (D) return <D.Schema a={a} o={o}/>;
   const horiz = o.forces.some(f => FORCES[f].d[0]), x = horiz ? (FORCES[o.forces.find(f => FORCES[f].d[0])].d[0] > 0 ? 58 : 182) : 120, y = 62;
   return <svg viewBox="0 0 240 122" aria-hidden="true" style={{ width: '100%', display: 'block' }}>
     <DefsMeca/>{a.objet === 'sonde' && etoiles(240, 122)}
@@ -55,7 +62,7 @@ function Schema({ a, o }) {
 
 // La situation, sans aucune flèche
 function Situation({ a }) {
-  if (a.montage) return <SituationCourant a={a}/>;
+  const D = DESSINS[a.serie]; if (D) return <D.Situation a={a}/>;
   return a.axe === 'y'
     ? <svg viewBox="0 0 480 170" role="img" aria-label="Une balle en l’air, qui monte." style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', borderRadius: 12, background: '#eff6ff' }}><DefsMeca/>
       <path d="M0 158H480V170H0z" fill="#a8a29e"/><path d="M240 142V88M228 134V98M252 134V98" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round"/><Objet quoi="balle" x={240} y={64}/></svg>
@@ -85,13 +92,13 @@ function Piste({ a, o, t, nom }) {
     <Fleche x={X} y={17} dx={v * 34} dy={0} c={VERT}/></g></svg>;
 }
 
-const Legende = ({ a }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 16px', fontSize: 14, color: KIT.txt2 }}>{a.montage ? <LegendeCourant/> : <><span><b style={{ color: ORANGE }}>➜</b> force</span><span><b style={{ color: VERT }}>➜</b> vitesse</span><span><b style={{ color: TXT }}>●</b> positions à intervalles de temps égaux</span></>}</div>;
+const Legende = ({ a, D = DESSINS[a.serie] }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 16px', fontSize: 14, color: KIT.txt2 }}>{D ? <D.Legende a={a}/> : <><span><b style={{ color: ORANGE }}>➜</b> force</span><span><b style={{ color: VERT }}>➜</b> vitesse</span><span><b style={{ color: TXT }}>●</b> positions à intervalles de temps égaux</span></>}</div>;
 
 /** Le vrai mouvement et celui que donnerait un schéma, lancés ensemble. depart : le schéma montré d'abord. */
 function Voir({ a, depart, onVu }) {
   const [o, setO] = useState(depart), [t, setT] = useState(() => (reduitMouvement() ? a.duree : 0)), [tour, setTour] = useState(0), image = useRef(0);
-  const duree = a.duree * (a.ralenti || 1), fini = t >= a.duree, Dessin = a.montage ? PisteCourant : Piste;
-  const tours = a.montage ? 6 : 1;       // un circuit continue de fonctionner un moment après la fin de la comparaison
+  const duree = a.duree * (a.ralenti || 1), fini = t >= a.duree, D = DESSINS[a.serie], Dessin = D?.Piste || Piste;
+  const tours = D?.tours || 1;       // un circuit continue de fonctionner un moment après la fin de la comparaison
   useEffect(() => {
     if (reduitMouvement()) return undefined;
     let t0 = null;
@@ -104,11 +111,11 @@ function Voir({ a, depart, onVu }) {
   const titre = { fontSize: 15, fontWeight: 800, margin: '0 0 3px', color: TXT };
   const essais = [...a.options, ...(a.plus || [])];
   return <div data-voir data-fini={fini ? 'oui' : 'non'}>
-    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: a.axe === 'y' ? 'minmax(0, 1fr) minmax(0, 1fr)' : a.montage ? 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' : 'minmax(0, 1fr)', alignItems: 'end', maxWidth: a.montage ? 1000 : 620, margin: '0 auto' }}>
+    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: a.axe === 'y' ? 'minmax(0, 1fr) minmax(0, 1fr)' : D ? 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' : 'minmax(0, 1fr)', alignItems: 'end', maxWidth: D ? 1000 : 620, margin: '0 auto' }}>
       <div><p style={titre}>{a.vrai}</p><Dessin a={a} o={vraie(a)} t={t} nom={a.vrai}/></div>
       <div><p style={titre}>{a.options.includes(o) ? `Avec le schéma ${'ABC'[a.options.indexOf(o)]}` : `Sur une ${o.nom}`}</p><Dessin a={a} o={o} t={t} nom="Avec ce schéma"/></div>
     </div>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px auto 0', maxWidth: a.montage ? 1000 : 620 }}><Legende a={a}/>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px auto 0', maxWidth: D ? 1000 : 620 }}><Legende a={a}/>
       <button type="button" data-rejouer onClick={() => jouer(o)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Rejouer</button></div>
     <p role="status" style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.45, margin: '8px 0', minHeight: '4.4em' }}>{fini ? o.vu : ''}</p>
     <label style={{ display: 'grid', gap: 4, fontSize: 14.5, color: KIT.txt2 }}>Essayer autre chose :
@@ -131,6 +138,8 @@ function Comprendre({ a, rep }) {
   </div>;
 }
 
+const Equation = ({ a }) => a.equation && <p data-equation style={{ fontSize: 18, fontWeight: 700, textAlign: 'center', margin: '4px 0 10px' }}>{a.equation}</p>;
+
 // ---------- élève ----------
 const Titre = ({ n, children }) => <h3 style={{ fontSize: 17, lineHeight: 1.4, margin: '14px 0 8px', color: BLEU }}>{n && <span style={{ display: 'inline-grid', placeItems: 'center', width: 26, height: 26, borderRadius: 13, background: BLEU, color: '#fff', fontSize: 15, marginRight: 8 }}>{n}</span>}{children}</h3>;
 export function EleveSelon({ a, revele, envoye, envoyer }) {
@@ -145,6 +154,7 @@ export function EleveSelon({ a, revele, envoye, envoyer }) {
   const manque = o === null ? 'Choisis un schéma' : r === null ? 'Choisis une raison' : 'Es-tu sûr de toi ?';
   return <div data-sim-direct="selon" ref={haut} style={{ scrollMarginTop: 8 }}>
     <p style={{ fontSize: 17, lineHeight: 1.45, margin: '10px 0' }}>{a.enonce}</p>
+    <Equation a={a}/>
     {!montre && <>
       <Situation a={a}/>
       <Titre n="1">{a.question}</Titre>
@@ -192,6 +202,7 @@ export function ClasseSelon({ a, seance, ...p }) {
     visuel={({ tous, points, zone }) => {
       const b = bilanSelon(a, paires(tous).map(t => decoderSelon(a, t)));
       return <div style={{ minWidth: 0, display: 'grid', gap: 14, alignContent: 'start' }}>
+        <Equation a={a}/>
         {!points && !zone && <Situation a={a}/>}
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
           {a.options.map((q, i) => <div key={i} data-schema-classe style={{ border: `3px solid ${zone && q === ok ? VERT : KIT.bord}`, borderRadius: 14, padding: '6px 10px', background: zone && q === ok ? '#f0fdf4' : '#fff' }}>

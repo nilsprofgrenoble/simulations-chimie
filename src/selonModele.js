@@ -3,10 +3,12 @@
 //  mouvement à côté de celui que donnerait son schéma ; l'explication nomme son idée, dit où elle marche et où elle échoue.
 //  Série « force » (ici) : l'adhérence force-vitesse (« il faut une force pour avancer »), trois situations. La troisième se reprend des semaines plus tard.
 //  Série « courant » (« la lampe use le courant ») : selonCourant.js.
+//  Série « limitant » (« les réactifs disparaissent tous ») : selonLimitant.js.
 //  Modèle sans dessin ; dessins : SelonVous.jsx. Test : node src/selonModele.test.mjs
 //  Ajouter une situation : une entrée dans SELON (3 schémas, 4 raisons), son objet dans SelonVous.jsx, son chapitre dans interactifChapitres.js.
 // ====================================================
 import { COURANT } from './selonCourant.js';
+import { LIMITANT } from './selonLimitant.js';
 
 // Forces : qui l'exerce (écrit au bout de la flèche), direction [vers la droite, vers le haut], valeur (1 = le poids de l'objet)
 export const FORCES = {
@@ -94,9 +96,10 @@ export const SELON = insecables([
     garder: `${PRINCIPE} Sans aucune force, la sonde continue en ligne droite, à la même vitesse. C’est le principe d’inertie.`,
     debat: 'Pourquoi une voiture ralentit-elle, moteur coupé, alors que la sonde non ?', reponse: 'La voiture subit des frottements, qui ne sont plus compensés. La sonde n’en subit pas.' },
   ...COURANT,
+  ...LIMITANT,
 ]);
 /** Ce que l'écran du professeur suit d'une situation à l'autre (options marquées suivi). */
-export const SUIVI = { force: 'Schémas avec une force dans le sens du mouvement', courant: 'Schémas où le courant faiblit en chemin' };
+export const SUIVI = { force: 'Schémas avec une force dans le sens du mouvement', courant: 'Schémas où le courant faiblit en chemin', limitant: 'Schémas où le réactif en excès disparaît aussi' };
 /** Les situations de la même série, dans l'ordre. */
 export const serieDe = a => SELON.filter(b => b.serie === a.serie);
 
@@ -141,7 +144,7 @@ export function bilanSelon(a, reponses) {
 export const exemplesSelon = a => {
   const ok = a.options.findIndex(o => o.ok), r = i => a.raisons.findIndex(x => x.idee === i), rOk = a.raisons.findIndex(x => x.ok);
   const suivi = a.options.findIndex(o => o.suivi), autre = a.options.findIndex(o => o.idee && !o.suivi), nf = [13, 9, 6][serieDe(a).indexOf(a)];
-  const S = a.options[suivi], second = r(S.aussi[0]);
+  const S = a.options[suivi], second = r(S.aussi?.[0] ?? S.idee);
   return Array.from({ length: 24 }, (_, i) => coderSelon(a, i < nf ? { o: suivi, r: i % 3 ? r(S.idee) : second, s: i % 4 ? 1 : 0 }
     : i < nf + 3 ? { o: autre, r: r(a.options[autre].idee), s: i % 2 } : i === nf + 3 ? { o: ok, r: second, s: 0 } : { o: ok, r: rOk, s: i % 3 ? 1 : 0 }));
 };
