@@ -33,13 +33,13 @@ const Pesanteur = () => (
 const Rayons = () => (
   <Cadre hauteur={180} titre="Deux gouttes : une de rayon r qui monte à la vitesse v, une de rayon r sur 2 dont la vitesse est inconnue.">
     <Goutte x={120} y={105} r={48} /><Goutte x={320} y={105} r={24} />
-    <Fleche x1={120} y1={52} x2={120} y2={10} /><Texte x={145} y={32} taille={22} gras anchor="start">v</Texte><Fleche x1={320} y1={74} x2={320} y2={44} /><Texte x={345} y={60} taille={22} gras anchor="start" c={COTE}>?</Texte>
+    <Fleche x1={120} y1={52} x2={120} y2={10} /><Texte x={145} y={34} taille={22} gras anchor="start">v</Texte><Fleche x1={143} y1={12} x2={162} y2={12} e={2} /><Fleche x1={320} y1={74} x2={320} y2={44} /><Texte x={345} y={60} taille={22} gras anchor="start" c={COTE}>?</Texte>
     <Texte x={120} y={176} taille={21} gras>rayon r</Texte><Texte x={320} y={176} taille={21} gras>rayon r/2</Texte>
   </Cadre>);
 const Viscosites = () => (
   <Cadre hauteur={200} titre="Deux liquides : la viscosité du second est dix fois celle du premier. Une goutte monte dans chacun.">
     <Becher x={60} h={120} fond={EAU} /><Becher x={270} h={120} fond="#93c5fd" /><Goutte x={115} y={115} r={16} /><Goutte x={325} y={115} r={16} />
-    <Fleche x1={115} y1={92} x2={115} y2={55} /><Texte x={140} y={70} taille={22} gras>v</Texte><Texte x={350} y={70} taille={22} gras c={COTE}>?</Texte>
+    <Fleche x1={115} y1={92} x2={115} y2={55} /><Texte x={140} y={72} taille={22} gras>v</Texte><Fleche x1={131} y1={50} x2={150} y2={50} e={2} /><Texte x={350} y={70} taille={22} gras c={COTE}>?</Texte>
     <Texte x={115} y={190} taille={21} gras>η</Texte><Texte x={325} y={190} taille={21} gras>10 η</Texte>
   </Cadre>);
 const Vdw = () => (
