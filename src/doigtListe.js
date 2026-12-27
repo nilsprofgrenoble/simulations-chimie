@@ -706,6 +706,27 @@ export const QUESTIONS_DOIGT = [
     erreurs: [
       [[108, 28, 134, 44], 'le niveau le plus haut', 'ce sont les réactifs : la combustion libère de l’énergie en les transformant'],
     ] },
+  { cle: 'plongee-pression-doigt', niveaux: ['1G'], figure: 'ph2-plongee', nom: 'Plongée : la plus grande pression',
+    question: 'Touchez le point où la pression est la plus grande.',
+    explication: 'La pression augmente avec la profondeur : le point 2 est le plus profond.',
+    ok: [[240, 100, 40, 40]],
+    erreurs: [
+      [[160, 40, 40, 40], 'le point 1', 'il est moins profond : la pression y est plus faible'],
+    ] },
+  { cle: 'vitesse-chrono-doigt', niveaux: ['1G'], figure: 'ph2-ralenti', nom: 'Chronophotographie : la plus grande vitesse',
+    question: 'Le mobile avance vers la droite. Touchez la position où il va le plus vite.',
+    explication: 'Les positions sont prises à intervalles de temps égaux : plus elles sont éloignées, plus la vitesse est grande, ici au départ.',
+    ok: [[30, 35, 40, 40]],
+    erreurs: [
+      [[205, 35, 70, 40], 'les dernières positions', 'elles sont rapprochées : le mobile y va moins vite'],
+    ] },
+  { cle: 'fem-caracteristique-doigt', niveaux: ['1G'], figure: 'caracteristique-ui', nom: 'Générateur : la f.é.m.',
+    question: 'Touchez le point de la droite qui donne la f.é.m. E de la source.',
+    explication: 'La f.é.m. E est la tension à courant nul : c’est l’ordonnée à l’origine.',
+    ok: [[50, 42, 40, 40]],
+    erreurs: [
+      [[360, 162, 40, 40], 'l’autre bout de la droite', 'le courant y est grand : la tension est plus petite que E'],
+    ] },
   { cle: 'isolant-profil-doigt', niveaux: ['TSTL'], figure: 'doigt-paroi-profil', nom: 'Paroi : la couche la plus isolante',
     question: 'Les trois couches ont la même épaisseur. Touchez la plus isolante.',
     explication: 'Le même flux traverse les trois couches. La plus isolante a la plus grande résistance thermique : la température y chute le plus.',
