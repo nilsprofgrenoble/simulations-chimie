@@ -152,6 +152,12 @@ export function bilanSelon(a, reponses) {
     options: a.options.map((_, o) => nb(x => x.o === o)), raisons: a.raisons.map((_, r) => nb(x => x.r === r)),
     idees: a.options.map((O, o) => ({ o, idee: O.idee, nb: nb(x => x.o === o), surs: nb(x => x.o === o && x.s) })).filter(x => x.idee).sort((x, y) => y.nb - x.nb) };
 }
+// Deuxième vote fictif : un élève sur deux qui s'était trompé rejoint le bon schéma
+export const exemplesApres = a => {
+  const bon = coderSelon(a, { o: a.options.findIndex(o => o.ok), r: a.raisons.findIndex(x => x.ok), s: 1 });
+  let k = 0;
+  return exemplesSelon(a).map(t => (a.options[decoderSelon(a, t).o].ok || k++ % 2 ? t : bon));
+};
 // Élèves fictifs : l'idée suivie recule d'une situation à l'autre
 export const exemplesSelon = a => {
   const ok = a.options.findIndex(o => o.ok), r = i => a.raisons.findIndex(x => x.idee === i), rOk = a.raisons.findIndex(x => x.ok);
