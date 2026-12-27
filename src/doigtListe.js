@@ -1464,6 +1464,26 @@ export const QUESTIONS_DOIGT = [
     explication: 'u = s / √n : avec 4 fois plus de mesures, u est divisée par 2.',
     ok: [[225, 12, 205, 86]],
     erreurs: [[[10, 12, 205, 86], 'Sur n mesures', 'moins de mesures, donc une incertitude plus grande']] },
+  { cle: 'bb1-liaison-doigt', niveaux: ['1BB'], figure: 'bb1-molecules', nom: 'La liaison qui résiste',
+    question: 'Touchez la liaison que l’amylase ne coupe pas.',
+    explication: 'L’amylase coupe les liaisons α(1→4) à l’intérieur des chaînes, pas la liaison α(1→6) de la ramification.',
+    ok: [[164, 128, 30, 46]],
+    erreurs: [[[30, 156, 134, 40], 'Sur la chaîne principale', 'ces liaisons α(1→4) sont coupées par l’amylase']] },
+  { cle: 'bb1-pancreas-doigt', niveaux: ['1BB'], figure: 'bb1-trajet', nom: 'L’amylase de l’intestin',
+    question: 'Touchez l’organe qui fabrique l’amylase qui agit dans l’intestin.',
+    explication: 'Le pancréas déverse son amylase dans l’intestin grêle.',
+    ok: [[74, 244, 130, 30], [230, 240, 82, 24]],
+    erreurs: [[[88, 160, 112, 72], 'Sur l’estomac', 'son milieu est acide et il ne fabrique pas d’amylase'], [[56, 280, 130, 92], 'Sur l’intestin grêle', 'l’amylase y agit mais elle vient d’ailleurs']] },
+  { cle: 'bb1-temoin-doigt', niveaux: ['1BB'], figure: 'bb1-plaque', nom: 'Où l’amidon a disparu',
+    question: 'Touchez le premier godet où l’eau iodée ne détecte plus d’amidon.',
+    explication: 'Un godet jaune, comme l’eau iodée seule, montre que l’amidon n’est plus décelable.',
+    ok: [[400, 16, 48, 48]],
+    erreurs: [[[88, 76, 362, 48], 'Sur le tube B', 'il reste bleu-noir : l’amidon est toujours là'], [[88, 16, 310, 48], 'Sur un godet encore coloré du tube A', 'il reste de l’amidon ou de grands fragments']] },
+  { cle: 'bb1-journee-doigt', niveaux: ['1BB'], figure: 'bb1-journee', nom: 'La montée du déjeuner',
+    question: 'Touchez la montée de glycémie qui suit le déjeuner.',
+    explication: 'Après le déjeuner, le glucose absorbé fait monter la glycémie, puis l’insuline la ramène vers sa valeur à jeun.',
+    ok: [[160, 85, 34, 55]],
+    erreurs: [[[78, 85, 34, 55], 'Après le petit déjeuner', 'c’est la montée du matin'], [[280, 85, 34, 55], 'Après le dîner', 'c’est la montée du soir']] },
   { cle: 'isolant-profil-doigt', niveaux: ['TSTL'], figure: 'doigt-paroi-profil', nom: 'Paroi : la couche la plus isolante',
     question: 'Les trois couches ont la même épaisseur. Touchez la plus isolante.',
     explication: 'Le même flux traverse les trois couches. La plus isolante a la plus grande résistance thermique : la température y chute le plus.',
@@ -1650,5 +1670,5 @@ export const QUESTIONS_DOIGT = [
       [[337, 55, 20, 75], '25 mL', 'c’est le résultat d’une réaction en 1 pour 1 : un ion MnO₄⁻ oxyde cinq ions Fe²⁺'],
     ] },
 ];
-export const NIVEAUX_DOIGT = ['2GT', '1G', 'TG', '1STL', 'TSTL', '1STI2D', 'TSTI2D', 'BTS'];
+export const NIVEAUX_DOIGT = ['1BB', '2GT', '1G', 'TG', '1STL', 'TSTL', '1STI2D', 'TSTI2D', 'BTS'];
 export const doigtDe = cle => QUESTIONS_DOIGT.find(q => q.cle === cle) || null;

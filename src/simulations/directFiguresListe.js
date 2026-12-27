@@ -1836,6 +1836,18 @@ export const FIGURES_DIRECT = [
   ['wb-wg-controle1', 'BTS : wg controle1'],
   ['wb-wg-oxydation2', 'BTS : wg oxydation2'],
   ['wb-wg-expertise3', 'BTS : wg expertise3'],
+  ['bb1-molecules', '1BB : molecules'],
+  ['bb1-iode', '1BB : iode'],
+  ['bb1-fehling', '1BB : fehling'],
+  ['bb1-plaque', '1BB : plaque'],
+  ['bb1-courbe-t', '1BB : courbe t'],
+  ['bb1-enzyme', '1BB : enzyme'],
+  ['bb1-courbe-ph', '1BB : courbe ph'],
+  ['bb1-trajet', '1BB : trajet'],
+  ['bb1-journee', '1BB : journee'],
+  ['bb1-test75', '1BB : test75'],
+  ['bb1-hormones', '1BB : hormones'],
+  ['bb1-boucle', '1BB : boucle'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
