@@ -147,7 +147,7 @@ export function InteractifChapitre({ chap, prof }) {
   if (!liste.length) return null;
   return (
     <div data-interactif-chapitre style={{ margin: '4px 0 14px', maxWidth: 760 }}>
-      <p style={{ margin: '6px 0', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Toucher un schéma, dessiner une courbe, composer un bécher, programmer un robot ou trouver l’erreur d’un TP : la correction s’affiche tout de suite.</p>
+      <p style={{ margin: '6px 0', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Toucher un schéma, dessiner une courbe, composer un bécher, programmer un robot, trouver l’erreur d’un TP ou donner ton idée avant de voir : la correction s’affiche tout de suite.</p>
       {groupes.map(g => <section key={g.id} aria-label={g.nom} style={{ marginTop: 10 }}>
         <h4 style={{ margin: '0 0 6px', fontSize: 14.5, color: '#0b4f94' }}>{g.nom}</h4>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>

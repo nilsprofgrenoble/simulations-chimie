@@ -1,0 +1,218 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { KIT, styleBouton, stylePetitBouton } from './commun';
+import { CadreClasse, Barre } from './CadreClasse';
+import { DefsMeca } from './simulations/MecaDecor';
+import { reduitMouvement } from './simulations/hookHorloge';
+import { SELON, FORCES, mouvement, vraie, coderSelon, decoderSelon, lireSelon, bilanSelon, exemplesSelon } from './selonModele';
+import { paires } from './directModele';
+import { useEnvoi } from './useEnvoi';
+import { BoutonEnvoi } from './BoutonEnvoi';
+
+// ====================================================
+//  « SELON VOUS » : écran de l'élève (prédire, dire pourquoi, voir, comprendre) et écran à projeter. Textes, modèle et codage : selonModele.js.
+// ====================================================
+const VERT = '#15803d', BLEU = '#0b4f94', ORANGE = '#c2410c', TXT = '#1e293b';
+
+// ---------- dessins ----------
+const Fleche = ({ x, y, dx, dy, c = ORANGE, l = 4 }) => {
+  const n = Math.hypot(dx, dy); if (n < 3) return null;
+  const u = dx / n, w = dy / n, t = Math.min(12, n * 0.6), X = x + dx, Y = y + dy, bx = X - u * t, by = Y - w * t;
+  return <><path d={`M${x} ${y}L${bx} ${by}`} stroke={c} strokeWidth={l} strokeLinecap="round"/><path d={`M${X} ${Y}L${bx - w * 6} ${by + u * 6}L${bx + w * 6} ${by - u * 6}z`} fill={c}/></>;
+};
+const Mot = ({ x, y, a = 'middle', c = ORANGE, s = 15, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c} stroke="#fff" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">{children}</text>;
+const Objet = ({ quoi, x, y }) => (quoi === 'palet'
+  ? <g><rect x={x - 21} y={y - 9} width="42" height="18" rx="5" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1.5"/><rect x={x - 21} y={y - 1} width="42" height="5" fill="#fecaca"/><rect x={x - 7} y={y - 15} width="14" height="7" rx="3" fill="#991b1b"/></g>
+  : quoi === 'balle' ? <circle cx={x} cy={y} r="12" fill="url(#mc-balle)" stroke="#92400e" strokeWidth="1.5"/>
+  : <g><path d={`M${x - 13} ${y}h-8M${x + 13} ${y}h8`} stroke="#475569" strokeWidth="3"/>
+    {[x - 41, x + 21].map(X => <g key={X}><rect x={X} y={y - 9} width="20" height="18" fill="#1d4ed8" stroke="#1e3a8a" strokeWidth="1.5"/><path d={`M${X + 10} ${y - 9}v18M${X} ${y}h20`} stroke="#93c5fd" strokeWidth="1"/></g>)}
+    <rect x={x - 13} y={y - 12} width="26" height="24" rx="4" fill="#fbbf24" stroke="#92400e" strokeWidth="1.5"/><path d={`M${x - 9} ${y - 12}q9 -14 18 0z`} fill="#e2e8f0" stroke="#475569" strokeWidth="1.5"/></g>);
+const DEMI = { palet: 21, balle: 12, sonde: 41 };
+const Table = ({ x, l, y, air }) => <><rect x={x} y={y} width={l} height="9" fill={air ? '#94a3b8' : '#b08850'}/>{air && <path d={Array.from({ length: Math.floor(l / 14) }, (_, i) => `M${x + 7 + i * 14} ${y + 1}v4`).join('')} stroke="#f8fafc" strokeWidth="2.5"/>}</>;
+const hasard = n => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5; return v - Math.floor(v); };
+const etoiles = (l, h) => Array.from({ length: Math.round(l * h / 1500) }, (_, i) => <circle key={i} cx={8 + hasard(i) * (l - 16)} cy={6 + hasard(i + 99) * (h - 12)} r={0.9 + hasard(i + 50)} fill="#94a3b8" opacity=".6"/>);
+
+// Les forces d'un schéma, dessinées depuis le centre de l'objet ; u : longueur du poids. Le mot dit qui exerce la force.
+function Forces({ liste, x, y, u, objet, s = 15 }) {
+  return liste.map(id => {
+    const { nom, d: [dx, dy], n } = FORCES[id], X = x + dx * n * u, Y = y - dy * n * u;
+    const bout = dx ? X + Math.sign(dx) * (DEMI[objet] - 12) : x;       // une force horizontale dépasse toujours de l'objet
+    const mot = dx ? { x: bout + Math.sign(dx) * 7, y: y + 5, a: dx > 0 ? 'start' : 'end' } : { x: x + 10, y: dy > 0 ? Y + 9 : Y - 1, a: 'start' };
+    return <g key={id}><Fleche x={x} y={y} dx={bout - x} dy={Y - y}/><Mot {...mot} s={s}>{nom}</Mot></g>;
+  });
+}
+
+// Le petit schéma d'une réponse possible
+function Schema({ a, o }) {
+  const horiz = o.forces.some(f => FORCES[f].d[0]), x = horiz ? (FORCES[o.forces.find(f => FORCES[f].d[0])].d[0] > 0 ? 58 : 182) : 120, y = 62;
+  return <svg viewBox="0 0 240 122" aria-hidden="true" style={{ width: '100%', display: 'block' }}>
+    <DefsMeca/>{a.objet === 'sonde' && etoiles(240, 122)}
+    {a.objet === 'palet' && <Table x={12} l={216} y={y + 10} air/>}
+    <Objet quoi={a.objet} x={x} y={y}/><Forces liste={o.forces} x={x} y={y} u={38} objet={a.objet}/><circle cx={x} cy={y} r="3" fill={TXT}/>
+  </svg>;
+}
+
+// La situation, sans aucune flèche
+function Situation({ a }) {
+  return a.axe === 'y'
+    ? <svg viewBox="0 0 480 170" role="img" aria-label="Une balle en l’air, qui monte." style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', borderRadius: 12, background: '#eff6ff' }}><DefsMeca/>
+      <path d="M0 158H480V170H0z" fill="#a8a29e"/><path d="M240 142V88M228 134V98M252 134V98" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round"/><Objet quoi="balle" x={240} y={64}/></svg>
+    : <svg viewBox="0 0 480 110" role="img" aria-label={a.objet === 'palet' ? 'Un palet qui glisse vers la droite sur une table à coussin d’air.' : 'Une sonde spatiale qui avance vers la droite.'} style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', borderRadius: 12, background: a.objet === 'sonde' ? '#eef2ff' : '#eff6ff' }}><DefsMeca/>
+      {a.objet === 'sonde' && etoiles(480, 110)}{a.objet === 'palet' && <Table x={0} l={480} y={76} air/>}
+      <path d={[-10, 0, 10].map((d, i) => `M${240 - DEMI[a.objet] - 14} ${62 + d}h${i === 1 ? -44 : -28}`).join('')} stroke="#94a3b8" strokeWidth="3" strokeLinecap="round"/><Objet quoi={a.objet} x={240} y={66}/></svg>;
+}
+
+// Le mouvement à la date t, avec les forces du schéma, le vecteur vitesse et les positions déjà occupées
+function Piste({ a, o, t, nom }) {
+  const id = useId(), { x, v } = mouvement(a, o, t), pas = Array.from({ length: Math.floor(t / a.pas + 1e-6) + 1 }, (_, i) => mouvement(a, o, i * a.pas));
+  const style = { width: '100%', display: 'block', borderRadius: 10, background: a.objet === 'sonde' ? '#eef2ff' : '#eff6ff' };
+  const desc = `${nom}, au bout de ${String(Math.round(t * 10) / 10).replace('.', ',')} s : ${Math.abs(v) < 0.05 ? 'à l’arrêt' : Math.abs(v - a.v0) < 1e-6 ? 'même vitesse qu’au départ' : v < 0 ? 'revient en arrière' : v > a.v0 ? 'plus rapide qu’au départ' : 'plus lent qu’au départ'}.`;
+  if (a.axe === 'y') {
+    const Y = h => 252 - h * 104, y = Y(x), dv = -v * 8;
+    return <svg viewBox="0 0 240 300" role="img" aria-label={desc} data-vitesse={v.toFixed(2)} style={style}><DefsMeca/>
+      <path d="M0 284H240V300H0z" fill="#a8a29e"/>
+      {pas.map((p, i) => <circle key={i} cx={p.v >= 0 ? 24 : 36} cy={Y(p.x)} r="4" fill={TXT}/>)}
+      <Objet quoi={a.objet} x={130} y={y}/><Forces liste={o.forces} x={130} y={y} u={34} objet={a.objet} s={16}/>
+      <Fleche x={92} y={y} dx={0} dy={dv} c={VERT}/></svg>;
+  }
+  const X = 52 + x * 82, y = 70, ordinaire = o.forces.includes('table');
+  return <svg viewBox="0 0 480 134" role="img" aria-label={desc} data-vitesse={v.toFixed(2)} style={style}><DefsMeca/><clipPath id={id}><rect width="480" height="134" rx="10"/></clipPath><g clipPath={`url(#${id})`}>
+    {a.objet === 'sonde' && etoiles(480, 134)}{a.objet === 'palet' && <Table x={0} l={480} y={y + 10} air={!ordinaire}/>}
+    {pas.map((p, i) => <circle key={i} cx={52 + p.x * 82} cy={121} r="4.5" fill={TXT}/>)}
+    <Objet quoi={a.objet} x={X} y={y}/><Forces liste={o.forces} x={X} y={y} u={32} objet={a.objet} s={16}/>
+    <Fleche x={X} y={17} dx={v * 34} dy={0} c={VERT}/></g></svg>;
+}
+
+const Legende = () => <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 16px', fontSize: 14, color: KIT.txt2 }}><span><b style={{ color: ORANGE }}>➜</b> force</span><span><b style={{ color: VERT }}>➜</b> vitesse</span><span><b style={{ color: TXT }}>●</b> positions à intervalles de temps égaux</span></div>;
+
+/** Le vrai mouvement et celui que donnerait un schéma, lancés ensemble. depart : le schéma montré d'abord. */
+function Voir({ a, depart, onVu }) {
+  const [o, setO] = useState(depart), [t, setT] = useState(() => (reduitMouvement() ? a.duree : 0)), [tour, setTour] = useState(0), image = useRef(0);
+  const duree = a.duree * (a.ralenti || 1), fini = t >= a.duree;
+  useEffect(() => {
+    if (reduitMouvement()) return undefined;
+    let t0 = null;
+    const pas = ms => { t0 ??= ms; const p = Math.min(1, (ms - t0) / 1000 / duree); setT(p * a.duree); if (p < 1) image.current = requestAnimationFrame(pas); };
+    image.current = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(image.current);
+  }, [tour, a, duree]);
+  useEffect(() => { if (fini) onVu?.(); }, [fini, onVu]);
+  const jouer = q => { setO(q); if (!reduitMouvement()) { setT(0); setTour(n => n + 1); } };
+  const titre = { fontSize: 15, fontWeight: 800, margin: '0 0 3px', color: TXT };
+  const essais = [...a.options, ...(a.plus || [])];
+  return <div data-voir data-fini={fini ? 'oui' : 'non'}>
+    <div style={{ display: 'grid', gap: 10, gridTemplateColumns: a.axe === 'y' ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', alignItems: 'end', maxWidth: 620, margin: '0 auto' }}>
+      <div><p style={titre}>{a.vrai}</p><Piste a={a} o={vraie(a)} t={t} nom={a.vrai}/></div>
+      <div><p style={titre}>{a.options.includes(o) ? `Avec le schéma ${'ABC'[a.options.indexOf(o)]}` : `Sur une ${o.nom}`}</p><Piste a={a} o={o} t={t} nom="Avec ce schéma"/></div>
+    </div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '6px auto 0', maxWidth: 620 }}><Legende/>
+      <button type="button" data-rejouer onClick={() => jouer(o)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Rejouer</button></div>
+    <p role="status" style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.45, margin: '8px 0', minHeight: '4.4em' }}>{fini ? o.vu : ''}</p>
+    <label style={{ display: 'grid', gap: 4, fontSize: 14.5, color: KIT.txt2 }}>Essayer autre chose :
+      <select data-essais value={essais.indexOf(o)} onChange={e => jouer(essais[+e.target.value])} style={{ minHeight: 46, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px', width: '100%' }}>
+        {essais.map((q, i) => <option key={i} value={i}>{q.nom[0].toUpperCase() + q.nom.slice(1)}</option>)}</select></label>
+  </div>;
+}
+
+const bloc = (fond, bord) => ({ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: fond, borderLeft: `4px solid ${bord}`, fontSize: 16, lineHeight: 1.5 });
+function Comprendre({ a, rep }) {
+  const l = rep && lireSelon(a, rep), i = l?.idee && a.idees[l.idee];
+  return <div data-comprendre={l?.code || 'sans'}>
+    {l?.code === 'juste' && <p style={bloc('#f0fdf4', VERT)}><b>Bon schéma, et bonne raison.</b></p>}
+    {l?.code === 'fragile' && <p style={bloc('#f0fdf4', VERT)}><b>Bon schéma.</b> Mais la raison choisie ne va pas avec lui.</p>}
+    {i && <div style={bloc('#fff7ed', ORANGE)}>
+      <p style={{ margin: 0 }}>Beaucoup de gens pensent : <b>« {i.nom} »</b></p>
+      <p style={{ margin: '6px 0 0' }}><b>Où cette idée marche : </b>{i.marche}</p>
+      <p style={{ margin: '6px 0 0' }}><b>Pourquoi elle échoue ici : </b>{i.echoue}</p></div>}
+    <p style={bloc('#eff6ff', BLEU)}>{a.garder}</p>
+  </div>;
+}
+
+// ---------- élève ----------
+const Titre = ({ n, children }) => <h3 style={{ fontSize: 17, lineHeight: 1.4, margin: '14px 0 8px', color: BLEU }}>{n && <span style={{ display: 'inline-grid', placeItems: 'center', width: 26, height: 26, borderRadius: 13, background: BLEU, color: '#fff', fontSize: 15, marginRight: 8 }}>{n}</span>}{children}</h3>;
+export function EleveSelon({ a, revele, envoye, envoyer }) {
+  const essai = !envoyer;
+  const [o, setO] = useState(null), [r, setR] = useState(null), [s, setS] = useState(null), [phase, setPhase] = useState(0), [vu, setVu] = useState(false);
+  const pret = o !== null && r !== null && s !== null, env = useEnvoi(envoyer, pret ? JSON.stringify({ o, r, s }) : null, envoye);
+  const montre = essai ? phase > 0 : revele, rep = essai ? { o, r, s } : env.parti ? JSON.parse(env.parti) : null;
+  const haut = useRef(null), signaler = useMemo(() => () => setVu(true), []);
+  const avancer = p => { setPhase(p); setTimeout(() => haut.current?.scrollIntoView({ block: 'start', behavior: reduitMouvement() ? 'auto' : 'smooth' }), 30); };
+  const recommencer = () => { setO(null); setR(null); setS(null); setVu(false); avancer(0); };
+  const ligne = actif => ({ ...styleBouton(actif, BLEU), minHeight: 48, width: '100%', textAlign: 'left', justifyContent: 'flex-start', whiteSpace: 'normal', fontSize: 16, lineHeight: 1.35, padding: '8px 12px' });
+  const manque = o === null ? 'Choisis un schéma' : r === null ? 'Choisis une raison' : 'Es-tu sûr de toi ?';
+  return <div data-sim-direct="selon" ref={haut} style={{ scrollMarginTop: 8 }}>
+    <p style={{ fontSize: 17, lineHeight: 1.45, margin: '10px 0' }}>{a.enonce}</p>
+    {!montre && <>
+      <Situation a={a}/>
+      <Titre n="1">{a.question}</Titre>
+      <div role="radiogroup" aria-label={a.question} style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))' }}>
+        {a.options.map((q, i) => <button key={i} type="button" role="radio" aria-checked={o === i} data-schema={i} aria-label={`Schéma ${'ABC'[i]} : ${q.nom}`} onClick={() => setO(i)}
+          style={{ position: 'relative', padding: '4px 8px', borderRadius: 12, border: `3px solid ${o === i ? BLEU : KIT.bord}`, background: o === i ? '#eff6ff' : '#fff', cursor: 'pointer', font: 'inherit', maxWidth: 330, width: '100%', margin: '0 auto' }}>
+          <b style={{ position: 'absolute', left: 10, top: 6, fontSize: 16, color: BLEU }}>{'ABC'[i]}</b><Schema a={a} o={q}/>
+          {!q.forces.length && <span style={{ position: 'absolute', right: 12, bottom: 6, fontSize: 14.5, fontWeight: 700, color: ORANGE }}>aucune force</span>}</button>)}
+      </div>
+      <p style={{ fontSize: 14, color: KIT.txt2, margin: '6px 0 0' }}>Chaque flèche est une force. Le mot dit ce qui l’exerce, ou son sens.</p>
+      {o !== null && <><Titre n="2">Pourquoi ?</Titre>
+        <div role="radiogroup" aria-label="Pourquoi ?" style={{ display: 'grid', gap: 6 }}>{a.raisons.map((q, i) => <button key={i} type="button" role="radio" aria-checked={r === i} data-raison={i} onClick={() => setR(i)} style={ligne(r === i)}>{q.txt}</button>)}</div></>}
+      {o !== null && r !== null && <><Titre n="3">Tu hésites ?</Titre>
+        <div role="radiogroup" aria-label="Tu hésites ?" style={{ display: 'flex', gap: 8 }}>{[[1, 'Non, c’est sûr'], [0, 'Oui, j’hésite']].map(([v, txt]) => <button key={v} type="button" role="radio" aria-checked={s === v} data-sur={v} onClick={() => setS(v)} style={{ ...ligne(s === v), flex: 1, textAlign: 'center', justifyContent: 'center' }}>{txt}</button>)}</div></>}
+      {essai ? <button type="button" data-voir-suite onClick={() => avancer(1)} disabled={!pret} style={{ ...styleBouton(true, pret ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{pret ? 'Voir ce qui se passe' : manque.replace('Es-tu sûr de toi', 'Tu hésites')}</button>
+        : <BoutonEnvoi env={env} pret={pret} vide={manque.replace('Es-tu sûr de toi', 'Tu hésites')} point={() => coderSelon(a, { o, r, s })}/>}
+    </>}
+    {montre && <>
+      <Titre>Ce qui se passe{rep ? ', et ce que donnerait ton schéma' : ''}</Titre>
+      <Voir a={a} depart={rep ? a.options[rep.o] : a.options.find(q => q.idee === 'force')} onVu={signaler}/>
+      {(!essai || phase > 1) && <><Titre>Comprendre</Titre><Comprendre a={a} rep={rep}/></>}
+      {essai && (phase === 1
+        ? <button type="button" data-comprendre-suite onClick={() => setPhase(2)} disabled={!vu} style={{ ...styleBouton(true, vu ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{vu ? 'Comprendre pourquoi' : 'Regarde jusqu’au bout'}</button>
+        : <button type="button" onClick={recommencer} style={{ ...stylePetitBouton(false), minHeight: 48, width: '100%', fontSize: 15 }}>Recommencer</button>)}
+    </>}
+  </div>;
+}
+
+// ---------- professeur ----------
+// Les comptes de la situation précédente (sans noms), gardés sur l'appareil le temps de la séance : pour montrer l'évolution
+const memoire = (seance, cle) => `selon|${seance}|${cle}`;
+const lireMemoire = (seance, cle) => { try { return JSON.parse(sessionStorage.getItem(memoire(seance, cle))); } catch { return null; } };
+function Garder({ seance, cle, total, force }) {
+  useEffect(() => { if (seance && total) { try { sessionStorage.setItem(memoire(seance, cle), JSON.stringify({ total, force })); } catch { /* stockage refusé : pas de comparaison */ } } }, [seance, cle, total, force]);
+  return null;
+}
+const nomCourt = a => a.nom.replace(/^\d\. /, '').replace(/ \(.*/, '');
+export function ClasseSelon({ a, seance, ...p }) {
+  const fictifs = useMemo(() => exemplesSelon(a), [a]), ok = vraie(a);
+  const avant = SELON.slice(0, SELON.indexOf(a)).map(b => {
+    const m = p.exemple ? bilanSelon(b, exemplesSelon(b).map(t => decoderSelon(b, t))) : lireMemoire(seance, b.cle);
+    return m && { cle: b.cle, nom: nomCourt(b), ...m };
+  }).filter(Boolean);
+  return <CadreClasse {...p} titre={<>{a.enonce} {a.question}</>} nomVoir="Montrer les idées de la classe" fictifs={fictifs}
+    visuel={({ tous, points, zone }) => {
+      const b = bilanSelon(a, paires(tous).map(t => decoderSelon(a, t)));
+      return <div style={{ minWidth: 0, display: 'grid', gap: 14, alignContent: 'start' }}>
+        {!points && !zone && <Situation a={a}/>}
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))' }}>
+          {a.options.map((q, i) => <div key={i} data-schema-classe style={{ border: `3px solid ${zone && q === ok ? VERT : KIT.bord}`, borderRadius: 14, padding: '6px 10px', background: zone && q === ok ? '#f0fdf4' : '#fff' }}>
+            <b style={{ fontSize: 20, color: BLEU }}>{'ABC'[i]}{zone && q === ok ? ' ✓' : ''}</b><Schema a={a} o={q}/>
+            <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : !q.forces.length ? 'aucune force' : ''}</div></div>)}
+        </div>
+        {zone && <Voir key={a.cle} a={a} depart={a.options[b.idees.find(x => x.nb)?.o ?? a.options.findIndex(q => q.idee === 'force')]}/>}
+      </div>;
+    }}>
+    {({ tous, points, zone }) => {
+      const b = bilanSelon(a, paires(tous).map(t => decoderSelon(a, t)));
+      const petit = { margin: 0, fontWeight: 800, color: BLEU };
+      return <div data-bilan-sim style={{ display: 'grid', gap: 10, fontSize: 16, lineHeight: 1.45 }}>
+        {!p.exemple && <Garder seance={seance} cle={a.cle} total={b.total} force={b.force}/>}
+        {!points && !zone && <p style={{ margin: 0 }}>Chacun choisit un schéma, puis dit pourquoi.</p>}
+        {points && !zone && b.total > 0 && <><p style={petit}>Leurs raisons</p>{a.raisons.map((q, i) => <Barre key={i} titre={q.txt} nb={b.raisons[i]} total={b.total} couleur={BLEU}/>)}
+          <p style={{ margin: 0 }}><b>À faire débattre avant la réponse : </b>{a.debat}</p></>}
+        {zone && <>
+          {b.total > 0 && <><Barre titre="Bon schéma et bonne raison" nb={b.juste} total={b.total}/>{b.fragile > 0 && <Barre titre="Bon schéma, mais une autre raison" nb={b.fragile} total={b.total} couleur="#ca8a04"/>}
+            {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={`« ${a.idees[x.idee].nom} »`} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}
+          {avant.length > 0 && b.total > 0 && <div data-evolution style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>Schémas avec une force dans le sens du mouvement</p>
+            {[...avant, { cle: a.cle, nom: nomCourt(a), total: b.total, force: b.force }].map(x => <Barre key={x.cle} titre={x.nom} nb={x.force} total={x.total} couleur={ORANGE}/>)}</div>}
+          <p style={{ margin: 0 }}>{a.garder}</p>
+          {a.reponse && <p style={{ margin: 0 }}><b>{a.debat}</b> {a.reponse}</p>}</>}
+      </div>;
+    }}
+  </CadreClasse>;
+}

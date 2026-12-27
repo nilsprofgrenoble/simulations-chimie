@@ -2,7 +2,7 @@
 //  « LE TP RATÉ » ET « DESSINE L'INVISIBLE » EN DIRECT. Aucun changement de base : une réponse tient dans les deux nombres
 //  entre 0 et 1 que le serveur accepte pour les clés finissant par « -doigt » (supabase/88).
 //  TP raté : [erreur choisie, taille réglée]. Invisible : le nombre de chaque espèce (6 au plus).
-//  Robot obéissant : les cartes du programme. Charge cachée : la case de chaque repère.
+//  Robot obéissant : les cartes du programme. Charge cachée : la case de chaque repère. Selon vous : schéma, raison et hésitation.
 //  Test : node src/directModele.test.mjs
 // ====================================================
 import * as T from './tpRateModele.js';
@@ -10,6 +10,7 @@ import * as M from './invisibleModele.js';
 import * as S from './invisibleSituations.js';
 import { ROBOTS } from './robotModele.js';
 import { CHARGES } from './chargeModele.js';
+import { SELON } from './selonModele.js';
 
 const RATES = [
   { jeu: T.JEU_TG_COND, niveaux: ['TG'], nom: 'Titrage conductimétrique' },
@@ -34,6 +35,7 @@ export const ACTIVITES_SIM = [
   ...RATES.flatMap(r => r.jeu.dossiers.map((_, k) => ({ cle: `rate-${r.jeu.cle}-${k}-doigt`, type: 'rate', niveaux: r.niveaux, nom: `${r.nom} : groupe ${'ABCDEFGH'[k]}`, jeu: r.jeu, k }))),
   ...ROBOTS.map(a => ({ ...a, niveaux: NIVEAUX_ROBOT[a.P.cle] })),
   ...CHARGES.map(a => ({ ...a, niveaux: ['1G'] })),
+  ...SELON.map(a => Object.assign(a, { niveaux: ['2GT'] })),
 ];
 export const activiteDe = cle => ACTIVITES_SIM.find(a => a.cle === cle);
 
