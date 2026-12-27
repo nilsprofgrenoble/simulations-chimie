@@ -40,4 +40,10 @@ for (const [p, faux] of [[V.PARI_EBULLITION, [x => 20 + 12 * x, () => 100, () =>
   assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
   for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
 }
+const G = await import('./pariSignaux.js');
+for (const [p, faux] of [[G.PARI_OHM, [() => 11, x => 0.22 * x + 4, x => 0.0044 * x * x, x => 0.1 * x]], [G.PARI_REFRACTION, [x => x, x => x / 1.5, () => 30, x => 90 - x]]]) {
+  const ok = t => p.retours(t).every(r => r.ok);
+  assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
+  for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
+}
 console.log('paris sans simulation : OK');

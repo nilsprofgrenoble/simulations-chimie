@@ -60,7 +60,7 @@ const Masse = () => (
 const Voiture = ({ x, y }) => <g><path d={`M${x},${y} v-22 h22 l14,-20 h50 l18,20 h26 v22 Z`} fill="#93c5fd" stroke={MUR} strokeWidth="2.5" /><circle cx={x + 30} cy={y} r="12" fill={MUR} /><circle cx={x + 100} cy={y} r="12" fill={MUR} /></g>;
 const Uniforme = () => (
   <Cadre hauteur={140} titre="Une voiture roule en ligne droite à vitesse constante sur une route horizontale.">
-    <Voiture x={150} y={90} /><path d="M20,103 H420" stroke={MUR} strokeWidth="3" /><Fleche x1={290} y1={60} x2={380} y2={60} c={BLEU} /><Texte x={335} y={45} taille={18} gras c={BLEU}>v constante</Texte><Texte x={220} y={132} taille={18} gras>ligne droite, route horizontale</Texte>
+    <Voiture x={150} y={90} /><path d="M20,103 H420" stroke={MUR} strokeWidth="3" /><Fleche x1={290} y1={60} x2={380} y2={60} c={BLEU} /><Texte x={335} y={45} taille={18} gras c={BLEU}>v constante</Texte><Fleche x1={287} y1={25} x2={305} y2={25} c={BLEU} e={2} /><Texte x={220} y={132} taille={18} gras>ligne droite, route horizontale</Texte>
   </Cadre>);
 const Palet = () => (
   <Cadre hauteur={130} titre="Un palet glisse sur une glace sans frottement."><rect x="20" y="80" width="400" height="16" fill={EAU} stroke={MUR} /><ellipse cx="140" cy="72" rx="35" ry="10" fill={MUR} /><Fleche x1={185} y1={65} x2={270} y2={65} c={BLEU} /><Vec x={225} y={52} t="v" c={BLEU} /><Texte x={220} y={120} taille={19} gras>glace sans frottement</Texte></Cadre>);
