@@ -1374,6 +1374,11 @@ export const FIGURES_DIRECT = [
   ['bv-revers', 'BTS : revers'],
   ['bv-eq2', 'BTS : eq2'],
   ['bv-cinet', 'BTS : cinet'],
+  ['bw-cpv', 'BTS : cpv'],
+  ['bw-ternaire', 'BTS : ternaire'],
+  ['bw-ab', 'BTS : ab'],
+  ['bw-face', 'BTS : face'],
+  ['bw-nabh4', 'BTS : nabh4'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
