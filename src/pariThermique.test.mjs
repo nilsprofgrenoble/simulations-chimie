@@ -28,4 +28,10 @@ const { PARI: D } = await import('./pariSolubilite.js');
 const okD = t => D.retours(t).every(r => r.ok);
 assert(okD(tracer(D, D.reference)) && okD(tracer(D, D.reference, 0.015)), 'solubilité : la vraie droite doit réussir');
 for (const f of [() => 5.9, x => 10.4 - 0.09 * x, x => 0.12 * x, x => 1.4 + 9 * (x / 100) ** 2]) assert(!okD(tracer(D, f)), 'solubilité : un tracé faux doit échouer');
+const M = await import('./pariMatiere.js');
+for (const [p, faux] of [[M.PARI_SEL, [x => x, () => 36, x => 0.6 * x, x => Math.max(0, 36 - x)]], [M.PARI_LIMITANT, [x => x, () => 0.8, x => 0.4 * x, x => Math.max(0, 0.8 - x)]]]) {
+  const ok = t => p.retours(t).every(r => r.ok);
+  assert(ok(tracer(p, p.reference)) && ok(tracer(p, p.reference, 0.015)), p.cle + ' : la vraie courbe doit réussir');
+  for (const f of faux) assert(!ok(tracer(p, f)), p.cle + ' : un tracé faux doit échouer');
+}
 console.log('paris sans simulation : OK');

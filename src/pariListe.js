@@ -2,6 +2,7 @@
 // dans sa simulation (export PARI) et n'est chargée qu'au besoin. Un nouveau pari s'ajoute ici : src/pariListe.test.mjs le vérifie.
 const P = (cle, niveau, nom, charger) => ({ cle, niveau, nom, charger: () => charger().then(m => ({ ...m.PARI, conclusion: CONCLUSIONS[cle] })) });
 
+const matiere = nom => () => import('./pariMatiere').then(m => ({ PARI: m[nom] }));
 const thermique = nom => () => import('./pariThermique').then(m => ({ PARI: m[nom] }));
 
 export const PARIS = [
@@ -22,6 +23,8 @@ export const PARIS = [
   P('therm-isolant-pari', 'TSTL', 'Isolation : la puissance perdue', thermique('PARI_ISOLANT')),
   P('therm-ebullition-pari', 'TSTL', 'Chauffer de l’eau jusqu’à l’ébullition', thermique('PARI_EAU')),
   P('therm-contre-pari', 'TSTL', 'Échangeur à contre-courant : le fluide froid', thermique('PARI_CONTRE')),
+  P('matiere-sel-pari', '2GT', 'Solutions : la saturation en sel', matiere('PARI_SEL')),
+  P('matiere-limitant-pari', '2GT', 'Réaction : le réactif limitant', matiere('PARI_LIMITANT')),
   P('tensio-sigma-pari', 'BTS', 'Tensioactifs : la conductivité et la CMC', () => import('./pariTensio')),
   P('solubilite-melange-pari', 'BTS', 'Solvants : δ d’un mélange', () => import('./pariSolubilite')),
   P('mouillage-zisman-pari', 'BTS', 'Mouillage : la droite de Zisman', () => import('./pariMouillage')),
@@ -55,6 +58,8 @@ export const ENONCES = {
   'tensio-sigma-pari': 'On ajoute du SDS, un tensioactif ionique, de 0 à 20 mmol/L. Sa CMC est 8 mmol/L. Dessinez la conductivité.',
   'solubilite-melange-pari': 'On ajoute de l’acétone (δP = 10,4) dans du toluène (δP = 1,4). Dessinez δP du mélange selon le pourcentage d’acétone.',
   'mouillage-zisman-pari': 'Sur un film de γc = 30 mN/m, on dépose des liquides de plus en plus tendus. Dessinez cos θ selon la tension superficielle γ du liquide.',
+  'matiere-sel-pari': 'On ajoute du sel dans 100 g d’eau à 20 °C (on dissout au plus environ 36 g). Dessinez la masse de sel dissoute selon la masse ajoutée.',
+  'matiere-limitant-pari': 'On a 0,80 mol de O₂ : C + O₂ → CO₂. Dessinez la quantité de CO₂ formée selon la quantité de carbone introduite.',
   'milieux-stokes-pari': 'Des gouttes d’huile montent dans l’eau. Pour un rayon de 5 µm, la vitesse est d’environ 5 µm/s. Dessinez la vitesse selon le rayon.',
   'dsc-guide-v1-pari': 'On chauffe en DSC, jusqu’à 300 °C, un PET trempé : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser en cristaux. Dessinez le thermogramme, en partant de la ligne de base.',
   'itt3-v1-pari': 'Une peinture est cisaillée à 1 s⁻¹ pendant 20 s, puis à 256 s⁻¹ pendant 20 s, puis de nouveau à 1 s⁻¹ pendant 80 s. Dessinez sa viscosité au cours du temps.',
@@ -82,6 +87,8 @@ const CONCLUSIONS = {
   'tensio-sigma-pari': 'La pente diminue à la CMC : les micelles conduisent moins que les molécules libres.',
   'solubilite-melange-pari': 'Une droite entre les deux solvants purs.',
   'mouillage-zisman-pari': 'cos θ vaut 1 jusqu’à γc, puis diminue.',
+  'matiere-sel-pari': 'La masse dissoute augmente puis plafonne à la saturation.',
+  'matiere-limitant-pari': 'n(CO₂) augmente comme n(C), puis plafonne à 0,80 mol.',
   'milieux-stokes-pari': 'La vitesse est proportionnelle au carré du rayon.',
   'dsc-guide-v1-pari': 'Dans l’ordre : transition vitreuse, cristallisation, puis fusion.',
   'itt3-v1-pari': 'La structure est détruite vite, et se reforme lentement.',
