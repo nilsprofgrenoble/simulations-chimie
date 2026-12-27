@@ -1,0 +1,96 @@
+// Schémas des questions en direct de TSTL physique-chimie (radioactivité, énergie) : les données, jamais la réponse.
+import { MUR, COTE, BLEU, EAU, Texte, Fleche, Cadre, ligne, cartes, transfo } from './figuresBriques';
+
+const d = (titre, texte, sous) => ligne(titre, texte, sous, 21);
+const bloc = (titre, entree, nom, sortie, sous) => function Fig() {
+  return <Cadre hauteur={sous ? 150 : 120} titre={titre}><rect x="150" y="30" width="140" height="70" rx="10" fill={EAU} stroke={MUR} strokeWidth="2.5" /><Texte x={220} y={72} taille={18} gras>{nom}</Texte><Fleche x1={20} y1={65} x2={145} y2={65} e={5} /><Fleche x1={295} y1={65} x2={420} y2={65} e={5} /><Texte x={80} y={45} taille={16} gras>{entree}</Texte><Texte x={360} y={45} taille={16} gras>{sortie}</Texte>{sous && <Texte x={220} y={135} taille={17} gras>{sous}</Texte>}</Cadre>;
+};
+const source = (titre, legende, sous) => function Fig() {
+  return <Cadre hauteur={180} titre={titre}><circle cx="70" cy="70" r="18" fill="#fbbf24" stroke={MUR} strokeWidth="2" />{[[140, 20], [150, 70], [140, 120]].map(([x, y]) => <Fleche key={y} x1={92} y1={70} x2={x} y2={y} e={3} />)}<rect x="330" y="30" width="16" height="80" fill="#64748b" stroke={MUR} /><Texte x={220} y={145} taille={19} gras>{legende}</Texte>{sous && <Texte x={220} y={172} taille={17}>{sous}</Texte>}</Cadre>;
+};
+
+export const DESSINS_PCM = {
+  // radioactivité
+  'pc-alpha': d('Désintégration alpha.', 'désintégration α', 'quelle particule ?'),
+  'pc-rn': d('Désintégration alpha du radon 222.', '²²²₈₆Rn → ᴬ_{Z}Po + ⁴₂He'),
+  'pc-c14': d('Désintégration bêta moins du carbone 14.', '¹⁴₆C → ᴬ_{Z}N + ⁰₋₁e'),
+  'pc-beta-plus': d('Désintégration bêta plus.', 'désintégration β⁺'),
+  'pc-gamma': transfo('Émission gamma après une désintégration.', 'noyau*', 'noyau + γ', 'noyau* : noyau excité'),
+  'pc-iode': d('Iode 131 de demi-vie 8,0 jours.', 'iode 131 : t½ = 8,0 j'),
+  'pc-iode-n': d('Échantillon d’iode 131 : N0 = 1,0×10¹², attente de 3 demi-vies.', 'N₀ = 1,0×10¹² noyaux', 't½ = 8,0 j · on attend 3 demi-vies'),
+  'pc-iode-a': d('Activité d’iode 131 divisée par 8.', 'activité divisée par 8', 't½ = 8,0 j'),
+  'pc-double-n': cartes('Même radioisotope, deux fois plus de noyaux.', [['N noyaux', 't½'], ['2 N noyaux', '?']], 24),
+  'pc-exp': d('N0 = 1,0×10¹², constante 0,0866 par jour.', 'N₀ = 1,0×10¹² · λ = 0,0866 j⁻¹', 't = 10 jours'),
+  'pc-act': d('Activité de N noyaux de constante lambda.', 'N = 2,0×10¹⁵ noyaux', 'λ = 1,0×10⁻⁶ s⁻¹'),
+  'pc-bq': d('Une activité de 1 becquerel.', 'A = 1 Bq'),
+  'pc-lambda-s': d('Iode 131, demi-vie 8,0 jours, en secondes.', 't½ = 8,0 jours', '1 jour = 86 400 s'),
+  'pc-a-demi': d('Activité initiale 3,0×10⁶ Bq, 2 demi-vies.', 'A(0) = 3,0×10⁶ Bq', 'on attend 2 demi-vies'),
+  'pc-fond': cartes('Comptage avec et sans échantillon.', [['avec', '340 coups/min'], ['sans', '20 coups/min']], 22),
+  'pc-alpha-prot': source('Source alpha à distance d’un opérateur.', 'rayonnement α', 'quel écran léger suffit ?'),
+  'pc-gamma-prot': source('Source gamma à atténuer.', 'rayonnement γ', 'quel écran ?'),
+  'pc-regles': source('Se protéger d’une source radioactive.', 'trois règles de protection ?'),
+  // énergie électrique
+  'pc-gen': bloc('Générateur de 12 V débitant 3,0 A.', 'U = 12 V', 'récepteur', 'I = 3,0 A'),
+  'pc-p-t': d('Appareil de 36 W pendant 2,0 h.', 'P = 36 W · 2,0 h'),
+  'pc-r': d('Résistance de 47 ohms parcourue par 0,20 A.', 'R = 47 Ω · I = 0,20 A'),
+  'pc-ideale': d('Source idéale de tension.', 'source idéale de tension', 'allure de U = f(I) ?'),
+  'pc-icc': d('Courant de court-circuit 2,5 A à 500 watts par mètre carré.', 'I_cc = 2,5 A à 500 W·m⁻²', 'à 1 000 W·m⁻² ?'),
+  'pc-radiateur': d('Radiateur de 10 ohms parcouru par 2,0 A.', 'R = 10 Ω · I = 2,0 A'),
+  'pc-radiateur-t': d('Radiateur de 40 W pendant 30 minutes.', 'P = 40 W · 30 min'),
+  'pc-resistance': bloc('Résistance parcourue par un courant.', 'courant', 'résistance', '?'),
+  'pc-cable': d('Câble de 0,50 ohm parcouru par 20 A.', 'r = 0,50 Ω · I = 20 A', 'câble de transport'),
+  'pc-ht': transfo('Transport de l’électricité sous très haute tension.', 'centrale', 'ville', 'ligne à très haute tension'),
+  'pc-bat37': d('Batterie 3,7 V de 2,0 Ah.', 'U = 3,7 V · Q = 2,0 Ah'),
+  'pc-bat-deux': cartes('Deux batteries de 3000 mAh.', [['3,7 V', '3 000 mAh'], ['12 V', '3 000 mAh']], 28),
+  'pc-bat-t': d('Batterie de 3000 mAh, appareil de 600 mA.', 'Q = 3 000 mAh · I = 600 mA'),
+  'pc-bat-q': d('Courant 2,0 A pendant 3,0 h.', 'I = 2,0 A · Δt = 3,0 h'),
+  'pc-bat-rec': d('Batterie 12 V, 7,0 Ah, récepteur de 28 W.', 'U = 12 V · Q = 7,0 Ah', 'récepteur : P = 28 W'),
+  'pc-deux-rec': cartes('Deux récepteurs sous la même tension, courants différents.', [['récepteur 1', 'courant fort'], ['récepteur 2', 'courant faible']], 20),
+  'pc-bat-2i': cartes('Même batterie, courant doublé.', [['appareil 1', 'I'], ['appareil 2', '2 I']], 24),
+  // énergie et ondes
+  'pc-plum': d('Panneau de 1,6 mètre carré sous 800 watts par mètre carré.', 'S = 1,6 m² · E = 800 W·m⁻²'),
+  'pc-surf': d('Puissance reçue 300 W sous 600 watts par mètre carré.', 'P = 300 W · E = 600 W·m⁻²'),
+  'pc-rend': bloc('Panneau recevant 1280 W de lumière, fournissant 205 W électriques.', '1 280 W', 'panneau', '205 W'),
+  'pc-dimension': d('Besoin de 360 W électriques, rendement 18 %, éclairement 1000.', 'P_élec = 360 W · η = 18 %', 'E = 1 000 W·m⁻²'),
+  'pc-nuage': transfo('Éclairement divisé par 2 par un nuage.', 'E', 'E / 2', 'rendement constant'),
+  'pc-lampe': source('Lampe de 100 W, distance 2,0 m.', 'Φ = 100 W', 'à d = 2,0 m'),
+  'pc-flux': source('Éclairement voulu 5,0 à 3,0 m.', 'E = 5,0 W·m⁻²', 'à d = 3,0 m'),
+  'pc-loi': source('12 watts par mètre carré à 1 m ; on s’éloigne à 3 m.', '12 W·m⁻² à 1,0 m', 'et à 3,0 m ?'),
+  'pc-pan-d': d('Lampe 1000 W, panneau 0,50 m² à 2,0 m, rendement 15 %.', 'Φ = 1 000 W · d = 2,0 m', 'S = 0,50 m² · η = 15 %'),
+  'pc-laser': d('Faisceau laser de 5,0 mW et 2,0 mm de diamètre.', 'Φ = 5,0 mW · diamètre 2,0 mm'),
+  'pc-laser-prop': d('Danger d’un laser pour l’œil.', 'laser de faible puissance', 'pourquoi dangereux ?'),
+  'pc-laser-e': d('Laser de 5,0 mW pendant 0,25 s.', 'Φ = 5,0 mW · Δt = 0,25 s'),
+  'pc-laser-max': d('Énergie maximale 1,0 mJ, flux 5,0 mW.', 'E_max = 1,0 mJ · Φ = 5,0 mW'),
+  'pc-surf2': transfo('Surface doublée sous le même éclairement.', 'S', '2 S', 'même éclairement'),
+  'pc-conv': bloc('Panneau photovoltaïque : lumière reçue, électricité produite, reste.', 'lumière', 'panneau', 'électricité', 'et le reste ?'),
+  'pc-eloigne': source('On éloigne un panneau d’une lampe.', 'on éloigne le panneau'),
+  'pc-quoi': source('Lampe éclairant un panneau.', 'comment produire plus ?'),
+  'pc-norme': d('Norme laser limitant la durée d’exposition.', 'énergie limite, flux, durée'),
+  // chaînes énergétiques
+  'pc-sortie': bloc('Énergie dissipée d’un convertisseur.', 'entrée', 'convertisseur', 'utile', 'énergie dissipée ?'),
+  'pc-fournir': bloc('360 J utiles, rendement total 72 %.', 'E = ?', 'η = 72 %', '360 J'),
+  'pc-bilan': bloc('Travail reçu 150 J, transfert thermique cédé 40 J.', 'W = +150 J', 'système', 'Q = −40 J'),
+  'pc-isole': d('Un système isolé.', 'système isolé', 'aucun transfert avec l’extérieur'),
+  'pc-voiture': d('Voiture de 1200 kg à 20 mètres par seconde.', 'm = 1 200 kg · v = 20 m·s⁻¹'),
+  'pc-v2': transfo('La vitesse d’un véhicule double.', 'v', '2 v'),
+  'pc-frein': transfo('Une voiture freine et s’arrête ; ses freins chauffent.', 'elle roule', 'freins chauds', 'système : voiture + freins'),
+  'pc-rayon': cartes('Transferts : rayonnement, conduction, convection, travail.', [['soleil', '→ Terre'], ['soupe', '→ cuillère'], ['air chaud', 'qui monte'], ['piston', 'gaz']], 17),
+  'pc-th': d('7200 J en 2,0 minutes.', '7 200 J en 2,0 min'),
+  'pc-serie': cartes('Plusieurs convertisseurs en série.', [['conv. 1', 'η₁'], ['conv. 2', 'η₂'], ['conv. 3', 'η₃']], 22),
+  // énergie mécanique
+  'pc-descend': d('Objet de 2,0 kg descendant de 5,0 m.', 'm = 2,0 kg · descente de 5,0 m', 'g = 9,81 N·kg⁻¹'),
+  'pc-monte': cartes('Objet lancé vers le haut, il monte.', [['poids', 'vers le bas'], ['objet', 'monte']], 22),
+  'pc-plan': d('Bille sur un plan horizontal.', 'bille sur un plan horizontal', 'travail du poids ?'),
+  'pc-v12': d('Balle lancée vers le haut à 12 mètres par seconde.', 'v₀ = 12 m·s⁻¹ · g = 9,81 N·kg⁻¹', 'sans frottement'),
+  'pc-air': d('Balle lancée vers le haut avec frottements de l’air.', 'balle qui monte avec frottements', 'E_m = E_c + E_pp'),
+  'pc-sommet': d('Balle au sommet, sans frottement.', 'balle au sommet', 'sans frottement'),
+  'pc-freinage': d('Véhicule de 1000 kg à 20 mètres par seconde freinant avec 5000 N.', 'm = 1 000 kg · v = 20 m·s⁻¹', 'freinage F = 5 000 N jusqu’à l’arrêt'),
+  'pc-double-v': transfo('Vitesse initiale doublée, même force de freinage.', 'v', '2 v', 'même force de freinage'),
+  'pc-kmh': d('Véhicule à 90 kilomètres par heure.', '90 km·h⁻¹'),
+  'pc-h20': d('Objet lâché de 20 m.', 'h = 20 m · sans vitesse initiale', 'sans frottement · g = 9,81 N·kg⁻¹'),
+  'pc-h10': d('Objet de 2,0 kg lâché de 10 m arrivant à 12 mètres par seconde.', 'm = 2,0 kg · h = 10 m · v = 12 m·s⁻¹', 'g = 9,81 N·kg⁻¹'),
+  'pc-billes': cartes('Deux billes de 10 g et 100 g lâchées de la même hauteur.', [['bille 1', '10 g'], ['bille 2', '100 g']], 24),
+  'pc-rampe': d('Bille de flipper, rampe de 0,40 m sans frottement.', 'rampe : h = 0,40 m', 'sans frottement · g = 9,81 N·kg⁻¹'),
+  'pc-rampe-f': d('Même rampe avec frottement de 0,10 N sur 0,80 m, bille de 0,050 kg.', 'h = 0,40 m · m = 0,050 kg', 'f = 0,10 N sur 0,80 m · g = 9,81 N·kg⁻¹'),
+  'pc-frottant': cartes('Hauteur atteinte avec et sans frottement.', [['sans', 'frottement'], ['avec', 'frottement']], 22),
+};
