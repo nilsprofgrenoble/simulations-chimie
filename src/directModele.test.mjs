@@ -5,6 +5,7 @@ import * as M from './invisibleModele.js';
 const cles = new Set();
 for (const a of D.ACTIVITES_SIM) {
   assert.match(a.cle, /^[a-z0-9-]{1,110}-doigt$/); assert(!cles.has(a.cle)); cles.add(a.cle);
+  if (a.type === 'robot' || a.type === 'charge') continue;      // robotModele.test.mjs, chargeModele.test.mjs
   if (a.type === 'rate') {
     for (const e of a.jeu.erreurs) e.tailles.forEach((_, i) => {
       const p = D.coderRate(a, { id: e.id, i });

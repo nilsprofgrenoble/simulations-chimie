@@ -15,6 +15,8 @@ const GESTES = {
   pari: 'Dessiner la courbe attendue avant de voir la vraie.',
   invisible: 'Composer le contenu d’un bécher, ion par ion.',
   rate: 'Retrouver l’erreur de manipulation derrière une courbe étrange.',
+  robot: 'Écrire un protocole, puis regarder un robot l’exécuter au pied de la lettre.',
+  charge: 'Trouver une charge invisible grâce aux forces qu’elle exerce.',
 };
 const BLEU = '#0b4f94';
 const adresse = () => new URLSearchParams(window.location.search);

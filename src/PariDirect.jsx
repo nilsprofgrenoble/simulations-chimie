@@ -237,7 +237,7 @@ export function PariDirectEleve({ jeton }) {
       <section data-sim-eleve role="dialog" aria-modal="true" aria-label="Question interactive" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
         <div style={{ maxWidth: 560, margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <b style={{ fontSize: 15, color: '#b91c1c' }}>● {sim.type === 'rate' ? 'Le TP raté' : 'Dessine l’invisible'}</b>
+            <b style={{ fontSize: 15, color: '#b91c1c' }}>● {TYPES[sim.type]}</b>
             <button type="button" onClick={cacher} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Revenir au site</button>
           </div>
           <SimEleve key={q.id} a={sim} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer}/>
