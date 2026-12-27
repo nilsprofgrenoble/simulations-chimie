@@ -46,3 +46,13 @@ export const PARI_GENERATEUR = pari({
   allure: ['L’allure', { juste: 'droite décroissante.', courbe: 'U = E − r × I est une droite décroissante.' }],
   fin: ['À 2 A', { juste: '1,5 V.', faux: 'U = 4,5 − 1,5 × 2 = 1,5 V.' }],
 });
+
+export const PARI_SON = pari({
+  cle: 'son-distance-pari', xMax: 5, yMax: 2000, pasX: 1, pasY: 500, nomX: 'durée (s)', nomY: 'distance', unY: 'm', unX: 's', plage: 'de 0 à 5 s',
+  reference: t => 340 * t, lecture: (x, y) => `${v(x)} s : ${Math.round(y)} m`,
+  conclusion: 'À célérité constante, la distance parcourue est proportionnelle à la durée : d = v × Δt, avec v ≈ 340 m·s⁻¹ dans l’air.',
+}, t => droite(t, 5, 0, 1700, 120), {
+  depart: ['Le départ', { juste: 'à t = 0, le son n’a rien parcouru.', faux: 'à t = 0, la distance parcourue est nulle.' }],
+  allure: ['L’allure', { juste: 'droite : même distance chaque seconde.', courbe: 'le son avance de 340 m chaque seconde : la courbe est une droite.' }],
+  fin: ['À 5 s', { juste: 'environ 1 700 m.', faux: 'd = 340 × 5 = 1 700 m.' }],
+});
