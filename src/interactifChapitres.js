@@ -114,6 +114,8 @@ export const RATTACHEMENTS = {
   'distil-condense': 'tstl-distillation colonne colonne',
   'distil-enrichit': 'tstl-distillation colonne colonne',
   'procede-pas-pari': 'tstl-controle pas-vitesse pas-programme',
+  'ph-separation': 'tstl-solubilite hyd-separation hyd-sep',
+  'potentio-saut': 'tstl-oxydoreduction tpt-courbe courbe',
   'milieux-stokes-pari': 'bts-milieux-disperses causes =',
   'pac-puissance': 'tstl-thermique pac conservation',
   'refraction-vitesse': '2gt-lumiere indice =',
