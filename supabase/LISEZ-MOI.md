@@ -259,4 +259,4 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 
 ## Bilan de classe des activités (script 93, 28/12/2026)
 
-`93-bilan-interactives.sql` garde, à la fin d'une séance, les réponses de la classe à chaque activité, sans aucun lien avec un élève (rien sous 3 réponses), relues par le seul professeur de la séance. Une colonne, deux fonctions, un déclencheur ; supprimées avec la séance. **Pas encore appliqué** (sauvegarde et accord d'abord). Retour en arrière : `93-bilan-interactives-retour.sql`.
+`93-bilan-interactives.sql` garde, à la fin d'une séance, les réponses de la classe à chaque activité, sans aucun lien avec un élève (rien sous 3 réponses), relues par le seul professeur de la séance. Une colonne, deux fonctions, un déclencheur ; supprimées avec la séance. Appliqué le 28 décembre 2026 après sauvegarde. Retour en arrière : `93-bilan-interactives-retour.sql`.
