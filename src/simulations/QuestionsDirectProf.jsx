@@ -884,7 +884,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       </section>}
       {!questions.length && !(brouillon ? duBrouillon : interactives).length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
-      {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} lanceurRef={lanceurInteractif} seul={!questions.length} code={codeActif ? seance.code : null} nb={invites.length}
+      {!essai && seanceId && <PariDirectProf key={seanceId} classeNom={sansClasse ? null : classe?.nom} seanceId={seanceId} lanceurRef={lanceurInteractif} seul={!questions.length} code={codeActif ? seance.code : null} nb={invites.length}
         onClassement={!questions.length || toutCorrige ? terminerEtClasser : null} onReste={setResteInteractives}
         depart={ouvrir => <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={tous.length} classeNom={sansClasse ? null : classe.nom} onTableau={ouvrir} occupe={occupe} />} />}
       {!essai && <details data-ajouter-questions open={(!questions.length && !(brouillon ? duBrouillon : interactives).length) || undefined} style={{ margin: '4px 0 0' }}>

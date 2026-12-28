@@ -16,6 +16,12 @@ export function corrigeSim(a) {
     const n = a.jeu.erreurs.findIndex(e => e.id === a.jeu.dossiers[a.k][0]), N = a.jeu.erreurs.length;
     return { w: 1, h: 1, m: 0, ok: [carre(n / N, -0.1, (n + 1) / N, 1.1)], ko: [] };
   }
+  // Avant le chapitre : pas de corrigé, donc pas de points. Après : un point pour les cinq réponses justes.
+  if (a.type === 'bilan') return a.moment === 'avant' ? null : { w: 1, h: 1, m: 0, ko: [], ok: [carre(0, -0.1, 1 / 3 ** a.sujets.length, 1.1)] };
+  if (a.type === 'encore') {
+    const n = a.items.reduce((s, x, i) => s + (x.v ? 1 << i : 0), 0), N = 1 << a.items.length;
+    return { w: 1, h: 1, m: 0, ko: [], ok: [carre(n / N, -0.1, (n + 1) / N, 1.1)] };
+  }
   if (a.type === 'selon') return { w: 1, h: 1, m: 0, ko: [], ok: [carre(...zoneSelon(a))] };
   if (a.type === 'charge') return { w: 1, h: 1, m: 0, ko: [], ok: zonesJustes(a).map(z => carre(...z)) };
   if (a.type === 'robot') {      // tous les programmes réussis, chacun codé par un point
