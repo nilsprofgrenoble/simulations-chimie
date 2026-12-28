@@ -25,7 +25,7 @@ const BANQUE = Object.entries(BANQUE_DIRECT).flatMap(([chap, B]) => B.questions.
 const GESTES = ACTIVITES.map(a => ({ id: `i:${a.cle}`, chaps: lieuxDe(a.cle).map(l => l.chap), niveaux: a.niveaux, genre: 'geste', texte: a.nom, a }));
 const TOUT = [...BANQUE, ...GESTES];
 const PAR_ID = new Map(TOUT.map(x => [x.id, x]));
-const GENRES = [['', 'Tous types'], ['geste', 'Interactives'], ['quali', 'QCM'], ['calcul', 'Calcul']];
+const GENRES = [['', 'Tout'], ['geste', 'Interactives'], ['quali', 'QCM'], ['calcul', 'Calcul']];
 // Le type de chaque question se lit d'un coup d'œil : étiquette et liseré de couleur (un calcul casse le rythme, il doit se repérer)
 const ETIQUETTES = { quali: ['chat', 'Qualitative', '#dbeafe', '#1e40af', '#60a5fa'], calcul: ['abacus', 'Calcul', '#fef3c7', '#92400e', '#f59e0b'], geste: ['hand', 'Interactive', '#dcfce7', '#14532d', '#15803d'] };
 const nomChapitre = id => BANQUE_DIRECT[id]?.titre || CHAPITRES.find(c => c.id === id)?.label || id;
@@ -37,17 +37,18 @@ const VERT = '#15803d', BLEU = '#0b4f94';
 const champ = { minHeight: 48, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 10px', minWidth: 0, width: '100%', boxSizing: 'border-box' };
 const puce = actif => ({ ...stylePetitBouton(actif, BLEU), minHeight: 44, borderRadius: 999 });
 
-// Une rangée de puces de même largeur quand elles tiennent sur une ligne (téléphone compris) ; sinon elles passent à la ligne
-function Puces({ nom, valeur, options, onChange, data }) {
+// Le type de question : quatre cases sur une seule ligne, même au téléphone
+function Segments({ valeur, onChange }) {
   return (
-    <div role="group" aria-label={nom} style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-      {options.map(([k, t]) => <button key={k} type="button" {...{ [data]: k || 'tous' }} aria-pressed={valeur === k} onClick={() => onChange(k)} style={{ ...puce(valeur === k), flex: '1 0 auto', padding: '0 8px' }}>{t}</button>)}
+    <div role="group" aria-label="Type de question" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, auto))', gap: 2, background: '#e8eef6', borderRadius: 12, padding: 3 }}>
+      {GENRES.map(([k, t]) => <button key={k} type="button" data-quiz-genre={k || 'tous'} aria-pressed={valeur === k} onClick={() => onChange(k)}
+        style={{ minHeight: 44, border: 0, borderRadius: 10, padding: '0 4px', font: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer', background: valeur === k ? '#fff' : 'transparent', color: valeur === k ? BLEU : KIT.txt2, boxShadow: valeur === k ? '0 1px 4px rgba(15,23,42,.18)' : 'none' }}>{t}</button>)}
     </div>);
 }
 
-export default function ComposerQuiz({ interactivesInitiales = [], chapitreInitial, occupe, erreur, onLancer, onPreparer, entete, onChapitre, points, onPoints, histo, ratees = [], dejaClasse }) {
+export default function ComposerQuiz({ interactivesInitiales = [], chapitreInitial, occupe, erreur, onLancer, onPreparer, entete, onChapitre, points, onPoints, histo, ratees = [], dejaClasse, optionLancement }) {
   const depart = TOUS_CHAPITRES.includes(chapitreInitial) ? chapitreInitial : '';
-  const [niveau, setNiveau] = useState(''), [chap, setChap] = useState(depart), [genre, setGenre] = useState(''), [sorte, setSorte] = useState(''), [mot, setMot] = useState(''), [n, setN] = useState(PAS), [voirListe, setVoirListe] = useState(false);
+  const [niveau, setNiveau] = useState(() => (depart ? niveauDe(depart) || '' : '')), [chap, setChap] = useState(depart), [genre, setGenre] = useState(''), [sorte, setSorte] = useState(''), [mot, setMot] = useState(''), [n, setN] = useState(PAS), [voirListe, setVoirListe] = useState(false);
   const [choisies, setChoisies] = useState(() => interactivesInitiales.map(cle => `i:${cle}`).filter(id => PAR_ID.has(id)));
   const [express, setExpress] = useState(false), [apercu, setApercu] = useState(null), [essai, setEssai] = useState(null);
   const fermerEssai = useCallback(() => setEssai(null), []), allerEssai = useCallback(i => setEssai(e => ({ ...e, i })), []);
@@ -83,22 +84,31 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
         {entete}
       </div>
       {!voirListe && <>
-        <input type="search" data-quiz-mot aria-label="Chercher un mot" placeholder="Chercher dans toute la banque : titrage…" value={mot} onChange={e => filtrer(() => setMot(e.target.value))} style={champ}/>
-        <Puces nom="Niveau" data="data-quiz-niveau" valeur={niveau} options={[['', 'Tous'], ...niveaux.map(v => [v, v])]} onChange={v => { setNiveau(v); if (chap && v && niveauDe(chap) !== v) choisirChapitre(''); else setN(PAS); }}/>
-        <Puces nom="Type de question" data="data-quiz-genre" valeur={genre} options={GENRES} onChange={v => filtrer(() => { setGenre(v); setSorte(''); })}/>
-        {genre === 'geste' && <Puces nom="Quelle interactive" data="data-quiz-sorte" valeur={sorte} options={[['', 'Toutes'], ...Object.entries(TYPES)]} onChange={v => filtrer(() => setSorte(v))}/>}
-        <ChoixChapitreQuiz valeur={chap} nomValeur={chap ? nomChapitre(chap) : ''} chapitres={chapitres.map(([id, nb]) => ({ id, nb, nom: nomChapitre(id), niveau: niveauDe(id) }))} niveaux={niveaux} grouper={!niveau} onChoisir={choisirChapitre}/>
-        {B && <div data-quiz-chapitre-outils style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" data-quiz-hasard onClick={auHasard} style={{ ...stylePetitBouton(false, BLEU), minHeight: 44, flex: '1 1 150px' }}>Prendre {NB_EXPRESS} au hasard</button>
-          {ratees.length > 0 && histo && <button type="button" data-ratees onClick={ajouterRatees} style={{ ...stylePetitBouton(false, '#c2410c'), minHeight: 44, flex: '1 1 150px' }}>Reprendre {ratees.length > 1 ? `les ${ratees.length} moins réussies` : 'la moins réussie'} du {jjmm(histo.t)}</button>}
-          {B.themes.length > 1 && <details data-quiz-points style={{ flex: '1 1 100%', border: `1px solid ${KIT.bord}`, borderRadius: 10, background: '#fff', padding: '0 10px' }}>
-            <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center', fontSize: 14, fontWeight: 700, color: BLEU }}>{pts ? `Points déjà vus : ${pts.size} sur ${B.themes.length}` : 'Seulement les points déjà vus en classe ▾'}</summary>
-            <div role="group" aria-label="Points déjà vus en classe" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingBottom: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '112px minmax(0, 1fr)', gap: 6 }}>
+          <select data-quiz-niveau aria-label="Classe" value={niveau} onChange={e => { const v = e.target.value; setNiveau(v); if (chap && v && niveauDe(chap) !== v) choisirChapitre(''); else setN(PAS); }} style={{ ...champ, fontWeight: 800, borderColor: niveau ? BLEU : KIT.bord, color: niveau ? BLEU : KIT.txt }}>
+            <option value="">Classe</option>
+            {niveaux.map(v => <option key={v} value={v}>{v}</option>)}
+          </select>
+          <ChoixChapitreQuiz valeur={chap} nomValeur={chap ? nomChapitre(chap) : ''} chapitres={chapitres.map(([id, nb]) => ({ id, nb, nom: nomChapitre(id), niveau: niveauDe(id) }))} niveaux={niveaux} grouper={!niveau} onChoisir={choisirChapitre}/>
+        </div>
+        <Segments valeur={genre} onChange={v => filtrer(() => { setGenre(v); setSorte(''); })}/>
+        {genre === 'geste' && <select data-quiz-sorte aria-label="Quelle interactive" value={sorte} onChange={e => filtrer(() => setSorte(e.target.value))} style={champ}>
+          <option value="">Toutes les interactives</option>
+          {Object.entries(TYPES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+        </select>}
+        <input type="search" data-quiz-mot aria-label="Chercher un mot" placeholder="Chercher un mot : titrage…" value={mot} onChange={e => filtrer(() => setMot(e.target.value))} style={champ}/>
+        {B && <details data-quiz-chapitre-outils>
+          <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center', fontSize: 14, fontWeight: 800, color: BLEU }}>{pts ? `Options : ${pts.size} point${pts.size > 1 ? 's' : ''} déjà vu${pts.size > 1 ? 's' : ''} sur ${B.themes.length} ▾` : 'Tirage au hasard, points déjà vus ▾'}</summary>
+          <div style={{ display: 'grid', gap: 8, padding: '4px 0 6px' }}>
+            <button type="button" data-quiz-hasard onClick={auHasard} style={{ ...stylePetitBouton(false, BLEU), minHeight: 44 }}>Prendre {NB_EXPRESS} au hasard</button>
+            {ratees.length > 0 && histo && <button type="button" data-ratees onClick={ajouterRatees} style={{ ...stylePetitBouton(false, '#c2410c'), minHeight: 44 }}>Reprendre {ratees.length > 1 ? `les ${ratees.length} moins réussies` : 'la moins réussie'} du {jjmm(histo.t)}</button>}
+            {B.themes.length > 1 && <div data-quiz-points role="group" aria-label="Points déjà vus en classe" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ flex: '1 1 100%', fontSize: 14, color: KIT.txt2 }}>Seulement les points déjà vus :</span>
               <button type="button" data-point-tout aria-pressed={!pts} onClick={() => filtrer(() => onPoints(new Set()))} style={puce(!pts)}>Tout</button>
               {B.themes.map(([k, t]) => <button key={k} type="button" data-point={k} aria-pressed={!!pts?.has(k)} onClick={() => filtrer(() => onPoints(basculerPoint(points, k)))} style={puce(!!pts?.has(k))}>{t} ({parPoint[k] || 0})</button>)}
-            </div>
-          </details>}
-        </div>}
+            </div>}
+          </div>
+        </details>}
         <span style={{ fontSize: 14, color: KIT.txt2 }}>{trouvees.length} question{trouvees.length > 1 ? 's' : ''}. Touchez une question pour la choisir.</span>
       </>}
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
@@ -113,7 +123,7 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
                 {x.q?.figure && pris && <FigureDirect cle={x.q.figure} largeurMax={280} style={{ margin: '6px 0' }}/>}
                 <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>
                   <span data-etiquette style={{ display: 'inline-block', fontWeight: 800, borderRadius: 8, padding: '1px 8px', marginRight: 6, background: fond, color: encre }}><Pic n={picto}/>{genreNom}</span>
-                  {x.niveaux.join(', ')} · {x.a ? TYPES[x.a.type] : `${nomChapitre(x.chaps[0])}${x.q.figure ? ' · avec schéma' : ''}`}
+                  {[!niveau && x.niveaux.join(', '), x.a ? TYPES[x.a.type] : !chap && nomChapitre(x.chaps[0]), x.q?.figure && 'avec schéma'].filter(Boolean).join(' · ')}
                 </span>
               </span>
             </button>
@@ -125,6 +135,7 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
       <button type="button" data-preparer onClick={() => onPreparer(envoi())} disabled={occupe} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start' }}>{choisies.length ? 'Enregistrer pour plus tard (ou ajouter mes questions)' : 'Écrire mes propres questions'}</button>
       {(choisies.length > 0 || voirListe || erreur) && <div data-quiz-barre style={{ position: 'sticky', bottom: 64, zIndex: 20, display: 'grid', gap: 6, padding: 10, borderRadius: 14, background: '#f0fdf4', border: `2px solid ${VERT}` }}>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
+        {optionLancement}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <b style={{ flex: 1, minWidth: 0 }}>{choisies.length} choisie{choisies.length > 1 ? 's' : ''}</b>
           <button type="button" data-quiz-voir onClick={() => setVoirListe(v => !v)} disabled={!voirListe && !choisies.length} style={{ ...stylePetitBouton(false), minHeight: 44 }}>{voirListe ? 'Retour' : 'Ma liste'}</button>
