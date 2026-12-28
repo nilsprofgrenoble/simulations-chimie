@@ -67,7 +67,11 @@ function Ecran({ seanceId, id, cle, onFermer, suite }) {
     return r && r.id === id ? { eleves: null, recus: r.recus, traces: r.traces, etat: r.etat } : { eleves: null, recus: 0, traces: [], etat: 'clos' };
   }, [seanceId, id]);
   const reveler = useCallback(v => post('direct_pari_changer', { p_pari: id, p_etat: v ? 'revele' : 'ouvert' }), [id]);
-  if (sim) return <SimClasse a={sim} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
+  const lirePhrases = useCallback(async () => {   // supabase/92
+    const r = await post('direct_phrases_lire', { p_seance: seanceId });
+    return r && r.id === id ? r : { recues: 0, phrases: [] };
+  }, [seanceId, id]);
+  if (sim) return <SimClasse a={sim} lirePhrases={sim.type === 'selon' ? lirePhrases : undefined} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
@@ -233,6 +237,10 @@ export function PariDirectEleve({ jeton }) {
       await (jeton ? rpcPublic('direct_pari_repondre', corps) : post('direct_pari_repondre', corps));
       setTic(t => t + 1);
     };
+    const ecrire = texte => {   // supabase/92 : la phrase de « Selon vous »
+      const corps = { p_pari: q.id, p_texte: texte, p_jeton: jeton || null };
+      return jeton ? rpcPublic('direct_phrase_ecrire', corps) : post('direct_phrase_ecrire', corps);
+    };
     if (sim) return createPortal(
       <section data-sim-eleve role="dialog" aria-modal="true" aria-label="Question interactive" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
         <div style={{ maxWidth: 560, margin: '0 auto' }}>
@@ -240,7 +248,7 @@ export function PariDirectEleve({ jeton }) {
             <b style={{ fontSize: 15, color: '#b91c1c' }}>● {TYPES[sim.type]}</b>
             <button type="button" onClick={cacher} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Revenir au site</button>
           </div>
-          <SimEleve key={q.id} a={sim} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer}/>
+          <SimEleve key={q.id} a={sim} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer} ecrire={ecrire}/>
         </div>
       </section>, document.body);
     return <DoigtEleve key={q.id} q={doigt} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer} onMasquer={cacher}/>;

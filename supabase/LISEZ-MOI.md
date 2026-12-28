@@ -252,3 +252,7 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 ## Paris de la classe (script 86, 26/12/2026)
 
 `86-paris-classe.sql` ajoute une seule fonction de lecture, `paris_classe` : le professeur d'une classe reçoit les tracés des « paris dessinés » de ses élèves connectés, **sans identifiant, pseudo ni heure**, rangés d'après leur contenu. En dessous de 3 paris, seul leur nombre est donné. Aucune table ni donnée nouvelle, aucune règle d'accès modifiée. Test : `tests/86-paris-classe-test.sql` (tout est annulé). Retour en arrière : `86-paris-classe-retour.sql`.
+
+## Phrases de « Selon vous » (script 92, 28/12/2026)
+
+`92-phrases-selon-vous.sql` ajoute la table `direct_phrases` (une phrase facultative par élève et par activité, 160 caractères) et deux fonctions : écrire (élève dans la séance active) et lire (professeur de la séance, sans nom, à partir de 3). Effacée avec la séance, l'élève ou l'élève sans compte. Appliqué le 28 décembre 2026 après sauvegarde. Retour en arrière : `92-phrases-selon-vous-retour.sql`.

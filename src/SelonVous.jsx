@@ -147,14 +147,21 @@ const Equation = ({ a }) => a.equation && <p data-equation style={{ fontSize: 18
 
 // ---------- élève ----------
 const Titre = ({ n, children }) => <h3 style={{ fontSize: 17, lineHeight: 1.4, margin: '14px 0 8px', color: BLEU }}>{n && <span style={{ display: 'inline-grid', placeItems: 'center', width: 26, height: 26, borderRadius: 13, background: BLEU, color: '#fff', fontSize: 15, marginRight: 8 }}>{n}</span>}{children}</h3>;
-export function EleveSelon({ a, revele, envoye, envoyer }) {
+export function EleveSelon({ a, revele, envoye, envoyer, ecrire }) {
   const essai = !envoyer;
   const [o, setO] = useState(null), [r, setR] = useState(null), [s, setS] = useState(null), [phase, setPhase] = useState(0), [vu, setVu] = useState(false);
-  const pret = o !== null && r !== null && s !== null, env = useEnvoi(envoyer, pret ? JSON.stringify({ o, r, s }) : null, envoye);
-  const montre = essai ? phase > 0 : revele, rep = essai ? { o, r, s } : env.parti ? JSON.parse(env.parti) : null;
+  // la phrase avec ses mots s'écrit avant de voir les raisons proposées, pour ne pas la recopier ; elle est facultative
+  const [mots, setMots] = useState(''), [passe, setPasse] = useState(false), phrase = mots.trim();
+  const envoyerTout = envoyer && (async point => {
+    await envoyer(point);
+    if (!phrase || !ecrire) return;
+    try { await ecrire(phrase); } catch (e) { if (e?.statut !== 404) throw new Error('Ton choix est parti, mais pas ta phrase : réessaie.'); }
+  });
+  const pret = o !== null && passe && r !== null && s !== null, env = useEnvoi(envoyerTout, pret ? JSON.stringify({ o, r, s, t: phrase }) : null, envoye);
+  const montre = essai ? phase > 0 : revele, rep = essai ? { o, r, s, t: phrase } : env.parti ? JSON.parse(env.parti) : null;
   const haut = useRef(null), signaler = useMemo(() => () => setVu(true), []);
   const avancer = p => { setPhase(p); setTimeout(() => haut.current?.scrollIntoView({ block: 'start', behavior: reduitMouvement() ? 'auto' : 'smooth' }), 30); };
-  const recommencer = () => { setO(null); setR(null); setS(null); setVu(false); avancer(0); };
+  const recommencer = () => { setO(null); setR(null); setS(null); setMots(''); setPasse(false); setVu(false); avancer(0); };
   const ligne = actif => ({ ...styleBouton(actif, BLEU), minHeight: 48, width: '100%', textAlign: 'left', justifyContent: 'flex-start', whiteSpace: 'normal', fontSize: 16, lineHeight: 1.35, padding: '8px 12px' });
   const manque = o === null ? 'Choisis un schéma' : r === null ? 'Choisis une raison' : 'Es-tu sûr de toi ?';
   return <div data-sim-direct="selon" ref={haut} style={{ scrollMarginTop: 8 }}>
@@ -170,17 +177,23 @@ export function EleveSelon({ a, revele, envoye, envoyer }) {
           {q.forces?.length === 0 && <span style={{ position: 'absolute', right: 12, bottom: 6, fontSize: 14.5, fontWeight: 700, color: ORANGE }}>aucune force</span>}</button>)}
       </div>
       <p style={{ fontSize: 14, color: KIT.txt2, margin: '6px 0 0' }}>{a.note || 'Chaque flèche est une force. Le mot dit ce qui l’exerce, ou son sens.'}</p>
-      {o !== null && <><Titre n="2">Pourquoi ?</Titre>
+      {o !== null && <><Titre n="2">Pourquoi, avec tes mots ?</Titre>
+        <textarea data-mots value={mots} onChange={e => setMots(e.target.value)} maxLength={160} rows={2} aria-label="Pourquoi, avec tes mots ?" placeholder="Une phrase suffit."
+          style={{ width: '100%', boxSizing: 'border-box', fontSize: 16, lineHeight: 1.4, fontFamily: 'inherit', padding: '10px 12px', borderRadius: 12, border: `2px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, resize: 'vertical' }}/>
+        {!essai && <p style={{ fontSize: 14, color: KIT.txt2, margin: '4px 0 0' }}>Ta phrase pourra être montrée au tableau, sans ton nom.</p>}
+        {!passe && <button type="button" data-mots-suite onClick={() => setPasse(true)} style={{ ...styleBouton(!!phrase, BLEU), width: '100%', minHeight: 48, fontSize: 16, marginTop: 8 }}>{phrase ? 'Continuer' : 'Je ne sais pas le dire'}</button>}</>}
+      {o !== null && passe && <><Titre n="3">La raison la plus proche ?</Titre>
         <div role="radiogroup" aria-label="Pourquoi ?" style={{ display: 'grid', gap: 6 }}>{a.raisons.map((q, i) => <button key={i} type="button" role="radio" aria-checked={r === i} data-raison={i} onClick={() => setR(i)} style={ligne(r === i)}>{q.txt}</button>)}</div></>}
-      {o !== null && r !== null && <><Titre n="3">Tu hésites ?</Titre>
+      {o !== null && passe && r !== null && <><Titre n="4">Tu hésites ?</Titre>
         <div role="radiogroup" aria-label="Tu hésites ?" style={{ display: 'flex', gap: 8 }}>{[[1, 'Non, c’est sûr'], [0, 'Oui, j’hésite']].map(([v, txt]) => <button key={v} type="button" role="radio" aria-checked={s === v} data-sur={v} onClick={() => setS(v)} style={{ ...ligne(s === v), flex: 1, textAlign: 'center', justifyContent: 'center' }}>{txt}</button>)}</div></>}
-      {essai ? <button type="button" data-voir-suite onClick={() => avancer(1)} disabled={!pret} style={{ ...styleBouton(true, pret ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{pret ? 'Voir ce qui se passe' : manque.replace('Es-tu sûr de toi', 'Tu hésites')}</button>
+      {(o === null || passe || env.deja) && (essai ? <button type="button" data-voir-suite onClick={() => avancer(1)} disabled={!pret} style={{ ...styleBouton(true, pret ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{pret ? 'Voir ce qui se passe' : manque.replace('Es-tu sûr de toi', 'Tu hésites')}</button>
         : <><BoutonEnvoi env={env} pret={pret} vide={manque.replace('Es-tu sûr de toi', 'Tu hésites')} point={() => coderSelon(a, { o, r, s })}/>
-          {env.deja && <p data-voisin style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: '#eff6ff', fontSize: 15, lineHeight: 1.45 }}>Quand ton professeur le demande, convaincs un voisin. Tu peux changer ta réponse jusqu’à la correction.</p>}</>}
+          {env.deja && <p data-voisin style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: '#eff6ff', fontSize: 15, lineHeight: 1.45 }}>Quand ton professeur le demande, convaincs un voisin. Tu peux changer ta réponse jusqu’à la correction.</p>}</>)}
     </>}
     {montre && <>
       <Titre>Ce qui se passe{rep ? ', et ce que donnerait ton schéma' : ''}</Titre>
       <Voir a={a} depart={rep ? a.options[rep.o] : a.options.find(q => q.suivi)} onVu={signaler}/>
+      {rep?.t && <p data-mes-mots style={{ margin: '8px 0', padding: '10px 12px', borderRadius: 12, background: '#eff6ff', lineHeight: 1.45 }}>Tu avais écrit : <b>« {rep.t} »</b></p>}
       {(!essai || phase > 1) && <><Titre>Comprendre</Titre><Comprendre a={a} rep={rep}/></>}
       {essai && (phase === 1
         ? <button type="button" data-comprendre-suite onClick={() => setPhase(2)} disabled={!vu} style={{ ...styleBouton(true, vu ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{vu ? 'Comprendre pourquoi' : 'Regarde jusqu’au bout'}</button>
@@ -198,7 +211,27 @@ function Garder({ seance, cle, total, suivi }) {
   return null;
 }
 const nomCourt = a => a.nom.replace(/^\d\. /, '').replace(/ \(.*/, '');
-export function ClasseSelon({ a, seance, ...p }) {
+// Les phrases des élèves, sans nom : affichées seulement si le professeur le demande (elles se voient au tableau), et masquables une à une
+function Phrases({ lire }) {
+  const [ouvert, setOuvert] = useState(false), [recu, setRecu] = useState(null), [masquees, setMasquees] = useState([]);
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    let vivant = true;
+    const tour = () => lire().then(r => { if (vivant) setRecu(r); }).catch(() => {});
+    tour(); const t = setInterval(tour, 3000);
+    return () => { vivant = false; clearInterval(t); };
+  }, [ouvert, lire]);
+  const bouton = { ...stylePetitBouton(false), minHeight: 44 };
+  if (!ouvert) return <button type="button" data-phrases onClick={() => setOuvert(true)} style={{ ...styleBouton(false), minHeight: 44 }}>Lire leurs phrases (visibles au tableau)</button>;
+  return <div data-liste-phrases style={{ display: 'grid', gap: 6 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><b style={{ color: BLEU }}>Avec leurs mots</b>
+      <button type="button" onClick={() => setOuvert(false)} style={bouton}>Cacher</button></div>
+    {recu && recu.recues < 3 && <p style={{ margin: 0, color: KIT.txt2 }}>Les phrases s’affichent à partir de 3 ({recu.recues} pour l’instant).</p>}
+    {recu?.phrases.map((t, i) => (masquees.includes(t) ? null : <div key={`${i}|${t}`} data-phrase style={{ display: 'flex', gap: 8, alignItems: 'center', background: '#f8fafc', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '4px 4px 4px 12px' }}>
+      <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>« {t} »</span><button type="button" aria-label={`Masquer la phrase : ${t}`} onClick={() => setMasquees(m => [...m, t])} style={{ ...bouton, flex: 'none' }}>Masquer</button></div>))}
+  </div>;
+}
+export function ClasseSelon({ a, seance, lirePhrases, ...p }) {
   const fictifs = useMemo(() => exemplesSelon(a), [a]), ok = vraie(a);
   const fictifsApres = useMemo(() => exemplesApres(a), [a]);
   const lus = traces => bilanSelon(a, paires(traces).map(t => decoderSelon(a, t)));
@@ -232,6 +265,7 @@ export function ClasseSelon({ a, seance, ...p }) {
             : <p style={{ margin: 0 }}>Les nombres sous chaque schéma montrent l’avant et l’après.</p>}</div>}
         {points && !zone && b.total > 0 && <><p style={petit}>Leurs raisons</p>{a.raisons.map((q, i) => <Barre key={i} titre={q.txt} nb={b.raisons[i]} total={b.total} couleur={BLEU}/>)}
           <p style={{ margin: 0 }}><b>{v1 ? 'Encore une question avant la réponse : ' : 'À faire débattre avant la réponse : '}</b>{a.debat}</p></>}
+        {lirePhrases && !p.exemple && <Phrases lire={lirePhrases}/>}
         {zone && <>
           {b.total > 0 && <><Barre titre="Bon schéma et bonne raison" nb={b.juste} total={b.total}/>{b.fragile > 0 && <Barre titre="Bon schéma, mais une autre raison" nb={b.fragile} total={b.total} couleur="#ca8a04"/>}
             {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={guillemets(a.idees[x.idee].nom)} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}
