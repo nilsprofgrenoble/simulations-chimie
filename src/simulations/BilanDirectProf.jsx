@@ -9,24 +9,26 @@ import { ClassementDirect } from './ClassementDirect';
 import { FichePseudo } from './EncartEngagement';
 import { ACTIVITES } from '../interactifListe';
 
-const RetenirSeance = lazy(() => import('../RetenirSeance'));
+const ActivitesSeance = lazy(() => import('../ActivitesSeance'));
 const RevoirActivite = lazy(() => import('../PariDirect').then(m => ({ default: m.RevoirActivite })));
 const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
 const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 const heure = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
-// Ce qu'une séance contenait, en clair : sans cela, toutes les séances d'activités s'appellent « Questions interactives · 0 question »
+// Ce qu'une séance contenait, en clair : sans cela, toutes les séances d'activités s'appellent « Questions interactives · 0 question ».
+// Un nom donné par le professeur passe devant ; les noms automatiques laissent la place au contenu.
 const contenu = s => {
   const n = s.direct_questions?.[0]?.count ?? 0, noms = (s.interactives || []).map(c => ACTIVITES.find(a => a.cle === c)?.nom.replace(/^\d\.\s*/, '')).filter(Boolean);
   return [n ? `${n} question${n > 1 ? 's' : ''}` : null, ...noms].filter(Boolean).join(' · ') || 'Activités interactives';
 };
+const titreAuto = t => t === 'Questions interactives' || /^Séance du /.test(t);
 
-export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReutiliser, autresClasses = [] }) {
+export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReutiliser, autresClasses = [], onCompte }) {
   const [liste, setListe] = useState(null), [choix, setChoix] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [projete, setProjete] = useState(false), [info, setInfo] = useState(''), [occupe, setOccupe] = useState(false), [age, setAge] = useState(3), [rech, setRech] = useState(0);
   useEffect(() => {
     let vivant = true;
-    seancesTerminees(classeId).then(l => { if (vivant) { setListe(l); setChoix(c => (l.some(x => x.id === c) ? c : l[0]?.id ?? null)); } }).catch(() => { if (vivant) setListe([]); });
+    seancesTerminees(classeId).then(l => { if (vivant) { setListe(l); onCompte?.(l.length); setChoix(c => (c === '' || l.some(x => x.id === c) ? c : l[0]?.id ?? null)); } }).catch(() => { if (vivant) setListe([]); });
     return () => { vivant = false; };
-  }, [classeId, rafraichir, rech]);
+  }, [classeId, rafraichir, rech, onCompte]);
   const [partage, setPartage] = useState(null);   // { id, chapitre, ids } : questions de la banque de la séance choisie, pour « Envoyer cette séance à un collègue »
   useEffect(() => {
     if (!choix) return undefined;
@@ -80,48 +82,9 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
   const nomTheme = c => sousThemesDe(c.chapitre).find(x => x.id === c.theme)?.nom;
   const basculer = async c => { try { await retirerConseil(c.id, !c.retire); setMaj(m => m + 1); } catch { setErr('Modification impossible.'); } };
   const lignes = data?.id === choix ? [...data.b].sort((a, b) => b.nb_justes - a.nb_justes || a.temps_justes_s - b.temps_justes_s || nom(a.user_id).localeCompare(nom(b.user_id), 'fr')) : [];
-  return (
-    <details data-bilan-direct style={{ ...styleBoite, maxWidth: 760, marginTop: 12 }}>
-      <summary style={{ cursor: 'pointer', fontSize: 17, fontWeight: 700 }}>Séances passées et bilans ({liste.length})</summary>
-      <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
-        <span style={{ color: '#64748b', fontSize: 13.5 }}>{liste.length} séance{liste.length > 1 ? 's' : ''} · {liste.filter(s => s.conservee).length} conservée{liste.filter(s => s.conservee).length > 1 ? 's' : ''} · 100 séances au maximum par classe (les séances préparées comptent aussi)</span>
-      </div>
-      <div data-archives role="listbox" aria-label="Séances terminées" style={{ display: 'grid', gap: 4, maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 12, padding: 6, background: '#fff' }}>
-        {triees.map(s => {
-          const sel = s.id === choix;
-          return (
-            <div key={s.id} data-archive role="option" aria-selected={sel} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '6px 8px', borderRadius: 10, background: sel ? '#eff6ff' : 'transparent', border: sel ? '1.5px solid #0b4f94' : '1.5px solid transparent' }}>
-              <button type="button" onClick={() => conserver(s)} disabled={occupe} aria-pressed={!!s.conservee} aria-label={s.conservee ? 'Ne plus conserver cette séance' : 'Conserver cette séance'} title={s.conservee ? 'Conservée : ne sera pas supprimée par le nettoyage' : 'Conserver cette séance'}
-                style={{ border: 0, background: 'none', cursor: 'pointer', fontSize: 22, lineHeight: 1, color: s.conservee ? '#f59e0b' : '#cbd5e1', padding: 2 }}>{s.conservee ? '★' : '☆'}</button>
-              <button type="button" onClick={() => setChoix(s.id)} style={{ flex: '1 1 200px', minWidth: 0, textAlign: 'left', border: 0, background: 'none', cursor: 'pointer', font: 'inherit', padding: 0 }}>
-                <b>{s.titre}</b><div style={{ color: '#64748b', fontSize: 13 }}>{dateCourte(s.cree_le)} à {heure(s.cree_le)}</div>
-                <div style={{ color: '#334155', fontSize: 13.5 }}>{contenu(s)}</div>
-              </button>
-              <button type="button" onClick={() => reutiliser(s)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Copier ses questions dans une nouvelle séance préparée">Réutiliser</button>
-              <button type="button" data-meme-ailleurs aria-expanded={versOu === s.id} onClick={() => setVersOu(v => (v === s.id ? null : s.id))} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Les mêmes questions dans une autre de vos classes, ou avec un code">La même dans une autre classe</button>
-              {versOu === s.id && <div data-meme-ailleurs-choix style={{ flex: '1 1 100%', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, paddingLeft: 30 }}>
-                <span style={{ color: '#475569' }}>Créer la séance préparée pour :</span>
-                {autresClasses.map(c => <button key={c.id} type="button" onClick={() => memeAilleurs(s, c)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')}>{c.nom}</button>)}
-                <button type="button" data-meme-code onClick={() => memeAilleurs(s, { id: null })} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Avec un code (sans compte)</button>
-              </div>}
-              <button type="button" onClick={() => renommer(s)} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Renommer</button>
-              <button type="button" onClick={() => supprimer(s)} disabled={occupe || !!s.conservee} title={s.conservee ? 'Retirez d’abord la conservation (★)' : undefined} style={{ ...stylePetitBouton(false, '#b91c1c'), opacity: s.conservee ? 0.4 : 1 }}>Supprimer</button>
-            </div>);
-        })}
-      </div>
-      {partage && partage.id === choix && (
-        <div data-envoyer-collegue style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <a href={courrielPartage(classeNom, lienPartage(`${window.location.origin}${import.meta.env.BASE_URL}`, partage)).href} style={{ ...stylePetitBouton(false, '#0b4f94'), textDecoration: 'none', display: 'inline-block' }}>Envoyer cette séance à un collègue</a>
-          <span style={{ color: '#64748b', fontSize: 13 }}>Ouvre votre messagerie avec un message prêt : rien n’est envoyé par le site. Le lien ne contient que les questions de la banque, aucun élève.</span>
-        </div>)}
-      <div data-nettoyage style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
-        <span>Nettoyer :</span>
-        <label>supprimer les séances non conservées de plus de{' '}
-          <select value={age} onChange={e => setAge(Number(e.target.value))} aria-label="Âge minimal" style={{ padding: '3px 6px', borderRadius: 8 }}>{MOIS.map(([n, t]) => <option key={n} value={n}>{t}</option>)}</select></label>
-        <button type="button" onClick={nettoyer} disabled={occupe || !anciennes.length} style={stylePetitBouton(false, '#b91c1c')}>{anciennes.length ? `Supprimer (${anciennes.length})` : 'Rien à supprimer'}</button>
-      </div>
-      {info && <div role="status" style={{ color: '#15803d', fontWeight: 700, fontSize: 14 }}>{info}</div>}
+  const detail = s => <div data-detail-seance style={{ display: 'grid', gap: 10, padding: '4px 12px 12px' }}>
+      <Suspense fallback={null}><ActivitesSeance gardees={gardees} cles={s.interactives || []} onVoir={setRevue}/></Suspense>
+      {data?.id === choix && !lignes.length && (s.direct_questions?.[0]?.count ?? 0) > 0 && <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>Aucun élève avec compte n’a répondu aux questions.</p>}
       {data?.id === choix && data.top?.length > 0 && (
         <div style={{ display: 'grid', gap: 8, maxWidth: 440 }}>
           <ClassementDirect lignes={data.top} />
@@ -138,17 +101,8 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
           <button type="button" onClick={() => setProjete(false)} style={{ position: 'fixed', right: 14, bottom: 14, border: '1.5px solid #cbd5e1', background: '#fff', borderRadius: 10, padding: '8px 16px', fontWeight: 700, cursor: 'pointer' }}>Fermer</button>
         </div>)}
       {fiche && <FichePseudo lien={`${window.location.origin}${import.meta.env.BASE_URL}`} onFermer={() => setFiche(false)} />}
-      {err && <div role="alert" style={{ color: '#b91c1c' }}>{err}</div>}
-      {gardees.length > 0 && <div data-reponses-classe style={{ display: 'grid', gap: 6 }}>
-        <b style={{ fontSize: 15 }}>Les réponses de la classe, sans aucun nom</b>
-        {gardees.map(g => <button key={g.id} type="button" data-revoir={g.cle} onClick={() => setRevue(g)} style={{ ...stylePetitBouton(false, '#0b4f94'), minHeight: 44, textAlign: 'left' }}>
-          Revoir : {ACTIVITES.find(a => a.cle === g.cle)?.nom.replace(/^\d\.\s*/, '') || g.cle} ({g.recus} réponse{g.recus > 1 ? 's' : ''})</button>)}
-      </div>}
-      {revue && <Suspense fallback={null}><RevoirActivite cle={revue.cle} recus={revue.recus} traces={revue.traces} classeNom={classeNom} onFermer={() => setRevue(null)}/></Suspense>}
-      {data?.id === choix && !lignes.length && !gardees.length && <p style={{ margin: 0, color: '#64748b' }}>{liste.find(s => s.id === choix)?.direct_questions?.[0]?.count ? 'Aucun élève avec compte n’a répondu pendant cette séance.' : 'Les réponses aux activités interactives ne sont pas gardées après la séance : voici ce qu’elle faisait retenir.'}</p>}
-      {(liste.find(s => s.id === choix)?.interactives?.length > 0) && <Suspense fallback={null}><RetenirSeance cles={liste.find(s => s.id === choix).interactives} titre="À retenir de cette séance" petit /></Suspense>}
       {lignes.length > 0 && (
-        <table style={{ borderCollapse: 'collapse', fontSize: 14 }}>
+        <div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', fontSize: 14 }}>
           <thead><tr style={{ textAlign: 'left', color: '#475569' }}><th>Rang</th><th>Élève</th><th>Étoiles</th><th>Réussies</th><th>Temps des justes</th><th>À retravailler (proposé automatiquement à l’élève)</th></tr></thead>
           <tbody>{lignes.map(b => (
             <tr key={b.user_id} style={{ borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }}>
@@ -163,7 +117,57 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
                   <button type="button" onClick={() => basculer(c)} style={{ border: 0, background: 'none', color: '#1d4ed8', cursor: 'pointer', textDecoration: 'underline', padding: 0, fontSize: 13 }}>{c.retire ? 'rétablir' : 'retirer'}</button>
                 </div>))}</td>
             </tr>))}</tbody>
-        </table>)}
-      </div>
-    </details>);
+        </table></div>)}
+      <details data-gerer style={{ borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
+        <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700, color: '#475569', minHeight: 40, display: 'list-item', lineHeight: '40px' }}>Gérer cette séance</summary>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', paddingTop: 6 }}>
+          <button type="button" onClick={() => conserver(s)} disabled={occupe} aria-pressed={!!s.conservee} style={stylePetitBouton(false, '#b45309')}>{s.conservee ? '★ Conservée' : '☆ Conserver'}</button>
+          <button type="button" onClick={() => reutiliser(s)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Copier ses questions dans une nouvelle séance préparée">Réutiliser</button>
+          <button type="button" data-meme-ailleurs aria-expanded={versOu === s.id} onClick={() => setVersOu(v => (v === s.id ? null : s.id))} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Les mêmes questions dans une autre de vos classes, ou avec un code">La même dans une autre classe</button>
+          <button type="button" onClick={() => renommer(s)} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Renommer</button>
+          <button type="button" onClick={() => supprimer(s)} disabled={occupe || !!s.conservee} title={s.conservee ? 'Retirez d’abord la conservation (★)' : undefined} style={{ ...stylePetitBouton(false, '#b91c1c'), opacity: s.conservee ? 0.4 : 1 }}>Supprimer</button>
+          {versOu === s.id && <div data-meme-ailleurs-choix style={{ flex: '1 1 100%', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5 }}>
+            <span style={{ color: '#475569' }}>Créer la séance préparée pour :</span>
+            {autresClasses.map(c => <button key={c.id} type="button" onClick={() => memeAilleurs(s, c)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')}>{c.nom}</button>)}
+            <button type="button" data-meme-code onClick={() => memeAilleurs(s, { id: null })} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Avec un code (sans compte)</button>
+          </div>}
+          {partage && partage.id === s.id && <div data-envoyer-collegue style={{ flex: '1 1 100%', display: 'grid', gap: 4 }}>
+            <a href={courrielPartage(classeNom, lienPartage(`${window.location.origin}${import.meta.env.BASE_URL}`, partage)).href} style={{ ...stylePetitBouton(false, '#0b4f94'), textDecoration: 'none', justifySelf: 'start' }}>Envoyer cette séance à un collègue</a>
+            <span style={{ color: '#64748b', fontSize: 13 }}>Ouvre votre messagerie avec un message prêt : rien n’est envoyé par le site. Le lien ne contient que les questions de la banque, aucun élève.</span>
+          </div>}
+        </div>
+      </details>
+    </div>;
+  return (
+    <div data-bilan-direct style={{ maxWidth: 760, marginTop: 12, display: 'grid', gap: 10 }}>
+      {info && <div role="status" style={{ color: '#15803d', fontWeight: 700, fontSize: 14 }}>{info}</div>}
+      {err && <div role="alert" style={{ color: '#b91c1c' }}>{err}</div>}
+      <ul data-archives aria-label="Séances passées" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
+        {triees.map(s => {
+          const sel = s.id === choix, auto = titreAuto(s.titre);
+          return (
+            <li key={s.id} data-archive style={{ ...styleBoite, margin: 0, padding: 0, overflow: 'hidden', border: sel ? '2px solid #0b4f94' : '1px solid #e2e8f0' }}>
+              <button type="button" aria-expanded={sel} onClick={() => { setChoix(sel ? '' : s.id); setVersOu(null); }} style={{ width: '100%', display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left', border: 0, background: sel ? '#eff6ff' : 'transparent', cursor: 'pointer', font: 'inherit', padding: '12px 14px', minHeight: 56 }}>
+                <span style={{ flex: 1, minWidth: 0, lineHeight: 1.45 }}>
+                  <span style={{ display: 'block', color: '#64748b', fontSize: 13 }}>{s.conservee ? '★ ' : ''}{dateCourte(s.cree_le)} à {heure(s.cree_le)}</span>
+                  <b style={{ display: 'block', fontSize: 15.5 }}>{auto ? contenu(s) : s.titre}</b>
+                  {!auto && <span style={{ display: 'block', color: '#475569', fontSize: 13.5 }}>{contenu(s)}</span>}
+                </span>
+                <span aria-hidden="true" style={{ flex: 'none', color: '#0b4f94', fontWeight: 800 }}>{sel ? '▲' : '▼'}</span>
+              </button>
+              {sel && detail(s)}
+            </li>);
+        })}
+      </ul>
+      <details data-nettoyage style={{ fontSize: 14, color: '#475569' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, lineHeight: '40px' }}>Faire le ménage</summary>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <label>Supprimer les séances non conservées de plus de{' '}
+            <select value={age} onChange={e => setAge(Number(e.target.value))} aria-label="Âge minimal" style={{ padding: '3px 6px', borderRadius: 8 }}>{MOIS.map(([n, t]) => <option key={n} value={n}>{t}</option>)}</select></label>
+          <button type="button" onClick={nettoyer} disabled={occupe || !anciennes.length} style={stylePetitBouton(false, '#b91c1c')}>{anciennes.length ? `Supprimer (${anciennes.length})` : 'Rien à supprimer'}</button>
+          <span style={{ flex: '1 1 100%', fontSize: 13 }}>100 séances au maximum par classe, les séances préparées comprises.</span>
+        </div>
+      </details>
+      {revue && <Suspense fallback={null}><RevoirActivite cle={revue.cle} recus={revue.recus} traces={revue.traces} classeNom={classeNom} onFermer={() => setRevue(null)}/></Suspense>}
+    </div>);
 }
