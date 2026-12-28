@@ -4,12 +4,13 @@ import { Etoiles, styleBoite, stylePetitBouton } from '../commun';
 import { sousThemesDe } from '../sousThemes';
 import { BANQUE_DIRECT } from './directBanque';
 import { identifiantsBanque, lienPartage, courrielPartage } from './directPartage';
-import { seancesTerminees, questionsDe, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance } from './direct';
+import { seancesTerminees, questionsDe, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance, activitesDeSeance } from './direct';
 import { ClassementDirect } from './ClassementDirect';
 import { FichePseudo } from './EncartEngagement';
 import { ACTIVITES } from '../interactifListe';
 
 const RetenirSeance = lazy(() => import('../RetenirSeance'));
+const RevoirActivite = lazy(() => import('../PariDirect').then(m => ({ default: m.RevoirActivite })));
 const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
 const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 const heure = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
@@ -33,6 +34,14 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
     questionsDe(choix).then(qs => { if (vivant) { const r = identifiantsBanque(qs, BANQUE_DIRECT); setPartage(r ? { id: choix, ...r } : null); } }).catch(() => { if (vivant) setPartage(null); });
     return () => { vivant = false; };
   }, [choix]);
+  const [activites, setActivites] = useState({ id: null, liste: [] }), [revue, setRevue] = useState(null);
+  useEffect(() => {
+    if (!choix) return undefined;
+    let vivant = true;
+    activitesDeSeance(choix).then(liste => { if (vivant) setActivites({ id: choix, liste }); });
+    return () => { vivant = false; };
+  }, [choix]);
+  const gardees = activites.id === choix ? activites.liste : [];
   const [maj, setMaj] = useState(0), [versOu, setVersOu] = useState(null);   // séance dont on choisit où la refaire
   const [fiche, setFiche] = useState(false);
   useEffect(() => {
@@ -130,7 +139,13 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
         </div>)}
       {fiche && <FichePseudo lien={`${window.location.origin}${import.meta.env.BASE_URL}`} onFermer={() => setFiche(false)} />}
       {err && <div role="alert" style={{ color: '#b91c1c' }}>{err}</div>}
-      {data?.id === choix && !lignes.length && <p style={{ margin: 0, color: '#64748b' }}>{liste.find(s => s.id === choix)?.direct_questions?.[0]?.count ? 'Aucun élève avec compte n’a répondu pendant cette séance.' : 'Les réponses aux activités interactives ne sont pas gardées après la séance : voici ce qu’elle faisait retenir.'}</p>}
+      {gardees.length > 0 && <div data-reponses-classe style={{ display: 'grid', gap: 6 }}>
+        <b style={{ fontSize: 15 }}>Les réponses de la classe, sans aucun nom</b>
+        {gardees.map(g => <button key={g.id} type="button" data-revoir={g.cle} onClick={() => setRevue(g)} style={{ ...stylePetitBouton(false, '#0b4f94'), minHeight: 44, textAlign: 'left' }}>
+          Revoir : {ACTIVITES.find(a => a.cle === g.cle)?.nom.replace(/^\d\.\s*/, '') || g.cle} ({g.recus} réponse{g.recus > 1 ? 's' : ''})</button>)}
+      </div>}
+      {revue && <Suspense fallback={null}><RevoirActivite cle={revue.cle} recus={revue.recus} traces={revue.traces} classeNom={classeNom} onFermer={() => setRevue(null)}/></Suspense>}
+      {data?.id === choix && !lignes.length && !gardees.length && <p style={{ margin: 0, color: '#64748b' }}>{liste.find(s => s.id === choix)?.direct_questions?.[0]?.count ? 'Aucun élève avec compte n’a répondu pendant cette séance.' : 'Les réponses aux activités interactives ne sont pas gardées après la séance : voici ce qu’elle faisait retenir.'}</p>}
       {(liste.find(s => s.id === choix)?.interactives?.length > 0) && <Suspense fallback={null}><RetenirSeance cles={liste.find(s => s.id === choix).interactives} titre="À retenir de cette séance" petit /></Suspense>}
       {lignes.length > 0 && (
         <table style={{ borderCollapse: 'collapse', fontSize: 14 }}>

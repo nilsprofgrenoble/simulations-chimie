@@ -78,3 +78,6 @@ export const repondreInvite = (jeton, questionId, { choix = null, valeur = null 
   rpcPublic('direct_repondre_invite', { p_jeton: jeton, p_question: questionId, p_choix: choix, p_valeur: valeur });
 // Code affiché en deux groupes de trois chiffres (plus facile à lire au tableau)
 export const codeLisible = c => (c ? `${String(c).slice(0, 3)} ${String(c).slice(3)}` : '');
+
+// Les réponses de la classe aux activités d'une séance terminée, sans aucun nom (supabase/93) ; [] tant que le script n'est pas installé.
+export const activitesDeSeance = async id => { try { return (await rest('rpc/direct_seance_activites', { method: 'POST', corps: { p_seance: id } })) || []; } catch { return []; } };

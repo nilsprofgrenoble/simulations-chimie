@@ -38,7 +38,7 @@ export function BarreSuite({ suite, revele, reveler }) {
 }
 
 const lirePremier = cle => { try { return JSON.parse(sessionStorage.getItem(cle)); } catch { return null; } };
-export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo }) {
+export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false }) {
   const cleMemo = !exemple && memo ? `vote1|${memo}` : null;
   const [premier, setPremier] = useState(() => (cleMemo ? lirePremier(cleMemo) : null)), [second, setSecond] = useState(false);
   const [recu, setRecu] = useState(null), [erreur, setErreur] = useState(null);
@@ -94,7 +94,7 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
         <div style={{ display: 'grid', gap: 12, minWidth: 0, alignContent: 'start' }}>
           <div role="status" style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 14, padding: '10px 14px' }}>
             {exemple || recu ? <><div style={{ fontSize: 'clamp(24px, 2.6vw, 38px)', fontWeight: 800, color: '#9a3412', fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>{n} réponse{n > 1 ? 's' : ''}</div>
-              <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.' : n < MIN ? `Les réponses s’affichent à partir de ${MIN}, pour que personne ne soit reconnaissable.` : 'Reçues en direct, sans aucun nom.'}</div></>
+              <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.' : n < MIN ? `Les réponses s’affichent à partir de ${MIN}, pour que personne ne soit reconnaissable.` : passe ? 'Gardées de la séance, sans aucun nom.' : 'Reçues en direct, sans aucun nom.'}</div></>
               : <div style={{ fontSize: 15, color: KIT.txt2 }}>{erreur ? 'Les réponses sont momentanément indisponibles.' : 'Lecture des réponses…'}</div>}
           </div>
           {debat && !premier && !zone && tous.length >= MIN && <button type="button" data-discuter onClick={discuter} style={{ ...styleBouton(true, BLEU), minHeight: 50, fontSize: 17 }}>Convaincre son voisin, puis revoter</button>}

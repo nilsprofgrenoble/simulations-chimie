@@ -157,7 +157,7 @@ function Fin({ fin, cle, onAutre }) {
         {(fin.classement?.length > 0 || !inter.length) && <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px' }}>
           {fin.classement?.length ? <ClassementDirect lignes={fin.classement} /> : <span style={{ color: '#475569' }}>Pas de classement pour cette séance.</span>}
         </div>}
-        <p style={{ margin: 0, color: '#334155', fontSize: 14.5, lineHeight: 1.5 }}>Sans compte, tes réponses ne sont pas gardées : elles sont effacées une heure après la séance. Avec un compte donné par ton professeur, tu gagnerais des étoiles et des conseils pour retravailler.</p>
+        <p style={{ margin: 0, color: '#334155', fontSize: 14.5, lineHeight: 1.5 }}>Sans compte, rien n’est gardé à ton nom : tes réponses sont effacées une heure après la séance (pour les activités, ton professeur garde seulement celles de la classe, mélangées et sans nom). Avec un compte donné par ton professeur, tu gagnerais des étoiles et des conseils pour retravailler.</p>
         <div data-fin-suite style={{ display: 'grid', gap: 10, marginTop: 4 }}>
           {ratees.length > 0 && <button type="button" data-rejouer-ratees disabled={occupe} onClick={rejouerRatees} style={grosBouton(true, ACCENT)}>Rejouer mes questions ratées ({ratees.length})</button>}
           {toutJuste && <div data-tout-juste style={{ background: '#dcfce7', color: '#14532d', fontWeight: 800, borderRadius: 16, padding: '13px 16px', textAlign: 'center', fontSize: 16 }}><Pic n="party"/> Tout juste, bravo !</div>}

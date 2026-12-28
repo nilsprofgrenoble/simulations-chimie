@@ -256,3 +256,7 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 ## Phrases de « Selon vous » (script 92, 28/12/2026)
 
 `92-phrases-selon-vous.sql` ajoute la table `direct_phrases` (une phrase facultative par élève et par activité, 160 caractères) et deux fonctions : écrire (élève dans la séance active) et lire (professeur de la séance, sans nom, à partir de 3). Effacée avec la séance, l'élève ou l'élève sans compte. Appliqué le 28 décembre 2026 après sauvegarde. Retour en arrière : `92-phrases-selon-vous-retour.sql`.
+
+## Bilan de classe des activités (script 93, 28/12/2026)
+
+`93-bilan-interactives.sql` garde, à la fin d'une séance, les réponses de la classe à chaque activité, sans aucun lien avec un élève (rien sous 3 réponses), relues par le seul professeur de la séance. Une colonne, deux fonctions, un déclencheur ; supprimées avec la séance. Appliqué le 28 décembre 2026 après sauvegarde. Retour en arrière : `93-bilan-interactives-retour.sql`.
