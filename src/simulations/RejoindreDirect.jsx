@@ -12,6 +12,8 @@ import { memoriserQuestion, lireMemo, changerDeSeance, nettoyerMemoDirect, quest
 import { apparier, chapitreDominant, choisirEncore, indexBanque, questionRejeuMemo, questionRejeuBanque } from "./rejeuDirect";
 import { RejeuDirect } from "./RejeuDirect";
 import { bilanProgres } from "./progresDirect";
+import { BilanInteractif } from "./BilanInteractif";
+import { lireInter } from "../verdictEleve";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  PAGE 352 — « REJOINDRE UNE SÉANCE » (paillasse-virtuelle.fr/direct), ouverte à tous, SANS compte (supabase/51).
@@ -84,6 +86,7 @@ function Fin({ fin, cle, onAutre }) {
   // Questions corrigées gardées sur ce téléphone pendant la séance (absentes en navigation privée : alors ni « ratées » ni « encore »)
   const memo = useMemo(() => { const m = lireMemo(); return m && m.cle === cle ? m : null; }, [cle]);
   const ratees = useMemo(() => questionsRatees(memo), [memo]);
+  const inter = useMemo(() => lireInter(cle), [cle]);
   const toutJuste = fin.nb_questions > 0 && fin.nb_justes === fin.nb_questions;
   const [ecran, setEcran] = useState(null), [occupe, setOccupe] = useState(false), [note, setNote] = useState('');
   const [phrase, setPhrase] = useState(null);   // « 4 sur 5. La dernière fois sur ce chapitre : 2 sur 5. » : seulement si c'est mieux ou égal (progresDirect.js)
@@ -144,12 +147,14 @@ function Fin({ fin, cle, onAutre }) {
         <b style={{ color: '#fff', fontSize: 15 }}>Séance terminée · {fin.titre}</b>
         <div style={{ color: '#fff', marginBottom: 14 }}>
           <div style={{ fontSize: 22, fontWeight: 800 }}><Pic n="party"/> Merci, élève {fin.numero} !</div>
-          <div style={{ fontSize: 15.5, opacity: .95 }}>Tu as répondu à {fin.nb_repondues} question{fin.nb_repondues > 1 ? 's' : ''} sur {fin.nb_questions} et réussi {fin.nb_justes}.</div>
+          {fin.nb_questions > 0 && <div style={{ fontSize: 15.5, opacity: .95 }}>Tu as répondu à {fin.nb_repondues} question{fin.nb_repondues > 1 ? 's' : ''} sur {fin.nb_questions} et réussi {fin.nb_justes}.</div>}
+          {!fin.nb_questions && inter.length > 0 && <div style={{ fontSize: 15.5, opacity: .95 }}>Voici ce que tu as fait aujourd’hui.</div>}
           {phrase && <div data-progres style={{ fontSize: 15.5, fontWeight: 800, marginTop: 4 }}>{phrase}</div>}
         </div>
-        <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px' }}>
+        {inter.length > 0 && <BilanInteractif liste={inter}/>}
+        {(fin.classement?.length > 0 || !inter.length) && <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px' }}>
           {fin.classement?.length ? <ClassementDirect lignes={fin.classement} /> : <span style={{ color: '#475569' }}>Pas de classement pour cette séance.</span>}
-        </div>
+        </div>}
         <p style={{ margin: 0, color: '#334155', fontSize: 14.5, lineHeight: 1.5 }}>Sans compte, tes réponses ne sont pas gardées : elles sont effacées une heure après la séance. Avec un compte donné par ton professeur, tu gagnerais des étoiles et des conseils pour retravailler.</p>
         <div data-fin-suite style={{ display: 'grid', gap: 10, marginTop: 4 }}>
           {ratees.length > 0 && <button type="button" data-rejouer-ratees disabled={occupe} onClick={rejouerRatees} style={grosBouton(true, ACCENT)}>Rejouer mes questions ratées ({ratees.length})</button>}

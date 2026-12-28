@@ -16,6 +16,8 @@ import { lireSeanceInteractive, ecrireSeanceInteractive } from './seanceInteract
 import { doigtDe } from './doigtListe';
 import { activiteDe } from './directModele';
 import { SimClasse, SimEleve } from './DirectSim';
+import { verdict, garderInter, pointDe } from './verdictEleve';
+import { Verdict } from './Verdict';
 import { ENONCES, pariDe } from './pariListe';
 
 // ====================================================
@@ -229,12 +231,16 @@ export function PariDirectEleve({ jeton }) {
     tour();
     return () => { vivant = false; clearTimeout(timer); };
   }, [jeton, tic]);
+  // séance avec code : la question est notée sur le téléphone, pour le bilan de fin (avec compte : la clé est celle de la question)
+  const seance = jeton ? jeton.slice(0, 8) : 'compte';
+  useEffect(() => { if (q?.id && (activiteDe(q.cle) || doigtDe(q.cle))) garderInter(seance, { id: q.id, activite: q.cle }); }, [seance, q?.id, q?.cle]);
   const doigt = q && doigtDe(q.cle), sim = q && activiteDe(q.cle), cacher = () => setMasque(`${q.id}|${q.etat}`);
   if (!q || !(sim || doigt || pariDe(q.cle)) || masque === `${q.id}|${q.etat}`) return null;
   if (doigt || sim) {
     const envoyer = async p => {
       const corps = { p_pari: q.id, p_trace: p, p_jeton: jeton || null };
       await (jeton ? rpcPublic('direct_pari_repondre', corps) : post('direct_pari_repondre', corps));
+      garderInter(seance, { id: q.id, activite: q.cle, point: p });
       setTic(t => t + 1);
     };
     const ecrire = texte => {   // supabase/92 : la phrase de « Selon vous »
@@ -248,6 +254,7 @@ export function PariDirectEleve({ jeton }) {
             <b style={{ fontSize: 15, color: '#b91c1c' }}>● {TYPES[sim.type]}</b>
             <button type="button" onClick={cacher} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Revenir au site</button>
           </div>
+          {q.etat === 'revele' && sim.moment !== 'avant' && <Verdict v={verdict(sim, pointDe(seance, q.id))}/>}
           <SimEleve key={q.id} a={sim} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer} ecrire={ecrire}/>
         </div>
       </section>, document.body);

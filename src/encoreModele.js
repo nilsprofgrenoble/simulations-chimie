@@ -10,6 +10,7 @@
 export const ENCORE = [
   { cle: 'encore-force-doigt', type: 'encore', serie: 'force', niveaux: ['2GT'], nom: 'Il faut pousser pour avancer ?',
     idee: 'Pour avancer, il faut pousser.',
+    reponses: ['Oui, il en faut une', 'Non, pas besoin'],
     consigne: 'Pour chaque situation : pour garder la même vitesse en ligne droite, faut-il une force dans le sens du mouvement ?',
     items: [
       { t: 'Une caisse que l’on fait glisser sur du carrelage.', v: true, p: 'Les frottements du sol freinent la caisse : il faut les compenser.' },
@@ -24,6 +25,7 @@ export const ENCORE = [
     garder: 'Il faut pousser seulement quand quelque chose freine. Ce n’est pas le mouvement qui demande une force, c’est le frottement qu’il faut compenser.' },
   { cle: 'encore-use-doigt', type: 'encore', serie: 'use', niveaux: ['2GT'], nom: 'En route, est-ce que ça diminue ? (forces et circuits)',
     idee: 'En chemin, ça s’use : ça diminue forcément.',
+    reponses: ['Oui, elle diminue', 'Non'],
     consigne: 'Pour chaque situation : la grandeur dont on parle diminue-t-elle ?',
     items: [
       { t: 'La vitesse d’un livre lancé sur une table.', v: true, p: 'Les frottements le freinent.' },
