@@ -121,7 +121,7 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
         </div>)}
       {fiche && <FichePseudo lien={`${window.location.origin}${import.meta.env.BASE_URL}`} onFermer={() => setFiche(false)} />}
       {err && <div role="alert" style={{ color: '#b91c1c' }}>{err}</div>}
-      {data?.id === choix && !lignes.length && <p style={{ margin: 0, color: '#64748b' }}>Aucun élève n’a répondu pendant cette séance.</p>}
+      {data?.id === choix && !lignes.length && <p style={{ margin: 0, color: '#64748b' }}>{liste.find(s => s.id === choix)?.direct_questions?.[0]?.count ? 'Aucun élève n’a répondu pendant cette séance.' : 'Pas de détail par élève pour cette séance : il porte sur les QCM et les calculs.'}</p>}
       {lignes.length > 0 && (
         <table style={{ borderCollapse: 'collapse', fontSize: 14 }}>
           <thead><tr style={{ textAlign: 'left', color: '#475569' }}><th>Rang</th><th>Élève</th><th>Étoiles</th><th>Réussies</th><th>Temps des justes</th><th>À retravailler (proposé automatiquement à l’élève)</th></tr></thead>

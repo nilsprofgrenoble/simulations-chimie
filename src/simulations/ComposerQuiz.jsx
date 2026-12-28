@@ -46,22 +46,31 @@ function Segments({ valeur, onChange }) {
     </div>);
 }
 
+const estAvant = id => { const a = PAR_ID.get(id)?.a; return a?.type === 'bilan' && a.sim?.moment === 'avant'; };
+const avantEnTete = l => [...l.filter(estAvant), ...l.filter(x => !estAvant(x))];
+
 export default function ComposerQuiz({ interactivesInitiales = [], chapitreInitial, occupe, erreur, onLancer, onPreparer, entete, onChapitre, points, onPoints, histo, ratees = [], dejaClasse, optionLancement }) {
   const depart = TOUS_CHAPITRES.includes(chapitreInitial) ? chapitreInitial : '';
   const [niveau, setNiveau] = useState(() => (depart ? niveauDe(depart) || '' : '')), [chap, setChap] = useState(depart), [genre, setGenre] = useState(''), [sorte, setSorte] = useState(''), [mot, setMot] = useState(''), [n, setN] = useState(PAS), [voirListe, setVoirListe] = useState(false);
-  const [choisies, setChoisies] = useState(() => interactivesInitiales.map(cle => `i:${cle}`).filter(id => PAR_ID.has(id)));
+  const [choisies, setChoisies] = useState(() => avantEnTete(interactivesInitiales.map(cle => `i:${cle}`).filter(id => PAR_ID.has(id))));
   const [express, setExpress] = useState(false), [apercu, setApercu] = useState(null), [essai, setEssai] = useState(null);
   const fermerEssai = useCallback(() => setEssai(null), []), allerEssai = useCallback(i => setEssai(e => ({ ...e, i })), []);
   const filtrer = f => { f(); setN(PAS); };
   const choisirChapitre = id => filtrer(() => { setChap(id); if (BANQUE_DIRECT[id]) onChapitre(id); });
-  const basculer = id => setChoisies(l => (l.includes(id) ? l.filter(x => x !== id) : [...l, id]));
+  const basculer = id => setChoisies(l => (l.includes(id) ? l.filter(x => x !== id) : avantEnTete([...l, id])));
+  const monter = (id, sens) => setChoisies(l => {
+    const inter = l.filter(x => PAR_ID.get(x)?.a), i = inter.indexOf(id), autre = inter[i + sens];
+    if (i < 0 || !autre) return l;
+    return l.map(x => (x === id ? autre : x === autre ? id : x));
+  });
   const niveaux = NIVEAUX.filter(v => TOUT.some(x => x.niveaux.includes(v)));
   const B = BANQUE_DIRECT[chap];
   const pts = B && points?.size ? points : null;
   const garde = x => (!niveau || x.niveaux.includes(niveau)) && (!genre || x.genre === genre) && (!sorte || x.a?.type === sorte) && (!mot.trim() || plat(x.texte).includes(plat(mot.trim())));
   const trouvees = TOUT.filter(x => garde(x) && (!chap || x.chaps.includes(chap)) && (!pts || !x.q || dansLesPoints(B, pts, x.q)));
   const chapitres = TOUS_CHAPITRES.filter(id => !niveau || niveauDe(id) === niveau).map(id => [id, TOUT.filter(x => x.chaps.includes(id) && garde(x)).length]).filter(([id, nb]) => nb || id === chap);
-  const liste = voirListe ? choisies.map(id => PAR_ID.get(id)) : trouvees.slice(0, n);
+  const rangInter = choisies.filter(id => PAR_ID.get(id)?.a);   // ordre de passage des interactives, après les QCM et les calculs
+  const liste = voirListe ? [...choisies.filter(id => PAR_ID.get(id)?.q), ...rangInter].map(id => PAR_ID.get(id)) : trouvees.slice(0, n);
   const prises = choisies.map(id => PAR_ID.get(id));
   const banque = prises.filter(x => x.q), cles = prises.filter(x => x.a).map(x => x.a.cle);
   const chapsPris = [...new Set(banque.map(x => x.chaps[0]))];
@@ -111,6 +120,7 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
         </details>}
         <span style={{ fontSize: 14, color: KIT.txt2 }}>{trouvees.length} question{trouvees.length > 1 ? 's' : ''}. Touchez une question pour la choisir.</span>
       </>}
+      {voirListe && liste.length > 1 && <p data-quiz-ordre style={{ margin: 0, fontSize: 14, color: KIT.txt2, lineHeight: 1.45 }}>Ordre de passage : les QCM et les calculs d’abord, puis les questions interactives. Les flèches changent l’ordre des interactives.</p>}
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {liste.map(x => {
           const pris = choisies.includes(x.id);
@@ -127,6 +137,10 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
                 </span>
               </span>
             </button>
+            {voirListe && x.a && rangInter.length > 1 && <span style={{ flex: 'none', display: 'grid', borderLeft: `1px solid ${KIT.bord}` }}>
+              {[[-1, '↑', 'Passer avant'], [1, '↓', 'Passer après']].map(([sens, f, lib]) => <button key={sens} type="button" data-quiz-ordre-bouton={sens} onClick={() => monter(x.id, sens)} disabled={!rangInter[rangInter.indexOf(x.id) + sens]} aria-label={lib} title={lib}
+                style={{ width: 44, minHeight: 36, font: 'inherit', fontSize: 17, fontWeight: 800, border: 0, background: 'transparent', color: rangInter[rangInter.indexOf(x.id) + sens] ? BLEU : '#cbd5e1', cursor: 'pointer' }}>{f}</button>)}
+            </span>}
             <button type="button" data-quiz-apercu onClick={() => voir(x)} aria-label={x.a ? 'Essayer la question' : 'Voir la question et son corrigé'} style={{ flex: 'none', width: 56, font: 'inherit', fontSize: 13.5, fontWeight: 800, color: BLEU, cursor: 'pointer', border: 0, borderLeft: `1px solid ${KIT.bord}`, background: 'transparent' }}>Voir</button>
           </li>;
         })}
