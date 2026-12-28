@@ -13,6 +13,7 @@ import { Calculatrice } from "../Calculatrice";
 import { PariDirectEleve } from "../PariDirectCharge";
 import { chapitreDe } from "../chapitres";
 import { bilanProgres } from "./progresDirect";
+import { erreurDe } from "../ideesQcm";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -244,6 +245,11 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn
             {corrigee && <div><span style={{ color: '#475569', fontWeight: 700 }}>Réponse attendue :</span> <b style={{ fontSize: 22, color: '#15803d' }}>{ecrireNombre(q.attendue)}{unite}</b></div>}
           </div>)}
 
+        {corrigee && ma && erreurDe(q, ma.choix) && (
+          <div data-ta-reponse className="dir-monte" style={{ ...carte, fontSize: 16, borderLeft: '6px solid #f59e0b' }}>
+            <b style={{ color: '#b45309', display: 'block', marginBottom: 4 }}>Ta réponse {LETTRES[ma.choix]}</b>
+            {erreurDe(q, ma.choix).texte}
+          </div>)}
         {corrigee && q.explication && (
           <div className="dir-monte" style={{ ...carte, fontSize: 16 }}>
             <b style={{ color: '#0b4f94', display: 'block', marginBottom: 4 }}>La correction</b>

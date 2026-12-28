@@ -33,6 +33,9 @@ import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, presentsDe, codeLisible } from "./direct";
 import { CarteCode, BadgeCode, CodeContenu } from "./CodeDirect";
+import { ParierErreur, VerdictPari, IdeesErreurs } from "../PariErreur";
+import { lireParis, ecrirePari, juger } from "../pariErreur";
+import { erreurDe } from "../ideesQcm";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « QUESTIONS EN DIRECT » du suivi professeur (supabase/26-questions-direct.sql).
@@ -259,7 +262,7 @@ function ApercuQuestion({ q }) {
       {q.figure && <FigureDirect cle={q.figure} largeurMax={420} />}
       {q.donnee && <div><b>Formule donnée</b> <i style={{ color: GRIS }}>({q.donnee_visible ? 'affichée aux élèves' : 'masquée par défaut, à montrer en un clic'})</i> : <TexteDirect t={q.donnee} /></div>}
       {q.type === 'qcm'
-        ? <ol type="A" style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 3 }}>{q.choix.map((c, i) => <li key={i} style={i === q.bonne ? { color: VERT, fontWeight: 800 } : undefined}><TexteDirect t={c} />{i === q.bonne ? ' ✓' : ''}</li>)}</ol>
+        ? <ol type="A" style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 3 }}>{q.choix.map((c, i) => <li key={i} style={i === q.bonne ? { color: VERT, fontWeight: 800 } : undefined}><TexteDirect t={c} />{i === q.bonne ? ' ✓' : ''}{erreurDe(q, i) && <i style={{ display: 'block', fontSize: 13, color: '#b45309' }}>Idée : « {erreurDe(q, i).idee.nom} »</i>}</li>)}</ol>
         : <div><b style={{ color: VERT }}>Réponse attendue : {ecrireNombre(q.attendue)}{q.unite ? ` ${q.unite}` : ''}</b> <span style={{ color: GRIS }}>(tolérance {tol})</span></div>}
       {q.explication ? <div style={{ background: '#fff', borderRadius: 10, padding: '8px 12px', border: `1px solid ${KIT.bord}` }}><b>Corrigé</b><CorrectionDirect t={q.explication} /></div> : <i style={{ color: GRIS }}>Pas de corrigé rédigé pour cette question.</i>}
     </div>);
@@ -468,7 +471,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
 }
 
 // ── Pilotage d'une question (écran du professeur : identifiants visibles, ne pas projeter) ──
-function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
+function Pilotage({ q, reponses, eleves, onDonnee, occupe, pari }) {
   const carnetP = useCarnet();
   const parId = new Map(eleves.map(e => [e.user_id, e.identifiant]));
   const repondus = reponses.map(r => ({ ...r, id: parId.get(r.user_id) || '?' })).sort((a, b) => a.id.localeCompare(b.id));
@@ -483,6 +486,8 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
       </div>
       {q.type === 'qcm' ? <div style={{ margin: '10px 0' }}><Histo q={q} comptes={repartitionQcm(reponses, q.choix.length)} total={repondus.length} marquer /></div>
         : <div style={{ margin: '10px 0' }}><PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer /></div>}
+      {q.etat !== 'ouverte' && <VerdictPari q={q} pari={pari} reponses={reponses} />}
+      <IdeesErreurs liste={[{ q, reponses }]} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {repondus.map(r => <span key={r.user_id} style={{ padding: '3px 9px', borderRadius: 10, fontSize: 13.5, fontWeight: 700, background: estJuste(q, r) ? '#dcfce7' : '#fee2e2', color: estJuste(q, r) ? '#14532d' : '#7f1d1d' }}>{nomAffiche(carnetP, r.id)} : {affiche(r)} {estJuste(q, r) ? '✓' : '✗'}</span>)}
       </div>
@@ -695,6 +700,14 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const supprimerBrouillon = b => { if (!window.confirm(`Supprimer la séance préparée « ${b.titre} » et ses questions ?`)) return; agir(async () => { await A.supprimerSeance(b.id); await rechargerBrouillons(); }); };
   const reglerSeance = corps => agir(async () => { setSeance(await A.majSeance(seance.id, corps)); });
   const [vueEleve, setVueEleve] = useState(null);
+  const [paris, setParis] = useState(() => lireParis());
+  // Bilan de fin de séance (à la demande) : les réponses de toutes les questions corrigées, sans nom
+  const [bilanIdees, setBilanIdees] = useState(null);
+  const voirBilanIdees = () => agir(async () => {
+    const qcm = questions.filter(q => q.type === 'qcm' && q.etat === 'corrigee'), liste = [];
+    for (const q of qcm) liste.push({ q, reponses: await A.reponsesDe(q.id) });
+    setBilanIdees({ seance: seance.id, liste });
+  });
   const basculerApercu = id => setApercus(a => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const deplacer = (q, sens) => agir(async () => {
     const i = questions.findIndex(x => x.id === q.id), v = questions[i + sens];
@@ -855,8 +868,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
                 {q.etat !== 'prete' && focus?.id !== q.id && !essai && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
                 {q.etat === 'prete' && !essai && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>
+              {q.etat === 'prete' && q.type === 'qcm' && !essai && <ParierErreur q={q} pari={paris[q.id]} onParier={i => setParis({ ...ecrirePari(q.id, i) })} />}
               {apercus.has(q.id) && <ApercuQuestion q={q} />}
-              {focus?.id === q.id && q.etat !== 'prete' && <Pilotage q={q} reponses={reponses} eleves={tous} onDonnee={() => basculerDonnee(q)} occupe={occupe} />}
+              {focus?.id === q.id && q.etat !== 'prete' && <Pilotage q={q} reponses={reponses} eleves={tous} onDonnee={() => basculerDonnee(q)} occupe={occupe} pari={paris[q.id]} />}
             </li>);
         })}
       </ol>
@@ -881,6 +895,19 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       {!brouillon && (
         <section data-fin-seance style={{ margin: '18px 0 0', padding: '14px 16px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#fff', display: 'grid', gap: 10 }}>
           <b style={{ fontSize: 15.5 }}>Fin de la séance</b>
+          {!essai && questions.some(q => q.type === 'qcm' && q.etat === 'corrigee') && <div data-bilan-idees>
+            <button type="button" onClick={voirBilanIdees} disabled={occupe} style={{ ...stylePetitBouton(false, ACCENT), minHeight: 44 }}>Voir les idées repérées et mes paris</button>
+            {bilanIdees?.seance === seance.id && (() => {
+              const joues = bilanIdees.liste.filter(x => paris[x.q.id] !== undefined && x.reponses.length);
+              const justes = joues.filter(x => juger(x.q, paris[x.q.id], x.reponses).vu).length;
+              const aucune = !bilanIdees.liste.some(x => x.reponses.some(r => erreurDe(x.q, r.choix)));
+              return <>
+                {joues.length > 0 && <p style={{ margin: '8px 0', fontSize: 14.5 }}><b>Vos paris :</b> {justes} juste{justes > 1 ? 's' : ''} sur {joues.length}.</p>}
+                <IdeesErreurs liste={bilanIdees.liste} titre="Idées repérées dans la séance" />
+                {aucune && <p style={{ margin: '8px 0 0', fontSize: 14, color: GRIS }}>Aucune erreur reliée à une idée dans ces questions.</p>}
+              </>;
+            })()}
+          </div>}
           <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || (essai && !questions.length)} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
             <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
