@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KIT, stylePetitBouton } from '../commun';
+import { Emo } from '../Pictos';
 import { CHAPITRES } from '../chapitres';
 import { TYPES, ACTIVITES, activitesDuChapitre } from '../interactifListe';
 import { PRESENTATION } from '../selonModele';
@@ -15,8 +16,10 @@ const MOMENTS = [
   { k: 'tp', nom: 'Avant ou après le TP', but: 'Préparer et discuter la manipulation', couleur: '#b45309', fond: '#fffbeb', types: ['robot', 'rate'] },
 ];
 const COURTS = 4;
+// les icônes dessinées du site (Pictos.jsx) à la place de l'émoji du libellé ; ici pour les cas où la correspondance ne convient pas
+const ICONE = { '2gt-mesure': 'ruler', 'tg-mesure': 'ruler', 'tstl-mesure': 'ruler', '1g-mesure': 'ruler', '1stl-mesure': 'ruler' };
 const sansPicto = label => label.replace(/^[^\p{L}\p{N}]+/u, '');
-const pictoDe = label => label.slice(0, label.length - sansPicto(label).length).trim();
+const pictoDe = label => label.slice(0, label.length - sansPicto(label).length).replace(/\uFE0F/g, '').trim();
 
 // Les lignes d'un moment : une série « Selon vous » ne compte qu'une fois, avec toutes ses situations
 function lignes(activites) {
@@ -66,7 +69,7 @@ export default function InteractivesParChapitre({ niveau, prof, choisies, bascul
         return <section key={c.id} data-bloc={c.id} style={{ border: `1.5px solid ${o ? BLEU : KIT.bord}`, borderRadius: 14, background: '#fff', scrollMarginTop: 84 }}>
           <button type="button" aria-expanded={o} onClick={e => { ouvrir(o ? '' : c.id); const b = e.currentTarget.parentElement; if (!o) setTimeout(() => b.scrollIntoView({ block: 'start' }), 30); }}
             style={{ width: '100%', display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left', minHeight: 56, padding: '8px 12px', background: 'none', border: 'none', font: 'inherit', color: KIT.txt, cursor: 'pointer' }}>
-            <span aria-hidden="true" style={{ fontSize: 22, width: 28, textAlign: 'center', flex: 'none' }}>{pictoDe(c.label) || '·'}</span>
+            <span aria-hidden="true" style={{ width: 30, flex: 'none', display: 'flex', justifyContent: 'center', color: BLEU }}><Emo e={ICONE[c.id] || pictoDe(c.label) || 'testtube'} t={28}/></span>
             <span style={{ flex: 1, minWidth: 0, lineHeight: 1.35 }}><b style={{ fontSize: 15.5 }}>{sansPicto(c.label)}</b>
               <span style={{ display: 'block', fontSize: 13.5, color: KIT.txt2 }}>{lignes(a).length} activité{lignes(a).length > 1 ? 's' : ''}{avant && <b style={{ color: VERT }}> · idées des élèves</b>}</span></span>
             <span aria-hidden="true" style={{ color: KIT.txt2 }}>{o ? '▴' : '▾'}</span>
