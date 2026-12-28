@@ -87,7 +87,7 @@ export function RevoirActivite({ cle, recus, traces, classeNom, onFermer }) {
   const lire = useCallback(async () => ({ eleves: null, recus, traces: traces || [], etat: 'revele' }), [recus, traces]);
   const rien = useCallback(async () => {}, []);
   if (sim) return <SimClasse a={sim} passe {...(sim.type === 'bilan' ? { classeNom } : {})} lire={lire} reveler={rien} onFermer={onFermer}/>;
-  if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={rien} onFermer={onFermer}/>;
+  if (doigt) return <DoigtClasse passe q={doigt} lire={lire} reveler={rien} onFermer={onFermer}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
   return <ParisClasse cle={cle} axes={{ xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY }} reference={reference} retours={retours} nomReference={nomReference}
