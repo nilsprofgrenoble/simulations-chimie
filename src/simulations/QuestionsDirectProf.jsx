@@ -530,6 +530,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false), [diapoCode, setDiapoCode] = useState(false);
   const [essaiFini, setEssaiFini] = useState(false);   // essai mené jusqu'au bout : message de félicitations à la place du lancement
+  const [onglet, setOnglet] = useState('preparer'), [nbPassees, setNbPassees] = useState(0);
   const [final, setFinal] = useState(null);   // écran de fin : classement projeté une fois la séance terminée
   const [brouillons, setBrouillons] = useState([]), [apercus, setApercus] = useState(() => new Set());
   const [duree, setDuree] = useState(0), [auto, setAuto] = useState(false), [depart, setDepart] = useState({ qid: null, debut: 0 });   // minuteur : durée (s), fermeture automatique, instant d'ouverture vu par cet appareil
@@ -767,13 +768,19 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     return (
       <>
       {!sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} dejaServeur={dejaLanceServeur} />}
+      {!sansClasse && nbPassees > 0 && <div role="tablist" aria-label="Questions en direct" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, maxWidth: 520, padding: 4, borderRadius: 14, background: '#e2e8f0', margin: '10px 0' }}>
+        {[['preparer', 'Nouvelle séance'], ['passees', `Séances passées (${nbPassees})`]].map(([k, lib]) => <button key={k} type="button" role="tab" data-onglet={k} aria-selected={onglet === k} onClick={() => setOnglet(k)}
+          style={{ minHeight: 48, border: 0, borderRadius: 11, font: 'inherit', fontWeight: 800, fontSize: 15, cursor: 'pointer', background: onglet === k ? '#0b4f94' : 'transparent', color: onglet === k ? '#fff' : '#334155' }}>{lib}</button>)}
+      </div>}
+      {!sansClasse && <div hidden={onglet !== 'passees' || !nbPassees}>{!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} onCompte={setNbPassees} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}</div>}
+      {(sansClasse || onglet === 'preparer' || !nbPassees) && <>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
-      {!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
       <ComposerQuiz interactivesInitiales={interactives.map(a => a.cle)} chapitreInitial={chapitre} occupe={occupe} erreur={erreur}
         onLancer={choix => creerDepuisChoix(choix, false)} onPreparer={choix => creerDepuisChoix(choix, true)}
         onChapitre={choisirChapitre} points={points} onPoints={changerPoints} histo={histo} ratees={ratees} dejaClasse={dejaClasse}
         entete={sansClasse && <span style={{ fontSize: 14, color: GRIS }}>Vos élèves rejoignent avec un code à 6 chiffres, sans compte : projetez-le, ils le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
         optionLancement={!sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: GRIS, minHeight: 44, cursor: 'pointer' }}><input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, accentColor: ACCENT, flex: 'none' }} />Aussi avec un code (élèves sans identifiant)</label>} />
+      </>}
       </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
