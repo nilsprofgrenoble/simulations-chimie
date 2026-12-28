@@ -8,6 +8,14 @@
 import { ICONES_PSEUDOS, EMOJIS_PSEUDOS } from './pictosPseudos.js';
 const C = (t) => t; // (lisibilité) marqueur de contenu SVG
 const ICONES_BASE = {
+  grandeRoue: C('<circle class="a" cx="12" cy="10" r="7.500"/><circle cx="12" cy="10" r="7.500"/><path d="M12 2.500v15M4.500 10h15M6.700 4.700l10.600 10.600M17.300 4.700L6.700 15.300M8 21.500l4-11.500 4 11.500M6 21.500h12"/>'),
+  ascenseur: C('<rect class="a" x="5" y="7" width="14" height="14" rx="1.500"/><rect x="5" y="7" width="14" height="14" rx="1.500"/><path d="M12 7v14M8 4.500l2-2.500 2 2.500M14 2l2 2.500 2-2.500"/>'),
+  camera: C('<path class="a" d="M3 8.5h4l1.8-3h6.4l1.8 3h4v10.5H3z"/><path d="M3 8.5h4l1.8-3h6.4l1.8 3h4v10.5H3z"/><circle cx="12" cy="13.5" r="3.4"/>'),
+  disquette: C('<path class="a" d="M7.5 4h7v5h-7z"/><path d="M4 4h13l3 3v13H4zM7.5 4v5h7V4M7 20v-6h10v6"/>'),
+  trottinette: C('<circle class="a" cx="6" cy="18" r="3"/><circle class="a" cx="18" cy="18" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 18h6l-1.5-13H10M18 15l-4.5-2"/>'),
+  violon: C('<path class="a" d="M8 11c-3 1-4 5-2 7.5s7 2 8-1.500c.400-1.500 0-2.500 1-3.500s0-3-2-3-1.500 1.500-3 1z"/><path d="M8 11c-3 1-4 5-2 7.5s7 2 8-1.500c.400-1.500 0-2.500 1-3.500s0-3-2-3-1.500 1.500-3 1zM12 12l8-8M18 3l3 3M8 14l2 2"/>'),
+  disque: C('<circle class="a" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500"/>'),
+  pain: C('<path class="a" d="M4 11c-2-6 18-6 16 0v8H4z"/><path d="M4 11c-2-6 18-6 16 0v8H4zM9 10l2 3M14 10l2 3"/>'),
   pause: C('<rect class="a" x="5.5" y="4.5" width="4.4" height="15" rx="1.3"/><rect class="a" x="14.1" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="5.5" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="14.1" y="4.5" width="4.4" height="15" rx="1.3"/>'),
   play: C('<path class="a" d="M7 4.5l12 7.5-12 7.5z"/><path d="M7 4.5l12 7.5-12 7.5z"/>'),
   next: C('<path class="a" d="M5 5.5l10 6.5-10 6.5z"/><path d="M5 5.5l10 6.5-10 6.5zM19 5v14"/>'),
@@ -162,6 +170,7 @@ const ICONES_BASE = {
 const ICONES = { ...ICONES_PSEUDOS, ...ICONES_BASE };
 // Emoji → pictogramme. Les emojis absents de cette table restent affichés tels quels (migration progressive).
 const EMOJIS = {
+  '📷': 'camera', '💾': 'disquette', '🛴': 'trottinette', '🎻': 'violon', '💿': 'disque', '🍞': 'pain', '🎡': 'grandeRoue', '🛗': 'ascenseur',
   '🙋': 'direct',
   ...EMOJIS_PSEUDOS,
   '❤': 'heart', '♥': 'heart', '🔀': 'branch', '🏹': 'arrow', '🛡': 'shield', '🛟': 'ring', '⛓': 'link', '⛰': 'mountain', '🛝': 'ruler', '🕹': 'gamepad', '🍯': 'drop', '🩺': 'wave', '🩻': 'wave', '🤿': 'gauge', '🔔': 'bell', '🥚': 'bricks', '🎧': 'headphones', '🎣': 'wave', '🪂': 'down', '🥣': 'drops', '📶': 'bars', '➿': 'refresh', '⬇': 'down', '➖': 'minus',
@@ -177,7 +186,7 @@ const EMOJIS = {
   '🔒': 'lock', '📋': 'clipboard', '📘': 'book', '📚': 'book', '🏆': 'trophy', '✅': 'ok', '❌': 'ko', '⚠': 'warn', '🎉': 'party', '🔄': 'refresh',
   '🥼': 'user', '🎚': 'gauge', '🎼': 'wave', '🏛': 'temple', '🔮': 'diamond', '🔭': 'telescope', '🌱': 'sprout', '🌿': 'sprout', '🌰': 'sprout', '🥇': 'medal',
   '🐉': 'flame', '🦉': 'book', '👑': 'crown', '⏳': 'stopwatch', '⬆': 'chartup', '🧗': 'rocket', '🚧': 'warn', '🚩': 'flag', '🐞': 'flag', '📅': 'calendar', '🧠': 'bulb', '🔁': 'refresh',
-  '🪐': 'globe', '🫲': 'hand', '🫱': 'hand', '🤏': 'hand', '🧫': 'petri', '☢': 'atom', '🔊': 'wave', '🎢': 'chartup', '🎡': 'gear', '🛗': 'bars', '🎈': 'gauge', '🫧': 'drops', '🪞': 'diamond', '🎲': 'puzzle', '🎭': 'user', '✏': 'pencil', '🌟': 'star', '⭐': 'star', '✨': 'star', '🌠': 'star', '💪': 'dumbbell', '💎': 'diamond', '📇': 'cards', '🔎': 'search', '⬜': 'empty', '👥': 'users',
+  '🪐': 'globe', '🫲': 'hand', '🫱': 'hand', '🤏': 'hand', '🧫': 'petri', '☢': 'atom', '🔊': 'wave', '🎢': 'chartup', '🎈': 'gauge', '🫧': 'drops', '🪞': 'diamond', '🎲': 'puzzle', '🎭': 'user', '✏': 'pencil', '🌟': 'star', '⭐': 'star', '✨': 'star', '🌠': 'star', '💪': 'dumbbell', '💎': 'diamond', '📇': 'cards', '🔎': 'search', '⬜': 'empty', '👥': 'users',
   '🗑': 'trash', '➕': 'plus', '👁': 'eye', '🌳': 'tree', '🏅': 'medal', '👩‍🏫': 'board', '🧑‍🏫': 'board', '✉': 'mail', '🤝': 'users', '★': 'star', '🎮': 'gamepad', '🛠': 'wrench',
   '📁': 'folder', '📂': 'folder', '🖨': 'printer', '🖼': 'image', '⛶': 'expand', '⤡': 'shrink', '↶': 'undo', '↷': 'redo', '↩': 'undo', '📎': 'paperclip', '🖍': 'highlighter', '📄': 'file', '↕': 'sort', '↧': 'down', '↓': 'down', '↦': 'arrow', '→': 'arrow', '↔': 'hresize', '▦': 'table', '✕': 'x', '✎': 'pencil', '＋': 'plus', '↻': 'refresh', '✔': 'ok', '✓': 'ok', '📝': 'pencil', '💬': 'chat', '☐': 'file', '🔍+': 'zoomin', '🔍−': 'zoomout', '🖥': 'laptop',
 };
