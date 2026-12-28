@@ -97,7 +97,8 @@ export function DoigtEleve({ q, revele, envoye, envoyer, onMasquer }) {
         <div role="status" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
           {msg ? <span style={{ color: '#b91c1c', fontWeight: 700 }}>{msg}</span>
             : revele ? <>
-              {s && <p style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: s.ok ? '#dcfce7' : '#ffedd5' }}><b>{s.ok ? 'Bien vu, tu as montré le bon endroit.' : s.erreur ? `Tu as montré ${s.erreur[1]}.` : 'Ce n’est pas le bon endroit : regarde la zone verte.'}</b>{s.erreur ? ` ${phrase(s.erreur[2])}` : ''}</p>}
+              {s && <p style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: s.ok ? '#dcfce7' : '#ffedd5' }}><b>{s.ok ? 'Tu avais juste : tu as montré le bon endroit.' : s.erreur ? `Tu as montré ${s.erreur[1]}.` : 'Ce n’est pas le bon endroit : regarde la zone verte.'}</b>{s.erreur ? ` ${phrase(s.erreur[2])}` : ''}</p>}
+              {s && !s.ok && <p style={{ margin: '0 0 8px', fontWeight: 700 }}>Ce n’est pas grave, et ce n’est pas noté.</p>}
               <p style={{ margin: 0 }}>{q.explication}</p></>
             : (parti || envoye) && !change ? <span style={{ color: VERT, fontWeight: 700 }}>Réponse envoyée. Regarde le tableau.{parti ? ' Tu peux encore changer d’avis.' : ''}</span> : null}
         </div>

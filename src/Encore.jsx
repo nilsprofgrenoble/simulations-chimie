@@ -42,15 +42,15 @@ export function EleveEncore({ a, revele: reveleDirect, envoye, envoyer }) {
   return <div data-sim-direct="encore">
     <div style={{ marginTop: 10 }}><IdeeSuivie idee={a.idee}/></div>
     <p style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.45, margin: '0 0 4px' }}>{a.consigne}</p>
-    <p style={{ fontSize: 14, color: KIT.txt2, margin: '0 0 8px' }}>« Ça marche » si la réponse est oui, « Ça me trompe » si la réponse est non.</p>
+    <p style={{ fontSize: 14, color: KIT.txt2, margin: '0 0 8px' }}>Attention : l’idée n’est pas toujours fausse.</p>
     <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
       {a.items.map((x, i) => {
         const juste = revele && miens && miens[i] === x.v;
         return <li key={i} data-situation style={carte(revele && miens ? (juste ? VERT : OR) : KIT.bord)}>
           <span style={{ fontSize: 15.5, lineHeight: 1.45 }}><b>{i + 1}.</b> {x.t}</span>
           {!revele ? <div role="group" aria-label={`Situation ${i + 1}`} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            {[[true, 'Ça marche'], [false, 'Ça me trompe']].map(([v, t]) => <button key={t} type="button" data-v={v ? 1 : 0} aria-pressed={rep[i] === v} onClick={() => noter(i, v)} style={choix(rep[i] === v)}>{t}</button>)}
-          </div> : <span style={{ fontSize: 14.5, lineHeight: 1.45 }}><b style={{ color: miens ? (juste ? VERT : OR) : KIT.txt }}>{miens ? (juste ? 'Bien vu. ' : 'Non. ') : ''}{x.v ? 'L’idée marche.' : 'L’idée trompe.'}</b> {x.p}</span>}
+            {[true, false].map((v, k) => [v, a.reponses[k]]).map(([v, t]) => <button key={t} type="button" data-v={v ? 1 : 0} aria-pressed={rep[i] === v} onClick={() => noter(i, v)} style={choix(rep[i] === v)}>{t}</button>)}
+          </div> : <span style={{ fontSize: 14.5, lineHeight: 1.45 }}><b style={{ color: miens ? (juste ? VERT : OR) : KIT.txt }}>{miens ? (juste ? 'Juste. ' : 'Pas cette fois. ') : ''}La réponse est {x.v ? 'oui' : 'non'}.</b> {x.p}</span>}
         </li>;
       })}
     </ol>
@@ -99,8 +99,8 @@ export function ClasseEncore({ a, ...p }) {
         <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))' }}>
           {b.items.map((x, i) => <li key={i} style={carte(zone ? (x.v ? VERT : OR) : KIT.bord)}>
             <span style={{ fontSize: 'clamp(15px, 1.3vw, 20px)', lineHeight: 1.4 }}><b>{i + 1}.</b> {x.t}</span>
-            {points && <Barre titre="« Ça marche »" nb={x.marche} total={b.total} couleur={BLEU}/>}
-            {zone && <span style={{ fontSize: 14.5, lineHeight: 1.45 }}><b style={{ color: x.v ? VERT : OR }}>{x.v ? 'L’idée marche.' : 'L’idée trompe.'}</b> {x.p}</span>}
+            {points && <Barre titre="Ont répondu oui" nb={x.marche} total={b.total} couleur={BLEU}/>}
+            {zone && <span style={{ fontSize: 14.5, lineHeight: 1.45 }}><b style={{ color: x.v ? VERT : OR }}>{x.v ? 'Oui : l’idée marche.' : 'Non : l’idée trompe.'}</b> {x.p}</span>}
           </li>)}
         </ol>
       </div>;
