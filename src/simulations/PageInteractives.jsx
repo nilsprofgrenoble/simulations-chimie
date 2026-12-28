@@ -4,6 +4,7 @@ import { Essai } from '../CatalogueInteractif';
 import { TYPES, ACTIVITES } from '../interactifListe';
 import { useSession, estProf } from '../serveur';
 import InteractivesParChapitre from './InteractivesParChapitre';
+import InteractivesParType from './InteractivesParType';
 import { lireSeanceInteractive, ecrireSeanceInteractive } from '../seanceInteractive';
 
 // ====================================================
@@ -11,14 +12,6 @@ import { lireSeanceInteractive, ecrireSeanceInteractive } from '../seanceInterac
 //  La liste vient d'interactifListe.js : une nouvelle activité apparaît ici sans rien ajouter.
 // ====================================================
 const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', '1STI2D', 'TSTI2D', 'BTS'];
-const GESTES = {
-  doigt: 'Toucher le bon endroit sur un schéma ou une courbe.',
-  pari: 'Dessiner la courbe attendue avant de voir la vraie.',
-  invisible: 'Composer le contenu d’un bécher, ion par ion.',
-  rate: 'Retrouver l’erreur de manipulation derrière une courbe étrange.',
-  robot: 'Écrire un protocole, puis regarder un robot l’exécuter au pied de la lettre.',
-  charge: 'Trouver une charge ou un astre invisible grâce aux forces exercées.',
-};
 const BLEU = '#0b4f94';
 const adresse = () => new URLSearchParams(window.location.search);
 
@@ -42,41 +35,29 @@ export function SimulationInteractives() {
   };
   const fermer = useCallback(() => setEssai(null), []), aller = useCallback(i => setEssai(e => ({ ...e, i })), []);
   const duNiveau = ACTIVITES.filter(a => !niveau || a.niveaux.includes(niveau));
-  const groupes = Object.keys(TYPES).filter(k => !type || k === type).map(k => ({ k, liste: duNiveau.filter(a => a.type === k) })).filter(g => g.liste.length);
-  const puce = (k, texte, n) => <button key={k} type="button" data-puce-type={k || 'tous'} aria-pressed={type === k} onClick={() => setType(k)}
-    style={{ ...stylePetitBouton(type === k, BLEU), minHeight: 44, borderRadius: 999 }}>{texte} · {n}</button>;
   return (
     <div data-page-interactives style={{ maxWidth: 760, margin: '0 auto', textAlign: 'left', display: 'grid', gap: 12, color: KIT.txt }}>
       <p data-aide-seance-interactive style={{ margin: 0, lineHeight: 1.5 }}>{prof ? <>Touchez une activité pour l’essayer, <b>+</b> pour la mettre dans votre séance.</> : 'Touchez une activité pour l’essayer. Enseignants : connectez-vous pour préparer une séance.'}</p>
-      <div role="group" aria-label="Votre classe" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
-        {NIVEAUX.map(n => <button key={n} type="button" data-niveau={n} aria-pressed={niveau === n} onClick={() => choisirNiveau(niveau === n && parType ? '' : n)} style={{ ...stylePetitBouton(niveau === n, BLEU), minHeight: 48, padding: '4px 2px', fontSize: 15 }}>{n}</button>)}
+      <div role="group" aria-label="Rangement" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: 4, background: '#e2e8f0', borderRadius: 14 }}>
+        {[[false, 'Par chapitre'], [true, 'Par type d’activité']].map(([v, t]) => <button key={t} type="button" {...(v ? { 'data-par-type': true } : { 'data-par-chapitre-onglet': true })} aria-pressed={parType === v} onClick={() => { setParType(v); setType(''); }}
+          style={{ minHeight: 44, border: 'none', borderRadius: 11, font: 'inherit', fontWeight: 800, fontSize: 14.5, cursor: 'pointer', background: parType === v ? '#fff' : 'transparent', color: parType === v ? BLEU : KIT.txt2, boxShadow: parType === v ? '0 1px 4px rgba(15,23,42,.15)' : 'none' }}>{t}</button>)}
       </div>
-      {!parType && !niveau && <p style={{ margin: 0, color: KIT.txt2 }}>Choisissez votre classe : les activités s’affichent par chapitre, dans l’ordre du programme.</p>}
-      {!parType && niveau && <InteractivesParChapitre key={niveau} niveau={niveau} prof={prof} choisies={choisies} basculer={basculerGroupe} essayer={liste => setEssai({ liste, i: 0 })}/>}
-      <button type="button" data-par-type onClick={() => { setParType(v => !v); setType(''); }} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start' }}>{parType ? '← Ranger par chapitre' : 'Voir plutôt par type d’activité'}</button>
-      {parType && <>
-      <div role="group" aria-label="Type de question" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {puce('', 'Tous les types', duNiveau.length)}
-        {Object.entries(TYPES).map(([k, t]) => puce(k, t, duNiveau.filter(a => a.type === k).length))}
-      </div>
-      </>}
-      {parType && groupes.map(({ k, liste }) => <section key={k} data-groupe={k} aria-label={TYPES[k]} style={{ display: 'grid', gap: 6 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: 18, color: BLEU }}>{TYPES[k]} ({liste.length})</h3>
-            <span style={{ fontSize: 14, color: KIT.txt2 }}>{GESTES[k]}</span>
-          </div>
-          <button type="button" data-essayer-suite onClick={() => setEssai({ liste, i: 0 })} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>Essayer à la suite</button>
+      {!parType && <>
+        <div role="group" aria-label="Votre classe" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
+          {NIVEAUX.map(n => <button key={n} type="button" data-niveau={n} aria-pressed={niveau === n} onClick={() => choisirNiveau(n)} style={{ ...stylePetitBouton(niveau === n, BLEU), minHeight: 48, padding: '4px 2px', fontSize: 15 }}>{n}</button>)}
         </div>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
-          {liste.map((a, i) => <li key={a.id} data-activite={a.type} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '6px 10px', background: '#fff' }}>
-            <span style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}><b style={{ fontSize: 15 }}>{a.nom}</b><br/><span style={{ fontSize: 13.5, color: KIT.txt2 }}>{a.niveaux.join(', ')}</span></span>
-            <button type="button" data-essayer onClick={() => setEssai({ liste, i })} style={{ ...stylePetitBouton(false), minHeight: 44, flex: 'none' }}>Essayer</button>
-            {prof && <button type="button" data-choisir aria-pressed={choisies.includes(a.cle)} onClick={() => basculer(a.cle)} style={{ ...stylePetitBouton(choisies.includes(a.cle), '#15803d'), minHeight: 44, flex: 'none' }}>{choisies.includes(a.cle) ? '✓ Choisie' : 'Choisir'}</button>}
-          </li>)}
-        </ul>
-      </section>)}
-      {parType && !groupes.length && <p style={{ margin: 0, color: KIT.txt2 }}>Aucune question de ce type à ce niveau pour l’instant.</p>}
+        {!niveau && <p style={{ margin: 0, color: KIT.txt2 }}>Choisissez votre classe : les activités s’affichent par chapitre, dans l’ordre du programme.</p>}
+        {niveau && <InteractivesParChapitre key={niveau} niveau={niveau} prof={prof} choisies={choisies} basculer={basculerGroupe} essayer={liste => setEssai({ liste, i: 0 })}/>}
+      </>}
+      {parType && <>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 800, fontSize: 14.5 }}>Classe
+          <select data-type-niveau value={niveau} onChange={e => choisirNiveau(e.target.value)} style={{ flex: 1, minHeight: 44, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', font: 'inherit', fontSize: 15, padding: '0 10px', color: KIT.txt }}>
+            <option value="">Toutes les classes</option>
+            {NIVEAUX.map(n => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
+        <InteractivesParType type={type} setType={setType} liste={duNiveau} niveau={niveau} prof={prof} choisies={choisies} basculer={basculer} essayer={(liste, i) => setEssai({ liste, i })}/>
+      </>}
       {prof && choisies.length > 0 && <div data-barre-seance style={{ position: 'sticky', bottom: 64, zIndex: 20, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', padding: 10, borderRadius: 14, background: '#f0fdf4', border: '2px solid #15803d' }}>
         <b style={{ flex: '1 1 120px' }}>{choisies.length} question{choisies.length > 1 ? 's' : ''} choisie{choisies.length > 1 ? 's' : ''}</b>
         <button type="button" data-vider onClick={() => garder([])} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Tout retirer</button>
