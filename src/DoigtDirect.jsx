@@ -79,7 +79,7 @@ export function DoigtEleve({ q, revele, envoye, envoyer, onMasquer }) {
   const s = revele && parti && dim ? situer(q, [parti[0] * dim[0], parti[1] * dim[1]]) : null;
   const valider = async () => {
     setMsg(''); setEnvoi(true);
-    try { await envoyer(moi.map(v => Math.round(v * 1000) / 1000)); setParti(moi); navigator.vibrate?.(25); }
+    try { await envoyer(moi.map(v => Math.round(v * 1000) / 1000), dim ? [Math.round(moi[0] * dim[0]), Math.round(moi[1] * dim[1])] : undefined); setParti(moi); navigator.vibrate?.(25); }
     catch (e) { setMsg(e?.message || 'Réponse non envoyée, réessaie.'); }
     setEnvoi(false);
   };

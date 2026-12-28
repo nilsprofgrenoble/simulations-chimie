@@ -136,6 +136,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
           {retours(garde).map(r => <li key={r.cle} style={{ padding: '6px 10px', borderRadius: 8, borderLeft: `4px solid ${r.ok ? '#15803d' : OR}`, background: r.ok ? '#f0fdf4' : '#fff7ed' }}><strong>{r.titre} : {r.ok ? 'bien vu. ' : ''}</strong>{r.txt}</li>)}
         </ul>
         {conclusion && <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.5, margin: '8px 0' }}>{conclusion}</div>}
+        {direct && retours(garde).some(r => !r.ok) && <div data-pari-rassure style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, lineHeight: 1.5, margin: '8px 0' }}>Un écart n’est pas grave : c’est lui qui montre ce qu’il faut retenir.</div>}
         {!direct && <button onClick={recommencer} style={stylePetitBouton(false)}><Pic n="refresh"/>Refaire mon pari</button>}
       </div>}
       {cle && estEleve(sess) && <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5, marginTop: 8 }}>Votre professeur peut afficher les paris de toute la classe superposés, sans les noms.</div>}

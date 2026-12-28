@@ -112,7 +112,7 @@ export const ENONCES = {
 };
 
 // Phrase de fin hors du parcours (celle de la simulation annonce « l'étape suivante ») : elle dit comment on pouvait prévoir.
-const CONCLUSIONS = {
+export const CONCLUSIONS = {
   ...Object.fromEntries(PARIS_BANQUE.map(b => [b.cle, b.pari.conclusion])),
   'titrage-ph-tg-guide-v1-pari': 'La place du saut se calcule : il faut verser autant d’ions HO⁻ qu’il y a d’acide, soit 1,60 mmol divisé par 0,100 mol/L = 16 mL.',
   'conductimetrie-tg-guide-v1-pari': 'La courbe change de pente à l’équivalence : 1,0 mmol divisé par 0,100 mol/L = 10 mL de soude.',

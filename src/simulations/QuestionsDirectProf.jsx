@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from "react";
 import { PariDirectProf } from '../PariDirect';
 import { ACTIVITES } from '../interactifListe';
-import { lireSeanceInteractive, ecrireSeanceInteractive, oublierSeanceInteractive } from '../seanceInteractive';
+import { lireSeanceInteractive, ecrireSeanceInteractive, oublierSeanceInteractive, lireLancees } from '../seanceInteractive';
 import { Essai } from '../CatalogueInteractif';
 import { TYPES as TYPES_INTERACTIFS, activitesDuChapitre } from '../interactifListe';
 import { createPortal } from "react-dom";
@@ -36,6 +36,7 @@ import { CarteCode, BadgeCode, CodeContenu } from "./CodeDirect";
 import { ParierErreur, VerdictPari, IdeesErreurs } from "../PariErreur";
 import { lireParis, ecrirePari, juger } from "../pariErreur";
 import { erreurDe } from "../ideesQcm";
+const RetenirSeance = lazy(() => import('../RetenirSeance'));
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « QUESTIONS EN DIRECT » du suivi professeur (supabase/26-questions-direct.sql).
@@ -733,7 +734,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       await A.terminerSeance(seance.id);
       if (essai) marquerEssaiFait(); else { noterEvenement('direct_classement'); oublierSiLancees(); }
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
-      setFinal({ lignes: lignes || [], seanceId: seance.id, classe: phraseDeLaClasse(parChap) }); setProjection(false);
+      setFinal({ lignes: lignes || [], cles: essai ? [] : lireLancees(seance.id), seanceId: seance.id, classe: phraseDeLaClasse(parChap) }); setProjection(false);
     });
   };
   const fermerFinal = () => { if (essai) setEssaiFini(true); setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
@@ -927,10 +928,11 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
             <div style={{ fontSize: 'clamp(20px, calc(2.2 * var(--pw, 1vw)), 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Fin de la séance : voici ce que verrait la classe' : 'Séance terminée : bravo à toute la classe !'}</div>
             {final.lignes.length > 0
               ? (essai || !classeId ? <ClassementDirect lignes={final.lignes} gros /> : <ClassementDirectTitres lignes={final.lignes} classeId={classeId} seanceId={final.seanceId} gros />)
-              : <p style={{ fontSize: 'clamp(20px, calc(2.4 * var(--pw, 1vw)), 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
+              : !final.cles.length && <p style={{ fontSize: 'clamp(20px, calc(2.4 * var(--pw, 1vw)), 32px)', color: GRIS }}>Pas de classement pour cette séance.</p>}
+            <Suspense fallback={null}><RetenirSeance cles={final.cles} /></Suspense>
             {final.classe && <p data-progres-classe style={{ margin: '18px 0 0', fontSize: 'clamp(18px, calc(2 * var(--pw, 1vw)), 28px)', fontWeight: 800, color: '#14532d' }}>{final.classe}</p>}
           </div>
-          <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>
+          <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer'}</button>
         </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
       {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeActif ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : finDesQcm(avancer)} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeActif ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
