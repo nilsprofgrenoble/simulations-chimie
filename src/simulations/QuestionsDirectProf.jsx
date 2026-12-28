@@ -768,12 +768,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       <>
       {!sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} dejaServeur={dejaLanceServeur} />}
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
+      {!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
       <ComposerQuiz interactivesInitiales={interactives.map(a => a.cle)} chapitreInitial={chapitre} occupe={occupe} erreur={erreur}
         onLancer={choix => creerDepuisChoix(choix, false)} onPreparer={choix => creerDepuisChoix(choix, true)}
         onChapitre={choisirChapitre} points={points} onPoints={changerPoints} histo={histo} ratees={ratees} dejaClasse={dejaClasse}
         entete={sansClasse && <span style={{ fontSize: 14, color: GRIS }}>Vos élèves rejoignent avec un code à 6 chiffres, sans compte : projetez-le, ils le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
         optionLancement={!sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: GRIS, minHeight: 44, cursor: 'pointer' }}><input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, accentColor: ACCENT, flex: 'none' }} />Aussi avec un code (élèves sans identifiant)</label>} />
-      {!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
       </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;

@@ -44,7 +44,7 @@ export const repondre = (questionId, { choix = null, valeur = null }) =>
 
 // ── Bilans de fin de séance (supabase/28) : étoiles et conseils « à retravailler », calculés par le serveur quand la séance est terminée ──
 export const seancesTerminees = async classeId => {
-  const debut = 'direct_seances?select=id,titre,cree_le,', fin = `direct_questions(count)&${filtreClasse(classeId)}&active=eq.false&preparee=eq.false&order=cree_le.desc&limit=100`;
+  const debut = 'direct_seances?select=id,titre,cree_le,interactives,', fin = `direct_questions(count)&${filtreClasse(classeId)}&active=eq.false&preparee=eq.false&order=cree_le.desc&limit=100`;
   try { return await rest(`${debut}conservee,${fin}`); }
   catch { return (await rest(`${debut}${fin}`)).map(s => ({ ...s, conservee: false })); }          // script 32 pas encore appliqué
 };

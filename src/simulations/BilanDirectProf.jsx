@@ -1,5 +1,5 @@
 // Bilan nominatif des séances terminées (étoiles, réussite, conseils « à retravailler » que le professeur peut retirer)
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Etoiles, styleBoite, stylePetitBouton } from '../commun';
 import { sousThemesDe } from '../sousThemes';
 import { BANQUE_DIRECT } from './directBanque';
@@ -7,9 +7,17 @@ import { identifiantsBanque, lienPartage, courrielPartage } from './directPartag
 import { seancesTerminees, questionsDe, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance } from './direct';
 import { ClassementDirect } from './ClassementDirect';
 import { FichePseudo } from './EncartEngagement';
+import { ACTIVITES } from '../interactifListe';
 
+const RetenirSeance = lazy(() => import('../RetenirSeance'));
 const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
 const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const heure = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+// Ce qu'une séance contenait, en clair : sans cela, toutes les séances d'activités s'appellent « Questions interactives · 0 question »
+const contenu = s => {
+  const n = s.direct_questions?.[0]?.count ?? 0, noms = (s.interactives || []).map(c => ACTIVITES.find(a => a.cle === c)?.nom.replace(/^\d\.\s*/, '')).filter(Boolean);
+  return [n ? `${n} question${n > 1 ? 's' : ''}` : null, ...noms].filter(Boolean).join(' · ') || 'Activités interactives';
+};
 
 export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReutiliser, autresClasses = [] }) {
   const [liste, setListe] = useState(null), [choix, setChoix] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [projete, setProjete] = useState(false), [info, setInfo] = useState(''), [occupe, setOccupe] = useState(false), [age, setAge] = useState(3), [rech, setRech] = useState(0);
@@ -65,20 +73,21 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
   const lignes = data?.id === choix ? [...data.b].sort((a, b) => b.nb_justes - a.nb_justes || a.temps_justes_s - b.temps_justes_s || nom(a.user_id).localeCompare(nom(b.user_id), 'fr')) : [];
   return (
     <details data-bilan-direct style={{ ...styleBoite, maxWidth: 760, marginTop: 12 }}>
-      <summary style={{ cursor: 'pointer', fontSize: 17, fontWeight: 700 }}>Séances terminées et bilans ({liste.length})</summary>
+      <summary style={{ cursor: 'pointer', fontSize: 17, fontWeight: 700 }}>Séances passées et bilans ({liste.length})</summary>
       <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
         <span style={{ color: '#64748b', fontSize: 13.5 }}>{liste.length} séance{liste.length > 1 ? 's' : ''} · {liste.filter(s => s.conservee).length} conservée{liste.filter(s => s.conservee).length > 1 ? 's' : ''} · 100 séances au maximum par classe (les séances préparées comptent aussi)</span>
       </div>
       <div data-archives role="listbox" aria-label="Séances terminées" style={{ display: 'grid', gap: 4, maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 12, padding: 6, background: '#fff' }}>
         {triees.map(s => {
-          const nbq = s.direct_questions?.[0]?.count ?? 0, sel = s.id === choix;
+          const sel = s.id === choix;
           return (
             <div key={s.id} data-archive role="option" aria-selected={sel} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '6px 8px', borderRadius: 10, background: sel ? '#eff6ff' : 'transparent', border: sel ? '1.5px solid #0b4f94' : '1.5px solid transparent' }}>
               <button type="button" onClick={() => conserver(s)} disabled={occupe} aria-pressed={!!s.conservee} aria-label={s.conservee ? 'Ne plus conserver cette séance' : 'Conserver cette séance'} title={s.conservee ? 'Conservée : ne sera pas supprimée par le nettoyage' : 'Conserver cette séance'}
                 style={{ border: 0, background: 'none', cursor: 'pointer', fontSize: 22, lineHeight: 1, color: s.conservee ? '#f59e0b' : '#cbd5e1', padding: 2 }}>{s.conservee ? '★' : '☆'}</button>
               <button type="button" onClick={() => setChoix(s.id)} style={{ flex: '1 1 200px', minWidth: 0, textAlign: 'left', border: 0, background: 'none', cursor: 'pointer', font: 'inherit', padding: 0 }}>
-                <b>{s.titre}</b><div style={{ color: '#64748b', fontSize: 13 }}>{dateCourte(s.cree_le)} · {nbq} question{nbq > 1 ? 's' : ''}</div>
+                <b>{s.titre}</b><div style={{ color: '#64748b', fontSize: 13 }}>{dateCourte(s.cree_le)} à {heure(s.cree_le)}</div>
+                <div style={{ color: '#334155', fontSize: 13.5 }}>{contenu(s)}</div>
               </button>
               <button type="button" onClick={() => reutiliser(s)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Copier ses questions dans une nouvelle séance préparée">Réutiliser</button>
               <button type="button" data-meme-ailleurs aria-expanded={versOu === s.id} onClick={() => setVersOu(v => (v === s.id ? null : s.id))} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Les mêmes questions dans une autre de vos classes, ou avec un code">La même dans une autre classe</button>
@@ -121,7 +130,8 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
         </div>)}
       {fiche && <FichePseudo lien={`${window.location.origin}${import.meta.env.BASE_URL}`} onFermer={() => setFiche(false)} />}
       {err && <div role="alert" style={{ color: '#b91c1c' }}>{err}</div>}
-      {data?.id === choix && !lignes.length && <p style={{ margin: 0, color: '#64748b' }}>{liste.find(s => s.id === choix)?.direct_questions?.[0]?.count ? 'Aucun élève n’a répondu pendant cette séance.' : 'Pas de détail par élève pour cette séance : il porte sur les QCM et les calculs.'}</p>}
+      {data?.id === choix && !lignes.length && <p style={{ margin: 0, color: '#64748b' }}>{liste.find(s => s.id === choix)?.direct_questions?.[0]?.count ? 'Aucun élève avec compte n’a répondu pendant cette séance.' : 'Les réponses aux activités interactives ne sont pas gardées après la séance : voici ce qu’elle faisait retenir.'}</p>}
+      {(liste.find(s => s.id === choix)?.interactives?.length > 0) && <Suspense fallback={null}><RetenirSeance cles={liste.find(s => s.id === choix).interactives} titre="À retenir de cette séance" petit /></Suspense>}
       {lignes.length > 0 && (
         <table style={{ borderCollapse: 'collapse', fontSize: 14 }}>
           <thead><tr style={{ textAlign: 'left', color: '#475569' }}><th>Rang</th><th>Élève</th><th>Étoiles</th><th>Réussies</th><th>Temps des justes</th><th>À retravailler (proposé automatiquement à l’élève)</th></tr></thead>
