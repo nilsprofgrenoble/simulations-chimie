@@ -11,6 +11,7 @@ import * as S from './invisibleSituations.js';
 import { ROBOTS } from './robotModele.js';
 import { CHARGES } from './chargeModele.js';
 import { SELON } from './selonModele.js';
+import { ENCORE, BILANS } from './encoreModele.js';
 
 const RATES = [
   { jeu: T.JEU_TG_COND, niveaux: ['TG'], nom: 'Titrage conductimétrique' },
@@ -36,6 +37,8 @@ export const ACTIVITES_SIM = [
   ...ROBOTS.map(a => ({ ...a, niveaux: NIVEAUX_ROBOT[a.P.cle] })),
   ...CHARGES.map(a => ({ ...a, niveaux: ['1G'] })),
   ...SELON.map(a => Object.assign(a, { niveaux: a.niveaux || ['2GT'] })),
+  ...ENCORE,
+  ...BILANS,
 ];
 export const activiteDe = cle => ACTIVITES_SIM.find(a => a.cle === cle);
 

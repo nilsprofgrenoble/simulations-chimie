@@ -11,8 +11,8 @@ import { cheminChapitre } from '../slugs';
 // ====================================================
 const BLEU = '#0b4f94', VERT = '#15803d';
 const MOMENTS = [
-  { k: 'avant', nom: 'Avant le cours', but: 'Faire sortir les idées des élèves', couleur: VERT, fond: '#f0fdf4', types: ['selon'] },
-  { k: 'pendant', nom: 'Pendant le cours', but: 'Faire comprendre et vérifier', couleur: BLEU, fond: '#eff6ff', types: ['doigt', 'pari', 'invisible', 'charge'] },
+  { k: 'avant', nom: 'Avant le cours', but: 'Faire sortir les idées des élèves', couleur: VERT, fond: '#f0fdf4', types: ['bilan', 'selon'] },
+  { k: 'pendant', nom: 'Pendant le cours', but: 'Faire comprendre et vérifier', couleur: BLEU, fond: '#eff6ff', types: ['doigt', 'pari', 'encore', 'invisible', 'charge'] },
   { k: 'tp', nom: 'Avant ou après le TP', but: 'Préparer et discuter la manipulation', couleur: '#b45309', fond: '#fffbeb', types: ['robot', 'rate'] },
 ];
 const COURTS = 4;

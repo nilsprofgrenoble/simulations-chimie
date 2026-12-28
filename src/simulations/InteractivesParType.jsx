@@ -14,6 +14,8 @@ const GESTES = {
   robot: 'Écrire un protocole qu’un robot exécute',
   charge: 'Deviner ce qui agit sans être vu',
   selon: 'Prédire, puis confronter à l’expérience',
+  encore: 'Trier : quand une idée marche, quand elle trompe',
+  bilan: 'Cinq questions au début, cinq à la fin',
 };
 const COURTS = 8;
 
@@ -38,6 +40,10 @@ const DESSINS = {
   selon: <><path d="M10 12 q0 -5 5 -5 H48 q5 0 5 5 V30 q0 5 -5 5 H28 L18 44 V35 H15 q-5 0 -5 -5 Z" fill="#fff" stroke={BLEU} strokeWidth="3" strokeLinejoin="round"/>
     <path d="M90 28 q0 -5 -5 -5 H62 q-5 0 -5 5 V46 q0 5 5 5 H74 L82 59 V51 H85 q5 0 5 -5 Z" fill="#dcfce7" stroke={VERT} strokeWidth="3" strokeLinejoin="round"/>
     <path d="M26 17 q0 -6 6 -5 q6 2 1 8 q-2 2 -2 4 M31 29 v.5" stroke={BLEU} {...trait}/><path d="M67 37 l5 5 9 -10" stroke={VERT} {...trait}/></>,
+  encore: <><rect x="8" y="12" width="36" height="40" rx="7" fill="#dcfce7" stroke={VERT} strokeWidth="3"/><path d="M17 32 l7 7 12 -15" stroke={VERT} {...trait}/>
+    <rect x="56" y="12" width="36" height="40" rx="7" fill="#ffedd5" stroke={ORANGE} strokeWidth="3"/><path d="M66 24 l16 16 m0 -16 l-16 16" stroke={ORANGE} {...trait}/></>,
+  bilan: <><path d="M10 54 H92" stroke={ENCRE} {...trait}/><rect x="18" y="14" width="22" height="40" rx="3" fill={ORANGE}/><rect x="60" y="40" width="22" height="14" rx="3" fill={BLEU}/>
+    <path d="M45 24 H60 m-6 -6 l6 6 -6 6" stroke={ENCRE} {...trait}/></>,
 };
 const Vignette = ({ type, l = 100 }) => <svg aria-hidden="true" viewBox="0 0 100 64" width={l} height={l * 0.64} style={{ maxWidth: '100%' }}>{DESSINS[type]}</svg>;
 
