@@ -118,19 +118,19 @@ export function ClasseEncore({ a, ...p }) {
 
 // ---------- professeur : avant / après ----------
 const n = (k, total) => `${k} élève${k > 1 ? 's' : ''} sur ${total}`;
-function Phrases({ a, b, memo, classeNom, exemple }) {
+function Phrases({ a, b, memo, classeNom, exemple, passe }) {
   const avant = a.moment === 'avant';
   const idees = b.sujets.map(s => s.idee).join(',');
   useEffect(() => {
-    if (avant && !exemple && b.total > 0) E.garderBilan({ memo, chap: a.chap, classe: classeNom, total: b.total, idees: idees.split(',').map(Number), date: Date.now() });
-  }, [avant, exemple, memo, a.chap, classeNom, b.total, idees]);
+    if (avant && !exemple && !passe && b.total > 0) E.garderBilan({ memo, chap: a.chap, classe: classeNom, total: b.total, idees: idees.split(',').map(Number), date: Date.now() });
+  }, [avant, exemple, passe, memo, a.chap, classeNom, b.total, idees]);
   const ancien = useMemo(() => (avant || exemple ? null : E.avantDe(a.chap, classeNom)), [avant, exemple, a.chap, classeNom]);
   return <div data-bilan-sim style={{ display: 'grid', gap: 8, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>
     {b.sujets.map((s, i) => <p key={i} data-phrase-idee style={{ ...bloc('#f8fafc'), margin: 0, border: `1px solid ${KIT.bord}` }}>
       <b>« {s.nom} »</b><br/>{ancien ? <>{n(ancien.idees[i], ancien.total)} avant, <b style={{ color: BLEU }}>{n(s.idee, b.total)} après</b>.</> : <>{n(s.idee, b.total)}{avant ? ' avant le chapitre.' : ' après le chapitre.'}</>}
     </p>)}
     <p style={{ margin: 0, fontSize: 14, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.'
-      : avant ? 'Ces totaux, sans aucun nom, sont gardés sur cet ordinateur. Ils seront comparés au « après » lancé depuis ce même ordinateur.'
+      : passe && avant ? '' : avant ? 'Ces totaux, sans aucun nom, sont gardés sur cet ordinateur. Ils seront comparés au « après » lancé depuis ce même ordinateur.'
         : ancien ? `« Avant » relevé le ${new Date(ancien.date).toLocaleDateString('fr-FR')} sur cet ordinateur.` : 'Aucun « avant » de cette classe sur cet ordinateur : seuls les chiffres d’aujourd’hui sont affichés.'}</p>
   </div>;
 }
@@ -138,7 +138,7 @@ export function ClasseBilan({ a, memo, classeNom, ...p }) {
   const fictifs = useMemo(() => E.exemplesBilan(a), [a]), avant = a.moment === 'avant';
   return <CadreClasse {...p} memo={memo} titre={a.nom} nomVoir="Montrer les idées de la classe" fictifs={fictifs}
     visuel={({ tous, points, zone }) => <div style={{ minWidth: 0 }}>
-      {points ? <Phrases a={a} b={E.bilanBilan(a, tous)} memo={memo} classeNom={classeNom} exemple={p.exemple}/>
+      {points ? <Phrases a={a} b={E.bilanBilan(a, tous)} memo={memo} classeNom={classeNom} exemple={p.exemple} passe={p.passe}/>
         : <ol style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 10, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>{a.sujets.map((s, i) => <li key={i}>{s[a.moment].q}</li>)}</ol>}
       {zone && !avant && <ol data-reponses style={{ paddingLeft: 24, fontSize: 16, lineHeight: 1.5 }}>{a.sujets.map((s, i) => <li key={i}>{s.apres.q} <b style={{ color: VERT }}>{s.apres.ok}</b></li>)}</ol>}
     </div>}>

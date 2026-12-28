@@ -81,6 +81,19 @@ function Ecran({ seanceId, id, cle, onFermer, suite, classeNom }) {
     direct={{ lire, reveler, enonce: ENONCES[cle] }} onFermer={onFermer} suite={suite}/>;
 }
 
+// Une activité d'une séance terminée (supabase/93) : le même écran qu'en classe, avec les réponses gardées sans nom, tout de suite montrées.
+export function RevoirActivite({ cle, recus, traces, classeNom, onFermer }) {
+  const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
+  const lire = useCallback(async () => ({ eleves: null, recus, traces: traces || [], etat: 'revele' }), [recus, traces]);
+  const rien = useCallback(async () => {}, []);
+  if (sim) return <SimClasse a={sim} passe {...(sim.type === 'bilan' ? { classeNom } : {})} lire={lire} reveler={rien} onFermer={onFermer}/>;
+  if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={rien} onFermer={onFermer}/>;
+  if (!pari) return null;
+  const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
+  return <ParisClasse cle={cle} axes={{ xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY }} reference={reference} retours={retours} nomReference={nomReference}
+    direct={{ lire, reveler: rien, enonce: ENONCES[cle] }} onFermer={onFermer}/>;
+}
+
 // Envoie au serveur les zones justes de l'activité lancée, pour qu'elle compte au classement (supabase/89). Le serveur ne les montre
 // jamais aux élèves et ne les enregistre qu'une fois. Pour un schéma, il faut d'abord ses dimensions : on le dessine hors de l'écran.
 function Corrige({ id, cle, onEchec }) {
