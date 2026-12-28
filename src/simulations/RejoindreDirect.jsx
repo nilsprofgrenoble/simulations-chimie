@@ -80,6 +80,8 @@ function Attente({ place, titre }) {
     </section>);
 }
 
+// Les questions à choix en une phrase ; sans « réussi 0 », et en disant que rien n'est noté quand aucune n'est juste.
+const phraseQcm = f => `Questions à choix : tu as répondu à ${f.nb_repondues} sur ${f.nb_questions}${f.nb_justes > 0 ? `, dont ${f.nb_justes} juste${f.nb_justes > 1 ? 's' : ''}.` : '. Aucune juste cette fois : ce n’est pas noté.'}`;
 const grosBouton = (plein, couleur) => ({ ...styleBouton(plein, couleur), minHeight: 52, fontSize: 16, width: '100%', borderRadius: 16 });
 
 function Fin({ fin, cle, onAutre }) {
@@ -147,7 +149,7 @@ function Fin({ fin, cle, onAutre }) {
         <b style={{ color: '#fff', fontSize: 15 }}>Séance terminée · {fin.titre}</b>
         <div style={{ color: '#fff', marginBottom: 14 }}>
           <div style={{ fontSize: 22, fontWeight: 800 }}><Pic n="party"/> Merci, élève {fin.numero} !</div>
-          {fin.nb_questions > 0 && <div style={{ fontSize: 15.5, opacity: .95 }}>Tu as répondu à {fin.nb_repondues} question{fin.nb_repondues > 1 ? 's' : ''} sur {fin.nb_questions} et réussi {fin.nb_justes}.</div>}
+          {fin.nb_questions > 0 && <div data-fin-qcm style={{ fontSize: 15.5, opacity: .95 }}>{phraseQcm(fin)}</div>}
           {!fin.nb_questions && inter.length > 0 && <div style={{ fontSize: 15.5, opacity: .95 }}>Voici ce que tu as fait aujourd’hui.</div>}
           {phrase && <div data-progres style={{ fontSize: 15.5, fontWeight: 800, marginTop: 4 }}>{phrase}</div>}
         </div>

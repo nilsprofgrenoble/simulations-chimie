@@ -1,8 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useSession, estEleve } from "../serveur";
 import { styleBouton, Etoiles } from "../commun";
 import { rest } from "../serveur";
 import { BoutonConseil } from "./SeancesDirectEleve";
+import { BilanInteractif } from './BilanInteractif';
+import { lireInter, oublierInter } from '../verdictEleve';
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
 import { LETTRES, COULEURS_LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe, signalerPresence } from "./direct";
@@ -129,7 +132,8 @@ export function BandeauDirect({ naviguer }) {
   if (vu !== cleEcran) { setVu(cleEcran); setMasque(false); }   // l'écran réapparaît à la question suivante (ou au retour à l'attente)
   if (fin && data?.seance) setFin(null);          // une nouvelle séance commence : le bilan précédent ne doit jamais bloquer l'écran
   if (!eleve) return null;
-  if (fin) return <FinSeance fin={fin} naviguer={naviguer} onFermer={() => setFin(null)} />;
+  // posés sur toute la page : dans la colonne du site, ces écrans passaient sous l'en-tête, qui cachait « Fermer » et « Revenir au site »
+  if (fin) return createPortal(<FinSeance fin={fin} naviguer={naviguer} onFermer={() => { oublierInter(); setFin(null); }} />, document.body);
   if (!data?.seance) return null;
   const q = data.question;
   if (masque) return <PariDirectEleve />;    // un pari s’affiche même si l’écran d’attente a été fermé
@@ -138,8 +142,10 @@ export function BandeauDirect({ naviguer }) {
   // key : une nouvelle question repart d'un écran vide
   return <>
     <PariDirectEleve />
+    {createPortal(<>
     {attente ? <Attente titre={data.titre} onMasquer={() => setMasque(true)} /> : <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} onMasquer={() => setMasque(true)} />}
     <Calculatrice activeId={attente ? 0 : 1} placement="haut" />
+    </>, document.body)}
   </>;
 }
 
@@ -191,7 +197,7 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn
           <div className="dir-monte" style={{ textAlign: 'center', padding: '4px 0 2px' }}>
             <div className="dir-pop" aria-hidden="true" style={{ fontSize: 54, lineHeight: 1 }}>{q.juste ? <><Pic n="party"/></> : q.juste === false ? <><Pic n="dumbbell"/></> : <><Pic n="eye"/></>}</div>
             <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>{q.juste ? 'Bravo, c’est juste !' : q.juste === false ? 'Pas tout à fait' : 'Pas de réponse cette fois'}</div>
-            {q.juste === false && <div style={{ opacity: .92, fontSize: 16, marginTop: 2 }}>Regarde la correction : c’est comme ça qu’on progresse.</div>}
+            {q.juste === false && <div style={{ opacity: .92, fontSize: 16, marginTop: 2 }}>Ce n’est pas grave : regarde la correction, c’est comme ça qu’on progresse.</div>}
           </div>)}
 
         <div className="dir-monte" style={carte}>
@@ -296,6 +302,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
     return () => { vivant = false; };
   }, [fin.vues, bilan]);
   const liste = conseils.filter(c => noms[c.id]);
+  const inter = useMemo(() => lireInter('compte').filter(x => Date.now() - x.t < 2 * 3600e3), []);   // les activités de cette séance, notées sur ce téléphone
   return (
     <section data-direct-fin data-direct-immersif role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: 'linear-gradient(180deg,#14532d 0,#15803d 190px,#f1f5f9 190px)', overflow: 'auto', textAlign: 'left', padding: 'calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', display: 'grid', gap: 10 }}>
@@ -305,10 +312,11 @@ function FinSeance({ fin, naviguer, onFermer }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', color: '#fff', marginBottom: 8 }}>
           {bilan.etoiles > 0 ? <span style={{ fontSize: 34 }}><Etoiles n={bilan.etoiles} /></span> : <span style={{ fontSize: 34 }} aria-hidden="true"><Pic n="sprout"/></span>}
-          <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
-            <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div>
+          <div><div style={{ fontSize: 19, fontWeight: 800 }}>{bilan.nb_questions > 0 ? messageBilan(bilan) : 'Merci d’avoir participé !'}</div>
+            {bilan.nb_questions > 0 && <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div>}
             {phrase && <div data-progres style={{ color: '#fff', fontSize: 15.5, fontWeight: 800, marginTop: 2 }}>{phrase}</div>}</div>
         </div>
+        {inter.length > 0 && <BilanInteractif liste={inter} />}
         <ClassementDirectTitres lignes={top} classeId={bilan.classe_id} seanceId={bilan.seance_id} />
         <div style={{ display: 'flex', justifyContent: 'center' }}><PseudoRapide onChange={() => setVersionTop(v => v + 1)} /></div>
         {liste.length > 0 && (

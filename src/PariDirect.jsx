@@ -12,7 +12,7 @@ import { useDimensions } from './useDimensions';
 import { corrigeDoigt, corrigeSim } from './corrigeModele';
 import CatalogueInteractif from './CatalogueInteractif';
 import { ACTIVITES, TYPES } from './interactifListe';
-import { lireSeanceInteractive, ecrireSeanceInteractive } from './seanceInteractive';
+import { lireSeanceInteractive, ecrireSeanceInteractive, noterLancee } from './seanceInteractive';
 import { doigtDe } from './doigtListe';
 import { activiteDe } from './directModele';
 import { SimClasse, SimEleve } from './DirectSim';
@@ -119,7 +119,7 @@ export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, o
     if (!cle) return;
     setMsg(''); setOccupe(true);
     const avant = enCours;
-    try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); noterFaite(cle); if (avant && pariDe(avant.cle)) juger(avant.id, avant.cle).catch(() => {}); }
+    try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); noterFaite(cle); noterLancee(seanceId, cle); if (avant && pariDe(avant.cle)) juger(avant.id, avant.cle).catch(() => {}); }
     catch (e) { setMsg(e?.message || 'Activité non lancée, réessayez.'); }
     setOccupe(false);
   };
@@ -167,7 +167,7 @@ export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, o
         <ol style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 6 }}>
           {choisies.map(a => <li key={a.cle}>
             <span style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.4 }}><b>{a.nom}</b><br/><span style={{ color: KIT.txt2 }}>{TYPES[a.type]}{liste.faites.includes(a.cle) ? ' · lancée' : ''}</span></span>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.4 }}><b>{a.nom.replace(/^\d\.\s*/, '')}</b><br/><span style={{ color: KIT.txt2 }}>{TYPES[a.type]}{liste.faites.includes(a.cle) ? ' · lancée' : ''}</span></span>
               <button type="button" onClick={() => lancer(a.cle)} disabled={occupe} style={{ ...stylePetitBouton(false), minHeight: 44, flex: 'none' }}>{liste.faites.includes(a.cle) ? 'Relancer' : 'Lancer'}</button>
             </span>
           </li>)}
@@ -233,14 +233,14 @@ export function PariDirectEleve({ jeton }) {
   }, [jeton, tic]);
   // séance avec code : la question est notée sur le téléphone, pour le bilan de fin (avec compte : la clé est celle de la question)
   const seance = jeton ? jeton.slice(0, 8) : 'compte';
-  useEffect(() => { if (q?.id && (activiteDe(q.cle) || doigtDe(q.cle))) garderInter(seance, { id: q.id, activite: q.cle }); }, [seance, q?.id, q?.cle]);
+  useEffect(() => { if (q?.id && (activiteDe(q.cle) || doigtDe(q.cle) || pariDe(q.cle))) garderInter(seance, { id: q.id, activite: q.cle }); }, [seance, q?.id, q?.cle]);
   const doigt = q && doigtDe(q.cle), sim = q && activiteDe(q.cle), cacher = () => setMasque(`${q.id}|${q.etat}`);
   if (!q || !(sim || doigt || pariDe(q.cle)) || masque === `${q.id}|${q.etat}`) return null;
   if (doigt || sim) {
-    const envoyer = async p => {
+    const envoyer = async (p, px) => {
       const corps = { p_pari: q.id, p_trace: p, p_jeton: jeton || null };
       await (jeton ? rpcPublic('direct_pari_repondre', corps) : post('direct_pari_repondre', corps));
-      garderInter(seance, { id: q.id, activite: q.cle, point: p });
+      garderInter(seance, { id: q.id, activite: q.cle, point: p, px });
       setTic(t => t + 1);
     };
     const ecrire = texte => {   // supabase/92 : la phrase de « Selon vous »

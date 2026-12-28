@@ -26,7 +26,12 @@ const boite = new Map(), st = { getItem: k => boite.get(k) ?? null, setItem: (k,
 V.garderInter('s1', { id: 'q1', activite: 'x' }, 1000, st);
 V.garderInter('s1', { id: 'q1', activite: 'x', point: [0.1, 0.5] }, 1000, st);
 V.garderInter('s1', { id: 'q1', activite: 'x' }, 1000, st);
-assert.deepEqual(V.lireInter('s1', 1000, st), [{ id: 'q1', activite: 'x', point: [0.1, 0.5] }]);
+assert.deepEqual(V.lireInter('s1', 1000, st), [{ id: 'q1', activite: 'x', point: [0.1, 0.5], t: 1000 }]);
 assert.deepEqual(V.lireInter('s2', 1000, st), []);
 assert.deepEqual(V.lireInter('s1', 1000 + 48 * 3600e3, st), []);
+const bilan = D.ACTIVITES_SIM.find(a => a.cle === 'bilan-forces-apres-doigt');
+const zero = V.verdict(bilan, E.coderBilan(bilan, bilan.sujets.map(() => 1)));
+assert.equal(zero.detail, 'Aucune réponse juste sur 5.');
+assert.equal(zero.retenir.length, 5);
+assert.equal(V.verdict(bilan, E.coderBilan(bilan, bilan.sujets.map((_, i) => (i ? 1 : 0)))).detail, '1 réponse juste sur 5.');
 console.log('verdictEleve : OK');

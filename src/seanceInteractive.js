@@ -15,3 +15,14 @@ export function ecrireSeanceInteractive(liste) {
   } catch { /* sans mémoire */ }
 }
 export const oublierSeanceInteractive = () => ecrireSeanceInteractive({ cles: [], faites: [] });
+
+// Les activités réellement lancées pendant la séance en cours (liste choisie ou catalogue), pour l'écran de fin projeté.
+const LANCEES = 'paillasse-direct-lancees';
+export function lireLancees(seanceId) {
+  try { const m = JSON.parse(window.sessionStorage.getItem(LANCEES) || 'null'); return m && m.id === seanceId && Array.isArray(m.cles) ? m.cles : []; } catch { return []; }
+}
+export function noterLancee(seanceId, cle) {
+  const cles = lireLancees(seanceId);
+  if (cles.includes(cle)) return;
+  try { window.sessionStorage.setItem(LANCEES, JSON.stringify({ id: seanceId, cles: [...cles, cle] })); } catch { /* stockage refusé : pas de récapitulatif */ }
+}

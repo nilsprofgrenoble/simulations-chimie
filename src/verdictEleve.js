@@ -20,6 +20,7 @@ export const ETATS = {
   avant: { titre: 'Réponse bien reçue.', court: 'Envoyé', fond: '#eff6ff', bord: '#0b4f94', texte: 'Ni juste ni faux aujourd’hui : on reprend ces idées à la fin du chapitre.' },
   rien: { titre: 'Tu n’as pas répondu à celle-ci.', court: 'Sans réponse', fond: '#f1f5f9', bord: '#64748b', texte: 'Regarde la correction : rien n’est noté.' },
 };
+const justes = (n, nom, total) => `${n === 0 ? `Aucune ${nom} juste` : `${n} ${nom}${n > 1 ? 's' : ''} juste${n > 1 ? 's' : ''}`} sur ${total}.`;
 const selonNote = (bon, total, presque) => (bon === total ? 'juste' : bon >= presque ? 'presque' : 'pasencore');
 
 /** Juge la réponse envoyée (le couple de nombres). null : activité sans verdict (« Montre du doigt », pari dessiné). */
@@ -28,11 +29,11 @@ export function verdict(a, point) {
   if (a.type === 'bilan' && a.moment === 'avant') return point ? { etat: 'avant' } : null;
   if (!point) return { etat: 'rien' };
   if (a.type === 'selon') { const l = lireSelon(a, decoderSelon(a, point)); return { etat: l.code === 'juste' ? 'juste' : l.code === 'fragile' ? 'presque' : 'pasencore', detail: l.code === 'fragile' ? 'Bon schéma, mais pas la bonne raison.' : null, retenir: a.garder }; }
-  if (a.type === 'encore') { const n = E.decoderEncore(a, point).filter((v, i) => v === a.items[i].v).length; return { etat: selonNote(n, a.items.length, a.items.length - 2), detail: `${n} situations justes sur ${a.items.length}.`, retenir: a.garder }; }
+  if (a.type === 'encore') { const n = E.decoderEncore(a, point).filter((v, i) => v === a.items[i].v).length; return { etat: selonNote(n, a.items.length, a.items.length - 2), detail: justes(n, 'situation', a.items.length), retenir: a.garder }; }
   if (a.type === 'bilan') {
     const rep = E.decoderBilan(a, point), n = rep.filter(c => c === 0).length;
-    return { etat: selonNote(n, a.sujets.length, a.sujets.length - 1), detail: `${n} réponses justes sur ${a.sujets.length}.`,
-      retenir: a.sujets.filter((_, i) => rep[i] !== 0).map(s => `${s.apres.q} ${s.apres.ok}.`).join(' ') || null };
+    return { etat: selonNote(n, a.sujets.length, a.sujets.length - 1), detail: justes(n, 'réponse', a.sujets.length),
+      retenir: a.sujets.some((_, i) => rep[i] !== 0) ? a.sujets.filter((_, i) => rep[i] !== 0).map(s => `${s.apres.q.replace(/…$/, '')}… ${s.apres.ok}.`) : null };
   }
   if (a.type === 'rate') return { etat: D.jugerRate(a, D.decoderRate(a, point)).erreur ? 'juste' : 'pasencore', retenir: T.erreurDe(a.jeu, a.jeu.dossiers[a.k][0]).geste };
   if (a.type === 'invisible') return { etat: M.reussi(M.juger(a.D, a.moment.ajouts, D.decoderCompo(a.D, point))) ? 'juste' : 'pasencore', retenir: a.D.regle };
@@ -52,10 +53,12 @@ export function lireInter(cle, maintenant = Date.now(), st = stockage()) {
   } catch { return []; }
 }
 /** Ajoute ou met à jour une question de la séance ; sans point, une réponse déjà gardée n'est pas effacée. */
-export function garderInter(cle, { id, activite, point = null }, maintenant = Date.now(), st = stockage()) {
+export function garderInter(cle, { id, activite, point = null, px }, maintenant = Date.now(), st = stockage()) {
   if (!cle || !id || !st) return;
   const liste = lireInter(cle, maintenant, st), i = liste.findIndex(x => x.id === id);
-  if (i < 0) liste.push({ id, activite, point }); else if (point) liste[i] = { id, activite, point };
+  const ligne = { id, activite, point, ...(px ? { px } : {}), t: maintenant };   // px : point touché en pixels du schéma, pour « Montre du doigt »
+  if (i < 0) liste.push(ligne); else if (point) liste[i] = ligne;
   try { st.setItem(CLE_INTER, JSON.stringify({ cle, expire: finDeJournee(maintenant), liste: liste.slice(-40) })); } catch { /* stockage refusé : pas de bilan détaillé */ }
 }
+export const oublierInter = (st = stockage()) => { try { st.removeItem(CLE_INTER); } catch { /* stockage refusé */ } };
 export const pointDe = (cle, id) => lireInter(cle).find(x => x.id === id)?.point || null;
