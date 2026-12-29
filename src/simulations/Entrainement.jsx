@@ -16,8 +16,10 @@ import { nomsSim } from "../suivi";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
 import { exosDeSim } from "../exosDeSim";
 import { Pic } from "../Pictos";
+import { CHAPITRES_AIDE } from "../aideChapitres";
 const VignettesMontages = lazy(() => import("./VignettesMontages"));
 const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
+const EncartAide = lazy(() => import('../EncartAide'));
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
@@ -361,6 +363,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           <button type="button" onClick={() => naviguer(depuis)} style={{ ...stylePetitBouton(false), whiteSpace: 'nowrap' }}>← Retour à la simulation</button>
         </div>)}
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
+      {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
