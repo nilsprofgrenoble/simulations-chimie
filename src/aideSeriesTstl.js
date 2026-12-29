@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL (SPCL, systèmes et procédés), transferts thermiques et régulation tout ou rien.
-import { NB, n, ecrire, donnees, formule, nombre, choix } from './aideModele.js';
+import { NB, n, ecrire, donnees, formule, nombre, choix, palier } from './aideModele.js';
 
 const K_W = 'K·W⁻¹';
 
@@ -170,6 +170,28 @@ const programme = {
   },
 };
 
+// Le tracé de la commande (idée de Nils, 29 déc.) : P en fonction de la grandeur mesurée, zone par zone, jusqu'au cycle d'hystérésis.
+const trace = {
+  id: 'trace', court: 'Tracé', titre: 'Tracer la commande',
+  cas: programme.cas,
+  faire(c) {
+    const fort = c.monte ? 'max' : '0', faible = c.monte ? '0' : 'max';
+    const aide = `Demandez-vous ce que fait ${c.act} : fait-il monter ou descendre la ${c.g} ?`;
+    const memoire = 'Entre les deux seuils, rien ne change : la commande garde l’état qu’elle avait avant d’y entrer.';
+    const axe = c.g === 'température' ? `T (${c.u})` : c.g === 'pression' ? `pression (${c.u})` : `h (${c.u})`;
+    return {
+      enonce: `${c.quoi}. Régulation en tout ou rien : seuil bas ${c.bas}${NB}${c.u}, seuil haut ${c.haut}${NB}${c.u}. Tracez la commande, c’est-à-dire la puissance P reçue par ${c.act} en fonction de la ${c.g}.`,
+      schema: { type: 'cycle', g: c.g, axe, bas: c.bas, haut: c.haut, gauche: fort, droite: faible, aller: fort, retour: faible },
+      lignes: [
+        palier('gauche', 'Sous le seuil bas', `Sous ${c.bas}${NB}${c.u}, P est :`, fort, aide),
+        palier('droite', 'Au-dessus du seuil haut', `Au-dessus de ${c.haut}${NB}${c.u}, P est :`, faible, aide),
+        palier('aller', 'Entre les deux, à la montée', `Entre les deux seuils, quand la ${c.g} monte, P est :`, fort, memoire),
+        palier('retour', 'Entre les deux, à la descente', `Entre les deux seuils, quand la ${c.g} descend, P est :`, faible, memoire),
+      ],
+    };
+  },
+};
+
 const tourner = (l, k) => [...l.slice(k % l.length), ...l.slice(0, k % l.length)];
 const boucle = {
   id: 'boucle', court: 'Boucle', titre: 'Qui fait quoi dans la boucle ?',
@@ -220,7 +242,7 @@ const courbe = {
 };
 
 export const THERMIQUE_TSTL = { id: 'tstl-thermique', sur: 'TSTL · Transferts thermiques', familles: [resistance, flux, puissance, surface, cop] };
-export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [commande, programme, boucle, courbe] };
+export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [commande, programme, trace, boucle, courbe] };
 
 // ═══════════ Transport des fluides ═══════════
 const vitesse = {

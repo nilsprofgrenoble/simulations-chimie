@@ -19,6 +19,7 @@ test('quatre lignes, des réponses écrites acceptées, des pièges refusés, de
         assert.ok(juste(l.texte, l.vrai), `${ou} ${l.id} : ${l.texte} / ${l.vrai}`);
         for (const [p] of l.pieges || []) if (Math.abs(p - l.vrai) > 1e-9) assert.ok(Math.abs(p - l.vrai) > Math.abs(l.vrai) * 0.01, `${ou} ${l.id} piège ${p} accepté`);
       }
+      if (l.type === 'palier') assert.ok(['max', '0'].includes(l.niveau), ou);
       if (l.type === 'choix') assert.ok(l.options.includes(l.vrai), ou);
       if (l.type === 'donnees') assert.equal(new Set(l.champs.map(c => c.vrai)).size, l.champs.length, `${ou} : deux données identiques`);
       if (l.type === 'formule') for (const j of [...l.haut, ...l.bas]) assert.ok(l.jetons.includes(j), ou);

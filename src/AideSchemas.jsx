@@ -96,6 +96,33 @@ const DESSINS = {
       <circle cx={A[0]} cy={A[1]} r="6" fill={ORANGE}/><Txt x={A[0] + 10} y={A[1] + 5} c={ORANGE}>A</Txt>
     </Cadre>;
   },
+  // commande P = f(grandeur) : quatre paliers qui se tracent un à un (cycle d'hystérésis). actif : la zone à toucher.
+  cycle: ({ s, su, actif, toucher }) => {
+    const Y = { max: 56, 0: 158 }, B = 134, H = 224, ZONES = { gauche: [56, B], droite: [H, 308], aller: [B, H], retour: [B, H] };
+    const COUL = { gauche: '#0b4f94', droite: '#0b4f94', aller: ORANGE, retour: '#7c3aed' };
+    const trait = id => {
+      const [x1, x2] = ZONES[id], y = Y[s[id]], m = (x1 + x2) / 2, sens = id === 'retour' ? -1 : 1;
+      return <g key={id} data-trace={id}><path d={`M${x1} ${y}H${x2}`} stroke={COUL[id]} strokeWidth="4" strokeLinecap="round"/>
+        {(id === 'aller' || id === 'retour') && <polygon points={`${m + 8 * sens},${y} ${m - 6 * sens},${y - 8} ${m - 6 * sens},${y + 8}`} fill={COUL[id]}/>}</g>;
+    };
+    const saut = (x, c) => <path d={`M${x} ${Y.max}V${Y[0]}`} stroke={c} strokeWidth="4" strokeLinecap="round"/>;
+    const zone = actif && ZONES[actif];
+    const nom = actif === 'aller' ? `la ${s.g} monte →` : actif === 'retour' ? `← la ${s.g} descend` : null;
+    return <svg viewBox="0 0 320 200" className="ae-schema" role={actif ? 'group' : 'img'} aria-label="Commande : puissance P en fonction de la grandeur mesurée, avec les seuils bas et haut.">
+      {zone && <rect x={zone[0]} y="30" width={zone[1] - zone[0]} height="142" fill="#fef9c3"/>}
+      {[B, H].map(x => <path key={x} d={`M${x} 30V172`} stroke={GRIS} strokeWidth="1.5" strokeDasharray="5 4"/>)}
+      <Fleche x1={56} y1={172} x2={56} y2={20} c={GRIS}/><Fleche x1={56} y1={172} x2={316} y2={172} c={GRIS}/>
+      <Txt x={40} y={24}>P</Txt><Txt x={48} y={Y.max + 5} a="end" s={12}>Pmax</Txt><Txt x={48} y={Y[0] + 5} a="end" s={12}>0</Txt>
+      <Txt x={B} y={188} a="middle" s={12}>{s.bas}</Txt><Txt x={H} y={188} a="middle" s={12}>{s.haut}</Txt><Txt x={316} y={188} a="end" s={11} c={GRIS}>{s.axe}</Txt>
+      {nom && <Txt x={(B + H) / 2} y={18} a="middle" s={12} c={COUL[actif]}>{nom}</Txt>}
+      {su('aller') && su('droite') && saut(H, COUL.aller)}{su('retour') && su('gauche') && saut(B, COUL.retour)}
+      {Object.keys(ZONES).filter(su).map(trait)}
+      {zone && ['max', '0'].map(v => <g key={v} className="ae-palier" role="button" tabIndex="0" data-palier={v} aria-label={v === 'max' ? 'puissance maximale' : 'puissance nulle'}
+        onClick={() => toucher(v)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toucher(v); } }}>
+        <rect x={zone[0] + 2} y={Y[v] - 24} width={zone[1] - zone[0] - 4} height="48" fill="transparent"/>
+        <path d={`M${zone[0] + 6} ${Y[v]}H${zone[1] - 6}`} stroke={ENCRE} strokeWidth="6" strokeDasharray="2 10" strokeLinecap="round"/></g>)}
+    </svg>;
+  },
   // boucle de régulation : chaque case se remplit avec la ligne correspondante
   boucle: ({ s, su }) => {
     const Case = (x, y, titre, id) => <g><rect x={x} y={y} width="146" height="54" rx="10" fill={su(id) ? '#f0fdf4' : '#fff'} stroke={su(id) ? VERT : GRIS} strokeWidth="2"/>
@@ -109,4 +136,4 @@ const DESSINS = {
   },
 };
 
-export function Schema({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
+export function Schema({ s, su, actif, toucher }) { const D = DESSINS[s.type]; return <D s={s} su={su} actif={actif} toucher={toucher}/>; }

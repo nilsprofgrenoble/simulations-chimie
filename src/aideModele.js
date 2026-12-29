@@ -15,6 +15,8 @@ export const juste = (saisie, vrai) => { const x = n(saisie); return Number.isFi
 export const donnees = champs => ({ id: 'donnees', titre: 'Ce que je sais', type: 'donnees', champs: champs.map(([sym, vrai]) => ({ sym, vrai })) });
 export const formule = (gauche, haut, bas, jetons, aide) => ({ id: 'formule', titre: 'La formule', type: 'formule', gauche, haut, bas, jetons, aide });
 export const nombre = (id, titre, o) => ({ id, titre, type: 'nombre', ...o });
+/** On touche le graphique : la commande est à la puissance maximale ('max') ou nulle ('0') sur une zone. */
+export const palier = (id, titre, question, niveau, aide) => ({ id, titre, type: 'palier', question, niveau, aide });
 export const choix = (id, titre, question, options, vrai, aide) => ({ id, titre, type: 'choix', question, options, vrai, aide });
 
 /** Les lignes laissées à l'élève quand on en retire k : toujours les dernières. */
