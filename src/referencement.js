@@ -54,13 +54,16 @@ export const niveauChapitre = c => NIVEAUX[c.niveau] || NIVEAUX_CHAPITRES.find(n
 // Simulations d'un chapitre qui ont leur propre page (dans l'ordre du chapitre) ; sims : [{ id, label }]
 export const simsDuChapitre = (c, sims) => c.sims.filter(aAdressePropre).map(id => sims.find(s => s.id === id)).filter(Boolean)
 // Un chapitre sans simulation n'est pas proposé aux moteurs (page trop pauvre)
-export const chapitreIndexable = c => !!c && c.sims.some(aAdressePropre)
+// « Produits formulés à déformuler » n'a pas de simulation dans le catalogue, mais ses produits en sont : il a sa page
+export const chapitreIndexable = c => !!c && (c.id === 'bts-produits' || c.sims.some(aAdressePropre))
 export const chapitresIndexables = () => CHAPITRES.filter(chapitreIndexable)
 
 export function referencementChapitre(c, sims) {
   const niv = niveauChapitre(c), nom = nomChapitre(c), liste = simsDuChapitre(c, sims)
   const titre = `${nom} : animations, simulations et exercices corrigés, ${niv} — ${NOM_SITE}`
-  const description = resume(`Physique-chimie, ${niv}, « ${nom} » : animations, simulations et exercices corrigés. ${liste.map(s => s.label).join(', ')}.`, 185)
+  const description = resume(c.id === 'bts-produits'
+    ? `Physique-chimie, ${niv} : peinture, crème, rouge à lèvres, lessive, sirop… Retirez un ingrédient, prévoyez le défaut et regardez pourquoi à la loupe.`
+    : `Physique-chimie, ${niv}, « ${nom} » : animations, simulations et exercices corrigés. ${liste.map(s => s.label).join(', ')}.`, 185)
   const adresse = ADRESSE_SITE + cheminChapitre(c.id, '')
   const donnees = {
     '@context': 'https://schema.org', '@type': 'LearningResource', name: nom, description, url: adresse,
