@@ -38,6 +38,8 @@ import { ParierErreur, VerdictPari, IdeesErreurs } from "../PariErreur";
 import { lireParis, ecrirePari, juger } from "../pariErreur";
 import { erreurDe } from "../ideesQcm";
 const RetenirSeance = lazy(() => import('../RetenirSeance'));
+const CristalFin = lazy(() => import('../Cristal').then(m => ({ default: m.CristalFin })));
+const CarteCristal = lazy(() => import('../Cristal').then(m => ({ default: m.CarteCristal })));
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « QUESTIONS EN DIRECT » du suivi professeur (supabase/26-questions-direct.sql).
@@ -785,7 +787,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         {[['preparer', 'Nouvelle séance'], ['passees', `Séances passées (${nbPassees})`]].map(([k, lib]) => <button key={k} type="button" role="tab" data-onglet={k} aria-selected={onglet === k} onClick={() => setOnglet(k)}
           style={{ minHeight: 48, border: 0, borderRadius: 11, font: 'inherit', fontWeight: 800, fontSize: 15, cursor: 'pointer', background: onglet === k ? '#0b4f94' : 'transparent', color: onglet === k ? '#fff' : '#334155' }}>{lib}</button>)}
       </div>}
-      {!sansClasse && <div hidden={onglet !== 'passees' || !nbPassees}>{!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} onCompte={setNbPassees} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}</div>}
+      {!sansClasse && <div hidden={onglet !== 'passees' || !nbPassees}>{onglet === 'passees' && <Suspense fallback={null}><CarteCristal classeId={classeId} prof vide="Il commencera à la fin de votre prochaine séance : une particule par bonne réponse, sans aucun nom." /></Suspense>}{!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} onCompte={setNbPassees} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}</div>}
       {(sansClasse || onglet === 'preparer' || !nbPassees) && <>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
       <ComposerQuiz interactivesInitiales={interactives.map(a => a.cle)} chapitreInitial={chapitre} occupe={occupe} erreur={erreur}
@@ -954,7 +956,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
             {final.lignes.length > 0
               ? (essai || !classeId ? <ClassementDirect lignes={final.lignes} gros /> : <ClassementDirectTitres lignes={final.lignes} classeId={classeId} seanceId={final.seanceId} gros />)
               : !final.cles.length && <p style={{ fontSize: 'clamp(20px, calc(2.4 * var(--pw, 1vw)), 32px)', color: GRIS }}>Pas de classement pour cette séance.</p>}
-            <Suspense fallback={null}><RetenirSeance cles={final.cles} /></Suspense>
+            <Suspense fallback={null}>{!essai && classeId && <CristalFin classeId={classeId} seanceId={final.seanceId} gros />}<RetenirSeance cles={final.cles} /></Suspense>
             {final.classe && <p data-progres-classe style={{ margin: '18px 0 0', fontSize: 'clamp(18px, calc(2 * var(--pw, 1vw)), 28px)', fontWeight: 800, color: '#14532d' }}>{final.classe}</p>}
           </div>
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer'}</button>

@@ -27,7 +27,7 @@ const Debut = ({ t }) => <span><Riche t={t}/></span>;
 function Resolue({ l }) {
   if (l.type === 'donnees') return <div className="ae-donnees">{l.champs.map(c => <span key={c.sym}><Sym s={c.sym}/> = {c.vrai}</span>)}</div>;
   if (l.type === 'formule') return <div><Formule l={l}/></div>;
-  if (l.type === 'choix') return <div>{l.question} <b>{l.vrai.toLowerCase()}</b>.</div>;
+  if (l.type === 'choix') return <div>{l.question} <b>{l.vrai.charAt(0).toLowerCase() + l.vrai.slice(1)}</b>.</div>;
   if (l.type === 'materiel') return <div>Pipette jaugée de <b>{ecrire(l.pipette, 3, 3)}{NB}mL</b>, puis fiole jaugée de <b>{l.fiole}{NB}mL</b>.</div>;
   return <div className="ae-calcul"><Debut t={l.avant}/>{l.fraction && <Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/>}<span className="ae-fin">{l.fraction && '= '}<b>{l.texte}{NB}{l.unite}</b></span></div>;
 }
