@@ -59,8 +59,8 @@ const DESSINS = {
     const [texte, pos, zone] = s.mesure || [];
     const y = zone === 0 ? 134 : zone === 2 ? 24 : 108 - Math.min(0.8, Math.max(0.2, pos || 0)) * 60;
     const seuil = (yy, nom, [v, ligne]) => <g><line x1="60" x2="200" y1={yy} y2={yy} stroke={GRIS} strokeWidth="2" strokeDasharray="6 4"/><Txt x={208} y={yy + 5} c={ligne && su(ligne) ? VERT : ENCRE}>{nom} : {!ligne || su(ligne) ? v : '?'}</Txt></g>;
-    return <Cadre h={156} label="Un axe des températures avec le seuil bas et le seuil haut.">
-      <Fleche x1={60} y1={150} x2={60} y2={8} c={GRIS}/><Txt x={20} y={20}>T</Txt>
+    return <Cadre h={156} label="Un axe gradué avec le seuil bas et le seuil haut.">
+      <Fleche x1={60} y1={150} x2={60} y2={8} c={GRIS}/><Txt x={20} y={20}>{s.axe || 'T'}</Txt>
       {seuil(48, 'haut', s.haut)}{seuil(108, 'bas', s.bas)}
       {s.consigne && <g><line x1="60" x2="200" y1="78" y2="78" stroke={ORANGE} strokeWidth="2"/><Txt x={208} y={83} c={ORANGE}>consigne : {s.consigne}</Txt></g>}
       {texte && <g><circle cx="110" cy={y} r="7" fill={ORANGE}/><Txt x={124} y={y + 5} c={ORANGE}>{texte}</Txt></g>}
@@ -84,24 +84,29 @@ const DESSINS = {
     <Fleche x1={40} y1={86} x2={120} y2={86} c="#0b4f94"/><Fleche x1={158} y1={34} x2={238} y2={34}/>
     <Txt x={12} y={108}>mélange</Txt><Txt x={12} y={126} s={13}>{s.F}</Txt><Txt x={174} y={58}>distillat</Txt><Txt x={174} y={76} s={13}>{s.D}</Txt>
     <Txt x={160} y={156} a="middle" c={su('calcul') ? VERT : ORANGE}>éthanol récupéré : {su('calcul') ? s.resultat : '?'}</Txt></Cadre>,
-  cycle: ({ s, su }) => {
-    const L = 138, on = Math.round(L * s.part);
-    return <Cadre h={112} label="Deux cycles successifs : chauffage allumé, puis éteint.">
-      {[20, 20 + L].map(x => <g key={x}><rect x={x} y="34" width={on} height="30" fill="#fbbf24" stroke={GRIS} strokeWidth="1.5"/><rect x={x + on} y="34" width={L - on} height="30" fill="#e2e8f0" stroke={GRIS} strokeWidth="1.5"/></g>)}
-      <rect x="20" y="10" width="13" height="13" fill="#fbbf24" stroke={GRIS}/><Txt x={39} y={22}>allumé {s.on}</Txt><rect x="180" y="10" width="13" height="13" fill="#e2e8f0" stroke={GRIS}/><Txt x={199} y={22}>éteint {s.off}</Txt>
-      <path d={`M20 76v8H${20 + L}v-8`} fill="none" stroke={GRIS} strokeWidth="2"/>
-      <Txt x={20 + L / 2} y={104} a="middle" c={su(s.periode[1]) ? VERT : ORANGE}>période : {su(s.periode[1]) ? s.periode[0] : '?'}</Txt>
+  // courbe en dents de scie entre les deux seuils ; A : un point sur une montée ou une descente
+  courbe: ({ s }) => {
+    const Y = v => 150 - ((v - s.niveaux[0]) / (s.niveaux[3] - s.niveaux[0])) * 128, b = Y(s.bas), h = Y(s.haut);
+    const A = s.A === 'monte' ? [157, (b + h) / 2] : [195, (h + b) / 2];
+    return <Cadre h={182} label={`Température en fonction du temps : elle oscille entre deux valeurs. Le point A est sur une ${s.A === 'monte' ? 'montée' : 'descente'}.`}>
+      {s.niveaux.map(v => <g key={v}><path d={`M52 ${Y(v)}H306`} stroke="#cbd5e1" strokeDasharray="4 4"/><Txt x={46} y={Y(v) + 5} a="end" s={12}>{v}</Txt></g>)}
+      <Fleche x1={52} y1={164} x2={52} y2={6} c={GRIS}/><Fleche x1={52} y1={164} x2={314} y2={164} c={GRIS}/>
+      <Txt x={60} y={14} s={12}>T (°C)</Txt><Txt x={312} y={180} a="end" s={12}>temps</Txt>
+      <path d={`M52 ${Y(s.niveaux[0])}L100 ${h}L138 ${b}L176 ${h}L214 ${b}L252 ${h}L290 ${b}`} fill="none" stroke="#0b4f94" strokeWidth="3" strokeLinejoin="round"/>
+      <circle cx={A[0]} cy={A[1]} r="6" fill={ORANGE}/><Txt x={A[0] + 10} y={A[1] + 5} c={ORANGE}>A</Txt>
     </Cadre>;
   },
-  chateau: ({ s, su }) => <Cadre h={170} label="Une cuve remplie par une pompe et vidée par un robinet, entre deux niveaux.">
-    <rect x="96" y="76" width="108" height="76" fill="#bfdbfe"/>
-    <path d="M96 22V152H204V22" fill="none" stroke={GRIS} strokeWidth="3"/>
-    <path d="M96 48H204M96 112H204" stroke={ORANGE} strokeWidth="2" strokeDasharray="6 4"/>
-    <Txt x={212} y={53}>haut : {s.h2}</Txt><Txt x={212} y={117}>bas : {s.h1}</Txt>
-    <Fleche x1={60} y1={14} x2={122} y2={38} c="#0b4f94"/><Txt x={6} y={16} s={13}>pompe</Txt><Txt x={6} y={33} s={13}>{s.pompe}</Txt>
-    <Fleche x1={204} y1={142} x2={256} y2={160} c="#0b4f94"/><Txt x={214} y={138} s={13}>robinet</Txt><Txt x={260} y={166} s={13}>{s.robinet}</Txt>
-    <Txt x={8} y={100} c={su(s.temps[1]) ? VERT : ORANGE}>t = {su(s.temps[1]) ? s.temps[0] : '?'}</Txt>
-  </Cadre>,
+  // boucle de régulation : chaque case se remplit avec la ligne correspondante
+  boucle: ({ s, su }) => {
+    const Case = (x, y, titre, id) => <g><rect x={x} y={y} width="146" height="54" rx="10" fill={su(id) ? '#f0fdf4' : '#fff'} stroke={su(id) ? VERT : GRIS} strokeWidth="2"/>
+      <Txt x={x + 73} y={y + 20} a="middle" s={12.5}>{titre}</Txt>
+      <Txt x={x + 73} y={y + 41} a="middle" s={s[id].length > 22 ? 9.5 : 11.5} c={su(id) ? VERT : ORANGE}>{su(id) ? s[id] : '?'}</Txt></g>;
+    return <Cadre h={260} label="Boucle de régulation : la perturbation agit sur la grandeur réglée, que le capteur mesure pour commander l’actionneur.">
+      {Case(168, 6, 'perturbation', 'pert')}{Case(6, 102, 'actionneur', 'act')}{Case(168, 102, 'grandeur réglée', 'reglee')}{Case(168, 198, 'capteur', 'capteur')}
+      <Fleche x1={241} y1={60} x2={241} y2={100}/><Fleche x1={152} y1={129} x2={166} y2={129}/><Fleche x1={241} y1={156} x2={241} y2={196}/>
+      <path d="M168 225H79" fill="none" stroke={ORANGE} strokeWidth="3"/><Fleche x1={79} y1={225} x2={79} y2={158}/>
+    </Cadre>;
+  },
 };
 
 export function Schema({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

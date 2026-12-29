@@ -2,7 +2,6 @@
 import { NB, n, ecrire, donnees, formule, nombre, choix } from './aideModele.js';
 
 const K_W = 'K·W⁻¹';
-const e4 = x => ecrire(x, 2, 4);
 
 // ═══════════ Transferts thermiques ═══════════
 const resistance = {
@@ -120,27 +119,6 @@ const cop = {
 };
 
 // ═══════════ Régulation tout ou rien ═══════════
-const seuils = {
-  id: 'seuils', court: 'Seuils', titre: 'Trouver les deux seuils',
-  cas: [
-    { quoi: 'une couveuse', c: '37', h: '1,0' }, { quoi: 'un bain-marie', c: '60', h: '4,0' }, { quoi: 'une serre', c: '24', h: '3,0' }, { quoi: 'un aquarium', c: '25', h: '1,0' },
-    { quoi: 'une étuve', c: '105', h: '6,0' }, { quoi: 'une pièce', c: '19', h: '2,0' }, { quoi: 'un réacteur', c: '45', h: '5,0' },
-  ],
-  faire(c) {
-    const C = n(c.c), demi = n(c.h) / 2, bas = C - demi, haut = C + demi;
-    return {
-      enonce: `On régule en tout ou rien la température d’${c.quoi}. La consigne est de ${c.c}${NB}°C et l’hystérésis (écart entre les deux seuils) de ${c.h}${NB}°C, avec des seuils centrés sur la consigne. Quels sont les deux seuils, en °C ?`,
-      schema: { type: 'seuils', consigne: `${c.c} °C`, bas: [`${e4(bas)} °C`, 'bas'], haut: [`${e4(haut)} °C`, 'haut'] },
-      lignes: [
-        donnees([['consigne', `${c.c} °C`], ['hystérésis', `${c.h} °C`]]),
-        nombre('demi', 'La moitié de l’hystérésis', { fraction: [c.h, '2'], avant: 'écart =', vrai: demi, texte: ecrire(demi), unite: '°C', aide: 'Les seuils sont centrés : on partage l’hystérésis en deux.' }),
-        nombre('bas', 'Le seuil bas', { avant: `seuil bas = ${c.c} − ${ecrire(demi)} =`, vrai: bas, texte: e4(bas), unite: '°C', aide: 'Le seuil bas est sous la consigne.', pieges: [[C - n(c.h), 'On retire la moitié de l’hystérésis, pas la totalité.']] }),
-        nombre('haut', 'Le seuil haut', { avant: `seuil haut = ${c.c} + ${ecrire(demi)} =`, vrai: haut, texte: e4(haut), unite: '°C', aide: 'Le seuil haut est au-dessus de la consigne.', pieges: [[C + n(c.h), 'On ajoute la moitié de l’hystérésis, pas la totalité.']] }),
-      ],
-    };
-  },
-};
-
 const ZONES = ['Sous le seuil bas', 'Entre les deux seuils', 'Au-dessus du seuil haut'];
 const REGLES = ['On allume le chauffage', 'On ne change rien', 'On éteint le chauffage'];
 const commande = {
@@ -164,49 +142,85 @@ const commande = {
   },
 };
 
-const cycle = {
-  id: 'cycle', court: 'Cycle', titre: 'Lire un cycle de chauffe',
+// Les trois autres familles de régulation se font sans calcul (Nils, 29 déc. : les calculs y paraissaient artificiels).
+const programme = {
+  id: 'programme', court: 'Programme', titre: 'Écrire la règle de la régulation',
   cas: [
-    { on: '1,5', off: '210' }, { on: '2,0', off: '180' }, { on: '0,50', off: '90' }, { on: '3,0', off: '120' }, { on: '1,5', off: '150' }, { on: '1,0', off: '90' }, { on: '4,0', off: '360' },
+    { quoi: 'On chauffe une couveuse avec une lampe', act: 'la lampe', g: 'température', u: '°C', bas: '37', haut: '38', monte: true },
+    { quoi: 'On refroidit un local avec un ventilateur', act: 'le ventilateur', g: 'température', u: '°C', bas: '22', haut: '25', monte: false },
+    { quoi: 'On remplit une cuve avec une pompe, pendant qu’un robinet la vide', act: 'la pompe', g: 'hauteur d’eau', u: 'cm', bas: '10', haut: '20', monte: true },
+    { quoi: 'Une pompe vide un puisard dans lequel l’eau arrive', act: 'la pompe', g: 'hauteur d’eau', u: 'cm', bas: '15', haut: '40', monte: false },
+    { quoi: 'On chauffe un bain-marie avec une résistance', act: 'la résistance', g: 'température', u: '°C', bas: '58', haut: '62', monte: true },
+    { quoi: 'On garde un produit au froid avec un groupe frigorifique', act: 'le groupe froid', g: 'température', u: '°C', bas: '3', haut: '6', monte: false },
+    { quoi: 'Un compresseur regonfle une cuve d’air qui alimente un atelier', act: 'le compresseur', g: 'pression', u: 'bar', bas: '6', haut: '8', monte: true },
   ],
   faire(c) {
-    const on = n(c.on) * 60, off = n(c.off), T = on + off, a = 100 * on / T;
+    const sous = `La ${c.g} passe sous ${c.bas}${NB}${c.u}`, dessus = `La ${c.g} dépasse ${c.haut}${NB}${c.u}`;
+    const conditions = [sous, dessus];
     return {
-      enonce: `En régime établi, le chauffage d’une enceinte reste allumé ${c.on}${NB}min puis éteint ${c.off}${NB}s, et ainsi de suite. Quelle est la période du cycle, en s, et quelle part du temps le chauffage est-il allumé, en % ?`,
-      schema: { type: 'cycle', on: `${c.on} min`, off: `${c.off} s`, part: on / T, periode: [`${ecrire(T)} s`, 'periode'] },
+      enonce: `${c.quoi}. La régulation est en tout ou rien, avec un seuil bas de ${c.bas}${NB}${c.u} et un seuil haut de ${c.haut}${NB}${c.u}. Écrivez la règle qui commande ${c.act}.`,
+      schema: { type: 'seuils', axe: c.g === 'température' ? 'T' : c.g === 'pression' ? 'P' : 'h', bas: [`${c.bas} ${c.u}`, null], haut: [`${c.haut} ${c.u}`, null] },
       lignes: [
-        donnees([['t_allumé', `${c.on} min`], ['t_éteint', `${c.off} s`]]),
-        nombre('conv', 'La durée de chauffe en secondes', { avant: `t_allumé = ${c.on}${NB}min =`, vrai: on, texte: ecrire(on), unite: 's', aide: `1${NB}min vaut 60${NB}s.`, pieges: [[n(c.on) * 100, 'Une minute compte 60 s, pas 100.']] }),
-        nombre('periode', 'La période', { avant: `période = ${ecrire(on)} + ${c.off} =`, vrai: T, texte: ecrire(T), unite: 's', aide: 'Un cycle complet : une phase allumée et une phase éteinte.' }),
-        nombre('part', 'La part du temps allumé', { fraction: [`${ecrire(on)} × 100`, ecrire(T)], avant: 'part =', vrai: a, texte: ecrire(a), unite: '%', aide: 'Divisez la durée de chauffe par la période, puis multipliez par 100.', pieges: [[100 * on / off, 'On compare à la période entière, pas à la durée éteinte.']] }),
+        choix('marche', 'Mise en marche', `On met ${c.act} en marche quand :`, conditions, c.monte ? sous : dessus, `Demandez-vous ce que fait ${c.act} : fait-il monter ou descendre la ${c.g} ?`),
+        choix('arret', 'Arrêt', `On arrête ${c.act} quand :`, conditions, c.monte ? dessus : sous, `On arrête quand ${c.act} a assez agi : de l’autre côté.`),
+        choix('entre', 'Entre les deux seuils', `Entre ${c.bas} et ${c.haut}${NB}${c.u}, le programme :`, ['met en marche', 'ne change rien', 'arrête'], 'ne change rien', 'Deux seuils évitent que l’actionneur bascule sans arrêt.'),
+        choix('ecart', 'Si on écarte les seuils', `Avec des seuils plus écartés, ${c.act} démarre :`, ['plus souvent', 'aussi souvent', 'moins souvent'], 'moins souvent', `La ${c.g} met plus de temps à aller d’un seuil à l’autre.`),
       ],
     };
   },
 };
 
-const chateau = {
-  id: 'chateau', court: 'Château d’eau', titre: 'Château d’eau : combien de temps la pompe tourne-t-elle ?',
+const tourner = (l, k) => [...l.slice(k % l.length), ...l.slice(0, k % l.length)];
+const boucle = {
+  id: 'boucle', court: 'Boucle', titre: 'Qui fait quoi dans la boucle ?',
   cas: [
-    { S: 400, h1: 10, h2: 20, p: 900, r: 180 }, { S: 500, h1: 12, h2: 18, p: 720, r: 180 }, { S: 400, h1: 8, h2: 13, p: 540, r: 180 }, { S: 600, h1: 10, h2: 15, p: 1260, r: 180 },
-    { S: 300, h1: 5, h2: 15, p: 900, r: 360 }, { S: 800, h1: 10, h2: 15, p: 1080, r: 360 }, { S: 500, h1: 10, h2: 22, p: 900, r: 180 },
+    { k: 0, quoi: 'Dans une couveuse, une carte lit une thermistance et allume ou éteint une lampe pour garder l’air à 37 °C. On ouvre parfois la porte.', reglee: 'la température de l’air', capteur: 'la thermistance', act: 'la lampe', pert: 'l’ouverture de la porte' },
+    { k: 1, quoi: 'Dans un château d’eau, une carte lit un capteur de niveau et commande une pompe. Les habitants ouvrent leurs robinets.', reglee: 'la hauteur d’eau', capteur: 'le capteur de niveau', act: 'la pompe', pert: 'l’eau tirée aux robinets' },
+    { k: 2, quoi: 'Dans un aquarium, un thermostat lit une sonde et alimente une résistance chauffante. La pièce se refroidit la nuit.', reglee: 'la température de l’eau', capteur: 'la sonde', act: 'la résistance chauffante', pert: 'le refroidissement de la pièce' },
+    { k: 3, quoi: 'Dans un réfrigérateur, un thermostat lit une sonde et met en marche un compresseur. On y range un plat encore chaud.', reglee: 'la température intérieure', capteur: 'la sonde', act: 'le compresseur', pert: 'le plat chaud' },
+    { k: 4, quoi: 'Dans un atelier, un pressostat mesure la pression d’une cuve et commande un compresseur. Des outils consomment de l’air.', reglee: 'la pression dans la cuve', capteur: 'le pressostat', act: 'le compresseur', pert: 'l’air consommé par les outils' },
+    { k: 5, quoi: 'Dans une serre, une carte lit un capteur de température et commande un ventilateur. Le soleil se montre puis se cache.', reglee: 'la température de la serre', capteur: 'le capteur de température', act: 'le ventilateur', pert: 'les variations de soleil' },
+    { k: 6, quoi: 'Dans une cuve de laboratoire, une carte lit une sonde et commande un thermoplongeur. On ajoute de l’eau froide.', reglee: 'la température du liquide', capteur: 'la sonde', act: 'le thermoplongeur', pert: 'l’ajout d’eau froide' },
   ],
   faire(c) {
-    const V = c.S * (c.h2 - c.h1) / 1000, q = c.p - c.r, qs = q / 3600, t = V / qs;
+    const tous = [c.reglee, c.capteur, c.act, c.pert], options = tourner(tous, c.k + 1);
+    const q = (id, titre, texte, vrai, aide) => choix(id, titre, texte, options, vrai, aide);
     return {
-      enonce: `Une cuve de section ${c.S}${NB}cm² est régulée en tout ou rien entre ${c.h1}${NB}cm et ${c.h2}${NB}cm. La pompe apporte ${c.p}${NB}L/h pendant que le robinet, ouvert, laisse sortir ${c.r}${NB}L/h. Combien de temps la pompe reste-t-elle allumée à chaque cycle, en s ?`,
-      schema: { type: 'chateau', h1: `${c.h1} cm`, h2: `${c.h2} cm`, pompe: `${c.p} L/h`, robinet: `${c.r} L/h`, temps: [`${ecrire(t)} s`, 'calcul'] },
+      enonce: c.quoi,
+      schema: { type: 'boucle', reglee: c.reglee, capteur: c.capteur, act: c.act, pert: c.pert },
       lignes: [
-        nombre('volume', 'Le volume à remplir, en litres', { avant: `V = ${c.S} × (${c.h2} − ${c.h1})${NB}cm³ =`, vrai: V, texte: ecrire(V), unite: 'L', aide: `Calculez d’abord en cm³, puis divisez par 1000 : 1000${NB}cm³ font 1${NB}L.`, pieges: [[V * 1000, 'C’est le volume en cm³. On le veut en litres.'], [c.S * c.h2 / 1000, 'La pompe ne remplit que la tranche entre les deux seuils.']] }),
-        nombre('net', 'Le débit qui remplit vraiment', { avant: `q = ${c.p} − ${c.r} =`, vrai: q, texte: ecrire(q), unite: 'L/h', aide: 'Le robinet continue de vider pendant que la pompe remplit.', pieges: [[c.p + c.r, 'Le robinet retire de l’eau : on soustrait.'], [c.p, 'Il faut aussi tenir compte du robinet.']] }),
-        nombre('conv', 'Ce débit en L/s', { fraction: [ecrire(q), '3600'], avant: 'q =', vrai: qs, texte: ecrire(qs), unite: 'L/s', aide: `Il y a 3600${NB}s dans une heure.`, pieges: [[q / 60, 'Une heure compte 3600 s, pas 60.']] }),
-        nombre('calcul', 'La durée', { fraction: [ecrire(V), ecrire(qs)], avant: 't =', vrai: t, texte: ecrire(t), unite: 's', aide: 'Divisez le volume à remplir par le débit, en L/s.', pieges: [[V / q, 'Vous avez pris le débit en L/h : la durée serait en heures.'], [V / (c.p / 3600), 'Utilisez le débit qui remplit vraiment (pompe moins robinet).']] }),
+        q('reglee', 'La grandeur réglée', 'La grandeur réglée est :', c.reglee, 'C’est la grandeur que l’on veut maintenir à la consigne.'),
+        q('capteur', 'Le capteur', 'Le capteur est :', c.capteur, 'Le capteur mesure la grandeur réglée et informe la commande.'),
+        q('act', 'L’actionneur', 'L’actionneur est :', c.act, 'L’actionneur reçoit l’ordre et agit sur le système.'),
+        q('pert', 'La perturbation', 'La grandeur perturbatrice est :', c.pert, 'Elle modifie la grandeur réglée sans qu’on l’ait décidé.'),
+      ],
+    };
+  },
+};
+
+const courbe = {
+  id: 'courbe', court: 'Courbe', titre: 'Lire la courbe d’une régulation',
+  cas: [
+    { bas: 29, haut: 31, A: 'monte' }, { bas: 36, haut: 39, A: 'descend' }, { bas: 58, haut: 64, A: 'monte' }, { bas: 18, haut: 21, A: 'descend' },
+    { bas: 44, haut: 48, A: 'descend' }, { bas: 23, haut: 26, A: 'monte' }, { bas: 70, haut: 75, A: 'descend' },
+  ],
+  faire(c) {
+    const d = c.haut - c.bas, niveaux = [c.bas - d, c.bas, c.haut, c.haut + d], options = niveaux.map(v => `${v} °C`);
+    return {
+      enonce: `Voici la température relevée dans une enceinte chauffée et régulée en tout ou rien. Retrouvez les deux seuils, en °C, puis dites ce que fait le chauffage au point A.`,
+      schema: { type: 'courbe', niveaux, bas: c.bas, haut: c.haut, A: c.A },
+      lignes: [
+        choix('haut', 'Le seuil haut', 'Le chauffage s’arrête à :', options, `${c.haut} °C`, 'Regardez à quelle température la courbe cesse de monter.'),
+        choix('bas', 'Le seuil bas', 'Le chauffage redémarre à :', options, `${c.bas} °C`, 'Regardez à quelle température la courbe cesse de descendre.'),
+        choix('sens', 'Au point A', 'Au point A, la température :', ['monte', 'descend'], c.A, 'Le temps se lit de gauche à droite.'),
+        choix('etat', 'Le chauffage', 'Au point A, le chauffage est :', ['allumé', 'éteint'], c.A === 'monte' ? 'allumé' : 'éteint', 'La température monte quand on chauffe.'),
       ],
     };
   },
 };
 
 export const THERMIQUE_TSTL = { id: 'tstl-thermique', sur: 'TSTL · Transferts thermiques', familles: [resistance, flux, puissance, surface, cop] };
-export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [seuils, commande, cycle, chateau] };
+export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [commande, programme, boucle, courbe] };
 
 // ═══════════ Transport des fluides ═══════════
 const vitesse = {
