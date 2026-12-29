@@ -14,6 +14,16 @@ const ACCENT = '#0b4f94', GRIS = '#475569';
 const lienQr = code => `${window.location.origin}${import.meta.env.BASE_URL}direct/?code=${code}`;
 
 const lienCartes = code => `${window.location.origin}${import.meta.env.BASE_URL}cartes/?code=${code}`;
+export const LIEN_IMPRIMER_CARTES = `${import.meta.env.BASE_URL}cartes/?imprimer`;
+
+// Le QR code qui ouvre le lecteur de cartes sur le téléphone de l'enseignant
+export function LecteurQr({ code }) {
+  return (
+    <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+      <QrCode lien={lienCartes(code)} libelle="QR code pour lire les cartes avec votre téléphone" taille={120} />
+      <p style={{ flex: '1 1 240px', margin: 0, fontSize: 14, color: GRIS }}>Visez ce QR code avec <b>votre</b> téléphone : il lit les cartes de la classe et peut aussi piloter les questions. <a href={lienCartes(code)} target="_blank" rel="noreferrer" style={{ color: ACCENT, fontWeight: 700 }}>Ouvrir la page</a> · <a href={LIEN_IMPRIMER_CARTES} target="_blank" rel="noreferrer" style={{ color: ACCENT, fontWeight: 700 }}>Imprimer les cartes</a></p>
+    </div>);
+}
 
 function QrCode({ lien, libelle = 'QR code pour rejoindre la séance', taille }) {
   const [svg, setSvg] = useState('');
@@ -57,11 +67,14 @@ function CodeEnGrand({ code, nb, onFermer }) {
     </div>, document.body);
 }
 
-export function CarteCode({ code, invites, onRetirer, occupe }) {
+export function CarteCode({ code, invites, onRetirer, occupe, vote }) {
   const [grand, setGrand] = useState(false), [liste, setListe] = useState(false);
   const nb = invites.length;
   return (
     <div data-carte-code style={{ margin: '10px 0 0', padding: '12px 14px', background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 14, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+      {vote === 'cartes'
+        ? <div style={{ flex: '1 1 240px', fontSize: 14, color: GRIS, fontWeight: 700 }}>Vote avec des cartes : {nb} carte{nb > 1 ? 's' : ''} installée{nb > 1 ? 's' : ''} par le lecteur.</div>
+        : <>
       <QrCode lien={lienQr(code)} taille={96} />
       <div style={{ flex: '1 1 240px', minWidth: 0 }}>
         <div style={{ fontSize: 14, color: GRIS, fontWeight: 700 }}>Élèves sans compte : <b style={{ color: ACCENT }}>{ADRESSE_REJOINDRE}</b>, puis le code</div>
@@ -72,13 +85,8 @@ export function CarteCode({ code, invites, onRetirer, occupe }) {
         </div>
       </div>
       <button type="button" data-code-afficher onClick={() => setGrand(true)} style={styleBouton(true, ACCENT)}>Afficher le code en grand</button>
-      <details data-code-cartes style={{ flexBasis: '100%' }}>
-        <summary style={{ cursor: 'pointer', color: ACCENT, fontWeight: 700, fontSize: 14 }}>Élèves sans téléphone : voter avec des cartes</summary>
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-          <QrCode lien={lienCartes(code)} libelle="QR code pour lire les cartes avec votre téléphone" taille={120} />
-          <p style={{ flex: '1 1 240px', margin: 0, fontSize: 14, color: GRIS }}>Visez ce QR code avec <b>votre</b> téléphone (ne le projetez pas), puis balayez la classe : les réponses des cartes arrivent comme celles des élèves. <a href={lienCartes(code)} target="_blank" rel="noreferrer" style={{ color: ACCENT, fontWeight: 700 }}>Ouvrir la page (et imprimer les cartes)</a></p>
-        </div>
-      </details>
+      </>}
+      {vote !== 'tel' && <div data-code-cartes style={{ flexBasis: '100%' }}><LecteurQr code={code} /></div>}
       {liste && nb > 0 && (
         <div style={{ flexBasis: '100%', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {invites.map(i => (

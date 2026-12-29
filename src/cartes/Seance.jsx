@@ -3,13 +3,14 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { LecteurCartes } from './LecteurCartes';
 import { Barres, Grille } from './Tableaux';
 import { ouvrirSeance } from './seanceCartes';
+import { Telecommande } from './Telecommande';
 import { LETTRES } from './lettres';
 
 export function Seance({ code, nombre, onQuitter }) {
   const [seance] = useState(() => ouvrirSeance(code));
   const [installees, setInstallees] = useState(0), [etat, setEtat] = useState(undefined), [erreur, setErreur] = useState('');
   const [vues, setVues] = useState({ question: null, reponses: {} }), [envoyees, setEnvoyees] = useState({ question: null, reponses: {} });
-  const envoi = useRef(false);
+  const envoi = useRef(false), relire = useRef(null);
 
   useEffect(() => {
     let vivant = true;
@@ -22,8 +23,9 @@ export function Seance({ code, nombre, onQuitter }) {
     const tour = async () => {
       try { if (!document.hidden) { const e = await seance.etat(); if (vivant && e) { setEtat(e); setErreur(''); } } }
       catch (e) { if (vivant) setErreur(e.message); }
-      if (vivant) t = setTimeout(tour, 2000);
+      if (vivant) { clearTimeout(t); t = setTimeout(tour, 2000); }
     };
+    relire.current = tour;   // après une action depuis le téléphone, sans attendre le prochain tour
     tour();
     return () => { vivant = false; clearTimeout(t); };
   }, [seance]);
@@ -77,7 +79,7 @@ export function Seance({ code, nombre, onQuitter }) {
   const attente = Object.fromEntries(Object.entries(reponses).filter(([n, l]) => parties[n] !== l).map(([n]) => [n, true]));
   const [titre, detail] = etat === undefined ? ['Connexion à la séance…', '']
     : etat.seance === false ? ['La séance est terminée', '']
-    : !q ? ['En attente de la première question', 'Ouvrez-la depuis le tableau.']
+    : !q ? ['En attente de la première question', 'Ouvrez-la ici ou depuis le tableau.']
     : q.type !== 'qcm' ? ['Question à réponse numérique', 'Les cartes ne servent que pour les QCM : passez à la question suivante.']
     : q.etat !== 'ouverte' ? ['Question fermée', 'Les cartes seront lues à la prochaine question.']
     : ['Question ouverte : balayez la classe', q.choix.length > 4 ? `Cette question a ${q.choix.length} propositions : les cartes ne vont que jusqu’à D.` : ''];
@@ -89,6 +91,7 @@ export function Seance({ code, nombre, onQuitter }) {
       {installees < nombre && !erreur && <p className="note" role="status">Installation des cartes : {installees} / {nombre}</p>}
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {decalees.length > 0 && <p className="note">Des élèves avaient déjà rejoint : au tableau, {decalees.slice(0, 3).map(([n, p]) => `la carte ${n} s’appelle « Élève ${p.numero} »`).join(', ')}{decalees.length > 3 ? '…' : '.'}</p>}
+      <Telecommande code={code} onChange={() => relire.current?.()} />
       <LecteurCartes onLecture={lire} compteur={ouverte ? `${recues} / ${nombre}` : 'Question non ouverte'} />
       {q?.type === 'qcm' && (
         <>

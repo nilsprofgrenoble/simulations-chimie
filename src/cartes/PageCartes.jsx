@@ -8,7 +8,7 @@ const memo = (cle, defaut) => { try { return Number(localStorage.getItem(cle)) |
 
 export function PageCartes() {
   const codeUrl = (new URLSearchParams(window.location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
-  const [ecran, setEcran] = useState('accueil'), [code, setCode] = useState(codeUrl), [nombre, setNombre] = useState(() => memo('cartes-nombre', 30));
+  const [ecran, setEcran] = useState(() => (new URLSearchParams(window.location.search).has('imprimer') ? 'imprimer' : 'accueil')), [code, setCode] = useState(codeUrl), [nombre, setNombre] = useState(() => memo('cartes-nombre', 30));
   const [grandes, setGrandes] = useState(false);
   useEffect(() => { try { localStorage.setItem('cartes-nombre', nombre); } catch { /* sans mémoire */ } }, [nombre]);
   const choixNombre = (
