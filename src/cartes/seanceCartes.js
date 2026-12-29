@@ -1,6 +1,6 @@
 // Une séance de questions en direct vue par les cartes : chaque carte prend la place d'un « élève sans compte » (supabase/51),
 // à la première fois qu'on la lit. Aucune modification de la base.
-import { rejoindreAvecCode, questionCouranteInvite, repondreInvite } from '../simulations/direct';
+import { rejoindreAvecCarte, questionCouranteInvite, repondreInvite } from '../simulations/direct';
 
 const CLE = 'cartes-seance';
 const lire = code => { try { const m = JSON.parse(localStorage.getItem(CLE)); return m?.code === code ? m.places : {}; } catch { return {}; } };
@@ -18,7 +18,7 @@ function creer(code) {
   const ajouter = n => {
     file = file.catch(() => {}).then(async () => {
       if (places[n]) return;
-      const p = await rejoindreAvecCode(code);
+      const p = await rejoindreAvecCarte(code, Number(n));
       places = { ...places, [n]: { jeton: p.jeton, numero: p.numero } }; ecrire(code, places);
     });
     return file;

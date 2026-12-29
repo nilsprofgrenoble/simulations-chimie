@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { styleBouton, stylePetitBouton } from "../commun";
-import { ADRESSE_REJOINDRE, codeLisible } from "./direct";
+import { nomInvite, ADRESSE_REJOINDRE, codeLisible } from "./direct";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  SÉANCE AVEC CODE (supabase/51) : affichage du code pour la classe.
@@ -95,8 +95,8 @@ export function CarteCode({ code, invites, onRetirer, occupe }) {
         <div style={{ flexBasis: '100%', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {invites.map(i => (
             <span key={i.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#fff', border: '1px solid #cbd5e1', borderRadius: 99, padding: '2px 4px 2px 10px', fontSize: 13.5 }}>
-              Élève {i.numero}
-              <button type="button" onClick={() => onRetirer(i.id)} disabled={occupe} aria-label={`Retirer l’élève ${i.numero}`} title="Retirer de la séance" style={{ ...stylePetitBouton(false, '#b91c1c'), padding: '0 8px', minHeight: 24 }}>✕</button>
+              {nomInvite(i.numero)}
+              <button type="button" onClick={() => onRetirer(i.id)} disabled={occupe} aria-label={`Retirer ${nomInvite(i.numero)}`} title="Retirer de la séance" style={{ ...stylePetitBouton(false, '#b91c1c'), padding: '0 8px', minHeight: 24 }}>✕</button>
             </span>))}
         </div>)}
       {grand && <CodeEnGrand code={code} nb={nb} onFermer={() => setGrand(false)} />}

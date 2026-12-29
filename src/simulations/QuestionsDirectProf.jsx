@@ -30,7 +30,7 @@ import { historiqueClasse, statsDeSeance } from "./directHistorique";
 import { lirePoints, ecrirePoints } from "./directPoints";
 import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
-import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
+import { nomInvite, LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, presentsDe, codeLisible } from "./direct";
 import { CarteCode, BadgeCode, CodeContenu, CartesDepliant, LIEN_IMPRIMER_CARTES } from "./CodeDirect";
 import { nbVotants } from "../votants";
@@ -637,7 +637,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     const ont = new Set(reponses.map(r => r.user_id));
     return eleves.filter(e => presents.has(e.user_id) || ont.has(e.user_id));
   }, [eleves, presents, reponses]);
-  const tous = useMemo(() => [...elevesConnectes, ...invites.map(i => ({ user_id: i.id, identifiant: `Élève ${i.numero}`, invite: true }))], [elevesConnectes, invites]);
+  const tous = useMemo(() => [...elevesConnectes, ...invites.map(i => ({ user_id: i.id, identifiant: nomInvite(i.numero), invite: true }))], [elevesConnectes, invites]);
   // « n / N ont répondu » : N = ceux qui participent, connus à partir de la première question fermée (voir votants.js). Rien à régler.
   const [votants, setVotants] = useState(() => new Map());
   const closes = questions.filter(q => q.etat === 'fermee' || q.etat === 'corrigee').map(q => q.id).join();
