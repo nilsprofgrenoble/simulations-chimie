@@ -169,11 +169,11 @@ function Diagnostic({ p, haut }) {
 }
 
 function Film({ p, haut }) {
-  const L = p.lecon, [t, setT] = useState(0), [avec, setAvec] = useState(true), [joue, setJoue] = useState(false);
+  const L = p.lecon, choix = L.choix || [[true, L.a], [false, L.b]], [t, setT] = useState(0), [avec, setAvec] = useState(choix[0][0]), [joue, setJoue] = useState(false);
   useEffect(() => {
     if (!joue) return undefined;
     let id = 0;
-    const t0 = performance.now(), pas = n => { const x = lim((n - t0) / 7000); setT(x); if (x < 1) id = requestAnimationFrame(pas); else setJoue(false); };
+    const t0 = performance.now(), pas = n => { const x = lim((n - t0) / (L.duree || 7000)); setT(x); if (x < 1) id = requestAnimationFrame(pas); else setJoue(false); };
     id = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(id);
   }, [joue]);
@@ -187,7 +187,7 @@ function Film({ p, haut }) {
         <input type="range" min="0" max="100" value={Math.round(t * 100)} aria-label="Avancer dans le film" onChange={e => { setJoue(false); setT(+e.target.value / 100); }}/>
         <div className="dm-bornes dm-petit"><span>{L.g}</span><span>{L.d}</span></div>
       </div>
-      <div className="dm-rang">{[true, false].map(x => <button type="button" key={String(x)} aria-pressed={avec === x} onClick={() => setAvec(x)}>{x ? L.a : L.b}</button>)}</div>
+      <div className="dm-rang">{choix.map(([x, nom]) => <button type="button" key={String(x)} aria-pressed={avec === x} onClick={() => setAvec(x)}>{nom}</button>)}</div>
       <button type="button" className="plein centre" data-film onClick={() => { if (calme()) setT(1); else { setT(0); setJoue(true); } haut(); }}>Lancer le film</button>
       <p className="dm-petit">{nb(L.note)} Schéma très agrandi, tailles non respectées.</p>
     </section>
@@ -217,6 +217,7 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
         <div className="dm-pied">
           <h3>{p.mt}</h3>
           <p>{nb(p.mx)}</p>
+          {p.sim && (!ici || ici.startsWith('bts-')) && <a className="dm-lien" href={`?sim=${p.sim[0]}`}>{nb(p.sim[1])} <span aria-hidden="true">→</span></a>}
           <details><summary>Limites du modèle</summary><p>Chaque défaut est montré seul et accentué. Dans une vraie formule, les ingrédients agissent les uns sur les autres. Les vues à la loupe sont des schémas : tailles, couleurs et quantités ne sont pas respectées.</p></details>
         </div>
         </>}

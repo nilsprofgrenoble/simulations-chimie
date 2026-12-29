@@ -10,7 +10,7 @@ import { nomsDe, couleurs } from './legendes.js';
 const DECOR = ['#1c1440', '#c98a08', '#5aa9c9', '#6aa9cf', '#1c6fb5', '#4c2814', '#8a6420', '#a87808', '#4d5566'];
 const inconnues = [];
 for (const p of PRODUITS) {
-  const vues = [...p.I.flatMap(i => [[i.cle, i.avec()], [i.cle, i.sans()]]), ...[true, false].flatMap(co => [0, .1, .3, .5, .7, .9, 1].map(x => [null, p.lecon.f(x, co)]))];
+  const vues = [...p.I.flatMap(i => [[i.cle, i.avec()], [i.cle, i.sans()]]), ...(p.lecon.choix?.map(c => c[0]) || [true, false]).flatMap(co => [0, .1, .3, .5, .7, .9, 1].map(x => [null, p.lecon.f(x, co)]))];
   for (const [ing, s] of vues) { const d = nomsDe(p.cle, ing); for (const c of couleurs(s)) if (!(c in d) && !DECOR.includes(c)) inconnues.push(`${p.cle} ${ing || 'film'} ${c}`); assert(couleurs(s).some(c => d[c]), `${p.cle} ${ing || 'film'} : aucune légende`); }
 }
 assert.deepEqual([...new Set(inconnues)], []);
@@ -30,7 +30,7 @@ for (const p of PRODUITS) {
     assert(/^(le |la |les |l’)/.test(i.article), i.article);
     propre(i.avec(), i.cle); propre(i.sans(), i.cle); assert.notEqual(i.avec(), i.sans(), `${p.cle} ${i.cle} : loupes identiques`);
   }
-  for (const co of [true, false]) for (let t = 0; t <= 1.001; t += .05) { propre(p.lecon.f(Math.min(1, t), co), `${p.cle} leçon ${t}`); assert.equal(p.lecon.txt(t, co).length, 2); }
+  for (const co of p.lecon.choix?.map(c => c[0]) || [true, false]) for (let t = 0; t <= 1.001; t += .05) { propre(p.lecon.f(Math.min(1, t), co), `${p.cle} leçon ${t}`); assert.equal(p.lecon.txt(t, co).length, 2); }
 }
 for (const [c, l] of Object.entries(PAR_CHAPITRE)) for (const k of l) assert(cles.includes(k), `${c} : ${k}`);
 console.log(`${PRODUITS.length} produits, ${PRODUITS.reduce((a, p) => a + p.I.length, 0)} ingrédients : OK`);

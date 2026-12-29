@@ -83,3 +83,5 @@
 .dm-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .dm .dm-legende button { font-size: 13.5px; line-height: 1.25; min-height: 36px; padding: 5px 11px; border-radius: 999px; }
 .dm-scene + .dm-nom { margin-top: 6px; }
+.dm .dm-pied a.dm-lien { color: #fff; border-color: #fff; margin: 0 0 10px; }
+.dm-rang { flex-wrap: wrap; }

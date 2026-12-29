@@ -128,7 +128,7 @@ export const LEGENDES = {
       uv: { '#b5541a': 'Grain d’oxyde de fer', '#6a3fd6': 'Rayon ultraviolet', '#a8a49c': 'Bois grisé' },
       hydro: { '#fff3c4': 'Cire hydrofuge' }, fongi: { '#1f2a1c': 'Champignon' },
     },
-    F: { '#a6d8f3': AIR, '#d9a25e': 'Bois', '#e2a45a': 'Film de lasure', '#6b2d0c': 'Chaîne de résine alkyde', '#8fd0f2': 'White spirit (solvant)', '#d1361f': 'Liaison entre deux chaînes', '#e23b3b': O2 },
+    F: { '#a6d8f3': AIR, '#d9a25e': 'Bois', '#e2a45a': 'Lasure', '#6b2d0c': 'Chaîne de résine alkyde', '#8fd0f2': 'White spirit (solvant)', '#2f6fd0': 'Siccatif (sel de cobalt)', '#3aa86a': 'Anti-peau (DEHA)', '#7a3d0d': 'Peau durcie', '#cfd6e2': 'Pot fermé', '#d1361f': 'Liaison entre deux chaînes', '#e23b3b': O2 },
   },
   lessive: {
     L: { '#a6d8f3': EAU, '#f4f0e4': 'Fibre de coton' },
@@ -142,6 +142,16 @@ export const LEGENDES = {
       antim: { '#fff': 'Bulle de mousse', '#6aa9cf': 'Bulle de mousse', '#2fb5a8': 'Grain d’antimousse' },
     },
     F: { '#a6d8f3': EAU, '#f4f0e4': 'Fibre de coton', '#a3161c': 'Protéine de la tache de sang', '#3aa86a': 'Enzyme (protéase)' },
+  },
+  encre: {
+    L: { '#2456c9': 'Molécule de colorant', '#a6d8f3': EAU, ...BACT },
+    I: {
+      eau: { '#fff': AIR }, glyc: { '#fff': AIR, '#7fa0e8': 'Encre', '#aab4c4': 'Paroi de la buse', '#e23b3b': 'Molécule de glycérol', '#8a7a5c': 'Bouchon de colorant sec', '#2b7fae': 'Eau qui s’évapore' },
+      tensio: { '#fff': AIR, '#7fa0e8': 'Goutte d’encre', '#2456c9': 'Goutte d’encre', '#fbfaf5': 'Papier', '#e9e3d0': 'Fibre de cellulose', ...AMPHI },
+      penetr: { '#fff': AIR, '#7fa0e8': 'Encre', '#2456c9': 'Encre', '#fbfaf5': 'Papier', '#e9e3d0': 'Fibre de cellulose', '#12a37a': 'Agent pénétrant' },
+      tampon: { '#ff9a2e': 'Espèce tampon' },
+    },
+    F: { '#eef1f8': AIR, '#7fa0e8': 'Encre', '#2456c9': 'Molécule de colorant', '#aab4c4': 'Paroi de la buse', '#e2401c': 'Résistance chauffante', '#6b7280': 'Résistance chauffante', '#fff': 'Bulle de vapeur', '#fbfaf5': 'Papier', '#e9e3d0': 'Fibre de cellulose', '#8a7a5c': 'Bouchon de colorant sec' },
   },
   sirop: {
     L: { '#a6d8f3': EAU, '#fff': 'Molécule de paracétamol', '#e23b3b': 'Molécule de paracétamol', '#3f7fd0': 'Molécule de paracétamol', '#7a3fd0': 'Polyéthylène glycol (PEG)', '#d9342f': 'Molécule d’eau', '#fdfdfd': 'Molécule d’eau', '#ffe28a': 'Sucre', ...BACT },
