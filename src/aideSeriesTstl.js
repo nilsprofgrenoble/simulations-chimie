@@ -207,3 +207,98 @@ const chateau = {
 
 export const THERMIQUE_TSTL = { id: 'tstl-thermique', sur: 'TSTL · Transferts thermiques', familles: [resistance, flux, puissance, surface, cop] };
 export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [seuils, commande, cycle, chateau] };
+
+// ═══════════ Transport des fluides ═══════════
+const vitesse = {
+  id: 'vitesse', court: 'Vitesse', titre: 'Vitesse de l’eau dans une conduite',
+  cas: [{ q: '2,0', S: '10' }, { q: '1,5', S: '5,0' }, { q: '0,60', S: '2,0' }, { q: '4,0', S: '20' }, { q: '0,30', S: '1,5' }, { q: '6,0', S: '40' }, { q: '0,90', S: '6,0' }],
+  faire(c) {
+    const Q = n(c.q) / 1000, S = n(c.S) / 10000, v = Q / S;
+    return {
+      enonce: `De l’eau circule avec un débit volumique de ${c.q}${NB}L/s dans une conduite de section ${c.S}${NB}cm². Quelle est sa vitesse, en m/s ?`,
+      schema: { type: 'conduite', valeurs: [['Q_v', `${c.q} L/s`, null], ['S', `${c.S} cm²`, null], ['v', `${ecrire(v)} m/s`, 'calcul']] },
+      lignes: [
+        nombre('debit', 'Le débit en m³/s', { avant: `Q_v = ${c.q}${NB}L/s =`, vrai: Q, texte: ecrire(Q), unite: 'm³/s', aide: `1${NB}m³ vaut 1000${NB}L : on divise par 1000.` }),
+        nombre('section', 'La section en m²', { avant: `S = ${c.S}${NB}cm² =`, vrai: S, texte: ecrire(S), unite: 'm²', aide: `1${NB}m² vaut 10${NB}000${NB}cm² : on divise par 10${NB}000.`, pieges: [[n(c.S) / 100, 'Ce sont des surfaces : on divise par 10 000, pas par 100.']] }),
+        formule('v', ['Q_v'], ['S'], ['Q_v', 'S'], 'Un même débit dans un tube plus étroit donne une vitesse plus grande.'),
+        nombre('calcul', 'Le calcul', { fraction: [ecrire(Q), ecrire(S)], avant: 'v =', vrai: v, texte: ecrire(v), unite: 'm/s', aide: 'Divisez le débit en m³/s par la section en m².', pieges: [[n(c.q) / n(c.S), 'Utilisez les valeurs converties.']] }),
+      ],
+    };
+  },
+};
+
+const pression = {
+  id: 'pression', court: 'Niveau', titre: 'Pression au fond d’une cuve',
+  cas: [{ h: '50', rho: '1000', liquide: 'd’eau' }, { h: '120', rho: '1000', liquide: 'd’eau' }, { h: '80', rho: '790', liquide: 'd’éthanol' }, { h: '200', rho: '1025', liquide: 'd’eau de mer' }, { h: '35', rho: '920', liquide: 'd’huile' }, { h: '150', rho: '1260', liquide: 'de glycérol' }, { h: '25', rho: '1000', liquide: 'd’eau' }],
+  faire(c) {
+    const h = n(c.h) / 100, dP = n(c.rho) * 9.81 * h, hs = ecrire(h);
+    return {
+      enonce: `Un capteur est placé au fond d’une cuve qui contient ${c.h}${NB}cm ${c.liquide}, de masse volumique ${c.rho}${NB}kg/m³. On prend g = 9,81${NB}N/kg. De combien la pression au fond dépasse-t-elle la pression à la surface, en Pa ?`,
+      schema: { type: 'niveau', valeurs: [['h', `${c.h} cm`, 'donnees'], ['ρ', `${c.rho} kg/m³`, 'donnees'], ['ΔP', `${ecrire(dP)} Pa`, 'calcul']] },
+      lignes: [
+        donnees([['h', `${c.h} cm`], ['ρ', `${c.rho} kg/m³`], ['g', '9,81 N/kg']]),
+        nombre('conv', 'La hauteur en mètres', { avant: `h = ${c.h}${NB}cm =`, vrai: h, texte: hs, unite: 'm', aide: `Il y a 100${NB}cm dans 1${NB}m.` }),
+        formule('ΔP', ['ρ', 'g', 'h'], [], ['ρ', 'g', 'h'], 'La pression augmente avec la masse volumique, avec g et avec la hauteur de liquide.'),
+        nombre('calcul', 'Le calcul', { avant: `ΔP = ${c.rho} × 9,81 × ${hs} =`, vrai: dP, texte: ecrire(dP), unite: 'Pa', aide: 'Multipliez les trois valeurs.', pieges: [[dP * 100, 'Vous avez gardé la hauteur en cm.']] }),
+      ],
+    };
+  },
+};
+
+const pompe = {
+  id: 'pompe', court: 'Pompe', titre: 'Puissance utile d’une pompe',
+  cas: [{ q: '3,6', dP: '2,0' }, { q: '7,2', dP: '1,5' }, { q: '1,8', dP: '3,0' }, { q: '18', dP: '2,4' }, { q: '36', dP: '1,2' }, { q: '5,4', dP: '4,0' }, { q: '10,8', dP: '0,50' }],
+  faire(c) {
+    const Q = n(c.q) / 3600, dP = n(c.dP) * 1e5, P = dP * Q, Qs = ecrire(Q), dPs = ecrire(dP);
+    return {
+      enonce: `Une pompe débite ${c.q}${NB}m³/h et augmente la pression du liquide de ${c.dP}${NB}bar. Quelle puissance fournit-elle au liquide, en W ?`,
+      schema: { type: 'pompe', valeurs: [['Q_v', `${c.q} m³/h`, null], ['ΔP', `${c.dP} bar`, null], ['P_h', `${ecrire(P)} W`, 'calcul']] },
+      lignes: [
+        nombre('debit', 'Le débit en m³/s', { fraction: [c.q, '3600'], avant: 'Q_v =', vrai: Q, texte: Qs, unite: 'm³/s', aide: `Il y a 3600${NB}s dans une heure.`, pieges: [[n(c.q) / 60, 'Une heure compte 3600 s, pas 60.']] }),
+        nombre('conv', 'La pression en pascals', { avant: `ΔP = ${c.dP}${NB}bar =`, vrai: dP, texte: dPs, unite: 'Pa', aide: `1${NB}bar vaut 100${NB}000${NB}Pa.` }),
+        formule('P_h', ['ΔP', 'Q_v'], [], ['ΔP', 'Q_v'], 'La puissance augmente avec la surpression et avec le débit.'),
+        nombre('calcul', 'Le calcul', { avant: `P_h = ${dPs} × ${Qs} =`, vrai: P, texte: ecrire(P), unite: 'W', aide: 'Multipliez la pression en Pa par le débit en m³/s.', pieges: [[dP * n(c.q), 'Vous avez gardé le débit en m³/h.'], [n(c.dP) * Q, 'La pression doit être en pascals.']] }),
+      ],
+    };
+  },
+};
+
+// ═══════════ Distillation ═══════════
+const fractionMolaire = {
+  id: 'fraction', court: 'Fraction molaire', titre: 'Fraction molaire en éthanol',
+  cas: [{ me: '46', mw: '54' }, { me: '92', mw: '36' }, { me: '23', mw: '81' }, { me: '138', mw: '36' }, { me: '184', mw: '18' }, { me: '69', mw: '63' }, { me: '9,2', mw: '14,4' }],
+  faire(c) {
+    const ne = n(c.me) / 46, nw = n(c.mw) / 18, x = ne / (ne + nw), nes = ecrire(ne), nws = ecrire(nw), tot = ecrire(ne + nw);
+    return {
+      enonce: `On prépare un mélange avec ${c.me}${NB}g d’éthanol (M = 46${NB}g/mol) et ${c.mw}${NB}g d’eau (M = 18${NB}g/mol). Quelle est la fraction molaire en éthanol, un nombre sans unité ?`,
+      schema: { type: 'ballon', valeurs: [['m_éthanol', `${c.me} g`, null], ['m_eau', `${c.mw} g`, null], ['x', ecrire(x), 'calcul']] },
+      lignes: [
+        nombre('ne', 'La quantité d’éthanol', { fraction: [c.me, '46'], avant: 'n_éthanol =', vrai: ne, texte: nes, unite: 'mol', aide: 'La quantité de matière est la masse divisée par la masse molaire.' }),
+        nombre('nw', 'La quantité d’eau', { fraction: [c.mw, '18'], avant: 'n_eau =', vrai: nw, texte: nws, unite: 'mol', aide: 'La quantité de matière est la masse divisée par la masse molaire.' }),
+        nombre('total', 'La quantité totale', { avant: `n_total = ${nes} + ${nws} =`, vrai: ne + nw, texte: tot, unite: 'mol', aide: 'Ajoutez les deux quantités de matière.' }),
+        nombre('calcul', 'La fraction molaire', { fraction: [nes, tot], avant: 'x =', vrai: x, texte: ecrire(x), unite: '', aide: 'La quantité d’éthanol divisée par la quantité totale.', pieges: [[ne / nw, 'On divise par la quantité totale, pas par la quantité d’eau.'], [n(c.me) / (n(c.me) + n(c.mw)), 'C’est la fraction massique : ici on compte en moles.']] }),
+      ],
+    };
+  },
+};
+
+const rendement = {
+  id: 'rendement', court: 'Rendement', titre: 'Rendement d’une distillation',
+  cas: [{ F: '10', xF: '0,20', D: '2,0', xD: '0,80' }, { F: '20', xF: '0,10', D: '2,0', xD: '0,75' }, { F: '50', xF: '0,30', D: '15', xD: '0,80' }, { F: '8,0', xF: '0,25', D: '2,0', xD: '0,70' }, { F: '40', xF: '0,15', D: '6,0', xD: '0,85' }, { F: '100', xF: '0,40', D: '45', xD: '0,80' }, { F: '25', xF: '0,20', D: '5,0', xD: '0,82' }],
+  faire(c) {
+    const nF = n(c.F) * n(c.xF), nD = n(c.D) * n(c.xD), r = 100 * nD / nF, a = ecrire(nF), b = ecrire(nD);
+    return {
+      enonce: `On distille ${c.F}${NB}mol d’un mélange eau–éthanol de fraction molaire en éthanol ${c.xF}. On recueille ${c.D}${NB}mol de distillat, de fraction molaire en éthanol ${c.xD}. Quelle part de l’éthanol a-t-on récupérée, en % ?`,
+      schema: { type: 'distillation', F: `${c.F} mol ; x = ${c.xF}`, D: `${c.D} mol ; x = ${c.xD}`, resultat: `${ecrire(r)} %` },
+      lignes: [
+        nombre('entree', 'L’éthanol introduit', { avant: `n_F = ${c.F} × ${c.xF} =`, vrai: nF, texte: a, unite: 'mol', aide: 'La quantité d’éthanol est la quantité totale multipliée par la fraction molaire.' }),
+        nombre('sortie', 'L’éthanol recueilli', { avant: `n_D = ${c.D} × ${c.xD} =`, vrai: nD, texte: b, unite: 'mol', aide: 'Même calcul avec le distillat.' }),
+        formule('η', ['n_D'], ['n_F'], ['n_F', 'n_D'], 'Le rendement compare ce qu’on récupère à ce qu’on avait au départ.'),
+        nombre('calcul', 'Le rendement', { fraction: [`${b} × 100`, a], avant: 'η =', vrai: r, texte: ecrire(r), unite: '%', aide: 'Divisez l’éthanol recueilli par l’éthanol introduit, puis multipliez par 100.', pieges: [[100 * n(c.D) / n(c.F), 'Comparez les quantités d’éthanol, pas les quantités totales.']] }),
+      ],
+    };
+  },
+};
+
+export const FLUIDES_TSTL = { id: 'tstl-fluides', sur: 'TSTL · Transport des fluides', familles: [vitesse, pression, pompe] };
+export const DISTILLATION_TSTL = { id: 'tstl-distillation', sur: 'TSTL · Distillation', familles: [fractionMolaire, rendement] };

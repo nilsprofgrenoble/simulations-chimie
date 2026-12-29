@@ -12,7 +12,7 @@ const Cadre = ({ h, label, children }) => <svg viewBox={`0 0 320 ${h}`} classNam
 
 /** Liste « grandeur = valeur » à droite du dessin. */
 const Valeurs = ({ liste, su, x = 160, y = 34, pas = 26 }) => liste.map(([sym, v, ligne], i) => {
-  const vu = su(ligne), resultat = ligne === 'calcul';
+  const vu = !ligne || su(ligne), resultat = ligne === 'calcul';
   return <Txt key={sym} x={x} y={y + i * pas} c={resultat ? (vu ? VERT : ORANGE) : ENCRE}><Mot t={sym}/> = {vu ? v : '?'}</Txt>;
 });
 
@@ -66,6 +66,24 @@ const DESSINS = {
       {texte && <g><circle cx="110" cy={y} r="7" fill={ORANGE}/><Txt x={124} y={y + 5} c={ORANGE}>{texte}</Txt></g>}
     </Cadre>;
   },
+  conduite: ({ s, su }) => <Cadre h={132} label="De l’eau circulant dans une conduite.">
+    <rect x="16" y="20" width="288" height="40" fill="#bfdbfe" stroke={GRIS} strokeWidth="2"/><ellipse cx="304" cy="40" rx="8" ry="20" fill="#93c5fd" stroke={GRIS} strokeWidth="2"/>
+    <Fleche x1={70} y1={40} x2={230} y2={40} c="#0b4f94"/><Valeurs liste={s.valeurs} su={su} x={24} y={84} pas={22}/></Cadre>,
+  niveau: ({ s, su }) => <Cadre h={146} label="Une cuve de liquide avec un capteur de pression au fond.">
+    <rect x="42" y="42" width="84" height="88" fill="#bfdbfe"/><path d="M42 14V130H126V14" fill="none" stroke={GRIS} strokeWidth="3"/><path d="M42 42H126" stroke="#0b4f94" strokeWidth="2"/>
+    <rect x="70" y="122" width="28" height="14" rx="3" fill="#334155"/><Fleche x1={26} y1={88} x2={26} y2={44} c={GRIS}/><Fleche x1={26} y1={88} x2={26} y2={128} c={GRIS}/><Txt x={8} y={92}>h</Txt>
+    <Valeurs liste={s.valeurs} su={su} x={150} y={46} pas={30}/></Cadre>,
+  pompe: ({ s, su }) => <Cadre h={140} label="Une pompe qui fait circuler un liquide et augmente sa pression.">
+    <path d="M14 62H86M134 62V24H190" fill="none" stroke="#93c5fd" strokeWidth="14"/><circle cx="110" cy="62" r="30" fill="#e2e8f0" stroke={GRIS} strokeWidth="3"/><path d="M98 46L134 62L98 78Z" fill="#0b4f94"/>
+    <Fleche x1={20} y1={62} x2={70} y2={62} c="#0b4f94"/><Txt x={110} y={112} a="middle">pompe</Txt><Valeurs liste={s.valeurs} su={su} x={200} y={40} pas={30}/></Cadre>,
+  ballon: ({ s, su }) => <Cadre h={134} label="Un ballon contenant un mélange d’eau et d’éthanol.">
+    <path d="M70 12V52A40 40 0 1 0 98 52V12Z" fill="#fff"/><path d="M45 92Q84 82 123 92A40 40 0 0 1 45 92Z" fill="#bfdbfe"/><path d="M70 12V52A40 40 0 1 0 98 52V12" fill="none" stroke={GRIS} strokeWidth="2"/>
+    <Valeurs liste={s.valeurs} su={su} x={146} y={46} pas={30}/></Cadre>,
+  distillation: ({ s, su }) => <Cadre h={168} label="Une colonne à distiller : le mélange entre, le distillat sort en haut.">
+    <rect x="124" y="22" width="34" height="104" rx="8" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/><path d="M124 48h34M124 74h34M124 100h34" stroke={GRIS}/>
+    <Fleche x1={40} y1={86} x2={120} y2={86} c="#0b4f94"/><Fleche x1={158} y1={34} x2={238} y2={34}/>
+    <Txt x={12} y={108}>mélange</Txt><Txt x={12} y={126} s={13}>{s.F}</Txt><Txt x={174} y={58}>distillat</Txt><Txt x={174} y={76} s={13}>{s.D}</Txt>
+    <Txt x={160} y={156} a="middle" c={su('calcul') ? VERT : ORANGE}>éthanol récupéré : {su('calcul') ? s.resultat : '?'}</Txt></Cadre>,
   cycle: ({ s, su }) => {
     const L = 138, on = Math.round(L * s.part);
     return <Cadre h={112} label="Deux cycles successifs : chauffage allumé, puis éteint.">
