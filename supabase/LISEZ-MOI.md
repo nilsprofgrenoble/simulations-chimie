@@ -260,3 +260,7 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 ## Bilan de classe des activités (script 93, 28/12/2026)
 
 `93-bilan-interactives.sql` garde, à la fin d'une séance, les réponses de la classe à chaque activité, sans aucun lien avec un élève (rien sous 3 réponses), relues par le seul professeur de la séance. Une colonne, deux fonctions, un déclencheur ; supprimées avec la séance. Appliqué le 28 décembre 2026 après sauvegarde. Retour en arrière : `93-bilan-interactives-retour.sql`.
+
+## Le cristal de la classe (script 94)
+
+`94-cristal-classe.sql` ajoute la table `cristal_couches` : à la fin d'une séance liée à une classe, le nombre de bonnes réponses par chapitre (une particule de plus quand une réponse d'activité fausse devient juste). Aucun lien avec un élève. Lecture par `cristaux()` : professeurs et élèves de la classe, élèves sans compte de la séance. Supprimer une séance ne retire rien, supprimer la classe efface tout. Appliqué le 29 décembre 2026 après sauvegarde. Retour en arrière : `94-cristal-classe-retour.sql`.

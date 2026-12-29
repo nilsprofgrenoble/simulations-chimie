@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useSession, estEleve } from "../serveur";
 import { styleBouton, Etoiles } from "../commun";
@@ -17,6 +17,7 @@ import { PariDirectEleve } from "../PariDirectCharge";
 import { chapitreDe } from "../chapitres";
 import { bilanProgres } from "./progresDirect";
 import { erreurDe } from "../ideesQcm";
+const CristalFin = lazy(() => import('../Cristal').then(m => ({ default: m.CristalFin })));
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -317,6 +318,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
             {phrase && <div data-progres style={{ color: '#fff', fontSize: 15.5, fontWeight: 800, marginTop: 2 }}>{phrase}</div>}</div>
         </div>
         {inter.length > 0 && <BilanInteractif liste={inter} />}
+        <Suspense fallback={null}><CristalFin classeId={bilan.classe_id} seanceId={bilan.seance_id} eleve /></Suspense>
         <ClassementDirectTitres lignes={top} classeId={bilan.classe_id} seanceId={bilan.seance_id} />
         <div style={{ display: 'flex', justifyContent: 'center' }}><PseudoRapide onChange={() => setVersionTop(v => v + 1)} /></div>
         {liste.length > 0 && (

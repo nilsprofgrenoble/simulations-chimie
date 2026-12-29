@@ -5,6 +5,7 @@ import { chapitreDe, allerChapitre } from '../chapitres';
 import { sousThemesDe, dansSousTheme } from '../sousThemes';
 import { exosDuChapitre } from '../chapitre';
 import { tousLesExercices } from './Entrainement';
+import { CarteCristal } from '../Cristal';
 import { mesBilans, mesConseils, messageBilan, conseilFait, cibleConseil } from './direct';
 import { Pic } from "../Pictos";
 
@@ -47,6 +48,7 @@ export function SeancesDirectEleve({ lignes, naviguer }) {
       <summary style={{ cursor: 'pointer', fontSize: 15.5, fontWeight: 700, color: '#334155' }}><Pic n="target"/> Mes séances en direct
         <span style={{ fontWeight: 500, color: '#64748b', fontSize: 14 }}>{d.bilans.length > 0 ? ` · ${total} étoile${total > 1 ? 's' : ''} gagnée${total > 1 ? 's' : ''} en classe` : ''}{aRetravailler > 0 ? ` · ${aRetravailler} point${aRetravailler > 1 ? 's' : ''} à retravailler` : ''}</span></summary>
       <div style={{ marginTop: 8 }}>
+      <CarteCristal />
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {d.bilans.slice(0, 3).map(b => (
           <li key={b.seance_id} style={{ fontSize: 14.5 }}>
