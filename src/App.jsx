@@ -894,8 +894,8 @@ const SIMULATIONS = [
   { id:104, label:"Classement", niveau:"COMPTE", icon:"🏅", color:"#b45309", component: SimulationClassement },
   // Toutes les questions interactives, rangées par type : ouverte à tous, menu « Mes outils », ?sim=601
   { id:601, label:"Questions interactives", niveau:"COMPTE", icon:"✋", color:"#0b4f94", component: SimulationInteractives },
-  // Produits formulés à démonter (BTS), ouverte depuis les chapitres de formulation : ?sim=602&produit=ciment
-  { id:602, label:"Produits à démonter", niveau:"COMPTE", icon:"🧴", color:"#0b4f94", component: SimulationDemonter },
+  // Produits formulés à déformuler (BTS), ouverte depuis les chapitres de formulation : ?sim=602&produit=ciment
+  { id:602, label:"Produits à déformuler", niveau:"COMPTE", icon:"🧴", color:"#0b4f94", component: SimulationDemonter },
   { id:82, label:"Page d'un chapitre", niveau:"COMPTE", icon:"📚", color:"#5b4bdb", component: SimulationChapitre },
   // Page d'un thème (?sim=110&theme=ANA&carte=431) : les simulations d'un thème par niveau, avec leurs prérequis ; accueil des 16 thèmes sans « theme »
   { id:600, label:"Les simulations, par thème", niveau:"COMPTE", icon:"🧭", color:"#0b4f94", component: SimulationTheme },

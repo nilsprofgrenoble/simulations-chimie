@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PRODUITS, PAR_CHAPITRE } from './demonter/produits';
+import { PRODUITS, FAMILLES, LIENS, CHAPITRE_PRODUITS, chapitreDeLIngredient } from './demonter/produits';
 import { alea, disque, lim, nb } from './demonter/dessins';
 import './Demonter.css';
 
 // ====================================================
-//  « Produits à démonter » (BTS, formulation) : retirer un ingrédient et prévoir le défaut, diagnostiquer un produit raté, voir le film.
+//  « Produits à déformuler » (BTS, formulation) : retirer un ingrédient et prévoir le défaut, diagnostiquer un produit raté, voir le film.
 //  Produits et dessins : src/demonter/ (chaînes SVG écrites par nous, sans donnée d'utilisateur). Aucune base : les ingrédients déjà
 //  étudiés restent dans le navigateur. EncartDemonter : en haut des chapitres de formulation ; page ?sim=602.
 // ====================================================
@@ -23,6 +23,19 @@ const nouveauxCas = p => {
   const cles = p.I.map(i => i.cle), liste = melanger(cles, graine()).slice(0, CAS);
   return { n: 0, bons: 0, liste, options: liste.map(k => melanger([k, ...melanger(cles.filter(x => x !== k), graine()).slice(0, 3)], graine())) };
 };
+
+// Tous les produits, rangés par famille, chacun avec son dessin
+function Choix({ courant, choisir }) {
+  return (
+    <div className="dm-choisir">{FAMILLES.map(([f, nom]) => (
+      <section key={f} aria-label={nom}>
+        <h3>{nom}</h3>
+        <div>{PRODUITS.filter(x => x.famille === f).map(x => (
+          <button type="button" key={x.cle} data-produit={x.cle} aria-pressed={x.cle === courant} onClick={() => choisir(x.cle)}>
+            <span style={theme(x)} {...html(svg(x.macro(null, 1), x.vue))}/>{x.nom}
+          </button>))}</div>
+      </section>))}</div>);
+}
 
 // Le produit obtenu, dessiné en moins de deux secondes ; « tour » change pour rejouer
 function Scene({ p, cle, tour, fixe, titre }) {
@@ -54,8 +67,9 @@ function Loupe({ i }) {
 }
 const Flacon = ({ i }) => <svg viewBox="-52 -46 104 78" aria-hidden="true" {...html(i.dessin)}/>;
 
-function Retirer({ p, vus, marquer, versDiagnostic, haut }) {
-  const [cle, setCle] = useState(null), [rep, setRep] = useState(null), [tour, setTour] = useState(0), [debut, setDebut] = useState(true);
+function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
+  const [cle, setCle] = useState(p.I.some(x => x.cle === depart) ? depart : null), [rep, setRep] = useState(null), [tour, setTour] = useState(0), [debut, setDebut] = useState(true);
+  const lien = chapitreDeLIngredient(p.cle, cle);
   const i = p.I.find(x => x.cle === cle), n = p.I.indexOf(i), faits = p.I.filter(x => vus.includes(x.cle)).length;
   const revenir = () => { setCle(null); setRep(null); setDebut(false); haut(); };
   const choix = i && melanger([i.defaut, p.I[(n + 2) % p.I.length].defaut, p.I[(n + 4) % p.I.length].defaut], n * 97 + 13);
@@ -79,6 +93,7 @@ function Retirer({ p, vus, marquer, versDiagnostic, haut }) {
         <div className={`dm-verdict ${rep === i.defaut ? 'oui' : 'non'}`}><b>{rep === i.defaut ? 'Bien prévu.' : 'Pas cette fois.'}</b> {nb(i.defaut)}.</div>
         <Loupe i={i}/>
         <p>{nb(i.pourquoi)}</p>
+        {lien && lien.id !== ici && (!ici || ici.startsWith('bts-')) && <a className="dm-lien" data-comprendre href={`?sim=82&chap=${lien.id}`}>{nb(`Comprendre : chapitre ${lien.nom}`)} <span aria-hidden="true">→</span></a>}
         <div className="dm-rang"><button type="button" onClick={() => { setTour(t => t + 1); haut(); }}>Revoir</button><button type="button" className="plein" data-continuer onClick={revenir}>Continuer</button></div>
       </>}
     </section>
@@ -138,23 +153,24 @@ function Film({ p, haut }) {
   </>);
 }
 
-export function Demonter({ depart, onFermer }) {
+export function Demonter({ depart, ingredient, ici, onFermer }) {
+  const [ing, setIng] = useState(ingredient);
   const [cle, setCle] = useState(PRODUITS.some(p => p.cle === depart) ? depart : PRODUITS[0].cle), [mode, setMode] = useState('retirer'), [vus, setVus] = useState(lireVus);
-  const p = PRODUITS.find(x => x.cle === cle), jeu = useRef(null), pastilles = useRef(null);
+  const p = PRODUITS.find(x => x.cle === cle), jeu = useRef(null), [choix, setChoix] = useState(false);
   const haut = () => { const e = jeu.current; if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth', block: 'start' }); };
   const marquer = k => { const deja = Array.isArray(vus[cle]) ? vus[cle] : []; if (deja.includes(k)) return; const v = { ...vus, [cle]: [...deja, k] }; setVus(v); ecrireVus(v); };
-  useEffect(() => { const z = pastilles.current, b = z?.querySelector('[aria-pressed="true"]'); if (b) z.scrollLeft = b.offsetLeft - z.offsetLeft - (z.clientWidth - b.offsetWidth) / 2; }, [cle]);
   return (
     <div className="dm" style={theme(p)}>
       <div className="dm-cadre">
         <div className="dm-tete">
-          <h2>À démonter</h2>
-          <div className="dm-pil dm-prod" ref={pastilles} role="group" aria-label="Produit">{PRODUITS.map(x => <button type="button" key={x.cle} data-produit={x.cle} aria-pressed={x.cle === cle} onClick={() => { setCle(x.cle); setMode('retirer'); }}>{x.nom}</button>)}</div>
+          <h2>À déformuler</h2>
+          <button type="button" className="dm-produit" data-choix aria-expanded={choix} onClick={() => setChoix(v => !v)}>{p.nom} <span aria-hidden="true">{choix ? '▴' : '▾'}</span></button>
           {onFermer && <button type="button" data-fermer onClick={onFermer}>Fermer</button>}
         </div>
+        {choix ? <Choix courant={cle} choisir={k => { setIng(null); setCle(k); setMode('retirer'); setChoix(false); }}/> : <>
         <div className="dm-pil dm-modes" role="group" aria-label="Activité">{[['retirer', 'Retirer'], ['diag', 'Diagnostiquer'], ['film', p.lecon.nom]].map(([k, n]) => <button type="button" key={k} data-mode={k} aria-pressed={mode === k} onClick={() => setMode(k)}>{n}</button>)}</div>
         <div className="dm-jeu" ref={jeu}>
-          {mode === 'retirer' ? <Retirer key={cle} p={p} vus={Array.isArray(vus[cle]) ? vus[cle] : []} marquer={marquer} versDiagnostic={() => { setMode('diag'); haut(); }} haut={haut}/>
+          {mode === 'retirer' ? <Retirer key={cle} p={p} depart={ing} ici={ici} vus={Array.isArray(vus[cle]) ? vus[cle] : []} marquer={marquer} versDiagnostic={() => { setMode('diag'); haut(); }} haut={haut}/>
             : mode === 'diag' ? <Diagnostic key={cle} p={p} haut={haut}/> : <Film key={cle} p={p} haut={haut}/>}
         </div>
         <div className="dm-pied">
@@ -162,13 +178,16 @@ export function Demonter({ depart, onFermer }) {
           <p>{nb(p.mx)}</p>
           <details><summary>Limites du modèle</summary><p>Chaque défaut est montré seul et accentué. Dans une vraie formule, les ingrédients agissent les uns sur les autres. Les vues à la loupe sont des schémas : tailles, couleurs et quantités ne sont pas respectées.</p></details>
         </div>
+        </>}
       </div>
     </div>);
 }
 
-// En haut des chapitres de formulation : les produits du chapitre, ouverts en plein écran
+// En haut des chapitres de formulation : les produits du chapitre, ouverts en plein écran.
+// Le chapitre « Produits formulés à déformuler » les montre tous.
 export function EncartDemonter({ chap }) {
-  const [ouvert, setOuvert] = useState(null), liste = (PAR_CHAPITRE[chap] || []).map(k => PRODUITS.find(p => p.cle === k));
+  const tous = chap === CHAPITRE_PRODUITS, liste = (LIENS[chap] || []).map(([k, i]) => ({ p: PRODUITS.find(x => x.cle === k), i }));
+  const [ouvert, setOuvert] = useState(null);
   useEffect(() => {
     if (!ouvert) return undefined;
     const f = e => { if (e.key === 'Escape') setOuvert(null); };
@@ -176,18 +195,22 @@ export function EncartDemonter({ chap }) {
     window.addEventListener('keydown', f);
     return () => { window.removeEventListener('keydown', f); document.documentElement.style.overflow = avant; };
   }, [ouvert]);
-  if (!liste.length) return null;
+  if (!tous && !liste.length) return null;
   return (<>
-    <div className="dm-encart" data-encart-demonter style={theme(liste[0])}>
-      <div><b>Produits à démonter</b><span>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</span></div>
-      <nav aria-label="Produits à démonter">{liste.map(p => <button type="button" key={p.cle} onClick={() => setOuvert(p.cle)}>{p.nom}</button>)}</nav>
-    </div>
-    {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à démonter"><Demonter depart={ouvert} onFermer={() => setOuvert(null)}/></div>, document.body)}
+    {tous ? <div className="dm dm-rayon" style={theme(PRODUITS[0])} data-encart-demonter>
+      <p>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</p>
+      <Choix choisir={k => setOuvert({ p: k })}/>
+    </div> : <div className="dm-encart" data-encart-demonter style={theme(liste[0].p)}>
+      <div><b>Produits à déformuler</b><span>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</span></div>
+      <nav aria-label="Produits à déformuler">{liste.map(({ p, i }) => <button type="button" key={p.cle} onClick={() => setOuvert({ p: p.cle, i })}>{p.nom}{i && <small>{p.I.find(x => x.cle === i).nom}</small>}</button>)}
+        <a href={chap.startsWith('bts-') ? `?sim=82&chap=${CHAPITRE_PRODUITS}` : '?sim=602'}>Tous les produits</a></nav>
+    </div>}
+    {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à déformuler"><Demonter depart={ouvert.p} ingredient={ouvert.i} ici={chap} onFermer={() => setOuvert(null)}/></div>, document.body)}
   </>);
 }
 
 // Page ?sim=602 (&produit=ciment pour ouvrir un produit précis)
 export function SimulationDemonter() {
-  const depart = (() => { try { return new URLSearchParams(window.location.search).get('produit'); } catch { return null; } })();
-  return <div style={{ borderRadius: 20, overflow: 'hidden' }}><Demonter depart={depart}/></div>;
+  const q = (() => { try { return new URLSearchParams(window.location.search); } catch { return new URLSearchParams(); } })();
+  return <div style={{ borderRadius: 20, overflow: 'hidden' }}><Demonter depart={q.get('produit')} ingredient={q.get('ingredient')}/></div>;
 }

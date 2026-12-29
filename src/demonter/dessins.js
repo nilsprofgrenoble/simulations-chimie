@@ -1,4 +1,4 @@
-// Dessins communs aux « produits à démonter » (chaînes SVG) : aide au tracé, étagère, loupe. Aucune dépendance.
+// Dessins communs aux « produits à déformuler » (chaînes SVG) : aide au tracé, étagère, loupe. Aucune dépendance.
 export const TAU=Math.PI*2,N='#1c1440';
 export const nb=s=>s.replace(/ ([:;?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'),lim=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,f1=x=>x.toFixed(1);
 export const alea=s=>()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);

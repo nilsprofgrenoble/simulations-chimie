@@ -22,6 +22,8 @@ const CarteFormulePliee = lazy(() => import("../FormulePliee").then(m => ({ defa
 const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
 const EncartAide = lazy(() => import('../EncartAide'));
 const EncartDemonter = lazy(() => import('../Demonter').then(m => ({ default: m.EncartDemonter })));
+// Chapitres de lycée reliés à un produit à déformuler (mêmes clés que LIENS dans demonter/produits.js)
+const CHAPITRES_LYCEE_DEMONTER = ['2gt-solutions', '1g-cohesion', '1g-couleurs', 'tstl-acides-bases', 'tstl-oxydoreduction', 'tstl-solubilite'];
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
@@ -355,7 +357,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
     <section data-chapitre style={{ margin: '14px 0 18px', padding: '18px 18px', border: `1px solid ${BORD_B}`, borderRadius: 26, background: 'white' }}>
       {!sansTitre && <h3 style={{ margin: '0 0 4px', color: ROSE, fontFamily: TITRE_B }}><Pic n="book"/>{c.label}</h3>}
       <div data-compte-chapitre={exosPage.length} style={{ fontSize: 13, color: KIT.txt2, marginBottom: 8 }}>
-        {enCours ? 'Chapitre choisi par ton professeur. ' : ''}{exosPage.length > 0 ? `${exosPage.length} exercice${exosPage.length > 1 ? 's' : ''} · ${av.reussis} réussi${av.reussis > 1 ? 's' : ''} · ${av.etoiles} ★ sur ${av.max}` : 'Pas encore d’exercice de remédiation sur ce chapitre : commence par les simulations.'}
+        {enCours ? 'Chapitre choisi par ton professeur. ' : ''}{exosPage.length > 0 ? `${exosPage.length} exercice${exosPage.length > 1 ? 's' : ''} · ${av.reussis} réussi${av.reussis > 1 ? 's' : ''} · ${av.etoiles} ★ sur ${av.max}` : c.id === 'bts-produits' ? 'Choisissez un produit : ils sont classés par famille.' : 'Pas encore d’exercice de remédiation sur ce chapitre : commence par les simulations.'}
       </div>
       {depuis && (
         <div data-venu-de-sim={depuis} className="en-conseil" style={{ padding: '12px 14px', margin: '0 0 12px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -365,7 +367,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           <button type="button" onClick={() => naviguer(depuis)} style={{ ...stylePetitBouton(false), whiteSpace: 'nowrap' }}>← Retour à la simulation</button>
         </div>)}
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
-      {c.niveau === 'BTS' && c.rubrique === 'Formulation' && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
+      {((c.niveau === 'BTS' && c.rubrique === 'Formulation') || CHAPITRES_LYCEE_DEMONTER.includes(c.id)) && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
       {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
