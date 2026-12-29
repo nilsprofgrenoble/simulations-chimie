@@ -1,4 +1,5 @@
-// Dessins communs aux « produits à déformuler » (chaînes SVG) : aide au tracé, étagère, loupe. Aucune dépendance.
+// Dessins communs aux « produits à déformuler » (chaînes SVG) : aide au tracé, étagère, loupe. Le relief est ajouté par relief.js.
+import { relief } from './relief.js';
 export const TAU=Math.PI*2,N='#1c1440';
 export const nb=s=>s.replace(/ ([:;?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'),lim=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,f1=x=>x.toFixed(1);
 export const alea=s=>()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);
@@ -12,7 +13,7 @@ export const becher=(c,plus='')=>`<path d="M-30-32v50a9 9 0 0 0 9 9h42a9 9 0 0 0
 export const EAU=becher('#8fd0f2'),bille=(l,c)=>l.map(p=>rond(p[0],p[1],4.5,c)).join('');
 // ── loupe : contenu dessiné dans un disque de rayon 100
 let nId=0;
-export const disque=s=>{const i='d'+nId++;return `<svg viewBox="-108 -108 216 216" role="img" aria-label="Vue à la loupe"><defs><clipPath id="${i}"><circle r="100"/></clipPath></defs><g clip-path="url(#${i})">${s}</g><circle r="101" fill="none" stroke="${N}" stroke-width="7"/><path d="M-78-38A88 88 0 0 1-38-78" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/></svg>`};
+export const disque=s=>{const i='d'+nId++;return `<svg viewBox="-112 -112 224 224" role="img" aria-label="Vue à la loupe"><defs><clipPath id="${i}"><circle r="100"/></clipPath></defs><circle r="110" fill="#160c3a" opacity=".14" cy="3"/><g clip-path="url(#${i})">${relief(s)}</g><circle r="100" fill="url(#rlG)" pointer-events="none"/><circle r="104" fill="none" stroke="url(#rlM)" stroke-width="9" pointer-events="none"/><circle r="99.5" fill="none" stroke="#3a4156" stroke-width="1.4" pointer-events="none"/><circle r="108.5" fill="none" stroke="#3a4156" stroke-width="1.2" pointer-events="none"/><path d="M-82-34A89 89 0 0 1-34-82Q-54-52-82-34z" fill="#fff" opacity=".42" pointer-events="none"/></svg>`};
 export const plan=c=>`<rect x="-100" y="-100" width="200" height="200" fill="${c}"/>`,LAT='#a9b2f4',LATB='#5560cf',CIEL='#a6d8f3',HUI='#ffcf4a',HUIB='#c98a08';
 export const tio=(x,y,r=11)=>rond(x,y,r,'#fff',N,2),fl=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const pointe=(x,y,a,c)=>`<path d="M${f1(x)} ${f1(y)}l${f1(11*Math.cos(a+2.6))} ${f1(11*Math.sin(a+2.6))}M${f1(x)} ${f1(y)}l${f1(11*Math.cos(a-2.6))} ${f1(11*Math.sin(a-2.6))}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
@@ -26,3 +27,8 @@ export function o2(p){return rond(p[0]-6,p[1],8,'#e23b3b',N,2)+rond(p[0]+6,p[1],
 // ── crème : gouttelettes d'huile bordées d'émulsionnant (tête dans l'eau, queue dans l'huile)
 export const goutte=(x,y,r,em=1,c=HUI)=>{let s=rond(x,y,r,c,em?'none':HUIB,2);if(em){const pt=r<16,n=Math.round(TAU*r/(pt?7.5:11)),H=pt?2.7:4;for(let i=0;i<n;i++){const a=TAU*i/n,C=Math.cos(a),S=Math.sin(a);s+=`<path d="M${f1(x+C*(r+1))} ${f1(y+S*(r+1))}L${f1(x+C*(r-(pt?5:9)))} ${f1(y+S*(r-(pt?5:9)))}" stroke="#7a4a00" stroke-width="${pt?1.5:2}" stroke-linecap="round"/>`+rond(x+C*(r+H),y+S*(r+H),H,'#5b1fa6')}}return s};
 export const GT=[[-58,-52,25],[12,-66,20],[62,-24,24],[-14,-4,26],[-70,24,20],[42,44,27],[-26,62,22]],emul=(em=1,c)=>humide+GT.map(g=>goutte(...g,em,c)).join('');
+// ── veinage du bois : lignes qui contournent les noeuds (dessiné une seule fois)
+export const veines=(x,y,w,h,g,c,noeuds=[],pas=5.5)=>{const r=alea(g);let s='';for(let Y=y+3;Y<y+h-1;Y+=pas*(.7+r()*.6)){const ph=r()*6,am=.8+r()*1.4;let d='';for(let X=x;X<=x+w+.1;X+=w/26){let v=Y+Math.sin(X/31+ph)*am;for(const[kx,ky,k]of noeuds){const u=(X-kx)/(k*2.3),e=Math.exp(-u*u)*k*1.05*Math.exp(-Math.abs(Y-ky)/(k*1.7));v+=Y<ky?-e:e}d+=(d?'L':'M')+f1(X)+' '+f1(Math.max(y+1,Math.min(y+h-1,v)))}s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(.7+r()*1.1)}" stroke-linecap="round" opacity="${f1(.45+r()*.5)}"/>`}
+ return s+noeuds.map(([a,b,k])=>[1,.68,.36].map((q,i)=>`<ellipse cx="${a}" cy="${b}" rx="${f1(k*1.25*q)}" ry="${f1(k*.72*q)}" fill="${i>1?c:'none'}" stroke="${c}" stroke-width="1.5"/>`).join('')).join('')};
+// ── fibres de papier entrecroisées
+export const papier=(g,n,x0,y0,x1,y1,c,w=6)=>seme(g,n,(x1-x0)/11,x0,y0,x1,y1).map(([x,y,u],i)=>{const L=(x1-x0)*(.13+u*.12),a=(i*47%70)-35;return `<path d="M${f1(-L)} 0q${f1(L*.5)} ${f1(-9+u*18)} ${f1(L)} 0t${f1(L)} ${f1(u*6)}" fill="none" stroke="${c}" stroke-width="${f1(w*(.75+u*.5))}" stroke-linecap="round" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})"/>`}).join('');

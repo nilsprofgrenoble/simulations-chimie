@@ -30,7 +30,9 @@
 .dm-rang { display: flex; gap: 8px; flex-wrap: wrap; }
 .dm-rang > button { flex: 1 1 120px; text-align: center; }
 .dm-question { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
-.dm-loupe { display: grid; grid-template-columns: minmax(120px, 44%) minmax(0, 1fr); gap: 14px; align-items: center; }
+.dm-loupe { display: grid; gap: 10px; }
+.dm-loupe > div:last-child { order: -1; }
+.dm-loupe .dm-disque { max-width: 290px; margin: 0 auto; }
 .dm-loupe svg, .dm-indice svg { display: block; width: 100%; }
 .dm-loupe > div:last-child { display: grid; gap: 10px; }
 .dm-indice { width: min(58%, 210px); margin: 0 auto; }
@@ -72,3 +74,33 @@
 .dm-rayon p { margin: 0 0 10px; }
 .dm-encart nav small { display: block; font-size: 11px; font-weight: 500; opacity: .75; }
 .dm-encart nav a { align-self: center; font-weight: 700; font-size: 13px; padding: 8px; color: inherit; }
+.dm-schema { display: grid; gap: 8px; min-width: 0; }
+.dm-schema > div:first-child { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dm-schema text { pointer-events: none; }
+.dm-schema .dm-flou { opacity: .15; }
+.dm .dm-nom { margin: 0; text-align: center; font-size: 14px; line-height: 1.35; min-height: 2.7em; display: grid; place-items: center; }
+.dm-nom b { font-size: 16px; }
+.dm-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.dm .dm-legende button { font-size: 13.5px; line-height: 1.25; min-height: 36px; padding: 5px 11px; border-radius: 999px; }
+.dm-scene + .dm-nom { margin-top: 6px; }
+.dm .dm-pied a.dm-lien { color: #fff; border-color: #fff; margin: 0 0 10px; }
+.dm-rang { flex-wrap: wrap; }
+.dm-avec-commandes .dm-panneau { margin-top: 2px; }
+.dm-avec-commandes .dm-nom { min-height: 1.6em; }
+@media (min-width: 860px) {
+  .dm-avec-commandes { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 12px; align-content: start; grid-template-rows: auto auto 1fr; }
+  .dm-avec-commandes > .dm-panneau { grid-column: 2; grid-row: 1 / 4; }
+  .dm-avec-commandes > .dm-legende { grid-column: 1; align-content: start; }
+}
+.dm-reflets { position: absolute; width: 0; height: 0; }
+.dm-scene { border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 48% 28%, #ffffffa8, #ffffff2e 48%, #160c3a1f 100%); box-shadow: inset 0 0 0 1px #ffffff66, 0 10px 26px -14px #160c3a66; }
+.dm-panneau { box-shadow: 0 10px 26px -16px #160c3a66; }
+.dm .dm-etagere button { background: linear-gradient(170deg, #fff, var(--dm-pale) 62%); box-shadow: inset 0 0 0 1px #160c3a14, 0 4px 10px -6px #160c3a55; transition: transform .15s; }
+.dm .dm-etagere button:active { transform: scale(.96); }
+.dm-choisir button span { background: radial-gradient(circle at 48% 28%, #ffffffa8, #ffffff2e 48%, #160c3a1f 100%), var(--dm-fond); }
+@media (prefers-reduced-motion: no-preference) {
+  .dm-eclate button { animation: dm-eclate .75s cubic-bezier(.2, 1.25, .4, 1) var(--dt) backwards; }
+  .dm-loupe .dm-disque > svg { animation: dm-loupe .45s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+}
+@keyframes dm-eclate { from { transform: translate(var(--dx), var(--dy)) scale(.12) rotate(-25deg); opacity: 0; } 45% { opacity: 1; } }
+@keyframes dm-loupe { from { transform: scale(.7); opacity: 0; } }

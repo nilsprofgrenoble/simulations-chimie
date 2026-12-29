@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PRODUITS, FAMILLES, LIENS, CHAPITRE_PRODUITS, chapitreDeLIngredient } from './demonter/produits';
 import { alea, disque, lim, nb } from './demonter/dessins';
+import { relief, DEFS } from './demonter/relief';
+import { nomsDe, couleurDe, couleurs } from './demonter/legendes';
 import './Demonter.css';
 
 // ====================================================
@@ -18,11 +20,14 @@ const graine = () => 1 + Math.floor(Math.random() * 1e9);
 const theme = p => ({ '--dm-fond': p.theme.fond, '--dm-acc': p.theme.acc, '--dm-pale': p.theme.pale });
 const sansArticle = a => a.replace(/^(le |la |les |l’)/, '');
 const html = s => ({ dangerouslySetInnerHTML: { __html: s } });
-const svg = (dessin, vue = '0 0 360 250') => `<svg viewBox="${vue}" aria-hidden="true">${dessin}</svg>`;
+const svg = (dessin, vue = '0 0 360 250') => `<svg viewBox="${vue}" aria-hidden="true">${relief(dessin)}</svg>`;
 const nouveauxCas = p => {
   const cles = p.I.map(i => i.cle), liste = melanger(cles, graine()).slice(0, CAS);
   return { n: 0, bons: 0, liste, options: liste.map(k => melanger([k, ...melanger(cles.filter(x => x !== k), graine()).slice(0, 3)], graine())) };
 };
+
+// Les dégradés communs à tous les schémas
+const Reflets = () => <svg className="dm-reflets" aria-hidden="true" {...html(DEFS)}/>;
 
 // Tous les produits, rangés par famille, chacun avec son dessin
 function Choix({ courant, choisir }) {
@@ -51,11 +56,53 @@ function Scene({ p, cle, tour, fixe, titre }) {
   return <div className="dm-scene" role="img" aria-label={titre} ref={ref}/>;
 }
 
-function Loupe({ i }) {
+// Un schéma dont on peut toucher les éléments : chacun a un nom, repris en légende sous le dessin
+const SEL = 'path,circle,rect,ellipse,polygon';
+const teinte = el => {
+  if (el.dataset.c) return couleurDe(el.dataset.c);
+  if (el.closest('defs')) return null;
+  const f = el.closest('[fill]')?.getAttribute('fill'), c = el.closest('[stroke]')?.getAttribute('stroke');
+  return couleurDe(f && f !== 'none' ? f : c);
+};
+function Schema({ contenu, noms, className, dessous, ...reste }) {
+  const ref = useRef(null), [vise, setVise] = useState(null);
+  const vues = new Set(couleurs(contenu).map(c => noms[c])), presents = [...new Set(Object.values(noms))].filter(n => n && vues.has(n));
+  useLayoutEffect(() => {
+    ref.current.querySelectorAll(SEL).forEach(el => el.classList.toggle('dm-flou', !!vise && noms[teinte(el)] !== vise && !el.closest('defs')));
+  });
+  // Au doigt, les petits éléments se ratent : on regarde aussi tout autour, et le plus petit l'emporte
+  const toucher = e => {
+    let mieux = null, aire = Infinity;
+    for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9], [6, 6], [-6, -6], [6, -6], [-6, 6]]) {
+      for (const el of document.elementsFromPoint(e.clientX + dx, e.clientY + dy)) {
+        if (!ref.current.contains(el) || !el.matches(SEL)) continue;
+        const nom = noms[teinte(el)];
+        if (!nom) continue;
+        const b = el.getBoundingClientRect(), a = b.width * b.height + (dx || dy ? 400 : 0);
+        if (a < aire) { aire = a; mieux = nom; }
+        break;
+      }
+    }
+    setVise(mieux === vise ? null : mieux);
+  };
+  return (
+    <div className={dessous ? 'dm-schema dm-avec-commandes' : 'dm-schema'}>
+      <div className={className} ref={ref} onClick={toucher} {...reste} {...html(contenu)}/>
+      <p className="dm-nom" aria-live="polite">{vise ? <b>{nb(vise)}</b> : nb('Touchez un élément du dessin pour savoir ce que c’est.')}</p>
+      {dessous}
+      <div className="dm-legende" role="group" aria-label="Légende">
+        {presents.map(n => <button type="button" key={n} data-legende aria-pressed={n === vise} onClick={() => setVise(n === vise ? null : n)}>{n}</button>)}
+      </div>
+    </div>);
+}
+
+function Loupe({ i, produit }) {
   const [sans, setSans] = useState(true);
+  // gardé d'un rendu à l'autre : redessiner effacerait l'élément mis en évidence
+  const dessin = useMemo(() => disque(sans ? i.sans() : i.avec()), [i, sans]);
   return (
     <div className="dm-loupe">
-      <div {...html(disque(sans ? i.sans() : i.avec()))}/>
+      <Schema key={String(sans)} className="dm-disque" contenu={dessin} noms={nomsDe(produit, i.cle)}/>
       <div>
         <div className="dm-deux" role="group" aria-label="Vue à la loupe">
           <button type="button" aria-pressed={sans} onClick={() => setSans(true)}>Sans</button>
@@ -65,7 +112,7 @@ function Loupe({ i }) {
       </div>
     </div>);
 }
-const Flacon = ({ i }) => <svg viewBox="-52 -46 104 78" aria-hidden="true" {...html(i.dessin)}/>;
+const Flacon = ({ i }) => <svg viewBox="-52 -46 104 78" aria-hidden="true" {...html(relief(i.dessin))}/>;
 
 function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
   const [cle, setCle] = useState(p.I.some(x => x.cle === depart) ? depart : null), [rep, setRep] = useState(null), [tour, setTour] = useState(0), [debut, setDebut] = useState(true);
@@ -78,8 +125,8 @@ function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
     <section className="dm-panneau" aria-live="polite">
       {!i && <>
         <h3>{!faits ? 'Touchez un ingrédient pour le retirer' : faits < p.I.length ? nb('Quel ingrédient retirer maintenant ?') : nb('Formule complète : vous savez à quoi sert chacun.')}</h3>
-        <div className="dm-etagere">{p.I.map(x => (
-          <button type="button" key={x.cle} data-ingredient={x.cle} onClick={() => { setCle(x.cle); setRep(null); setDebut(false); haut(); }}>
+        <div className={debut ? 'dm-etagere dm-eclate' : 'dm-etagere'}>{p.I.map((x, j) => (
+          <button type="button" key={x.cle} data-ingredient={x.cle} style={{ '--dx': `${(1 - j % 3) * 104}%`, '--dy': `${-130 - Math.floor(j / 3) * 104}%`, '--dt': `${.5 + j * .07}s` }} onClick={() => { setCle(x.cle); setRep(null); setDebut(false); haut(); }}>
             <Flacon i={x}/>{x.nom}{vus.includes(x.cle) && <small>{x.role}</small>}
           </button>))}</div>
         {faits === p.I.length && <button type="button" className="plein centre" onClick={versDiagnostic}>Passer au diagnostic</button>}
@@ -91,7 +138,7 @@ function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
       </>}
       {i && rep && <>
         <div className={`dm-verdict ${rep === i.defaut ? 'oui' : 'non'}`}><b>{rep === i.defaut ? 'Bien prévu.' : 'Pas cette fois.'}</b> {nb(i.defaut)}.</div>
-        <Loupe i={i}/>
+        <Loupe key={i.cle} i={i} produit={p.cle}/>
         <p>{nb(i.pourquoi)}</p>
         {lien && lien.id !== ici && (!ici || ici.startsWith('bts-')) && <a className="dm-lien" data-comprendre href={`?sim=82&chap=${lien.id}`}>{nb(`Comprendre : chapitre ${lien.nom}`)} <span aria-hidden="true">→</span></a>}
         <div className="dm-rang"><button type="button" onClick={() => { setTour(t => t + 1); haut(); }}>Revoir</button><button type="button" className="plein" data-continuer onClick={revenir}>Continuer</button></div>
@@ -118,7 +165,7 @@ function Diagnostic({ p, haut }) {
           {!indice && <button type="button" className="nu" onClick={() => setIndice(true)}>{nb('Un indice : regarder à la loupe')}</button>}
         </> : <>
           <div className={`dm-verdict ${rep === cle ? 'oui' : 'non'}`}><b>{rep === cle ? 'Bon diagnostic.' : 'Non.'}</b> {nb(`Il manquait ${i.article} : ${i.defaut.charAt(0).toLowerCase()}${i.defaut.slice(1)}.`)}</div>
-          <Loupe key={cle} i={i}/>
+          <Loupe key={cle} i={i} produit={p.cle}/>
           <p>{nb(i.pourquoi)}</p>
           <button type="button" className="plein centre" data-suivant onClick={() => { setC(x => ({ ...x, n: x.n + 1 })); setRep(null); setIndice(false); haut(); }}>{c.n + 1 < c.liste.length ? 'Cas suivant' : 'Voir le bilan'}</button>
         </>}
@@ -128,29 +175,28 @@ function Diagnostic({ p, haut }) {
 }
 
 function Film({ p, haut }) {
-  const L = p.lecon, [t, setT] = useState(0), [avec, setAvec] = useState(true), [joue, setJoue] = useState(false);
+  const L = p.lecon, choix = L.choix || [[true, L.a], [false, L.b]], [t, setT] = useState(0), [avec, setAvec] = useState(choix[0][0]), [joue, setJoue] = useState(false);
   useEffect(() => {
     if (!joue) return undefined;
     let id = 0;
-    const t0 = performance.now(), pas = n => { const x = lim((n - t0) / 7000); setT(x); if (x < 1) id = requestAnimationFrame(pas); else setJoue(false); };
+    const t0 = performance.now(), pas = n => { const x = lim((n - t0) / (L.duree || 7000)); setT(x); if (x < 1) id = requestAnimationFrame(pas); else setJoue(false); };
     id = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(id);
-  }, [joue]);
+  }, [joue, L.duree]);
   const [titre, texte] = L.txt(t, avec);
-  return (<>
-    <div className="dm-scene" role="img" aria-label={titre} {...html(svg(L.f(t, avec)))}/>
+  const lancer = () => { if (joue) { setJoue(false); return; } if (calme()) setT(1); else { setT(0); setJoue(true); } haut(); };
+  const commandes = (
     <section className="dm-panneau">
-      <h3>{nb(titre)}</h3>
-      <p style={{ minHeight: '4.4em' }}>{nb(texte)}</p>
       <div>
         <input type="range" min="0" max="100" value={Math.round(t * 100)} aria-label="Avancer dans le film" onChange={e => { setJoue(false); setT(+e.target.value / 100); }}/>
         <div className="dm-bornes dm-petit"><span>{L.g}</span><span>{L.d}</span></div>
       </div>
-      <div className="dm-rang">{[true, false].map(x => <button type="button" key={String(x)} aria-pressed={avec === x} onClick={() => setAvec(x)}>{x ? L.a : L.b}</button>)}</div>
-      <button type="button" className="plein centre" data-film onClick={() => { if (calme()) setT(1); else { setT(0); setJoue(true); } haut(); }}>Lancer le film</button>
+      <button type="button" className="plein centre" data-film onClick={lancer}>{joue ? 'Pause' : 'Lancer le film'}</button>
+      <div style={{ minHeight: '7.4em' }}><h3>{nb(titre)}</h3><p style={{ marginTop: 6 }}>{nb(texte)}</p></div>
+      <div className="dm-rang">{choix.map(([x, nom]) => <button type="button" key={String(x)} aria-pressed={avec === x} onClick={() => setAvec(x)}>{nom}</button>)}</div>
       <p className="dm-petit">{nb(L.note)} Schéma très agrandi, tailles non respectées.</p>
-    </section>
-  </>);
+    </section>);
+  return <Schema className="dm-scene dm-film" role="img" aria-label={titre} contenu={svg(L.f(t, avec))} noms={nomsDe(p.cle)} dessous={commandes}/>;
 }
 
 export function Demonter({ depart, ingredient, ici, onFermer }) {
@@ -162,6 +208,7 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
   return (
     <div className="dm" style={theme(p)}>
       <div className="dm-cadre">
+        <Reflets/>
         <div className="dm-tete">
           <h2>À déformuler</h2>
           <button type="button" className="dm-produit" data-choix aria-expanded={choix} onClick={() => setChoix(v => !v)}>{p.nom} <span aria-hidden="true">{choix ? '▴' : '▾'}</span></button>
@@ -176,6 +223,7 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
         <div className="dm-pied">
           <h3>{p.mt}</h3>
           <p>{nb(p.mx)}</p>
+          {p.sim && (!ici || ici.startsWith('bts-')) && <a className="dm-lien" href={`?sim=${p.sim[0]}`}>{nb(p.sim[1])} <span aria-hidden="true">→</span></a>}
           <details><summary>Limites du modèle</summary><p>Chaque défaut est montré seul et accentué. Dans une vraie formule, les ingrédients agissent les uns sur les autres. Les vues à la loupe sont des schémas : tailles, couleurs et quantités ne sont pas respectées.</p></details>
         </div>
         </>}
@@ -198,6 +246,7 @@ export function EncartDemonter({ chap }) {
   if (!tous && !liste.length) return null;
   return (<>
     {tous ? <div className="dm dm-rayon" style={theme(PRODUITS[0])} data-encart-demonter>
+      <Reflets/>
       <p>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</p>
       <Choix choisir={k => setOuvert({ p: k })}/>
     </div> : <div className="dm-encart" data-encart-demonter style={theme(liste[0].p)}>
