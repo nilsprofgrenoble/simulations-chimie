@@ -6,7 +6,13 @@ const CLE = 'cartes-seance';
 const lire = code => { try { const m = JSON.parse(localStorage.getItem(CLE)); return m?.code === code ? m.places : {}; } catch { return {}; } };
 const ecrire = (code, places) => { try { localStorage.setItem(CLE, JSON.stringify({ code, places })); } catch { /* sans mémoire : les cartes rejoindront de nouveau */ } };
 
+// Une seule instance par code : quitter puis recommencer ne doit pas faire arriver les cartes deux fois
+const ouvertes = new Map();
 export function ouvrirSeance(code) {
+  if (!ouvertes.has(code)) ouvertes.set(code, creer(code));
+  return ouvertes.get(code);
+}
+function creer(code) {
   let places = lire(code), file = Promise.resolve();
   // une seule arrivée à la fois : le serveur numérote dans l'ordre des arrivées
   const installer = (nombre, progres) => {

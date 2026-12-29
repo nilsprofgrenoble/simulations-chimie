@@ -16,11 +16,12 @@ export function Carte({ numero }) {
     </svg>);
 }
 
-export function Planches({ nombre }) {
+// grandes : une carte par feuille (marqueur 1,4 fois plus grand, lisible d'autant plus loin)
+export function Planches({ nombre, grandes }) {
   const feuilles = [];
-  for (let n = 1; n <= nombre; n += 2) feuilles.push([n, n + 1].filter(k => k <= nombre));
+  for (let n = 1; n <= nombre; n += grandes ? 1 : 2) feuilles.push((grandes ? [n] : [n, n + 1]).filter(k => k <= nombre));
   return feuilles.map(f => (
-    <div key={f[0]} className="feuille">
+    <div key={f[0]} className={grandes ? 'feuille grande' : 'feuille'}>
       {f.map(n => <Carte key={n} numero={n} />)}
     </div>));
 }

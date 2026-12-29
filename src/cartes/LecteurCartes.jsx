@@ -1,24 +1,33 @@
 // La caméra (ou une photo de la classe) et, par-dessus, ce que le site a lu sur chaque carte.
 import { useEffect, useRef, useState } from 'react';
-import { lireCartes, creerFiltre } from './detecter';
+import { creerFiltre } from './detecter';
+import Ouvrier from './lecture.worker.js?worker&inline';
 import { LETTRES, COULEURS } from './lettres';
 
 const LARGEUR_VIDEO = 2560, LARGEUR_PHOTO = 4032;
 
-export function LecteurCartes({ onLecture }) {
-  const video = useRef(null), toile = useRef(null), filtre = useRef(null), rappel = useRef(onLecture);
+export function LecteurCartes({ onLecture, compteur }) {
+  const video = useRef(null), toile = useRef(null), filtre = useRef(null), rappel = useRef(onLecture), ouvrier = useRef(null);
   const [mode, setMode] = useState('arret');   // arret | camera | photo
   const [taille, setTaille] = useState({ w: 16, h: 9 }), [vues, setVues] = useState([]), [message, setMessage] = useState(''), [occupe, setOccupe] = useState(false);
   useEffect(() => { rappel.current = onLecture; }, [onLecture]);
   if (filtre.current == null) filtre.current = creerFiltre();
 
-  const analyser = (source, largeur, hauteur, max, photo) => {
+  useEffect(() => () => { ouvrier.current?.terminate(); ouvrier.current = null; }, []);
+  const lireAilleurs = image => new Promise((ok, non) => {
+    if (!ouvrier.current) ouvrier.current = new Ouvrier();
+    ouvrier.current.onmessage = e => (e.data.cartes ? ok(e.data.cartes) : non(new Error('lecture')));
+    ouvrier.current.onerror = non;
+    ouvrier.current.postMessage(image, [image.data.buffer]);
+  });
+
+  const analyser = async (source, largeur, hauteur, max, photo) => {
     const k = Math.min(1, max / Math.max(largeur, hauteur)), w = Math.round(largeur * k), h = Math.round(hauteur * k);
     const c = toile.current;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(source, 0, 0, w, h);
-    const lues = lireCartes(ctx.getImageData(0, 0, w, h));
+    const lues = await lireAilleurs(ctx.getImageData(0, 0, w, h));
     setTaille(t => (t.w === w && t.h === h ? t : { w, h })); setVues(lues);
     const sures = filtre.current(lues, { photo });
     if (sures.length) rappel.current(sures);
@@ -27,12 +36,15 @@ export function LecteurCartes({ onLecture }) {
 
   useEffect(() => {
     if (mode !== 'camera') return undefined;
-    let flux = null, attente = null, arrete = false;
-    const tour = () => {
+    let flux = null, attente = null, arrete = false, verrou = null;
+    // l'écran ne doit pas s'éteindre pendant qu'on balaie
+    const veiller = async () => { try { if (!document.hidden) verrou = await navigator.wakeLock?.request('screen'); } catch { /* sans verrou */ } };
+    document.addEventListener('visibilitychange', veiller); veiller();
+    const tour = async () => {
       if (arrete) return;
       const v = video.current;
-      if (v && v.readyState >= 2 && v.videoWidth && !document.hidden) analyser(v, v.videoWidth, v.videoHeight, LARGEUR_VIDEO, false);
-      attente = setTimeout(tour, 60);
+      if (v && v.readyState >= 2 && v.videoWidth && !document.hidden) { try { await analyser(v, v.videoWidth, v.videoHeight, LARGEUR_VIDEO, false); } catch { /* image suivante */ } }
+      if (!arrete) attente = setTimeout(tour, 60);
     };
     (async () => {
       try {
@@ -43,7 +55,7 @@ export function LecteurCartes({ onLecture }) {
         setMessage('La caméra ne s’ouvre pas ici. Autorisez-la dans le navigateur, ou utilisez « Prendre une photo ».'); setMode('arret');
       }
     })();
-    return () => { arrete = true; clearTimeout(attente); flux?.getTracks().forEach(t => t.stop()); };
+    return () => { arrete = true; clearTimeout(attente); flux?.getTracks().forEach(t => t.stop()); document.removeEventListener('visibilitychange', veiller); verrou?.release().catch(() => {}); };
   }, [mode]);
 
   const photo = async e => {
@@ -53,7 +65,7 @@ export function LecteurCartes({ onLecture }) {
     await new Promise(r => setTimeout(r, 50));
     try {
       const img = await createImageBitmap(f, { imageOrientation: 'from-image' });
-      const n = analyser(img, img.width, img.height, LARGEUR_PHOTO, true);
+      const n = await analyser(img, img.width, img.height, LARGEUR_PHOTO, true);
       setMessage(`${n} carte${n > 1 ? 's' : ''} lue${n > 1 ? 's' : ''} sur cette photo.`);
       img.close?.();
     } catch { setMessage('Cette image ne peut pas être lue.'); }
@@ -69,6 +81,7 @@ export function LecteurCartes({ onLecture }) {
       </div>
       {(message || occupe) && <p role="status" className="note">{occupe ? 'Lecture de la photo…' : message}</p>}
       <div className="vue" style={{ display: mode === 'arret' ? 'none' : 'block', aspectRatio: `${taille.w} / ${taille.h}` }}>
+        {compteur && <div className="compteur" aria-hidden="true">{compteur}</div>}
         <video ref={video} muted playsInline style={{ display: mode === 'camera' ? 'block' : 'none' }} />
         <canvas ref={toile} style={{ display: mode === 'photo' ? 'block' : 'none' }} />
         <svg viewBox={`0 0 ${taille.w} ${taille.h}`} aria-hidden="true">

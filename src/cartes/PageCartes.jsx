@@ -9,6 +9,7 @@ const memo = (cle, defaut) => { try { return Number(localStorage.getItem(cle)) |
 export function PageCartes() {
   const codeUrl = (new URLSearchParams(window.location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
   const [ecran, setEcran] = useState('accueil'), [code, setCode] = useState(codeUrl), [nombre, setNombre] = useState(() => memo('cartes-nombre', 30));
+  const [grandes, setGrandes] = useState(false);
   useEffect(() => { try { localStorage.setItem('cartes-nombre', nombre); } catch { /* sans mémoire */ } }, [nombre]);
   const choixNombre = (
     <label>Nombre de cartes distribuées
@@ -17,8 +18,8 @@ export function PageCartes() {
   if (ecran === 'imprimer') {
     return (
       <>
-        <div className="barre-impression"><button type="button" onClick={() => setEcran('accueil')}>Retour</button>{choixNombre}<button type="button" className="plein" onClick={() => window.print()}>Imprimer</button></div>
-        <div className="planches"><Planches nombre={nombre} /></div>
+        <div className="barre-impression"><button type="button" onClick={() => setEcran('accueil')}>Retour</button>{choixNombre}<label>Taille<select value={grandes ? 'g' : 'n'} onChange={e => setGrandes(e.target.value === 'g')}><option value="n">2 cartes par feuille (salle ordinaire)</option><option value="g">1 carte par feuille (grande salle)</option></select></label><button type="button" className="plein" onClick={() => window.print()}>Imprimer</button></div>
+        <div className="planches"><Planches nombre={nombre} grandes={grandes} /></div>
       </>);
   }
   return (

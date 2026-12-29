@@ -71,6 +71,7 @@ export function Seance({ code, nombre, onQuitter }) {
   }, [seance, ouverte, idQ, vues, envoyees, relance]);
 
   const recues = Object.keys(parties).length;
+  useEffect(() => { if (recues) navigator.vibrate?.(30); }, [recues]);
   const places = seance.places();
   const decalees = Object.entries(places).filter(([n, p]) => Number(n) !== p.numero);
   const attente = Object.fromEntries(Object.entries(reponses).filter(([n, l]) => parties[n] !== l).map(([n]) => [n, true]));
@@ -88,7 +89,7 @@ export function Seance({ code, nombre, onQuitter }) {
       {installees < nombre && !erreur && <p className="note" role="status">Installation des cartes : {installees} / {nombre}</p>}
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {decalees.length > 0 && <p className="note">Des élèves avaient déjà rejoint : au tableau, {decalees.slice(0, 3).map(([n, p]) => `la carte ${n} s’appelle « Élève ${p.numero} »`).join(', ')}{decalees.length > 3 ? '…' : '.'}</p>}
-      <LecteurCartes onLecture={lire} />
+      <LecteurCartes onLecture={lire} compteur={ouverte ? `${recues} / ${nombre}` : 'Question non ouverte'} />
       {q?.type === 'qcm' && (
         <>
           <h2>{recues} réponse{recues > 1 ? 's' : ''} envoyée{recues > 1 ? 's' : ''} sur {nombre}</h2>
