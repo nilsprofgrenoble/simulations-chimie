@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PRODUITS, FAMILLES, LIENS, CHAPITRE_PRODUITS, chapitreDeLIngredient } from './demonter/produits';
 import { alea, disque, lim, nb } from './demonter/dessins';
+import { nomsDe, couleurDe, couleurs } from './demonter/legendes';
 import './Demonter.css';
 
 // ====================================================
@@ -51,11 +52,51 @@ function Scene({ p, cle, tour, fixe, titre }) {
   return <div className="dm-scene" role="img" aria-label={titre} ref={ref}/>;
 }
 
-function Loupe({ i }) {
+// Un schéma dont on peut toucher les éléments : chacun a un nom, repris en légende sous le dessin
+const SEL = 'path,circle,rect,ellipse,polygon';
+const teinte = el => {
+  if (el.closest('defs')) return null;
+  const f = el.closest('[fill]')?.getAttribute('fill'), c = el.closest('[stroke]')?.getAttribute('stroke');
+  return couleurDe(f && f !== 'none' ? f : c);
+};
+function Schema({ contenu, noms, className, ...reste }) {
+  const ref = useRef(null), [vise, setVise] = useState(null);
+  const vues = new Set(couleurs(contenu).map(c => noms[c])), presents = [...new Set(Object.values(noms))].filter(n => n && vues.has(n));
+  useLayoutEffect(() => {
+    ref.current.querySelectorAll(SEL).forEach(el => el.classList.toggle('dm-flou', !!vise && noms[teinte(el)] !== vise && !el.closest('defs')));
+  });
+  // Au doigt, les petits éléments se ratent : on regarde aussi tout autour, et le plus petit l'emporte
+  const toucher = e => {
+    let mieux = null, aire = Infinity;
+    for (const [dx, dy] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9], [6, 6], [-6, -6], [6, -6], [-6, 6]]) {
+      for (const el of document.elementsFromPoint(e.clientX + dx, e.clientY + dy)) {
+        if (!ref.current.contains(el) || !el.matches(SEL)) continue;
+        const nom = noms[teinte(el)];
+        if (!nom) continue;
+        const b = el.getBoundingClientRect(), a = b.width * b.height + (dx || dy ? 400 : 0);
+        if (a < aire) { aire = a; mieux = nom; }
+        break;
+      }
+    }
+    setVise(mieux === vise ? null : mieux);
+  };
+  return (
+    <div className="dm-schema">
+      <div className={className} ref={ref} onClick={toucher} {...reste} {...html(contenu)}/>
+      <p className="dm-nom" aria-live="polite">{vise ? <b>{nb(vise)}</b> : nb('Touchez un élément du dessin pour savoir ce que c’est.')}</p>
+      <div className="dm-legende" role="group" aria-label="Légende">
+        {presents.map(n => <button type="button" key={n} data-legende aria-pressed={n === vise} onClick={() => setVise(n === vise ? null : n)}>{n}</button>)}
+      </div>
+    </div>);
+}
+
+function Loupe({ i, produit }) {
   const [sans, setSans] = useState(true);
+  // gardé d'un rendu à l'autre : redessiner effacerait l'élément mis en évidence
+  const dessin = useMemo(() => disque(sans ? i.sans() : i.avec()), [i, sans]);
   return (
     <div className="dm-loupe">
-      <div {...html(disque(sans ? i.sans() : i.avec()))}/>
+      <Schema key={String(sans)} className="dm-disque" contenu={dessin} noms={nomsDe(produit, i.cle)}/>
       <div>
         <div className="dm-deux" role="group" aria-label="Vue à la loupe">
           <button type="button" aria-pressed={sans} onClick={() => setSans(true)}>Sans</button>
@@ -91,7 +132,7 @@ function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
       </>}
       {i && rep && <>
         <div className={`dm-verdict ${rep === i.defaut ? 'oui' : 'non'}`}><b>{rep === i.defaut ? 'Bien prévu.' : 'Pas cette fois.'}</b> {nb(i.defaut)}.</div>
-        <Loupe i={i}/>
+        <Loupe key={i.cle} i={i} produit={p.cle}/>
         <p>{nb(i.pourquoi)}</p>
         {lien && lien.id !== ici && (!ici || ici.startsWith('bts-')) && <a className="dm-lien" data-comprendre href={`?sim=82&chap=${lien.id}`}>{nb(`Comprendre : chapitre ${lien.nom}`)} <span aria-hidden="true">→</span></a>}
         <div className="dm-rang"><button type="button" onClick={() => { setTour(t => t + 1); haut(); }}>Revoir</button><button type="button" className="plein" data-continuer onClick={revenir}>Continuer</button></div>
@@ -118,7 +159,7 @@ function Diagnostic({ p, haut }) {
           {!indice && <button type="button" className="nu" onClick={() => setIndice(true)}>{nb('Un indice : regarder à la loupe')}</button>}
         </> : <>
           <div className={`dm-verdict ${rep === cle ? 'oui' : 'non'}`}><b>{rep === cle ? 'Bon diagnostic.' : 'Non.'}</b> {nb(`Il manquait ${i.article} : ${i.defaut.charAt(0).toLowerCase()}${i.defaut.slice(1)}.`)}</div>
-          <Loupe key={cle} i={i}/>
+          <Loupe key={cle} i={i} produit={p.cle}/>
           <p>{nb(i.pourquoi)}</p>
           <button type="button" className="plein centre" data-suivant onClick={() => { setC(x => ({ ...x, n: x.n + 1 })); setRep(null); setIndice(false); haut(); }}>{c.n + 1 < c.liste.length ? 'Cas suivant' : 'Voir le bilan'}</button>
         </>}
@@ -138,7 +179,7 @@ function Film({ p, haut }) {
   }, [joue]);
   const [titre, texte] = L.txt(t, avec);
   return (<>
-    <div className="dm-scene" role="img" aria-label={titre} {...html(svg(L.f(t, avec)))}/>
+    <Schema className="dm-scene dm-film" role="img" aria-label={titre} contenu={svg(L.f(t, avec))} noms={nomsDe(p.cle)}/>
     <section className="dm-panneau">
       <h3>{nb(titre)}</h3>
       <p style={{ minHeight: '4.4em' }}>{nb(texte)}</p>

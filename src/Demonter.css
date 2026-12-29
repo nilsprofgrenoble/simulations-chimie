@@ -30,7 +30,9 @@
 .dm-rang { display: flex; gap: 8px; flex-wrap: wrap; }
 .dm-rang > button { flex: 1 1 120px; text-align: center; }
 .dm-question { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
-.dm-loupe { display: grid; grid-template-columns: minmax(120px, 44%) minmax(0, 1fr); gap: 14px; align-items: center; }
+.dm-loupe { display: grid; gap: 10px; }
+.dm-loupe > div:last-child { order: -1; }
+.dm-loupe .dm-disque { max-width: 290px; margin: 0 auto; }
 .dm-loupe svg, .dm-indice svg { display: block; width: 100%; }
 .dm-loupe > div:last-child { display: grid; gap: 10px; }
 .dm-indice { width: min(58%, 210px); margin: 0 auto; }
@@ -72,3 +74,12 @@
 .dm-rayon p { margin: 0 0 10px; }
 .dm-encart nav small { display: block; font-size: 11px; font-weight: 500; opacity: .75; }
 .dm-encart nav a { align-self: center; font-weight: 700; font-size: 13px; padding: 8px; color: inherit; }
+.dm-schema { display: grid; gap: 8px; min-width: 0; }
+.dm-schema > div:first-child { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dm-schema text { pointer-events: none; }
+.dm-schema .dm-flou { opacity: .15; }
+.dm .dm-nom { margin: 0; text-align: center; font-size: 14px; line-height: 1.35; min-height: 2.7em; display: grid; place-items: center; }
+.dm-nom b { font-size: 16px; }
+.dm-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.dm .dm-legende button { font-size: 13.5px; line-height: 1.25; min-height: 36px; padding: 5px 11px; border-radius: 999px; }
+.dm-scene + .dm-nom { margin-top: 6px; }

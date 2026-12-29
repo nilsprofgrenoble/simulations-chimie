@@ -14,7 +14,7 @@ function macro(k,t){const e=lim(t/.5),a=lim((t-.4)/.6);let c=SIROP,plus='',ext='
  return flac(c,plus)+cuillere(k==='actif'||k===null?SIROP:cc)+`<g opacity="${e}">${k==='eau'?'':`<path d="M188 128q30-9 60 0" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/>`}</g>`+ext}
 const mol=(x,y,c=ACT)=>`<g transform="translate(${f1(x)} ${f1(y)})"><path d="M0-12l10 6v12l-10 6-10-6v-12z" fill="${c}" stroke="${N}" stroke-width="2.4"/>${rond(0,-16,4,'#e23b3b',N,1.4)}${rond(0,16,4,'#3f7fd0',N,1.4)}</g>`;
 const peg=(x,y,a=0)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a})">${fl('M-24 0l8-7 8 7 8-7 8 7 8-7 8 7','#7a3fd0',3.5)}</g>`;
-const eau=(x,y)=>rond(x,y,6,'#e23b3b',N,1.2)+rond(x-6,y+5,3.5,'#fff',N,1)+rond(x+6,y+5,3.5,'#fff',N,1);
+const eau=(x,y)=>rond(x,y,6,'#d9342f',N,1.2)+rond(x-6,y+5,3.5,'#fdfdfd',N,1)+rond(x+6,y+5,3.5,'#fdfdfd',N,1);
 const sucre=(x,y)=>`<path d="M${x-12} ${y}l6-9h12l6 9-6 9h-12z" fill="#ffe28a" stroke="${N}" stroke-width="1.8"/>`;
 const MOLS=[[-52,-50],[12,-62],[60,-22],[-22,-8],[-66,28],[34,34],[-10,60],[66,62]];
 const dissous=plan(CIEL)+MOLS.map(p=>mol(p[0],p[1])+peg(p[0]+2,p[1]+24,-12)).join('');

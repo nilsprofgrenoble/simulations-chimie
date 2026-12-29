@@ -5,6 +5,15 @@ import { PRODUITS, PAR_CHAPITRE, FAMILLES, LIENS } from './produits.js';
 const cles = PRODUITS.map(p => p.cle);
 assert.equal(new Set(cles).size, cles.length);
 for (const [c, l] of Object.entries(LIENS)) for (const [k, i] of l) { const p = PRODUITS.find(x => x.cle === k); assert(p && (!i || p.I.some(x => x.cle === i)), `${c} : ${k}/${i}`); }
+import { nomsDe, couleurs } from './legendes.js';
+// chaque couleur d'un schéma a un nom (ou null : décor)
+const DECOR = ['#1c1440', '#c98a08', '#5aa9c9', '#6aa9cf', '#1c6fb5', '#4c2814', '#8a6420', '#a87808', '#4d5566'];
+const inconnues = [];
+for (const p of PRODUITS) {
+  const vues = [...p.I.flatMap(i => [[i.cle, i.avec()], [i.cle, i.sans()]]), ...[true, false].flatMap(co => [0, .1, .3, .5, .7, .9, 1].map(x => [null, p.lecon.f(x, co)]))];
+  for (const [ing, s] of vues) { const d = nomsDe(p.cle, ing); for (const c of couleurs(s)) if (!(c in d) && !DECOR.includes(c)) inconnues.push(`${p.cle} ${ing || 'film'} ${c}`); assert(couleurs(s).some(c => d[c]), `${p.cle} ${ing || 'film'} : aucune légende`); }
+}
+assert.deepEqual([...new Set(inconnues)], []);
 const entrainement = readFileSync(new URL('../simulations/Entrainement.jsx', import.meta.url), 'utf8');
 const lycee = entrainement.match(/CHAPITRES_LYCEE_DEMONTER = \[(.*?)\]/)[1].match(/[\w-]+/g);
 assert.deepEqual(lycee.sort(), Object.keys(LIENS).filter(c => !c.startsWith('bts-')).sort());
