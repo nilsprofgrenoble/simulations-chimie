@@ -1,0 +1,193 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { PRODUITS, PAR_CHAPITRE } from './demonter/produits';
+import { alea, disque, lim, nb } from './demonter/dessins';
+import './Demonter.css';
+
+// ====================================================
+//  « Produits à démonter » (BTS, formulation) : retirer un ingrédient et prévoir le défaut, diagnostiquer un produit raté, voir le film.
+//  Produits et dessins : src/demonter/ (chaînes SVG écrites par nous, sans donnée d'utilisateur). Aucune base : les ingrédients déjà
+//  étudiés restent dans le navigateur. EncartDemonter : en haut des chapitres de formulation ; page ?sim=602.
+// ====================================================
+const CLE = 'demonter-vus', CAS = 5;
+const calme = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const lireVus = () => { try { const v = JSON.parse(localStorage.getItem(CLE)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+const ecrireVus = v => { try { localStorage.setItem(CLE, JSON.stringify(v)); } catch { /* navigation privée */ } };
+const melanger = (l, g) => { const r = alea(g); return l.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
+const graine = () => 1 + Math.floor(Math.random() * 1e9);
+const theme = p => ({ '--dm-fond': p.theme.fond, '--dm-acc': p.theme.acc, '--dm-pale': p.theme.pale });
+const sansArticle = a => a.replace(/^(le |la |les |l’)/, '');
+const html = s => ({ dangerouslySetInnerHTML: { __html: s } });
+const svg = (dessin, vue = '0 0 360 250') => `<svg viewBox="${vue}" aria-hidden="true">${dessin}</svg>`;
+const nouveauxCas = p => {
+  const cles = p.I.map(i => i.cle), liste = melanger(cles, graine()).slice(0, CAS);
+  return { n: 0, bons: 0, liste, options: liste.map(k => melanger([k, ...melanger(cles.filter(x => x !== k), graine()).slice(0, 3)], graine())) };
+};
+
+// Le produit obtenu, dessiné en moins de deux secondes ; « tour » change pour rejouer
+function Scene({ p, cle, tour, fixe, titre }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let id = 0;
+    const poser = t => { if (ref.current) ref.current.innerHTML = svg(p.macro(cle, t), p.vue); };
+    if (fixe || calme()) { poser(1); return undefined; }
+    const t0 = performance.now(), pas = n => { const t = lim((n - t0) / 1900); poser(t); if (t < 1) id = requestAnimationFrame(pas); };
+    pas(t0);
+    return () => cancelAnimationFrame(id);
+  }, [p, cle, tour, fixe]);
+  return <div className="dm-scene" role="img" aria-label={titre} ref={ref}/>;
+}
+
+function Loupe({ i }) {
+  const [sans, setSans] = useState(true);
+  return (
+    <div className="dm-loupe">
+      <div {...html(disque(sans ? i.sans() : i.avec()))}/>
+      <div>
+        <div className="dm-deux" role="group" aria-label="Vue à la loupe">
+          <button type="button" aria-pressed={sans} onClick={() => setSans(true)}>Sans</button>
+          <button type="button" aria-pressed={!sans} onClick={() => setSans(false)}>Avec</button>
+        </div>
+        <p className="dm-petit">{nb(sans ? i.legSans : i.legAvec)}</p>
+      </div>
+    </div>);
+}
+const Flacon = ({ i }) => <svg viewBox="-52 -46 104 78" aria-hidden="true" {...html(i.dessin)}/>;
+
+function Retirer({ p, vus, marquer, versDiagnostic, haut }) {
+  const [cle, setCle] = useState(null), [rep, setRep] = useState(null), [tour, setTour] = useState(0), [debut, setDebut] = useState(true);
+  const i = p.I.find(x => x.cle === cle), n = p.I.indexOf(i), faits = p.I.filter(x => vus.includes(x.cle)).length;
+  const revenir = () => { setCle(null); setRep(null); setDebut(false); haut(); };
+  const choix = i && melanger([i.defaut, p.I[(n + 2) % p.I.length].defaut, p.I[(n + 4) % p.I.length].defaut], n * 97 + 13);
+  return (<>
+    <Scene p={p} cle={rep ? cle : null} tour={tour} fixe={!rep && !debut} titre={rep ? i.defaut : 'Produit réussi'}/>
+    <section className="dm-panneau" aria-live="polite">
+      {!i && <>
+        <h3>{!faits ? 'Touchez un ingrédient pour le retirer' : faits < p.I.length ? nb('Quel ingrédient retirer maintenant ?') : nb('Formule complète : vous savez à quoi sert chacun.')}</h3>
+        <div className="dm-etagere">{p.I.map(x => (
+          <button type="button" key={x.cle} data-ingredient={x.cle} onClick={() => { setCle(x.cle); setRep(null); setDebut(false); haut(); }}>
+            <Flacon i={x}/>{x.nom}{vus.includes(x.cle) && <small>{x.role}</small>}
+          </button>))}</div>
+        {faits === p.I.length && <button type="button" className="plein centre" onClick={versDiagnostic}>Passer au diagnostic</button>}
+      </>}
+      {i && !rep && <>
+        <div className="dm-question"><Flacon i={i}/><h3>{nb(`On prépare la formule sans ${sansArticle(i.article)}. Qu’obtient-on ?`)}</h3></div>
+        <div className="dm-choix">{choix.map(c => <button type="button" key={c} data-prevision onClick={() => { setRep(c); marquer(cle); haut(); }}>{nb(c)}</button>)}</div>
+        <button type="button" className="nu" onClick={revenir}>Choisir un autre ingrédient</button>
+      </>}
+      {i && rep && <>
+        <div className={`dm-verdict ${rep === i.defaut ? 'oui' : 'non'}`}><b>{rep === i.defaut ? 'Bien prévu.' : 'Pas cette fois.'}</b> {nb(i.defaut)}.</div>
+        <Loupe i={i}/>
+        <p>{nb(i.pourquoi)}</p>
+        <div className="dm-rang"><button type="button" onClick={() => { setTour(t => t + 1); haut(); }}>Revoir</button><button type="button" className="plein" data-continuer onClick={revenir}>Continuer</button></div>
+      </>}
+    </section>
+  </>);
+}
+
+function Diagnostic({ p, haut }) {
+  const [c, setC] = useState(() => nouveauxCas(p)), [rep, setRep] = useState(null), [indice, setIndice] = useState(false);
+  const fini = c.n >= c.liste.length, cle = fini ? null : c.liste[c.n], i = p.I.find(x => x.cle === cle);
+  return (<>
+    <Scene p={p} cle={cle} tour={c.n} fixe={fini} titre={rep ? i.defaut : fini ? 'Produit réussi' : 'Produit raté à diagnostiquer'}/>
+    <section className="dm-panneau" aria-live="polite">
+      {fini ? <>
+        <h3>{c.bons} diagnostic{c.bons > 1 ? 's' : ''} juste{c.bons > 1 ? 's' : ''} sur {c.liste.length}</h3>
+        <p>{c.bons === c.liste.length ? 'Vous reconnaissez chaque défaut.' : 'Revoyez à la loupe les défauts qui vous ont échappé, puis recommencez.'}</p>
+        <button type="button" className="plein centre" onClick={() => { setC(nouveauxCas(p)); setRep(null); haut(); }}>Cinq nouveaux cas</button>
+      </> : <>
+        <h3>{nb(`Cas ${c.n + 1} sur ${c.liste.length} : qu’a-t-on oublié ?`)}</h3>
+        {!rep ? <>
+          {indice && <div className="dm-indice" {...html(disque(i.sans()))}/>}
+          <div className="dm-choix">{c.options[c.n].map(k => <button type="button" key={k} data-diagnostic onClick={() => { setRep(k); if (k === cle) setC(x => ({ ...x, bons: x.bons + 1 })); haut(); }}>{p.I.find(x => x.cle === k).nom}</button>)}</div>
+          {!indice && <button type="button" className="nu" onClick={() => setIndice(true)}>{nb('Un indice : regarder à la loupe')}</button>}
+        </> : <>
+          <div className={`dm-verdict ${rep === cle ? 'oui' : 'non'}`}><b>{rep === cle ? 'Bon diagnostic.' : 'Non.'}</b> {nb(`Il manquait ${i.article} : ${i.defaut.charAt(0).toLowerCase()}${i.defaut.slice(1)}.`)}</div>
+          <Loupe key={cle} i={i}/>
+          <p>{nb(i.pourquoi)}</p>
+          <button type="button" className="plein centre" data-suivant onClick={() => { setC(x => ({ ...x, n: x.n + 1 })); setRep(null); setIndice(false); haut(); }}>{c.n + 1 < c.liste.length ? 'Cas suivant' : 'Voir le bilan'}</button>
+        </>}
+      </>}
+    </section>
+  </>);
+}
+
+function Film({ p, haut }) {
+  const L = p.lecon, [t, setT] = useState(0), [avec, setAvec] = useState(true), [joue, setJoue] = useState(false);
+  useEffect(() => {
+    if (!joue) return undefined;
+    let id = 0;
+    const t0 = performance.now(), pas = n => { const x = lim((n - t0) / 7000); setT(x); if (x < 1) id = requestAnimationFrame(pas); else setJoue(false); };
+    id = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(id);
+  }, [joue]);
+  const [titre, texte] = L.txt(t, avec);
+  return (<>
+    <div className="dm-scene" role="img" aria-label={titre} {...html(svg(L.f(t, avec)))}/>
+    <section className="dm-panneau">
+      <h3>{nb(titre)}</h3>
+      <p style={{ minHeight: '4.4em' }}>{nb(texte)}</p>
+      <div>
+        <input type="range" min="0" max="100" value={Math.round(t * 100)} aria-label="Avancer dans le film" onChange={e => { setJoue(false); setT(+e.target.value / 100); }}/>
+        <div className="dm-bornes dm-petit"><span>{L.g}</span><span>{L.d}</span></div>
+      </div>
+      <div className="dm-rang">{[true, false].map(x => <button type="button" key={String(x)} aria-pressed={avec === x} onClick={() => setAvec(x)}>{x ? L.a : L.b}</button>)}</div>
+      <button type="button" className="plein centre" data-film onClick={() => { if (calme()) setT(1); else { setT(0); setJoue(true); } haut(); }}>Lancer le film</button>
+      <p className="dm-petit">{nb(L.note)} Schéma très agrandi, tailles non respectées.</p>
+    </section>
+  </>);
+}
+
+export function Demonter({ depart, onFermer }) {
+  const [cle, setCle] = useState(PRODUITS.some(p => p.cle === depart) ? depart : PRODUITS[0].cle), [mode, setMode] = useState('retirer'), [vus, setVus] = useState(lireVus);
+  const p = PRODUITS.find(x => x.cle === cle), jeu = useRef(null), pastilles = useRef(null);
+  const haut = () => { const e = jeu.current; if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth', block: 'start' }); };
+  const marquer = k => { const deja = Array.isArray(vus[cle]) ? vus[cle] : []; if (deja.includes(k)) return; const v = { ...vus, [cle]: [...deja, k] }; setVus(v); ecrireVus(v); };
+  useEffect(() => { const z = pastilles.current, b = z?.querySelector('[aria-pressed="true"]'); if (b) z.scrollLeft = b.offsetLeft - z.offsetLeft - (z.clientWidth - b.offsetWidth) / 2; }, [cle]);
+  return (
+    <div className="dm" style={theme(p)}>
+      <div className="dm-cadre">
+        <div className="dm-tete">
+          <h2>À démonter</h2>
+          <div className="dm-pil dm-prod" ref={pastilles} role="group" aria-label="Produit">{PRODUITS.map(x => <button type="button" key={x.cle} data-produit={x.cle} aria-pressed={x.cle === cle} onClick={() => { setCle(x.cle); setMode('retirer'); }}>{x.nom}</button>)}</div>
+          {onFermer && <button type="button" data-fermer onClick={onFermer}>Fermer</button>}
+        </div>
+        <div className="dm-pil dm-modes" role="group" aria-label="Activité">{[['retirer', 'Retirer'], ['diag', 'Diagnostiquer'], ['film', p.lecon.nom]].map(([k, n]) => <button type="button" key={k} data-mode={k} aria-pressed={mode === k} onClick={() => setMode(k)}>{n}</button>)}</div>
+        <div className="dm-jeu" ref={jeu}>
+          {mode === 'retirer' ? <Retirer key={cle} p={p} vus={Array.isArray(vus[cle]) ? vus[cle] : []} marquer={marquer} versDiagnostic={() => { setMode('diag'); haut(); }} haut={haut}/>
+            : mode === 'diag' ? <Diagnostic key={cle} p={p} haut={haut}/> : <Film key={cle} p={p} haut={haut}/>}
+        </div>
+        <div className="dm-pied">
+          <h3>{p.mt}</h3>
+          <p>{nb(p.mx)}</p>
+          <details><summary>Limites du modèle</summary><p>Chaque défaut est montré seul et accentué. Dans une vraie formule, les ingrédients agissent les uns sur les autres. Les vues à la loupe sont des schémas : tailles, couleurs et quantités ne sont pas respectées.</p></details>
+        </div>
+      </div>
+    </div>);
+}
+
+// En haut des chapitres de formulation : les produits du chapitre, ouverts en plein écran
+export function EncartDemonter({ chap }) {
+  const [ouvert, setOuvert] = useState(null), liste = (PAR_CHAPITRE[chap] || []).map(k => PRODUITS.find(p => p.cle === k));
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const f = e => { if (e.key === 'Escape') setOuvert(null); };
+    const avant = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('keydown', f);
+    return () => { window.removeEventListener('keydown', f); document.documentElement.style.overflow = avant; };
+  }, [ouvert]);
+  if (!liste.length) return null;
+  return (<>
+    <div className="dm-encart" data-encart-demonter style={theme(liste[0])}>
+      <div><b>Produits à démonter</b><span>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</span></div>
+      <nav aria-label="Produits à démonter">{liste.map(p => <button type="button" key={p.cle} onClick={() => setOuvert(p.cle)}>{p.nom}</button>)}</nav>
+    </div>
+    {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à démonter"><Demonter depart={ouvert} onFermer={() => setOuvert(null)}/></div>, document.body)}
+  </>);
+}
+
+// Page ?sim=602 (&produit=ciment pour ouvrir un produit précis)
+export function SimulationDemonter() {
+  const depart = (() => { try { return new URLSearchParams(window.location.search).get('produit'); } catch { return null; } })();
+  return <div style={{ borderRadius: 20, overflow: 'hidden' }}><Demonter depart={depart}/></div>;
+}
