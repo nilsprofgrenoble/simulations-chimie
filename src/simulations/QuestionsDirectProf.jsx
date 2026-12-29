@@ -32,7 +32,8 @@ import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, presentsDe, codeLisible } from "./direct";
-import { CarteCode, BadgeCode, CodeContenu } from "./CodeDirect";
+import { CarteCode, BadgeCode, CodeContenu, LecteurQr, LIEN_IMPRIMER_CARTES } from "./CodeDirect";
+import { useVote, VOTES } from "../voteDirect";
 import { ParierErreur, VerdictPari, IdeesErreurs } from "../PariErreur";
 import { lireParis, ecrirePari, juger } from "../pariErreur";
 import { erreurDe } from "../ideesQcm";
@@ -503,7 +504,14 @@ const MEMO_CHAPITRE = 'direct-chapitre';   // chapitre choisi à l'essai : propo
 const STYLE_ESSAI = '[data-signaler],[data-calculatrice-bouton]{display:none!important}@keyframes essaiHalo{0%,100%{box-shadow:0 0 0 0 rgba(21,128,61,.55)}50%{box-shadow:0 0 0 10px rgba(21,128,61,0)}}.essai-a-cliquer:not(:disabled){animation:essaiHalo 1.6s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.essai-a-cliquer{animation:none!important}}';
 
 // Séance lancée, pas encore commencée : une seule action, passer au tableau
-function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
+function ChoixVote({ vote, onVote }) {
+  return (
+    <label data-choix-vote style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14, color: GRIS, fontWeight: 700, minHeight: 44 }}>Les élèves votent avec
+      <select value={vote} onChange={e => onVote(e.target.value)} style={champ}>{VOTES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+    </label>);
+}
+
+function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe, vote = 'tel', onVote }) {
   return (
     <section data-carte-tableau style={{ margin: '10px 0', padding: 'clamp(16px, 3vw, 24px)', background: 'linear-gradient(160deg, #eaf2fb 0%, #ffffff 70%)', border: `2px solid ${ACCENT}`, borderRadius: 20, display: 'grid', gap: 14 }}>
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -513,15 +521,19 @@ function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
           <h3 style={{ margin: '2px 0 0', fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(20px, 3vw, 25px)', color: '#0c1a2e' }}>Votre séance est prête&nbsp;: passez au tableau</h3>
         </div>
       </div>
+      {onVote && code && <ChoixVote vote={vote} onVote={onVote} />}
+      {code && vote !== 'tel' && <LecteurQr code={code} />}
       <ol style={{ margin: 0, paddingLeft: 22, fontSize: 15, lineHeight: 1.6, color: KIT.txt }}>
-        {code
+        {code && vote === 'cartes'
+          ? <li>Ouvrez le lecteur sur votre téléphone et <b>distribuez les cartes</b>.</li>
+          : code
           ? <li>Le <b>code s’affiche en grand</b>{classeNom ? ` (pour les élèves sans identifiant ; ceux de « ${classeNom} » se connectent comme d’habitude)` : ''}. Vos élèves le tapent sur leur téléphone.</li>
           : <li>Vos élèves de « {classeNom} » se connectent avec leur identifiant.</li>}
-        <li>Quand la classe est prête, <b>ouvrez la question 1</b>&nbsp;: tout se pilote ensuite depuis le tableau, avec les boutons sous la question.</li>
+        <li>Quand la classe est prête, <b>ouvrez la question 1</b>&nbsp;: tout se pilote ensuite depuis le tableau, avec les boutons sous la question{vote !== 'tel' && code ? ', ou depuis votre téléphone' : ''}.</li>
       </ol>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" data-passer-tableau onClick={onTableau} disabled={occupe} style={{ ...styleBouton(true, ACCENT), fontSize: 18, padding: '14px 28px', borderRadius: 14, display: 'inline-flex', alignItems: 'center', gap: 10 }}><Pic n="projector" t={24} style={{ '--ia': '#ffc857' }} />Passer au tableau</button>
-        <span data-code-resume style={{ fontSize: 15, color: GRIS }}>{code && <>Code <b style={{ color: '#0f172a', fontSize: 19, letterSpacing: '0.05em' }}>{codeLisible(code)}</b> · </>}{nb === 0 ? 'aucun élève connecté pour l’instant' : `${nb} élève${nb > 1 ? 's' : ''} connecté${nb > 1 ? 's' : ''}`}</span>
+        <span data-code-resume style={{ fontSize: 15, color: GRIS }}>{code && <>Code <b style={{ color: '#0f172a', fontSize: 19, letterSpacing: '0.05em' }}>{codeLisible(code)}</b> · </>}{vote === 'cartes' && code ? `${nb} carte${nb > 1 ? 's' : ''} installée${nb > 1 ? 's' : ''}` : nb === 0 ? 'aucun élève connecté pour l’instant' : `${nb} élève${nb > 1 ? 's' : ''} connecté${nb > 1 ? 's' : ''}`}</span>
       </div>
     </section>);
 }
@@ -549,6 +561,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const [mesReponses, setMesReponses] = useState({}), [vusTel, setVusTel] = useState(() => new Set());   // essai : réponses de l'élève 1 (l'enseignant) et corrections déjà lues sur son téléphone
   const classeId = classe.id;
   const sansClasse = !essai && !classeId;            // séance avec code, sans classe (supabase/51) : élèves sans compte uniquement
+  const [voteChoisi, setVote] = useVote(), vote = essai ? 'tel' : voteChoisi;
   const [avecCode, setAvecCode] = useState(!essai);   // code de séance proposé d'office (à décocher si tous les élèves ont un identifiant)
   // Points du programme déjà traités (P0) : gardés dans le navigateur de l'enseignant, par classe et chapitre (ou par chapitre pour une séance avec code sans classe)
   const [points, setPoints] = useState(() => lirePoints(lireMemo, classeId, chapExpress, BANQUE_DIRECT[chapExpress]));
@@ -650,7 +663,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         if (signe(avant) === signe(qs)) return;
         const nouvelle = qs.find(x => x.etat === 'ouverte'), ancienne = avant.find(x => x.etat === 'ouverte');
         setQuestions(qs);
-        if (nouvelle && (!ancienne || ancienne.id !== nouvelle.id)) { setFocusId(nouvelle.id); setDepart({ qid: nouvelle.id, debut: Date.now() }); }
+        if (nouvelle && (!ancienne || ancienne.id !== nouvelle.id)) { setDiapoCode(false); setFocusId(nouvelle.id); setDepart({ qid: nouvelle.id, debut: Date.now() }); }
       } catch { /* réseau : au prochain tour */ }
     }, 3000);
     return () => { vivant = false; clearInterval(t); };
@@ -672,7 +685,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     if (!essai && preparee) noterEvenement('direct_prepare');
     if (!essai && express && !preparee) noterEvenement('direct_express');
     if (chap) ecrireMemo(MEMO_CHAPITRE, chap);
-    const s = await A.creerSeance(classeId, titre || `Séance du ${new Date().toLocaleDateString('fr-FR')}`, preparee, avecCode, cles); const rows = [];
+    const s = await A.creerSeance(classeId, titre || `Séance du ${new Date().toLocaleDateString('fr-FR')}`, preparee, avecCode || vote !== 'tel', cles); const rows = [];
     for (const [i, bq] of deBanque.entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
     if (preparee) abandonnerInteractives();   // elles sont désormais dans la séance préparée
     else {
@@ -780,8 +793,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       <ComposerQuiz interactivesInitiales={interactives.map(a => a.cle)} chapitreInitial={chapitre} occupe={occupe} erreur={erreur}
         onLancer={choix => creerDepuisChoix(choix, false)} onPreparer={choix => creerDepuisChoix(choix, true)}
         onChapitre={choisirChapitre} points={points} onPoints={changerPoints} histo={histo} ratees={ratees} dejaClasse={dejaClasse}
-        entete={sansClasse && <span style={{ fontSize: 14, color: GRIS }}>Vos élèves rejoignent avec un code à 6 chiffres, sans compte : projetez-le, ils le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
-        optionLancement={!sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: GRIS, minHeight: 44, cursor: 'pointer' }}><input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, accentColor: ACCENT, flex: 'none' }} />Aussi avec un code (élèves sans identifiant)</label>} />
+        entete={sansClasse && <span style={{ fontSize: 14, color: GRIS }}>{vote === 'cartes' ? 'Vos élèves répondent en montrant une carte, que vous lisez avec votre téléphone.' : <>Vos élèves rejoignent avec un code à 6 chiffres, sans compte : projetez-le, ils le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</>}</span>}
+        optionLancement={!essai && <>
+          <ChoixVote vote={vote} onVote={setVote} />
+          {vote !== 'tel' && <span style={{ fontSize: 14, color: GRIS }}><a href={LIEN_IMPRIMER_CARTES} target="_blank" rel="noreferrer" style={{ color: ACCENT, fontWeight: 700 }}>Imprimer les cartes</a> avant le cours (une fois pour toute l’année).</span>}
+          {!sansClasse && vote === 'tel' && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: GRIS, minHeight: 44, cursor: 'pointer' }}><input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, accentColor: ACCENT, flex: 'none' }} />Aussi avec un code (élèves sans identifiant)</label>}
+        </>} />
       </>}
       </>);
   }
@@ -812,7 +829,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
   const pasCommence = !brouillon && questions.length > 0 && questions.every(x => x.etat === 'prete');
   // « Passer au tableau » : la projection s'ouvre sur le code (séance avec code), puis la question 1 ; sans code, directement la question 1
-  const passerAuTableau = () => { setFocusId(questions[0].id); setDiapoCode(codeActif); setProjection(true); };
+  const codeAuTableau = codeActif && vote !== 'cartes';   // avec des cartes seulement, le code n'a rien à faire au tableau
+  const passerAuTableau = () => { setFocusId(questions[0].id); setDiapoCode(codeAuTableau); setProjection(true); };
   const minuteurObj = q => ({ duree, auto, debut: depart.qid === q.id ? depart.debut : 0, onFin: () => { if (q.etat === 'ouverte') changer(q, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> });
   if (essai) {
     const qs = focus || cq;
@@ -835,8 +853,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       {essai && <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />}
       {!brouillon && <style>{'[data-signaler],[data-calculatrice-bouton]{display:none!important}'}</style>}
       {/* Séance lancée, rien d'ouvert encore : une seule chose à faire, passer au tableau (le code d'abord, puis la question 1) */}
-      {pasCommence && <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={tous.length} classeNom={sansClasse ? null : classe.nom} onTableau={passerAuTableau} occupe={occupe} />}
-      {codeActif && seance.code && !pasCommence && !(!questions.length && resteInteractives > 0 && !lireSeanceInteractive().faites.length) && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
+      {pasCommence && <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={tous.length} classeNom={sansClasse ? null : classe.nom} onTableau={passerAuTableau} occupe={occupe} vote={vote} onVote={setVote} />}
+      {codeActif && seance.code && !pasCommence && !(!questions.length && resteInteractives > 0 && !lireSeanceInteractive().faites.length) && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} vote={vote} />}
       {point && !pasCommence && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={finDesQcm(action)} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setDiapoCode(false); setProjection(true); }} occupe={occupe} />}
       {brouillon && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         {brouillon
@@ -944,7 +962,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer'}</button>
         </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
-      {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeActif ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : finDesQcm(avancer)} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeActif ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
+      {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeAuTableau ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : finDesQcm(avancer)} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeAuTableau ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
 }
 
