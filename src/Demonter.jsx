@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PRODUITS, FAMILLES, LIENS, CHAPITRE_PRODUITS, chapitreDeLIngredient } from './demonter/produits';
 import { alea, disque, lim, nb } from './demonter/dessins';
+import { relief, DEFS } from './demonter/relief';
 import { nomsDe, couleurDe, couleurs } from './demonter/legendes';
 import './Demonter.css';
 
@@ -19,11 +20,14 @@ const graine = () => 1 + Math.floor(Math.random() * 1e9);
 const theme = p => ({ '--dm-fond': p.theme.fond, '--dm-acc': p.theme.acc, '--dm-pale': p.theme.pale });
 const sansArticle = a => a.replace(/^(le |la |les |l’)/, '');
 const html = s => ({ dangerouslySetInnerHTML: { __html: s } });
-const svg = (dessin, vue = '0 0 360 250') => `<svg viewBox="${vue}" aria-hidden="true">${dessin}</svg>`;
+const svg = (dessin, vue = '0 0 360 250') => `<svg viewBox="${vue}" aria-hidden="true">${relief(dessin)}</svg>`;
 const nouveauxCas = p => {
   const cles = p.I.map(i => i.cle), liste = melanger(cles, graine()).slice(0, CAS);
   return { n: 0, bons: 0, liste, options: liste.map(k => melanger([k, ...melanger(cles.filter(x => x !== k), graine()).slice(0, 3)], graine())) };
 };
+
+// Les dégradés communs à tous les schémas
+const Reflets = () => <svg className="dm-reflets" aria-hidden="true" {...html(DEFS)}/>;
 
 // Tous les produits, rangés par famille, chacun avec son dessin
 function Choix({ courant, choisir }) {
@@ -55,11 +59,12 @@ function Scene({ p, cle, tour, fixe, titre }) {
 // Un schéma dont on peut toucher les éléments : chacun a un nom, repris en légende sous le dessin
 const SEL = 'path,circle,rect,ellipse,polygon';
 const teinte = el => {
+  if (el.dataset.c) return couleurDe(el.dataset.c);
   if (el.closest('defs')) return null;
   const f = el.closest('[fill]')?.getAttribute('fill'), c = el.closest('[stroke]')?.getAttribute('stroke');
   return couleurDe(f && f !== 'none' ? f : c);
 };
-function Schema({ contenu, noms, className, ...reste }) {
+function Schema({ contenu, noms, className, dessous, ...reste }) {
   const ref = useRef(null), [vise, setVise] = useState(null);
   const vues = new Set(couleurs(contenu).map(c => noms[c])), presents = [...new Set(Object.values(noms))].filter(n => n && vues.has(n));
   useLayoutEffect(() => {
@@ -81,9 +86,10 @@ function Schema({ contenu, noms, className, ...reste }) {
     setVise(mieux === vise ? null : mieux);
   };
   return (
-    <div className="dm-schema">
+    <div className={dessous ? 'dm-schema dm-avec-commandes' : 'dm-schema'}>
       <div className={className} ref={ref} onClick={toucher} {...reste} {...html(contenu)}/>
       <p className="dm-nom" aria-live="polite">{vise ? <b>{nb(vise)}</b> : nb('Touchez un élément du dessin pour savoir ce que c’est.')}</p>
+      {dessous}
       <div className="dm-legende" role="group" aria-label="Légende">
         {presents.map(n => <button type="button" key={n} data-legende aria-pressed={n === vise} onClick={() => setVise(n === vise ? null : n)}>{n}</button>)}
       </div>
@@ -106,7 +112,7 @@ function Loupe({ i, produit }) {
       </div>
     </div>);
 }
-const Flacon = ({ i }) => <svg viewBox="-52 -46 104 78" aria-hidden="true" {...html(i.dessin)}/>;
+const Flacon = ({ i }) => <svg viewBox="-52 -46 104 78" aria-hidden="true" {...html(relief(i.dessin))}/>;
 
 function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
   const [cle, setCle] = useState(p.I.some(x => x.cle === depart) ? depart : null), [rep, setRep] = useState(null), [tour, setTour] = useState(0), [debut, setDebut] = useState(true);
@@ -119,8 +125,8 @@ function Retirer({ p, vus, marquer, versDiagnostic, haut, depart, ici }) {
     <section className="dm-panneau" aria-live="polite">
       {!i && <>
         <h3>{!faits ? 'Touchez un ingrédient pour le retirer' : faits < p.I.length ? nb('Quel ingrédient retirer maintenant ?') : nb('Formule complète : vous savez à quoi sert chacun.')}</h3>
-        <div className="dm-etagere">{p.I.map(x => (
-          <button type="button" key={x.cle} data-ingredient={x.cle} onClick={() => { setCle(x.cle); setRep(null); setDebut(false); haut(); }}>
+        <div className={debut ? 'dm-etagere dm-eclate' : 'dm-etagere'}>{p.I.map((x, j) => (
+          <button type="button" key={x.cle} data-ingredient={x.cle} style={{ '--dx': `${(1 - j % 3) * 104}%`, '--dy': `${-130 - Math.floor(j / 3) * 104}%`, '--dt': `${.5 + j * .07}s` }} onClick={() => { setCle(x.cle); setRep(null); setDebut(false); haut(); }}>
             <Flacon i={x}/>{x.nom}{vus.includes(x.cle) && <small>{x.role}</small>}
           </button>))}</div>
         {faits === p.I.length && <button type="button" className="plein centre" onClick={versDiagnostic}>Passer au diagnostic</button>}
@@ -178,20 +184,19 @@ function Film({ p, haut }) {
     return () => cancelAnimationFrame(id);
   }, [joue, L.duree]);
   const [titre, texte] = L.txt(t, avec);
-  return (<>
-    <Schema className="dm-scene dm-film" role="img" aria-label={titre} contenu={svg(L.f(t, avec))} noms={nomsDe(p.cle)}/>
+  const lancer = () => { if (joue) { setJoue(false); return; } if (calme()) setT(1); else { setT(0); setJoue(true); } haut(); };
+  const commandes = (
     <section className="dm-panneau">
-      <h3>{nb(titre)}</h3>
-      <p style={{ minHeight: '4.4em' }}>{nb(texte)}</p>
       <div>
         <input type="range" min="0" max="100" value={Math.round(t * 100)} aria-label="Avancer dans le film" onChange={e => { setJoue(false); setT(+e.target.value / 100); }}/>
         <div className="dm-bornes dm-petit"><span>{L.g}</span><span>{L.d}</span></div>
       </div>
+      <button type="button" className="plein centre" data-film onClick={lancer}>{joue ? 'Pause' : 'Lancer le film'}</button>
+      <div style={{ minHeight: '7.4em' }}><h3>{nb(titre)}</h3><p style={{ marginTop: 6 }}>{nb(texte)}</p></div>
       <div className="dm-rang">{choix.map(([x, nom]) => <button type="button" key={String(x)} aria-pressed={avec === x} onClick={() => setAvec(x)}>{nom}</button>)}</div>
-      <button type="button" className="plein centre" data-film onClick={() => { if (calme()) setT(1); else { setT(0); setJoue(true); } haut(); }}>Lancer le film</button>
       <p className="dm-petit">{nb(L.note)} Schéma très agrandi, tailles non respectées.</p>
-    </section>
-  </>);
+    </section>);
+  return <Schema className="dm-scene dm-film" role="img" aria-label={titre} contenu={svg(L.f(t, avec))} noms={nomsDe(p.cle)} dessous={commandes}/>;
 }
 
 export function Demonter({ depart, ingredient, ici, onFermer }) {
@@ -203,6 +208,7 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
   return (
     <div className="dm" style={theme(p)}>
       <div className="dm-cadre">
+        <Reflets/>
         <div className="dm-tete">
           <h2>À déformuler</h2>
           <button type="button" className="dm-produit" data-choix aria-expanded={choix} onClick={() => setChoix(v => !v)}>{p.nom} <span aria-hidden="true">{choix ? '▴' : '▾'}</span></button>
@@ -240,6 +246,7 @@ export function EncartDemonter({ chap }) {
   if (!tous && !liste.length) return null;
   return (<>
     {tous ? <div className="dm dm-rayon" style={theme(PRODUITS[0])} data-encart-demonter>
+      <Reflets/>
       <p>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</p>
       <Choix choisir={k => setOuvert({ p: k })}/>
     </div> : <div className="dm-encart" data-encart-demonter style={theme(liste[0].p)}>

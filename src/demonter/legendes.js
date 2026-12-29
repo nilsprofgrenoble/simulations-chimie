@@ -10,7 +10,7 @@ const AMPHI = { '#5b1fa6': TETE, '#7a4a00': QUEUE };
 const THERMO = { '#e2401c': 'Température', '#d9dbe6': 'Thermomètre', '#fff': 'Thermomètre' };
 
 // Les couleurs présentes dans un dessin (le remplissage, à défaut le trait)
-export const couleurs = s => [...s.replace(/<defs>.*?<\/defs>/g, '').matchAll(/<(path|circle|rect|ellipse|polygon)\b([^>]*)>/g)].map(([, , a]) => { const f = a.match(/\sfill="([^"]*)"/)?.[1], c = a.match(/\sstroke="([^"]*)"/)?.[1]; return couleurDe(f && f !== 'none' ? f : c); }).filter(c => c && c !== 'none');
+export const couleurs = s => [...s.replace(/<defs>.*?<\/defs>/g, '').matchAll(/<(path|circle|rect|ellipse|polygon)\b([^>]*)>/g)].map(([, , a]) => { const r = a.match(/\sdata-c="([^"]*)"/)?.[1]; if (r) return couleurDe(r); const f = a.match(/\sfill="([^"]*)"/)?.[1], c = a.match(/\sstroke="([^"]*)"/)?.[1]; return couleurDe(f && f !== 'none' ? f : c); }).filter(c => c && c !== 'none');
 
 export const LEGENDES = {
   peinture: {
@@ -117,7 +117,7 @@ export const LEGENDES = {
       resine: { '#ffb12e': 'Résine', '#8d0f59': 'Décollement' },
       thix: { '#2fb5a8': 'Épaississant thixotrope', '#eef2ff': 'Liquide sans couleur' }, pig: { '#eef2ff': 'Film sans couleur' },
     },
-    F: { '#fdf0f7': AIR, '#f8d9cc': 'Ongle', '#c0147a': 'Vernis et pigments', '#3b2f7a': 'Chaîne de nitrocellulose', '#7a5cff': 'Molécule de plastifiant', '#8fd0f2': 'Molécule de solvant', '#fff': 'Molécule de solvant' },
+    F: { '#fdf0f7': AIR, '#f8d9cc': 'Ongle', '#e7b4cf': 'Film de vernis', '#c0147a': 'Grain de pigment', '#b98470': null, '#3b2f7a': 'Chaîne de nitrocellulose', '#7a5cff': 'Molécule de plastifiant', '#8fd0f2': 'Molécule de solvant', '#fff': 'Molécule de solvant' },
   },
   lasure: {
     L: { '#a6d8f3': AIR, '#d9a25e': 'Bois', '#a9743a': 'Veine du bois', '#e2a45a': 'Film de lasure', '#6b2d0c': 'Chaîne de résine alkyde', '#58b6e8': 'Eau', '#1c6fb5': 'Eau qui pénètre' },
@@ -128,7 +128,7 @@ export const LEGENDES = {
       uv: { '#b5541a': 'Grain d’oxyde de fer', '#6a3fd6': 'Rayon ultraviolet', '#a8a49c': 'Bois grisé' },
       hydro: { '#fff3c4': 'Cire hydrofuge' }, fongi: { '#1f2a1c': 'Champignon' },
     },
-    F: { '#a6d8f3': AIR, '#d9a25e': 'Bois', '#e2a45a': 'Lasure', '#6b2d0c': 'Chaîne de résine alkyde', '#8fd0f2': 'White spirit (solvant)', '#2f6fd0': 'Siccatif (sel de cobalt)', '#3aa86a': 'Anti-peau (DEHA)', '#7a3d0d': 'Peau durcie', '#cfd6e2': 'Pot fermé', '#d1361f': 'Liaison entre deux chaînes', '#e23b3b': O2 },
+    F: { '#a6d8f3': AIR, '#d9a25e': 'Bois', '#a9743a': 'Veine du bois', '#7a5228': null, '#e2a45a': 'Lasure', '#6b2d0c': 'Chaîne de résine alkyde', '#8fd0f2': 'White spirit (solvant)', '#2f6fd0': 'Siccatif (sel de cobalt)', '#3aa86a': 'Anti-peau (DEHA)', '#7a3d0d': 'Peau durcie', '#cfd6e2': 'Pot fermé', '#d1361f': 'Liaison entre deux chaînes', '#e23b3b': O2 },
   },
   lessive: {
     L: { '#a6d8f3': EAU, '#f4f0e4': 'Fibre de coton' },
@@ -151,7 +151,7 @@ export const LEGENDES = {
       penetr: { '#fff': AIR, '#7fa0e8': 'Encre', '#2456c9': 'Encre', '#fbfaf5': 'Papier', '#e9e3d0': 'Fibre de cellulose', '#12a37a': 'Agent pénétrant' },
       tampon: { '#ff9a2e': 'Espèce tampon' },
     },
-    F: { '#eef1f8': AIR, '#7fa0e8': 'Encre', '#2456c9': 'Molécule de colorant', '#aab4c4': 'Paroi de la buse', '#e2401c': 'Résistance chauffante', '#6b7280': 'Résistance chauffante', '#fff': 'Bulle de vapeur', '#fbfaf5': 'Papier', '#e9e3d0': 'Fibre de cellulose', '#8a7a5c': 'Bouchon de colorant sec' },
+    F: { '#eef1f8': AIR, '#7fa0e8': 'Encre', '#7d879c': null, '#2456c9': 'Molécule de colorant', '#aab4c4': 'Paroi de la buse', '#e2401c': 'Résistance chauffante', '#6b7280': 'Résistance chauffante', '#fff': 'Bulle de vapeur', '#fbfaf5': 'Papier', '#e9e3d0': 'Fibre de cellulose', '#8a7a5c': 'Bouchon de colorant sec' },
   },
   sirop: {
     L: { '#a6d8f3': EAU, '#fff': 'Molécule de paracétamol', '#e23b3b': 'Molécule de paracétamol', '#3f7fd0': 'Molécule de paracétamol', '#7a3fd0': 'Polyéthylène glycol (PEG)', '#d9342f': 'Molécule d’eau', '#fdfdfd': 'Molécule d’eau', '#ffe28a': 'Sucre', ...BACT },
