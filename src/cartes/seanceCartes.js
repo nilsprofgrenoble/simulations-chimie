@@ -1,6 +1,6 @@
 // Une séance de questions en direct vue par les cartes : chaque carte prend la place d'un « élève sans compte » (supabase/51),
-// numérotée dans l'ordre (carte 5 = « Élève 5 » si personne n'a rejoint avant). Aucune modification de la base.
-import { rejoindreAvecCode, questionCouranteInvite, repondreInvite } from '../simulations/direct';
+// à la première fois qu'on la lit. Aucune modification de la base.
+import { rejoindreAvecCarte, questionCouranteInvite, repondreInvite } from '../simulations/direct';
 
 const CLE = 'cartes-seance';
 const lire = code => { try { const m = JSON.parse(localStorage.getItem(CLE)); return m?.code === code ? m.places : {}; } catch { return {}; } };
@@ -14,14 +14,12 @@ export function ouvrirSeance(code) {
 }
 function creer(code) {
   let places = lire(code), file = Promise.resolve();
-  // une seule arrivée à la fois : le serveur numérote dans l'ordre des arrivées
-  const installer = (nombre, progres) => {
+  // une seule arrivée à la fois : une carte lue deux fois de suite ne prend pas deux places
+  const ajouter = n => {
     file = file.catch(() => {}).then(async () => {
-      for (let n = 1; n <= nombre; n++) {
-        if (places[n]) continue;
-        const p = await rejoindreAvecCode(code);
-        places = { ...places, [n]: { jeton: p.jeton, numero: p.numero } }; ecrire(code, places); progres?.(n);
-      }
+      if (places[n]) return;
+      const p = await rejoindreAvecCarte(code, Number(n));
+      places = { ...places, [n]: { jeton: p.jeton, numero: p.numero } }; ecrire(code, places);
     });
     return file;
   };
@@ -33,5 +31,5 @@ function creer(code) {
     return e;
   };
   const envoyer = (n, question, lettre) => repondreInvite(places[n].jeton, question, { choix: lettre });
-  return { installer, etat, envoyer, places: () => places, oublier: n => { delete places[n]; ecrire(code, places); } };
+  return { ajouter, etat, envoyer, places: () => places, oublier: n => { delete places[n]; ecrire(code, places); } };
 }

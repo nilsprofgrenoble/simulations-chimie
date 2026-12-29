@@ -10,10 +10,10 @@ export function Barres({ reponses, nb }) {
     </div>);
 }
 
-export function Grille({ nombre, reponses, attente }) {
+export function Grille({ nombre, numeros, reponses, attente }) {
   return (
     <div className="grille">
-      {Array.from({ length: nombre }, (_, i) => i + 1).map(n => {
+      {(numeros || Array.from({ length: nombre }, (_, i) => i + 1)).map(n => {
         const r = reponses[n];
         return <span key={n} style={r != null ? { background: COULEURS[r], color: '#fff', borderColor: COULEURS[r], opacity: attente?.[n] ? 0.55 : 1 } : undefined}>{n}{r != null && <b>{LETTRES[r]}</b>}</span>;
       })}

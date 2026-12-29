@@ -3,6 +3,7 @@ import { clicInterne } from "../liens";
 import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { cardStyle, KIT, stylePetitBouton, styleBoite, lireProgression, Etoiles, useEtatPersistant } from "../commun";
 import { etoilesSeance } from "../carnet";
+import { etoilesAide } from "../aideEtoiles";
 import Indices from "../Indices";
 import { PuceCode } from "../CodeExo";
 import { EXOS, ETAPES_REA, NB_DIRECT } from "virtual:index-exos";
@@ -202,6 +203,13 @@ function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
     </div>);
 }
 
+// Les étoiles de « l'aide qui s'efface » s'ajoutent à celles des exercices du chapitre
+const avecAide = (chap, av, eleve, etoilesSrv) => {
+  if (!CHAPITRES_AIDE[chap]) return av;
+  const notes = etoilesAide(chap, eleve, etoilesSrv);
+  return { ...av, etoiles: av.etoiles + notes.reduce((t, n) => t + n, 0), max: av.max + 3 * notes.length };
+};
+
 // Carte d'un chapitre : pictogramme, titre, avancement en étoiles, badge « chapitre en cours » si le professeur l'a choisi
 function CarteChapitre({ c, ouvert, enCours, av, onClick }) {
   const pct = av.max ? (100 * av.etoiles) / av.max : 0;
@@ -252,7 +260,9 @@ function useProgressionEleve() {
   const prog = eleve ? { ...serveur } : { ...progLocale, ...serveur };
   const etoilesDe = cle => etoilesSrv[cle] ?? (prog[cle] ? 3 : 0);
   const nbFaits = l => l.filter(e => prog[e.cle]).length;
-  return { sess, eleve, prog, setProg, etoilesSrv, etoilesDe, nbFaits, chapsEnCours, idsEnCours: chapsEnCours.map(c => c.id) };
+  const [, setTourAide] = useState(0);   // étoiles de « l'aide qui s'efface » : relire la page après une réussite
+  const noterEtoiles = (cle, n) => { if (n) setEtoilesSrv(x => ({ ...x, [cle]: Math.max(n, x[cle] || 0) })); else setTourAide(x => x + 1); };
+  return { sess, eleve, prog, setProg, etoilesSrv, noterEtoiles, etoilesDe, nbFaits, chapsEnCours, idsEnCours: chapsEnCours.map(c => c.id) };
 }
 
 // ── Page d'un chapitre : LE chemin principal (Je m'entraîne, menu Simulations, onglet Exercices d'une simulation, fil d'Ariane d'un exercice y mènent tous) ──
@@ -294,7 +304,7 @@ function BlocTheme({ id, titre, capacite, exos, tous, ouvert, basculer, prog, et
 }
 
 function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
-  const { prog, etoilesSrv, etoilesDe, nbFaits, idsEnCours } = ctx;
+  const { eleve, prog, etoilesSrv, etoilesDe, nbFaits, idsEnCours } = ctx;
   // Exercice propre à une liste de chapitres (ex. « Isoler une grandeur ») : on ouvre la version de CE chapitre (niveau et chapitre dans l'adresse)
   // où = thème de l'exercice (ou « rea ») : retenu pour que le retour à la page (fil d'Ariane, bouton « précédent ») redéplie ce thème
   const ouvrir = (e, ou) => {
@@ -303,7 +313,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
     if (e.chapitres) { try { const u = new URL(window.location.href); u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
   };
   const exosChap = exosDuChapitre(exos, c), exosRea = exosReaDuChapitre(exos, c);
-  const exosPage = exosPageChapitre(exos, c), av = avancementChapitre(exosPage, etoilesDe), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;
+  const exosPage = exosPageChapitre(exos, c), av = avecAide(c.id, avancementChapitre(exosPage, etoilesDe), eleve, etoilesSrv), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;
   const enCours = idsEnCours.includes(c.id);
   const validees = useSimsValidees(c.id);
   const profil = useSession()?.profil, admin = !!profil?.admin, prof = profil?.role === 'prof';
@@ -368,7 +378,6 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         </div>)}
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
       {((c.niveau === 'BTS' && c.rubrique === 'Formulation') || CHAPITRES_LYCEE_DEMONTER.includes(c.id)) && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
-      {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
@@ -401,6 +410,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
       {exosPage.length > 0 && !conseil && (
         <div style={{ ...styleBoite, background: '#ecfaf7', border: `1px solid ${TEAL_B}`, borderRadius: 22, marginBottom: 12 }}><Pic n="party"/><b>Tout le chapitre est réussi avec 3 étoiles !</b> Passe à un autre chapitre, ou refais un exercice pour t’entraîner.</div>
       )}
+      {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} eleve={eleve} etoilesSrv={etoilesSrv} noterEtoiles={ctx.noterEtoiles} /></Suspense>}
       {exosPage.length > 0 && <>
         <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '4px 0 6px', fontFamily: TITRE_B }}>Les exercices du chapitre</div>
         {<div className="en-chips" role="group" aria-label="Montrer une seule compétence ou les questions interactives" data-filtre-competence>
