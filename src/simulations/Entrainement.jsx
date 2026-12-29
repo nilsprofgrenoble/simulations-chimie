@@ -368,7 +368,6 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         </div>)}
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
       {((c.niveau === 'BTS' && c.rubrique === 'Formulation') || CHAPITRES_LYCEE_DEMONTER.includes(c.id)) && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
-      {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
@@ -401,6 +400,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
       {exosPage.length > 0 && !conseil && (
         <div style={{ ...styleBoite, background: '#ecfaf7', border: `1px solid ${TEAL_B}`, borderRadius: 22, marginBottom: 12 }}><Pic n="party"/><b>Tout le chapitre est réussi avec 3 étoiles !</b> Passe à un autre chapitre, ou refais un exercice pour t’entraîner.</div>
       )}
+      {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} /></Suspense>}
       {exosPage.length > 0 && <>
         <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '4px 0 6px', fontFamily: TITRE_B }}>Les exercices du chapitre</div>
         {<div className="en-chips" role="group" aria-label="Montrer une seule compétence ou les questions interactives" data-filtre-competence>

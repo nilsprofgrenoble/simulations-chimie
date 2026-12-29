@@ -1,11 +1,26 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { KIT, stylePetitBouton } from './commun';
-import { CHAPITRES_AIDE } from './aideChapitres';
+import { stylePetitBouton, Etoiles, KIT } from './commun';
+import { Pic } from './Pictos';
 import { SERIES_AIDE } from './aideSeries';
+import { exercice } from './aideModele';
+import { Schema } from './AideSchemas';
 import AideEfface from './AideEfface';
 
-// En haut d'un chapitre : les exercices « L'aide qui s'efface », ouverts par-dessus la page.
+const TITRE_B = "'Outfit', 'Inter', sans-serif";
+// Le programme ne se distingue pas de la commande par son schéma : sa vignette montre la règle à écrire.
+const Regle = () => <svg viewBox="0 0 320 200" className="ae-schema">
+  {[['SI T < 37 °C', 'allumer', '#c2410c', 14], ['SI T > 38 °C', 'éteindre', '#0b4f94', 108]].map(([si, alors, c, y]) => <g key={si} fontWeight="700">
+    <rect x="18" y={y} width="284" height="78" rx="14" fill="#fff" stroke={c} strokeWidth="3"/>
+    <text x="36" y={y + 33} fontSize="24" fill="#0f172a">{si}</text><text x="70" y={y + 63} fontSize="24" fill={c}>→ {alors}</text></g>)}
+</svg>;
+
+// Dans un chapitre : une carte par type d'exercice « L'aide qui s'efface », avec son dessin et ses étoiles.
+const CLE = id => `paillasse-aide-efface-${id}`;
+const lire = id => { try { return JSON.parse(localStorage.getItem(CLE(id))) || {}; } catch { return {}; } };
+// 1 étoile : la moitié des lignes à faire ; 2 : trois lignes ; 3 : un exercice entier réussi sans aide.
+const etoiles = e => (e?.seul ? 3 : e?.k >= 4 ? 2 : e?.k >= 3 ? 1 : 0);
+
 export default function EncartAide({ chap }) {
   const [ouvert, setOuvert] = useState(false);
   useEffect(() => {
@@ -17,13 +32,24 @@ export default function EncartAide({ chap }) {
   }, [ouvert]);
   const serie = SERIES_AIDE[chap];
   if (!serie) return null;
+  const etat = lire(serie.id);
+  const ouvrir = famille => { try { localStorage.setItem(CLE(serie.id), JSON.stringify({ ...lire(serie.id), famille })); } catch { /* sans stockage */ } setOuvert(true); };
   return (
-    <div data-encart-aide style={{ margin: '0 0 16px', padding: '12px 16px', borderRadius: 20, border: '2px solid #f5a31a', background: '#fffbeb', textAlign: 'left', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-      <div style={{ flex: '1 1 240px', minWidth: 0, lineHeight: 1.45 }}>
-        <div style={{ fontSize: 17, fontWeight: 800, color: '#7c2d12' }}>Exercices : l’aide qui s’efface</div>
-        <div style={{ fontSize: 14, color: KIT.txt2 }}>{CHAPITRES_AIDE[chap]}. Le premier exercice est résolu, puis vous faites une ligne de plus à chaque réussite.</div>
+    <div data-encart-aide style={{ margin: '0 0 16px', textAlign: 'left' }}>
+      <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 2px', fontFamily: TITRE_B }}><Pic n="bulb"/>S’entraîner pas à pas</div>
+      <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px', lineHeight: 1.45 }}>Un exemple résolu, puis une ligne de plus à faire à chaque réussite.</div>
+      <div className="en-sims">
+        {serie.familles.map(f => (
+          <button type="button" key={f.id} data-ouvrir-aide={f.id} className="en-simcarte" onClick={() => ouvrir(f.id)}>
+            <span className="en-simcarte-img" style={{ background: '#fff', padding: 6, boxSizing: 'border-box', width: '100%' }} aria-hidden="true">
+              {f.id === 'programme' ? <Regle/> : <Schema s={exercice(serie, f.id, 0).schema} su={() => true}/>}
+            </span>
+            <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, flexWrap: 'wrap', padding: '8px 10px', width: '100%', boxSizing: 'border-box' }}>
+              <span style={{ fontWeight: 800, fontSize: 14.5, color: '#0b4f94', fontFamily: TITRE_B }}>{f.court}</span>
+              <Etoiles n={etoiles(etat[f.id])} taille={13}/>
+            </span>
+          </button>))}
       </div>
-      <button type="button" data-ouvrir-aide onClick={() => setOuvert(true)} style={{ ...stylePetitBouton(true, '#0b4f94'), minHeight: 44 }}>Commencer</button>
       {ouvert && createPortal(
         <div role="dialog" aria-modal="true" aria-label="Exercices : l’aide qui s’efface" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 100001, background: '#f8fafc', overflowY: 'auto', textAlign: 'left' }}>
           <div style={{ maxWidth: 560, margin: '0 auto', padding: '10px 12px 0', textAlign: 'right' }}>
