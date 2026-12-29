@@ -43,3 +43,12 @@ test('formule', () => {
   assert.ok(formuleJuste(l, ['V', 'C_m'], []));
   assert.ok(!formuleJuste(l, ['C_m'], ['V']));
 });
+test('les types de chaque chapitre, leurs clés et leurs étoiles', async () => {
+  const { AIDE_FAMILLES } = await import('./aideChapitres.js');
+  const { CLES_AIDE, gagnees, etoilesEtat } = await import('./aideEtoiles.js');
+  const { FORMAT_CLE } = await import('./syncCles.js').catch(() => ({ FORMAT_CLE: /^[0-9]{1,3}:[A-Za-z0-9._:-]{1,70}$/ }));
+  assert.deepEqual(AIDE_FAMILLES, Object.fromEntries(Object.entries(SERIES_AIDE).map(([id, s]) => [id, s.familles.map(f => f.id)])));
+  for (const c of CLES_AIDE) assert.match(c, FORMAT_CLE);
+  assert.deepEqual([[1, 0], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [4, 2], [2, 1]].map(([k, m]) => gagnees(k, m)), [0, 1, 2, 0, 3, 2, 0, 0]);
+  assert.equal(etoilesEtat({ k: 4 }), 2); assert.equal(etoilesEtat({ k: 1, etoiles: 3 }), 3); assert.equal(etoilesEtat(undefined), 0);
+});

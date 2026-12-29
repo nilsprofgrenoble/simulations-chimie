@@ -6,3 +6,11 @@ export const CHAPITRES_AIDE = {
   'tstl-fluides': 'Vitesse, pression dans une cuve, pompe',
   'tstl-distillation': 'Fraction molaire, rendement',
 };
+// Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
+export const AIDE_FAMILLES = {
+  '2gt-solutions': ['cm', 'masse', 'dilution'],
+  'tstl-thermique': ['rth', 'flux', 'eau', 'surface', 'cop'],
+  'tstl-regulation': ['commande', 'programme', 'trace', 'boucle', 'courbe'],
+  'tstl-fluides': ['vitesse', 'pression', 'pompe'],
+  'tstl-distillation': ['fraction', 'rendement'],
+};
