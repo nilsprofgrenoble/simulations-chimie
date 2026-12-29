@@ -10,6 +10,7 @@ import { estSimulation, estDefi, etiquettesDefis, tempsParSimulation, MODES } fr
 import { tousLesExercices } from "./Entrainement";
 import { DevoirsProf } from "./DevoirsProf";
 import { QuestionsDirectProf } from "./QuestionsDirectProf";
+import { CarteCristal } from '../Cristal';
 import { SeanceRecue } from "./SeanceRecue";
 import { MonParcours } from "./DefisProf";
 import { useDefisProf, noterEvenement } from "../defisProfServeur";
@@ -788,6 +789,7 @@ export function SimulationSuiviProf({ naviguer }) {
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} connus={etabsConnus} miennes={mesClasses} onPlusTard={() => setBandeauMasque(true)} />)}
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
+          {onglet === 'synthese' && <CarteCristal key={`cri-${classe.id}`} classeId={classe.id} prof />}
           {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection}
             carteDirect={<CarteDirectAccueil classe={classe} onPreparer={() => ouvrirDirect(false)} onCode={() => ouvrirDirect(true)} />} />}
           {onglet === 'devoirs' && (ficheTP

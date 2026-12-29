@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { styleBouton } from "../commun";
 import { Pic } from "../Pictos";
@@ -14,6 +14,7 @@ import { RejeuDirect } from "./RejeuDirect";
 import { bilanProgres } from "./progresDirect";
 import { BilanInteractif } from "./BilanInteractif";
 import { lireInter } from "../verdictEleve";
+const CristalFin = lazy(() => import('../Cristal').then(m => ({ default: m.CristalFin })));
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  PAGE 352 — « REJOINDRE UNE SÉANCE » (paillasse-virtuelle.fr/direct), ouverte à tous, SANS compte (supabase/51).
@@ -84,7 +85,7 @@ function Attente({ place, titre }) {
 const phraseQcm = f => `Questions à choix : tu as répondu à ${f.nb_repondues} sur ${f.nb_questions}${f.nb_justes > 0 ? `, dont ${f.nb_justes} juste${f.nb_justes > 1 ? 's' : ''}.` : '. Aucune juste cette fois : ce n’est pas noté.'}`;
 const grosBouton = (plein, couleur) => ({ ...styleBouton(plein, couleur), minHeight: 52, fontSize: 16, width: '100%', borderRadius: 16 });
 
-function Fin({ fin, cle, onAutre }) {
+function Fin({ fin, cle, jeton, onAutre }) {
   // Questions corrigées gardées sur ce téléphone pendant la séance (absentes en navigation privée : alors ni « ratées » ni « encore »)
   const memo = useMemo(() => { const m = lireMemo(); return m && m.cle === cle ? m : null; }, [cle]);
   const ratees = useMemo(() => questionsRatees(memo), [memo]);
@@ -154,6 +155,7 @@ function Fin({ fin, cle, onAutre }) {
           {phrase && <div data-progres style={{ fontSize: 15.5, fontWeight: 800, marginTop: 4 }}>{phrase}</div>}
         </div>
         {inter.length > 0 && <BilanInteractif liste={inter}/>}
+        <Suspense fallback={null}><CristalFin jeton={jeton} eleve /></Suspense>
         {(fin.classement?.length > 0 || !inter.length) && <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px' }}>
           {fin.classement?.length ? <ClassementDirect lignes={fin.classement} /> : <span style={{ color: '#475569' }}>Pas de classement pour cette séance.</span>}
         </div>}
@@ -215,7 +217,7 @@ function Rejoindre() {
   const autre = () => { ecrirePlace(null); setPlace(null); setData(null); setMessage(''); };
 
   if (!place) return <Saisie codeInitial={codeLisible(codeDeLAdresse())} message={message} onRejoint={rejoint} />;
-  if (data?.fin) return <Fin fin={data} cle={place.jeton.slice(0, 8)} onAutre={autre} />;
+  if (data?.fin) return <Fin fin={data} jeton={place.jeton} cle={place.jeton.slice(0, 8)} onAutre={autre} />;
   const q = data?.question;
   const attente = !q || (q.etat === 'corrigee' && ferme === q.id);
   // Calculatrice au-dessus de l'écran plein écran pendant une question (elle reste montée : même historique d'une question à l'autre)
