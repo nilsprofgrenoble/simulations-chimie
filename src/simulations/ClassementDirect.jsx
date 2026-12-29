@@ -1,3 +1,4 @@
+import { nomInvite } from './direct';
 // Classement des 5 premiers d'une séance : pseudos choisis par les élèves (« Élève anonyme » s'ils n'ont pas rendu leur pseudo visible)
 import { pseudo } from '../classe';
 import { Pic, Emo } from '../Pictos';
@@ -6,7 +7,7 @@ import { PastilleTitre } from './TitresDirect';
 import { titreDe } from '../directEleve';
 
 // Élève sans compte (séance avec code, supabase/51) : son numéro, « Élève 7 »
-const nomClassement = l => (l.numero ? { texte: `Élève ${l.numero}`, pic: 'user' } : l.adj === null || l.adj === undefined ? { texte: 'Élève anonyme', pic: 'user' } : pseudo(l.adj, l.nom));
+const nomClassement = l => (l.numero ? { texte: nomInvite(l.numero), pic: 'user' } : l.adj === null || l.adj === undefined ? { texte: 'Élève anonyme', pic: 'user' } : pseudo(l.adj, l.nom));
 
 export function ClassementDirect({ lignes, gros = false, titre = 'Le top 5 de la séance', titres = null }) {      // titres : valeur de useTitresClasse (facultatif)
   if (!lignes?.length) return null;

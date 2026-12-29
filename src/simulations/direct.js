@@ -2,7 +2,7 @@
 //  QUESTIONS EN DIRECT : accès au serveur (supabase/26-questions-direct.sql). Les calculs sont dans directCalculs.js.
 //  Les élèves n'ont aucun accès direct aux tables : ils passent par deux fonctions du serveur (direct_courante, direct_repondre).
 // ═══════════════════════════════════════════════════════════════════════════
-import { rest, rpcPublic } from '../serveur';
+import { rest, rpcPublic, getSession, estProf } from '../serveur';
 export * from './directCalculs';
 
 // ── Serveur : professeur (tables, réservées au professeur de la classe) ──
@@ -73,6 +73,13 @@ export const classementDe = seanceId => rest('rpc/direct_classement', { method: 
 // ── Élèves SANS compte (supabase/51) : trois fonctions, liées au jeton secret reçu en rejoignant ──
 export const ADRESSE_REJOINDRE = 'paillasse-virtuelle.fr/direct';
 export const rejoindreAvecCode = code => rpcPublic('direct_rejoindre', { p_code: code });
+// Vote par cartes (supabase/95) : la carte n prend le numéro 500 + n. Le jeton de l'enseignant, s'il est connecté, permet
+// de reprendre une carte déjà arrivée (autre téléphone).
+export const rejoindreAvecCarte = (code, carte) => {
+  const corps = { p_code: code, p_carte: carte };
+  return estProf(getSession()) ? rest('rpc/direct_rejoindre_carte', { method: 'POST', corps }) : rpcPublic('direct_rejoindre_carte', corps);
+};
+export const nomInvite = numero => (numero > 500 ? `Carte ${numero - 500}` : `Élève ${numero}`);
 export const questionCouranteInvite = jeton => rpcPublic('direct_courante_invite', { p_jeton: jeton });
 export const repondreInvite = (jeton, questionId, { choix = null, valeur = null }) =>
   rpcPublic('direct_repondre_invite', { p_jeton: jeton, p_question: questionId, p_choix: choix, p_valeur: valeur });
