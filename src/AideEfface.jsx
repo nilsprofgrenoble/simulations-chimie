@@ -3,6 +3,8 @@ import { Pic } from './Pictos';
 import { LIGNES, NB, ecrire, exercice, juste, aFaire, suivant, formuleJuste } from './aideModele';
 import { Riche } from './AideTexte';
 import { Schema } from './AideSchemas';
+import { Etoiles } from './commun';
+import { cleAide, gagnees, etoilesEtat, lireAide as lire, garderAide as garder } from './aideEtoiles';
 import './AideEfface.css';
 
 // ====================================================
@@ -10,9 +12,6 @@ import './AideEfface.css';
 //  Textes, nombres et jugement : aideModele.js.
 // ====================================================
 
-const CLE = id => `paillasse-aide-efface-${id}`;
-const lire = id => { try { return JSON.parse(localStorage.getItem(CLE(id))) || {}; } catch { return {}; } };
-const garder = (id, v) => { try { localStorage.setItem(CLE(id), JSON.stringify(v)); } catch { /* stockage refusé : on continue sans */ } };
 const NEUF = { k: 0, essai: 0, seul: false };
 const RETIRE = ['Tout est montré', 'Vous faites la dernière ligne', 'Vous faites les deux dernières lignes', 'Vous faites les trois dernières lignes', 'Vous faites tout'];
 
@@ -107,7 +106,7 @@ function AFaire({ l, graine, rate, reussi, schema, su }) {
   </form>;
 }
 
-function Essai({ serie, famille, etat, terminer, autre }) {
+function Essai({ serie, famille, etat, terminer, autre, reussir }) {
   const { k, essai } = etat;
   const ex = exercice(serie, famille, essai);
   const [faites, setFaites] = useState([]), [erreurs, setErreurs] = useState(0), [message, setMessage] = useState(''), [montrees, setMontrees] = useState([]), [exemple, setExemple] = useState(false);
@@ -119,6 +118,8 @@ function Essai({ serie, famille, etat, terminer, autre }) {
   const montrer = () => { setMontrees(m => [...m, ex.lignes[active].id]); passer(); };
   const apres = suivant(k, montrees.length);
   useEffect(() => { if (fini && k > 0) suite.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [fini, k]);
+  const gain = fini && k > 0 ? gagnees(k, montrees.length) : 0;
+  useEffect(() => { if (gain) reussir(gain); }, [gain]);   // eslint-disable-line react-hooks/exhaustive-deps -- une seule fois par exercice terminé
   const modele = exercice(serie, famille, 0);
   const su = id => { const i = ex.lignes.findIndex(l => l.id === id); return i < 0 || !aFaire(i, k) || faites.includes(id); };
 
@@ -149,6 +150,7 @@ function Essai({ serie, famille, etat, terminer, autre }) {
           : montrees.length === 0 ? <p><b>C’est juste.</b> Au prochain exercice, une ligne de plus disparaît.</p>
             : apres < k ? <p>Pas de souci. Au prochain exercice, on vous redonne une ligne.</p>
               : <p>Pas de souci. Le prochain exercice garde la même aide.</p>}
+      {gain > 0 && <p data-gain={gain}><Etoiles n={gain} taille={26}/></p>}
       <div className="ae-rang">
         <button type="button" className="ae-ok" data-suivant onClick={() => terminer(apres, k === LIGNES && !montrees.length)}>{k === 0 ? 'J’ai lu, à mon tour' : 'Exercice suivant'}</button>
         {k === LIGNES && !montrees.length && autre && <button type="button" className="ae-lien" onClick={autre.aller}>Passer à : {autre.titre}</button>}
@@ -157,15 +159,20 @@ function Essai({ serie, famille, etat, terminer, autre }) {
   </>;
 }
 
-export default function AideEfface({ serie }) {
+export default function AideEfface({ serie, onEtoiles }) {
   const familles = serie.familles;
   const [tout, setTout] = useState(() => { const v = lire(serie.id); return { ...v, famille: familles.some(f => f.id === v.famille) ? v.famille : familles[0].id }; });
   const famille = tout.famille, etat = tout[famille] || NEUF, haut = useRef(null);
   useEffect(() => { garder(serie.id, tout); }, [serie, tout]);
   const remonter = () => haut.current?.scrollIntoView({ block: 'start' });
   const choisir = id => { setTout(t => ({ ...t, famille: id })); remonter(); };
-  const terminer = (k, seul) => { setTout(t => ({ ...t, [famille]: { k, essai: etat.essai + 1, seul: etat.seul || seul } })); remonter(); };
-  const reprendre = () => setTout(t => ({ ...t, [famille]: { ...NEUF, essai: etat.essai } }));
+  const terminer = (k, seul) => { setTout(t => ({ ...t, [famille]: { k, essai: etat.essai + 1, seul: etat.seul || seul, etoiles: etoilesEtat(t[famille]) } })); remonter(); };
+  const reprendre = () => setTout(t => ({ ...t, [famille]: { ...NEUF, essai: etat.essai, seul: etat.seul, etoiles: etoilesEtat(etat) } }));
+  const reussir = n => {
+    const neuf = { ...tout, [famille]: { ...(tout[famille] || NEUF), etoiles: Math.max(n, etoilesEtat(tout[famille])) } };
+    garder(serie.id, neuf); setTout(neuf);   // écrit tout de suite : la page du chapitre relit l'appareil aussitôt
+    onEtoiles?.(cleAide(serie.id, famille), n);
+  };
   const i = familles.findIndex(f => f.id === famille), suivante = [...familles.slice(i + 1), ...familles.slice(0, i)].find(f => !tout[f.id]?.seul);
 
   return <div className="ae" ref={haut}>
@@ -177,7 +184,7 @@ export default function AideEfface({ serie }) {
       <h2>{familles[i].titre}</h2>
       <div className="ae-jauge" role="img" aria-label={RETIRE[etat.k]}>{[1, 2, 3, 4].map(n => <i key={n} data-plein={n <= etat.k}/>)}</div>
       <p className="ae-niveau" data-niveau={etat.k}>{RETIRE[etat.k]}</p>
-      <Essai key={`${famille}-${etat.essai}-${etat.k}`} serie={serie} famille={famille} etat={etat} terminer={terminer} autre={suivante && { titre: suivante.court, aller: () => choisir(suivante.id) }}/>
+      <Essai key={`${famille}-${etat.essai}-${etat.k}`} serie={serie} famille={famille} etat={etat} terminer={terminer} reussir={reussir} autre={suivante && { titre: suivante.court, aller: () => choisir(suivante.id) }}/>
     </section>
     {etat.k > 0 && <button type="button" className="ae-lien ae-reprendre" onClick={reprendre}>Recommencer avec toute l’aide</button>}
   </div>;

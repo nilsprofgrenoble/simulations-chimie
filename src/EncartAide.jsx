@@ -6,6 +6,8 @@ import { SERIES_AIDE } from './aideSeries';
 import { exercice } from './aideModele';
 import { Schema } from './AideSchemas';
 import AideEfface from './AideEfface';
+import { cleAide, etoilesAide, lireAide, garderAide } from './aideEtoiles';
+import { enregistrerAide } from './aideEnvoi';
 
 const TITRE_B = "'Outfit', 'Inter', sans-serif";
 // Le programme ne se distingue pas de la commande par son schéma : sa vignette montre la règle à écrire.
@@ -16,12 +18,8 @@ const Regle = () => <svg viewBox="0 0 320 200" className="ae-schema">
 </svg>;
 
 // Dans un chapitre : une carte par type d'exercice « L'aide qui s'efface », avec son dessin et ses étoiles.
-const CLE = id => `paillasse-aide-efface-${id}`;
-const lire = id => { try { return JSON.parse(localStorage.getItem(CLE(id))) || {}; } catch { return {}; } };
-// 1 étoile : la moitié des lignes à faire ; 2 : trois lignes ; 3 : un exercice entier réussi sans aide.
-const etoiles = e => (e?.seul ? 3 : e?.k >= 4 ? 2 : e?.k >= 3 ? 1 : 0);
 
-export default function EncartAide({ chap }) {
+export default function EncartAide({ chap, eleve, etoilesSrv, noterEtoiles }) {
   const [ouvert, setOuvert] = useState(false);
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -32,21 +30,26 @@ export default function EncartAide({ chap }) {
   }, [ouvert]);
   const serie = SERIES_AIDE[chap];
   if (!serie) return null;
-  const etat = lire(serie.id);
-  const ouvrir = famille => { try { localStorage.setItem(CLE(serie.id), JSON.stringify({ ...lire(serie.id), famille })); } catch { /* sans stockage */ } setOuvert(true); };
+  const notes = etoilesAide(serie.id, eleve, etoilesSrv);
+  const ouvrir = famille => { garderAide(serie.id, { ...lireAide(serie.id), famille }); setOuvert(true); };
+  // élève connecté : on n'envoie que ce qui dépasse les étoiles déjà dans son compte
+  const gagner = async (cle, n) => {
+    if (!eleve) noterEtoiles(cle, 0);                      // visiteur : la page se relit sur l'appareil
+    else if (n > (etoilesSrv[cle] || 0) && await enregistrerAide(cle, n)) noterEtoiles(cle, n);
+  };
   return (
     <div data-encart-aide style={{ margin: '0 0 16px', textAlign: 'left' }}>
       <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 2px', fontFamily: TITRE_B }}><Pic n="bulb"/>S’entraîner pas à pas</div>
       <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px', lineHeight: 1.45 }}>Un exemple résolu, puis une ligne de plus à faire à chaque réussite.</div>
       <div className="en-sims">
-        {serie.familles.map(f => (
+        {serie.familles.map((f, i) => (
           <button type="button" key={f.id} data-ouvrir-aide={f.id} className="en-simcarte" onClick={() => ouvrir(f.id)}>
             <span className="en-simcarte-img" style={{ background: '#fff', padding: 6, boxSizing: 'border-box', width: '100%' }} aria-hidden="true">
               {f.id === 'programme' ? <Regle/> : <Schema s={exercice(serie, f.id, 0).schema} su={() => true}/>}
             </span>
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, flexWrap: 'wrap', padding: '8px 10px', width: '100%', boxSizing: 'border-box' }}>
               <span style={{ fontWeight: 800, fontSize: 14.5, color: '#0b4f94', fontFamily: TITRE_B }}>{f.court}</span>
-              <Etoiles n={etoiles(etat[f.id])} taille={13}/>
+              <span data-etoiles={cleAide(serie.id, f.id)}><Etoiles n={notes[i]} taille={13}/></span>
             </span>
           </button>))}
       </div>
@@ -55,7 +58,7 @@ export default function EncartAide({ chap }) {
           <div style={{ maxWidth: 560, margin: '0 auto', padding: '10px 12px 0', textAlign: 'right' }}>
             <button type="button" data-fermer-aide onClick={() => setOuvert(false)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Fermer</button>
           </div>
-          <AideEfface serie={serie}/>
+          <AideEfface serie={serie} onEtoiles={gagner}/>
         </div>, document.body)}
     </div>);
 }

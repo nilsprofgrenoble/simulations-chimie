@@ -106,7 +106,9 @@ export function analyser(items, lignes, maintenant = new Date(), direct = null) 
     return { ...c, n: mes.length, reussis: mes.filter(i => d(i.cle).reussi).length, etoiles, max, palier: palier(etoiles, max) };
   });
   const connus = items.filter(i => detail.has(i.cle));
-  const total = comps.reduce((t, c) => t + c.etoiles, 0);
+  // « L'aide qui s'efface » (clés 0:aide.…) : ses étoiles comptent dans le total et le niveau, pas dans les compétences
+  const aide = [...detail].reduce((t, [cle, x]) => t + (String(cle).startsWith('0:aide.') ? x.etoiles : 0), 0);
+  const total = comps.reduce((t, c) => t + c.etoiles, 0) + aide;
 
   const sims = new Map();
   lignes.filter(l => typeof l.cle === 'string' && l.cle.startsWith('sim:')).forEach(l => { const id = l.cle.split(':')[1]; sims.set(id, (sims.get(id) || 0) + (l.duree_s || 0)); });
@@ -140,7 +142,7 @@ export function analyser(items, lignes, maintenant = new Date(), direct = null) 
     { id: 'maitre', icone: '🏆', nom: 'Maîtrise', desc: 'Atteindre le palier Expert·e dans une compétence', val: stat.expertes, cible: 1 },
   ].map(b => ({ ...b, ok: b.val >= b.cible, val: Math.min(b.val, b.cible) }));
 
-  return { detail, d, comps, total, niveau: niveau(total), stat, badges: BADGES, semaines: sem, aucun: connus.length === 0 };
+  return { detail, d, comps, total, niveau: niveau(total), stat, badges: BADGES, semaines: sem, aucun: connus.length === 0 && !aide };
 }
 
 // ── Prochains objectifs (3 au plus) ──

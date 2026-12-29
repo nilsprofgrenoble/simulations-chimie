@@ -28,6 +28,7 @@ import { ChampEtablissement } from "./ChampEtablissement";
 import { fusionnerEtabs, etabCanonique, uaiDuNom } from "./etablissements";
 import { EncartEngagement } from "./EncartEngagement";
 import { synchroniserClesValides } from "../syncCles";
+import { CLES_AIDE } from "../aideEtoiles";
 import { ComptesProf, ClassesAdmin, SignalementsAdmin } from "./ComptesProf";
 import { ApercuEleve } from "./ApercuEleve";
 import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
@@ -482,7 +483,7 @@ export function SimulationSuiviProf({ naviguer }) {
   useEffect(() => { if (prof) proteger(() => chargerClasse(classeId)); }, [prof, classeId, proteger, chargerClasse]);
   useEffect(() => () => definirPseudos({}), []);   // les pseudos ne restent jamais en mémoire hors de « Mes classes »
   // met à jour la liste des exercices valides du classement public (supabase/14-classement-durci.sql) : sans bruit, une fois par visite
-  useEffect(() => { if (prof) synchroniserClesValides([...exos.map(e => e.cle), ...defis.map(d => d.cle)]); }, [prof, exos, defis]);
+  useEffect(() => { if (prof) synchroniserClesValides([...exos.map(e => e.cle), ...defis.map(d => d.cle), ...CLES_AIDE]); }, [prof, exos, defis]);
 
   // Défis et paliers de l'enseignant (supabase/50) : silencieux si le serveur ne sait pas répondre
   const [parcours, setParcours] = useState(false);
