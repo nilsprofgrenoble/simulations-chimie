@@ -21,6 +21,7 @@ const VignettesMontages = lazy(() => import("./VignettesMontages"));
 const CarteFormulePliee = lazy(() => import("../FormulePliee").then(m => ({ default: m.CarteFormulePliee })));
 const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
 const EncartAide = lazy(() => import('../EncartAide'));
+const EncartDemonter = lazy(() => import('../Demonter').then(m => ({ default: m.EncartDemonter })));
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
@@ -364,6 +365,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           <button type="button" onClick={() => naviguer(depuis)} style={{ ...stylePetitBouton(false), whiteSpace: 'nowrap' }}>← Retour à la simulation</button>
         </div>)}
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
+      {c.niveau === 'BTS' && c.rubrique === 'Formulation' && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
       {CHAPITRES_AIDE[c.id] && <Suspense fallback={null}><EncartAide key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>

@@ -1,0 +1,28 @@
+// Dessins communs aux « produits à démonter » (chaînes SVG) : aide au tracé, étagère, loupe. Aucune dépendance.
+export const TAU=Math.PI*2,N='#1c1440';
+export const nb=s=>s.replace(/ ([:;?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'),lim=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,f1=x=>x.toFixed(1);
+export const alea=s=>()=>((s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),(s^s>>>14)>>>0)/4294967296);
+export const rond=(x,y,r,f,s='none',w=1.5,p='')=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${f}" stroke="${s}" stroke-width="${w}" ${p}/>`;
+// places tirées au hasard, jamais à moins de d l'une de l'autre
+export const seme=(g,n,d,x0,y0,x1,y1)=>{const r=alea(g),P=[];for(let i=0;i<4000&&P.length<n;i++){const x=mix(x0,x1,r()),y=mix(y0,y1,r());if(P.every(p=>Math.hypot(p[0]-x,p[1]-y)>=d))P.push([x,y,r()])}return P};
+// ── dessins de l'étagère (centrés, environ 90 x 80)
+export const flacon=c=>`<path d="M-11-32h22v9l7 9v34a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6v-34l7-9z" fill="#fff"/><path d="M-18-4h36v24a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6z" fill="${c}"/><path d="M4-32h7v9l7 9v34a6 6 0 0 1-6 6H4z" fill="${N}" opacity=".13"/><path d="M-12-10v26" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75"/><path d="M-11-32h22v9l7 9v34a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6v-34l7-9z" fill="none" stroke="${N}" stroke-width="2.5" stroke-linejoin="round"/><rect x="-13" y="-42" width="26" height="11" rx="3" fill="${N}"/>`;
+export const tas=(c,o,g)=>{const r=alea(g);let h=`<path d="M-46 26q18-7 28-27 18-28 36 0 10 20 28 27z" fill="${c}"/><path d="M4-15q8 3 14 14 10 20 28 27H6q10-20-2-41z" fill="${N}" opacity=".1"/><path d="M-46 26q18-7 28-27 18-28 36 0 10 20 28 27z" fill="none" stroke="${N}" stroke-width="2.5" stroke-linejoin="round"/>`;for(let i=0;i<14;i++){const x=(r()-.5)*56;h+=rond(x,21-r()*(30-Math.abs(x)),1.8,o)}return h};
+export const becher=(c,plus='')=>`<path d="M-30-32v50a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9v-50z" fill="#fff"/><path d="M-30-12v30a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9v-30z" fill="${c}"/>${plus}<path d="M14-32h16v50a9 9 0 0 1-9 9h-7z" fill="${N}" opacity=".1"/><path d="M-23-24v36" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M-36-33q6 0 6 6v45a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9v-51" fill="none" stroke="${N}" stroke-width="2.5" stroke-linecap="round"/>`;
+export const EAU=becher('#8fd0f2'),bille=(l,c)=>l.map(p=>rond(p[0],p[1],4.5,c)).join('');
+// ── loupe : contenu dessiné dans un disque de rayon 100
+let nId=0;
+export const disque=s=>{const i='d'+nId++;return `<svg viewBox="-108 -108 216 216" role="img" aria-label="Vue à la loupe"><defs><clipPath id="${i}"><circle r="100"/></clipPath></defs><g clip-path="url(#${i})">${s}</g><circle r="101" fill="none" stroke="${N}" stroke-width="7"/><path d="M-78-38A88 88 0 0 1-38-78" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/></svg>`};
+export const plan=c=>`<rect x="-100" y="-100" width="200" height="200" fill="${c}"/>`,LAT='#a9b2f4',LATB='#5560cf',CIEL='#a6d8f3',HUI='#ffcf4a',HUIB='#c98a08';
+export const tio=(x,y,r=11)=>rond(x,y,r,'#fff',N,2),fl=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+export const pointe=(x,y,a,c)=>`<path d="M${f1(x)} ${f1(y)}l${f1(11*Math.cos(a+2.6))} ${f1(11*Math.sin(a+2.6))}M${f1(x)} ${f1(y)}l${f1(11*Math.cos(a-2.6))} ${f1(11*Math.sin(a-2.6))}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+export const ray=(pts,c='#ff7a00')=>{const[a,b]=pts.slice(-2);return fl('M'+pts.map(p=>p.join(' ')).join('L'),c)+pointe(b[0],b[1],Math.atan2(b[1]-a[1],b[0]-a[0]),c)};
+export const bact=g=>seme(g,9,44,-85,-85,85,85).map(([x,y,u])=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(u*360)})"><rect x="-13" y="-6" width="26" height="12" rx="6" fill="#6ea35f" stroke="#2f5a26" stroke-width="2"/><path d="M13 0q6-6 10 0t9 0" fill="none" stroke="#2f5a26" stroke-width="2"/></g>`).join('');
+export const reseau=(g,c)=>{const r=alea(g);let s='';for(let i=0;i<13;i++){let x=-110,y=-100+i*17,d=`M${x} ${y}`;while(x<110){const X=x+24;d+=`Q${x+12} ${f1(y+(r()-.5)*44)} ${X} ${f1(y+=(r()-.5)*16)}`;x=X}s+=fl(d,c,2.2)}return s};
+export const humide=plan(CIEL),film=plan('#efeafc')+`<rect x="-100" y="-45" width="200" height="95" fill="${LAT}"/><rect x="-100" y="50" width="200" height="60" fill="#b9826b"/>`;
+export const grains=[[-70,-12],[-34,18],[-4,-18],[30,14],[62,-16],[84,26],[-86,34]];
+export const hexa=(co)=>{let s=plan('#e3e6fb');for(let l=0;l<7;l++)for(let c=-1;c<8;c++){const x=-98+c*32+(l%2)*16,y=-84+l*27.7;s+=co?'':rond(x,y,15.5,LAT,LATB,2)}return co?plan(LAT)+tio(-40,-34,13)+tio(38,22,13)+tio(-10,60,13)+fl('M-80 20q30-34 58-6t54-22 50 8M-70-64q34 26 66 0t72 12M-60 80q40-30 70 4t60-30','#7f8aec',2.5):s+tio(-34,-28.6,15.5)+tio(30,26.8,15.5)};
+export function o2(p){return rond(p[0]-6,p[1],8,'#e23b3b',N,2)+rond(p[0]+6,p[1],8,'#e23b3b',N,2)}
+// ── crème : gouttelettes d'huile bordées d'émulsionnant (tête dans l'eau, queue dans l'huile)
+export const goutte=(x,y,r,em=1,c=HUI)=>{let s=rond(x,y,r,c,em?'none':HUIB,2);if(em){const pt=r<16,n=Math.round(TAU*r/(pt?7.5:11)),H=pt?2.7:4;for(let i=0;i<n;i++){const a=TAU*i/n,C=Math.cos(a),S=Math.sin(a);s+=`<path d="M${f1(x+C*(r+1))} ${f1(y+S*(r+1))}L${f1(x+C*(r-(pt?5:9)))} ${f1(y+S*(r-(pt?5:9)))}" stroke="#7a4a00" stroke-width="${pt?1.5:2}" stroke-linecap="round"/>`+rond(x+C*(r+H),y+S*(r+H),H,'#5b1fa6')}}return s};
+export const GT=[[-58,-52,25],[12,-66,20],[62,-24,24],[-14,-4,26],[-70,24,20],[42,44,27],[-26,62,22]],emul=(em=1,c)=>humide+GT.map(g=>goutte(...g,em,c)).join('');
