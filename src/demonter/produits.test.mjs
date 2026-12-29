@@ -1,8 +1,14 @@
+import { readFileSync } from 'node:fs';
 // Test : node src/demonter/produits.test.mjs
 import assert from 'node:assert/strict';
-import { PRODUITS, PAR_CHAPITRE } from './produits.js';
+import { PRODUITS, PAR_CHAPITRE, FAMILLES, LIENS } from './produits.js';
 const cles = PRODUITS.map(p => p.cle);
 assert.equal(new Set(cles).size, cles.length);
+for (const [c, l] of Object.entries(LIENS)) for (const [k, i] of l) { const p = PRODUITS.find(x => x.cle === k); assert(p && (!i || p.I.some(x => x.cle === i)), `${c} : ${k}/${i}`); }
+const entrainement = readFileSync(new URL('../simulations/Entrainement.jsx', import.meta.url), 'utf8');
+const lycee = entrainement.match(/CHAPITRES_LYCEE_DEMONTER = \[(.*?)\]/)[1].match(/[\w-]+/g);
+assert.deepEqual(lycee.sort(), Object.keys(LIENS).filter(c => !c.startsWith('bts-')).sort());
+for (const p of PRODUITS) assert(FAMILLES.some(f => f[0] === p.famille), `${p.cle} : famille`);
 const propre = (s, ou) => { assert(typeof s === 'string' && s.length, ou); assert(!/NaN|undefined|Infinity/.test(s), `${ou} : valeur non définie`); const o = (s.match(/<g[ >]/g) || []).length, f = (s.match(/<\/g>/g) || []).length; assert.equal(o, f, `${ou} : groupes ouverts ${o}, fermés ${f}`); };
 for (const p of PRODUITS) {
   assert(p.I.length >= 6 && p.I.length <= 9, p.cle);

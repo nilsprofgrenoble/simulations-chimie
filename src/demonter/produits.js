@@ -13,18 +13,46 @@ import ciment from './ciment.js';
 import comprime from './comprime.js';
 import solaire from './solaire.js';
 import flan from './flan.js';
+import rouge from './rouge.js';
+import mousse from './mousse.js';
+import vernis from './vernis.js';
+import lasure from './lasure.js';
+import lessive from './lessive.js';
+import sirop from './sirop.js';
 
 const CHAMPS = ['cle', 'nom', 'article', 'dessin', 'role', 'defaut', 'pourquoi', 'avec', 'sans', 'legAvec', 'legSans'];
-export const PRODUITS = [peinture, creme, dentifrice, shampoing, ciment, comprime, solaire, flan]
+export const PRODUITS = [peinture, creme, dentifrice, shampoing, ciment, comprime, solaire, flan, rouge, mousse, vernis, lasure, lessive, sirop]
   .map(p => ({ ...p, I: p.I.map(l => Object.fromEntries(CHAMPS.map((c, i) => [c, l[i]]))) }));
 
-// Produits proposés en haut de chaque chapitre de formulation (le premier est ouvert d'abord ; les autres restent accessibles)
-export const PAR_CHAPITRE = {
-  'bts-fabrication': ['comprime', 'flan', 'ciment', 'dentifrice'],
-  'bts-milieux-disperses': ['creme', 'peinture', 'flan'],
-  'bts-tensioactifs': ['shampoing', 'creme'],
-  'bts-rheologie': ['dentifrice', 'flan', 'shampoing'],
-  'bts-films': ['peinture', 'solaire', 'comprime'],
-  'bts-materiaux': ['ciment'],
-  'bts-durabilite': ['creme', 'solaire', 'ciment'],
+export const FAMILLES = [['beaute', 'Beauté et hygiène'], ['maison', 'Maison et bâtiment'], ['sante', 'Santé et aliments']];
+
+// Le chapitre qui rassemble tous les produits
+export const CHAPITRE_PRODUITS = 'bts-produits';
+
+// Produits proposés en haut des chapitres : [produit, ingrédient sur lequel l'ouvrir (facultatif)]
+export const LIENS = {
+  'bts-tensioactifs': [['shampoing', 'tensio'], ['mousse', 'tensio'], ['lessive', 'tensio'], ['creme', 'emul']],
+  'bts-rheologie': [['dentifrice', 'epais'], ['vernis', 'thix'], ['flan', 'carra'], ['shampoing', 'sel']],
+  'bts-films': [['lasure', 'siccatif'], ['vernis', 'nitro'], ['peinture', 'liant'], ['solaire', 'film'], ['comprime', 'ent']],
+  'bts-solubilite': [['sirop', 'solub'], ['vernis', 'solv']],
+  'bts-mouillage': [['lasure', 'hydro'], ['peinture', 'disp']],
+  'bts-milieux-disperses': [['creme', 'emul'], ['peinture', 'disp'], ['mousse', 'gaz'], ['flan', 'amidon']],
+  'bts-durabilite': [['lasure', 'uv'], ['creme', 'antiox'], ['solaire', 'stab'], ['rouge', 'antiox'], ['sirop', 'conserv']],
+  'bts-materiaux': [['ciment', 'gypse'], ['vernis', 'plast']],
+  'bts-fabrication': [['comprime'], ['rouge'], ['sirop'], ['flan'], ['ciment'], ['dentifrice']],
+  // Lycée (liste à reporter dans CHAPITRES_LYCEE)
+  '2gt-solutions': [['sirop', 'actif'], ['shampoing', 'sel']],
+  '1g-cohesion': [['lessive', 'tensio'], ['creme', 'emul'], ['sirop', 'solub'], ['vernis', 'solv']],
+  '1g-couleurs': [['peinture', 'pig'], ['rouge', 'pig']],
+  'tstl-acides-bases': [['comprime', 'ent'], ['sirop', 'acide'], ['mousse', 'base']],
+  'tstl-oxydoreduction': [['creme', 'antiox'], ['lessive', 'blanc'], ['rouge', 'antiox']],
+  'tstl-solubilite': [['sirop', 'solub'], ['lessive', 'zeo']],
 };
+export const PAR_CHAPITRE = Object.fromEntries(Object.entries(LIENS).map(([c, l]) => [c, l.map(([p]) => p)]));
+
+// Le chapitre qui explique le phénomène d'un ingrédient, et son nom court
+const NOMS = { 'bts-tensioactifs': 'tensioactifs et émulsions', 'bts-rheologie': 'rhéologie', 'bts-films': 'films, séchage et protection', 'bts-solubilite': 'solubilité et solvants', 'bts-mouillage': 'mouillage', 'bts-milieux-disperses': 'milieux dispersés', 'bts-durabilite': 'durabilité', 'bts-materiaux': 'matériaux' };
+export function chapitreDeLIngredient(produit, ingredient) {
+  const c = Object.keys(NOMS).find(k => LIENS[k].some(([p, i]) => p === produit && i === ingredient));
+  return c ? { id: c, nom: NOMS[c] } : null;
+}
