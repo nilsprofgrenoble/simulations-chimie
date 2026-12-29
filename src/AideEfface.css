@@ -8,7 +8,7 @@
 .ae p { margin: 8px 0; }
 .ae button { font: inherit; cursor: pointer; }
 .ae button:focus-visible, .ae input:focus-visible { outline: 3px solid #f5a31a; outline-offset: 2px; }
-.ae-familles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0; }
+.ae-familles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 12px 0; }
 .ae-familles button { min-height: 46px; padding: 4px; border-radius: 12px; border: 1.5px solid #d5dfeb; background: #fff; color: #334155; font-weight: 700; font-size: 14px; }
 .ae-familles button[aria-pressed='true'] { background: #0b4f94; border-color: #0b4f94; color: #fff; }
 .ae-carte { background: #fff; border: 1px solid #d5dfeb; border-radius: 18px; padding: 14px; }

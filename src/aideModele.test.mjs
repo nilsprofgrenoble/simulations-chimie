@@ -1,23 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FAMILLES, LIGNES, exercice, juste, aFaire, suivant, formuleJuste } from './aideModele.js';
+import { LIGNES, exercice, juste, aFaire, suivant, formuleJuste } from './aideModele.js';
+import { SERIES_AIDE } from './aideSeries.js';
+import { CHAPITRES } from './chapitres.js';
 
-test('chaque cas a quatre lignes et une réponse écrite qui est acceptée', () => {
-  for (const f of FAMILLES) for (let k = 0; k < f.cas.length; k++) {
-    const e = exercice(f.id, k);
-    assert.equal(e.lignes.length, LIGNES);
-    for (const l of e.lignes) if (l.type === 'nombre') {
-      assert.ok(juste(l.texte, l.vrai), `${f.id} ${k} ${l.id} : ${l.texte} / ${l.vrai}`);
-      for (const [p] of l.pieges || []) assert.ok(!juste(String(p), l.vrai) || Math.abs(p - l.vrai) < 1e-9, `${f.id} ${k} piège accepté`);
+const tout = Object.values(SERIES_AIDE).flatMap(s => s.familles.flatMap(f => f.cas.map((c, k) => ({ s, f, k, e: exercice(s, f.id, k) }))));
+
+test('chaque série est rattachée à un chapitre qui existe', () => {
+  for (const id of Object.keys(SERIES_AIDE)) assert.ok(CHAPITRES.some(c => c.id === id), id);
+});
+test('quatre lignes, des réponses écrites acceptées, des pièges refusés, des choix possibles', () => {
+  for (const { s, f, k, e } of tout) {
+    const ou = `${s.id} ${f.id} ${k}`;
+    assert.equal(e.lignes.length, LIGNES, ou);
+    assert.equal(new Set(e.lignes.map(l => l.id)).size, LIGNES, ou);
+    for (const l of e.lignes) {
+      if (l.type === 'nombre') {
+        assert.ok(juste(l.texte, l.vrai), `${ou} ${l.id} : ${l.texte} / ${l.vrai}`);
+        for (const [p] of l.pieges || []) if (Math.abs(p - l.vrai) > 1e-9) assert.ok(Math.abs(p - l.vrai) > Math.abs(l.vrai) * 0.01, `${ou} ${l.id} piège ${p} accepté`);
+      }
+      if (l.type === 'choix') assert.ok(l.options.includes(l.vrai), ou);
+      if (l.type === 'donnees') assert.equal(new Set(l.champs.map(c => c.vrai)).size, l.champs.length, `${ou} : deux données identiques`);
+      if (l.type === 'formule') for (const j of [...l.haut, ...l.bas]) assert.ok(l.jetons.includes(j), ou);
+      if (l.type === 'materiel') { assert.ok(l.pipettes.some(p => juste(String(p), l.pipette)), ou); assert.ok(l.fioles.includes(l.fiole), ou); }
     }
   }
 });
-test('le matériel de chaque dilution existe', () => {
-  for (let k = 0; k < FAMILLES[2].cas.length; k++) {
-    const m = exercice('dilution', k).lignes[3];
-    assert.ok(m.pipettes.some(p => juste(String(p), m.pipette)), `pipette ${m.pipette}`);
-    assert.ok(m.fioles.includes(m.fiole));
-  }
+test('chaque question annonce l’unité attendue', () => {
+  for (const { s, f, e } of tout) if (f.id !== 'commande') assert.match(e.enonce, /, en (g\/L|g|mL|K·W⁻¹|W|m²|°C|s|%)\b|en (%|°C|m²|K·W⁻¹) ?[,?.]|sans unité/, `${s.id} ${f.id} : ${e.enonce}`);
 });
 test('on retire les lignes par la fin', () => {
   assert.deepEqual([0, 1, 2, 3].map(i => aFaire(i, 1)), [false, false, false, true]);
@@ -28,7 +38,7 @@ test('niveau suivant', () => {
   assert.equal(suivant(2, 1), 2); assert.equal(suivant(3, 2), 2); assert.equal(suivant(1, 2), 1);
 });
 test('formule', () => {
-  const l = exercice('masse', 0).lignes[1];
-  assert.ok(formuleJuste(l, ['V', 'Cm'], []));
-  assert.ok(!formuleJuste(l, ['Cm'], ['V']));
+  const l = exercice(SERIES_AIDE['2gt-solutions'], 'masse', 0).lignes[1];
+  assert.ok(formuleJuste(l, ['V', 'C_m'], []));
+  assert.ok(!formuleJuste(l, ['C_m'], ['V']));
 });
