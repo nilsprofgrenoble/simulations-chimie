@@ -28,6 +28,7 @@ function Resolue({ l }) {
   if (l.type === 'donnees') return <div className="ae-donnees">{l.champs.map(c => <span key={c.sym}><Sym s={c.sym}/> = {c.vrai}</span>)}</div>;
   if (l.type === 'formule') return <div><Formule l={l}/></div>;
   if (l.type === 'choix') return <div>{l.question} <b>{l.vrai.charAt(0).toLowerCase() + l.vrai.slice(1)}</b>.</div>;
+  if (l.type === 'palier') return <div>{l.question} <b>{l.niveau === 'max' ? 'maximale (Pmax)' : 'nulle'}</b>.</div>;
   if (l.type === 'materiel') return <div>Pipette jaugée de <b>{ecrire(l.pipette, 3, 3)}{NB}mL</b>, puis fiole jaugée de <b>{l.fiole}{NB}mL</b>.</div>;
   return <div className="ae-calcul"><Debut t={l.avant}/>{l.fraction && <Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/>}<span className="ae-fin">{l.fraction && '= '}<b>{l.texte}{NB}{l.unite}</b></span></div>;
 }
@@ -35,7 +36,7 @@ function Resolue({ l }) {
 const melanger = (l, g) => l.map((x, i) => [Math.sin((i + 1) * 12.9898 + g * 78.233) % 1, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 
 /** La ligne à compléter. rate(message) : essai faux ; reussi() : ligne gagnée. */
-function AFaire({ l, graine, rate, reussi }) {
+function AFaire({ l, graine, rate, reussi, schema, su }) {
   const [choix, setChoix] = useState({}), [haut, setHaut] = useState([]), [bas, setBas] = useState([]), [cible, setCible] = useState('haut'), [saisie, setSaisie] = useState('');
   const valider = e => {
     e?.preventDefault();
@@ -83,6 +84,10 @@ function AFaire({ l, graine, rate, reussi }) {
       <button className="ae-ok">Vérifier</button>
     </form>;
   }
+  if (l.type === 'palier') {
+    return <div><p>{l.question}</p><p className="ae-mode">Touchez le pointillé au bon niveau, dans la zone jaune.</p>
+      <Schema s={schema} su={su} actif={l.id} toucher={v => (v === l.niveau ? reussi() : rate(l.aide))}/></div>;
+  }
   if (l.type === 'choix') {
     return <div><p>{l.question}</p><div className="ae-rang">{l.options.map(o => <button type="button" key={o} className="ae-jeton" data-option={o} onClick={() => (o === l.vrai ? reussi() : rate(l.aide))}>{o}</button>)}</div></div>;
   }
@@ -119,14 +124,15 @@ function Essai({ serie, famille, etat, terminer, autre }) {
 
   return <>
     <p className="ae-enonce">{ex.enonce}</p>
-    <Schema s={ex.schema} su={su}/>
+    {/* pendant un tracé, le graphique est dans la ligne à remplir, sous le doigt */}
+    {ex.lignes[active]?.type !== 'palier' && <Schema s={ex.schema} su={su}/>}
     <ol className="ae-lignes">
       {ex.lignes.map((l, i) => {
         const etatLigne = !aFaire(i, k) ? 'montre' : faites.includes(l.id) ? (montrees.includes(l.id) ? 'aide' : 'gagne') : i === active ? 'active' : 'attente';
         return <li key={l.id} data-ligne={l.id} data-etat={etatLigne}>
           <h3><span className="ae-num">{etatLigne === 'gagne' ? '✓' : i + 1}</span>{l.titre}{etatLigne === 'gagne' && <em>trouvé</em>}{etatLigne === 'aide' && <em>montré</em>}</h3>
           {etatLigne === 'active' ? <>
-            <AFaire l={l} graine={essai + i} rate={rate} reussi={passer}/>
+            <AFaire l={l} graine={essai + i} rate={rate} reussi={passer} schema={ex.schema} su={su}/>
             <p className="ae-retour" role="status">{message}</p>
             {erreurs >= 2 && <button type="button" className="ae-lien" onClick={montrer}>Montrez-moi cette ligne</button>}
           </> : etatLigne === 'attente' ? <p className="ae-attente">à vous, ensuite</p> : <Resolue l={l}/>}

@@ -55,3 +55,6 @@ li[data-etat='gagne'] .ae-num { background: #15803d; }
 .ae-exemple p { margin: 0; }
 .ae-bilan { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #eff6ff; border-left: 4px solid #0b4f94; }
 .ae-reprendre { margin-top: 8px; font-size: 14px; }
+
+.ae-palier { cursor: pointer; }
+.ae-palier:focus-visible rect { stroke: #0b4f94; stroke-width: 2; }
