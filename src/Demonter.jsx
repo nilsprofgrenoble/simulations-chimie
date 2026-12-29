@@ -176,7 +176,7 @@ function Film({ p, haut }) {
     const t0 = performance.now(), pas = n => { const x = lim((n - t0) / (L.duree || 7000)); setT(x); if (x < 1) id = requestAnimationFrame(pas); else setJoue(false); };
     id = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(id);
-  }, [joue]);
+  }, [joue, L.duree]);
   const [titre, texte] = L.txt(t, avec);
   return (<>
     <Schema className="dm-scene dm-film" role="img" aria-label={titre} contenu={svg(L.f(t, avec))} noms={nomsDe(p.cle)}/>
