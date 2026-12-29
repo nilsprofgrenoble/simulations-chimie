@@ -6,9 +6,9 @@ import { LETTRES, COULEURS } from './lettres';
 
 const LARGEUR_VIDEO = 2560, LARGEUR_PHOTO = 4032;
 
-export function LecteurCartes({ onLecture, compteur }) {
+export function LecteurCartes({ onLecture, compteur, demarrer }) {
   const video = useRef(null), toile = useRef(null), filtre = useRef(null), rappel = useRef(onLecture), ouvrier = useRef(null);
-  const [mode, setMode] = useState('arret');   // arret | camera | photo
+  const [mode, setMode] = useState(demarrer ? 'camera' : 'arret');   // arret | camera | photo
   const [taille, setTaille] = useState({ w: 16, h: 9 }), [vues, setVues] = useState([]), [message, setMessage] = useState(''), [occupe, setOccupe] = useState(false);
   useEffect(() => { rappel.current = onLecture; }, [onLecture]);
   if (filtre.current == null) filtre.current = creerFiltre();

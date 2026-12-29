@@ -6,17 +6,11 @@ import { ouvrirSeance } from './seanceCartes';
 import { Telecommande } from './Telecommande';
 import { LETTRES } from './lettres';
 
-export function Seance({ code, nombre, onQuitter }) {
+export function Seance({ code, onQuitter }) {
   const [seance] = useState(() => ouvrirSeance(code));
-  const [installees, setInstallees] = useState(0), [etat, setEtat] = useState(undefined), [erreur, setErreur] = useState('');
+  const [etat, setEtat] = useState(undefined), [erreur, setErreur] = useState('');
   const [vues, setVues] = useState({ question: null, reponses: {} }), [envoyees, setEnvoyees] = useState({ question: null, reponses: {} });
   const envoi = useRef(false), relire = useRef(null);
-
-  useEffect(() => {
-    let vivant = true;
-    seance.installer(nombre, n => vivant && setInstallees(n)).then(() => vivant && setInstallees(nombre)).catch(e => vivant && setErreur(e.message));
-    return () => { vivant = false; };
-  }, [seance, nombre]);
 
   useEffect(() => {
     let vivant = true, t = null;
@@ -37,17 +31,22 @@ export function Seance({ code, nombre, onQuitter }) {
   const reponses = vues.question === idQ ? vues.reponses : {};
   const parties = envoyees.question === idQ ? envoyees.reponses : {};
 
-  // On ne lit que pendant que la question est ouverte : une carte levée avant ou après ne compte pas
+  // On ne lit que pendant que la question est ouverte : une carte levée avant ou après ne compte pas.
+  // La toute première carte lue sert aussi à se connecter à la séance (c'est par sa place qu'on suit les questions).
   const lire = useCallback(cartes => {
+    if (etat === undefined) {
+      seance.ajouter(cartes[0].numero).then(() => relire.current?.()).catch(e => setErreur(e.message));
+      return;
+    }
     if (!ouverte) return;
     setVues(v => {
       const avant = v.question === idQ ? v.reponses : {};
-      const utiles = cartes.filter(c => c.lettre < nbChoix && c.numero <= 80 && avant[c.numero] !== c.lettre);
+      const utiles = cartes.filter(c => c.lettre < nbChoix && avant[c.numero] !== c.lettre);
       if (!utiles.length) return v;
       const n = { ...avant }; for (const c of utiles) n[c.numero] = c.lettre;
       return { question: idQ, reponses: n };
     });
-  }, [ouverte, idQ, nbChoix]);
+  }, [seance, etat, ouverte, idQ, nbChoix]);
 
   // Envoi, une carte à la fois, de ce qui a changé ; un échec est retenté au tour suivant
   const [relance, setRelance] = useState(0);
@@ -59,7 +58,7 @@ export function Seance({ code, nombre, onQuitter }) {
     envoi.current = true;
     (async () => {
       try {
-        if (!seance.places()[n]) await seance.installer(Number(n));
+        if (!seance.places()[n]) await seance.ajouter(n);
         await seance.envoyer(n, idQ, lettre);
         setEnvoyees(e => ({ question: idQ, reponses: { ...(e.question === idQ ? e.reponses : {}), [n]: lettre } }));
         setErreur('');
@@ -74,10 +73,11 @@ export function Seance({ code, nombre, onQuitter }) {
 
   const recues = Object.keys(parties).length;
   useEffect(() => { if (recues) navigator.vibrate?.(30); }, [recues]);
-  const places = seance.places();
-  const decalees = Object.entries(places).filter(([n, p]) => Number(n) !== p.numero);
+  // Les cartes qui participent : toutes celles déjà lues depuis le début de la séance
+  const connues = [...new Set([...Object.keys(seance.places()), ...Object.keys(reponses)].map(Number))].sort((a, b) => a - b);
+  const compte = connues.length > recues ? `${recues} / ${connues.length} cartes` : `${recues} carte${recues > 1 ? 's' : ''}`;
   const attente = Object.fromEntries(Object.entries(reponses).filter(([n, l]) => parties[n] !== l).map(([n]) => [n, true]));
-  const [titre, detail] = etat === undefined ? ['Connexion à la séance…', '']
+  const [titre, detail] = etat === undefined ? ['Visez une première carte', 'Elle vous connecte à la séance.']
     : etat.seance === false ? ['La séance est terminée', '']
     : !q ? ['En attente de la première question', 'Ouvrez-la ici ou depuis le tableau.']
     : q.type !== 'qcm' ? ['Question à réponse numérique', 'Les cartes ne servent que pour les QCM : passez à la question suivante.']
@@ -88,16 +88,14 @@ export function Seance({ code, nombre, onQuitter }) {
     <>
       <div className="entete"><h2>{titre}</h2><button type="button" onClick={onQuitter}>Quitter</button></div>
       {detail && <p className="note">{detail}</p>}
-      {installees < nombre && !erreur && <p className="note" role="status">Installation des cartes : {installees} / {nombre}</p>}
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
-      {decalees.length > 0 && <p className="note">Des élèves avaient déjà rejoint : au tableau, {decalees.slice(0, 3).map(([n, p]) => `la carte ${n} s’appelle « Élève ${p.numero} »`).join(', ')}{decalees.length > 3 ? '…' : '.'}</p>}
       <Telecommande code={code} onChange={() => relire.current?.()} />
-      <LecteurCartes onLecture={lire} compteur={ouverte ? `${recues} / ${nombre}` : 'Question non ouverte'} />
+      <LecteurCartes demarrer onLecture={lire} compteur={ouverte ? compte : etat === undefined ? null : 'Question non ouverte'} />
       {q?.type === 'qcm' && (
         <>
-          <h2>{recues} réponse{recues > 1 ? 's' : ''} envoyée{recues > 1 ? 's' : ''} sur {nombre}</h2>
+          <h2>{compte} : réponse{recues > 1 ? 's' : ''} envoyée{recues > 1 ? 's' : ''}</h2>
           <Barres reponses={reponses} nb={nbChoix} />
-          <Grille nombre={Math.max(nombre, ...Object.keys(reponses).map(Number))} reponses={reponses} attente={attente} />
+          <Grille numeros={connues} reponses={reponses} attente={attente} />
           <details><summary>Relire la question</summary><p>{q.enonce}</p><ol type="A">{q.choix.map((c, i) => <li key={i}>{c}</li>)}</ol><p className="note">{LETTRES.slice(0, nbChoix).join(', ')} : la lettre tenue en haut.</p></details>
         </>)}
     </>);
