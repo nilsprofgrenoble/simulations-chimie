@@ -5,7 +5,7 @@ import { alea, disque, lim, nb } from './demonter/dessins';
 import './Demonter.css';
 
 // ====================================================
-//  « Produits à démonter » (BTS, formulation) : retirer un ingrédient et prévoir le défaut, diagnostiquer un produit raté, voir le film.
+//  « Produits à déformuler » (BTS, formulation) : retirer un ingrédient et prévoir le défaut, diagnostiquer un produit raté, voir le film.
 //  Produits et dessins : src/demonter/ (chaînes SVG écrites par nous, sans donnée d'utilisateur). Aucune base : les ingrédients déjà
 //  étudiés restent dans le navigateur. EncartDemonter : en haut des chapitres de formulation ; page ?sim=602.
 // ====================================================
@@ -163,7 +163,7 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
     <div className="dm" style={theme(p)}>
       <div className="dm-cadre">
         <div className="dm-tete">
-          <h2>À démonter</h2>
+          <h2>À déformuler</h2>
           <button type="button" className="dm-produit" data-choix aria-expanded={choix} onClick={() => setChoix(v => !v)}>{p.nom} <span aria-hidden="true">{choix ? '▴' : '▾'}</span></button>
           {onFermer && <button type="button" data-fermer onClick={onFermer}>Fermer</button>}
         </div>
@@ -184,7 +184,7 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
 }
 
 // En haut des chapitres de formulation : les produits du chapitre, ouverts en plein écran.
-// Le chapitre « Produits formulés à démonter » les montre tous.
+// Le chapitre « Produits formulés à déformuler » les montre tous.
 export function EncartDemonter({ chap }) {
   const tous = chap === CHAPITRE_PRODUITS, liste = (LIENS[chap] || []).map(([k, i]) => ({ p: PRODUITS.find(x => x.cle === k), i }));
   const [ouvert, setOuvert] = useState(null);
@@ -201,11 +201,11 @@ export function EncartDemonter({ chap }) {
       <p>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</p>
       <Choix choisir={k => setOuvert({ p: k })}/>
     </div> : <div className="dm-encart" data-encart-demonter style={theme(liste[0].p)}>
-      <div><b>Produits à démonter</b><span>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</span></div>
-      <nav aria-label="Produits à démonter">{liste.map(({ p, i }) => <button type="button" key={p.cle} onClick={() => setOuvert({ p: p.cle, i })}>{p.nom}{i && <small>{p.I.find(x => x.cle === i).nom}</small>}</button>)}
+      <div><b>Produits à déformuler</b><span>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</span></div>
+      <nav aria-label="Produits à déformuler">{liste.map(({ p, i }) => <button type="button" key={p.cle} onClick={() => setOuvert({ p: p.cle, i })}>{p.nom}{i && <small>{p.I.find(x => x.cle === i).nom}</small>}</button>)}
         <a href={chap.startsWith('bts-') ? `?sim=82&chap=${CHAPITRE_PRODUITS}` : '?sim=602'}>Tous les produits</a></nav>
     </div>}
-    {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à démonter"><Demonter depart={ouvert.p} ingredient={ouvert.i} ici={chap} onFermer={() => setOuvert(null)}/></div>, document.body)}
+    {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à déformuler"><Demonter depart={ouvert.p} ingredient={ouvert.i} ici={chap} onFermer={() => setOuvert(null)}/></div>, document.body)}
   </>);
 }
 

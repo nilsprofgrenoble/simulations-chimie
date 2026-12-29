@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-//  Les produits formulés à démonter (BTS). Un produit = un fichier de ce dossier : { cle, nom, theme, vue, macro(clé, t), I, lecon, mt, mx }.
+//  Les produits formulés à déformuler (BTS). Un produit = un fichier de ce dossier : { cle, nom, theme, vue, macro(clé, t), I, lecon, mt, mx }.
 //    macro(clé de l'ingrédient retiré ou null, t de 0 à 1) dessine le produit obtenu ;
 //    I = lignes [clé, nom, avec article, dessin, rôle court, défaut, pourquoi, loupe avec, loupe sans, légende avec, légende sans] ;
 //    lecon.f(t, avec) dessine le film, lecon.txt(t, avec) donne [titre, phrase].

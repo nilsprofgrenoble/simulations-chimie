@@ -22,7 +22,7 @@ const CarteFormulePliee = lazy(() => import("../FormulePliee").then(m => ({ defa
 const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
 const EncartAide = lazy(() => import('../EncartAide'));
 const EncartDemonter = lazy(() => import('../Demonter').then(m => ({ default: m.EncartDemonter })));
-// Chapitres de lycée reliés à un produit à démonter (mêmes clés que LIENS dans demonter/produits.js)
+// Chapitres de lycée reliés à un produit à déformuler (mêmes clés que LIENS dans demonter/produits.js)
 const CHAPITRES_LYCEE_DEMONTER = ['2gt-solutions', '1g-cohesion', '1g-couleurs', 'tstl-acides-bases', 'tstl-oxydoreduction', 'tstl-solubilite'];
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
