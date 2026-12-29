@@ -17,6 +17,7 @@ import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCom
 import { exosDeSim } from "../exosDeSim";
 import { Pic } from "../Pictos";
 const VignettesMontages = lazy(() => import("./VignettesMontages"));
+const CarteFormulePliee = lazy(() => import("../FormulePliee").then(m => ({ default: m.CarteFormulePliee })));
 const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
@@ -415,6 +416,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
       {voirRea && <details data-realiser-chapitre open={reaOuvert} onToggle={ev => setReaOuvert(ev.currentTarget.open)} style={{ margin: '10px 0 6px', scrollMarginTop: 84 }}>
         <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 800, color: KIT.txt, minHeight: 44, padding: '8px 0', lineHeight: 1.5, fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === 'REA').couleur, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre <span style={{ fontWeight: 600, fontSize: 13.5, color: KIT.txt2, marginLeft: 4, whiteSpace: 'nowrap' }}>{nbFaits(exosRea)} / {exosRea.length} réussis</span></summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>On isole la grandeur avec des lettres, on convertit les unités, puis on calcule.</div>
+        {c.id.startsWith('tstl-') && <Suspense fallback={null}><CarteFormulePliee chap={c.id} /></Suspense>}
         <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
       </details>}
       {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
