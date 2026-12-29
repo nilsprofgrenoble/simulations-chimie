@@ -122,7 +122,7 @@ function CristalPage({ cristaux, depart, prof, onFermer }) {
       .cr-vitrine { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin-top: 14px; } .cr-vitrine canvas { height: min(60vh, 340px); }
       @media (min-width: 900px) { .cr-corps { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); align-items: center; } .cr-corps canvas { height: calc(100vh - 110px); } }`}</style>
     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-      <h2 style={{ margin: 0, flex: '1 1 220px', fontSize: 'clamp(22px, 2.6vw, 36px)', lineHeight: 1.2, color: '#fff' }}>{vitrine ? 'Les cristaux de nos classes' : prof ? `Le cristal de la classe : ${k.nom}` : 'Le cristal de ta classe'}</h2>
+      <h2 style={{ margin: 0, flex: '1 1 220px', fontSize: 'clamp(22px, 2.6vw, 36px)', lineHeight: 1.2, color: '#fff' }}>{vitrine ? 'Les cristaux de nos classes' : prof ? `Le cristal de la classe\u00a0: ${k.nom}` : 'Le cristal de ta classe'}</h2>
       {prof && pleines.length > 1 && <button type="button" data-vitrine onClick={() => setVitrine(v => !v)} style={styleSombre(vitrine)}>{vitrine ? 'Une seule classe' : 'Toutes mes classes'}</button>}
       <button ref={fermer} type="button" data-cristal-fermer onClick={onFermer} style={styleSombre(false)}>Fermer</button>
     </div>
@@ -133,7 +133,7 @@ function CristalPage({ cristaux, depart, prof, onFermer }) {
         <div style={{ display: 'grid', gap: 14, fontSize: 16, lineHeight: 1.45, minWidth: 0 }}>
           <div><b data-cristal-total style={{ fontSize: 'clamp(24px, 2.6vw, 38px)', color: '#ffd13b' }}>{pluriel(M.total(vues), 'particule')}</b>
             <div style={{ color: CIEL }}>Une par bonne réponse aux questions en direct, et une de plus quand une réponse fausse devient juste. Le cristal ne rétrécit jamais.</div></div>
-          {pas.length > 1 && <label style={{ display: 'grid', gap: 6 }}><span>Au fil des séances : <b>{dateCourte(pas[ou].j)}</b></span>
+          {pas.length > 1 && <label style={{ display: 'grid', gap: 6 }}><span>Au fil des séances&nbsp;: <b>{dateCourte(pas[ou].j)}</b></span>
             <input data-cristal-temps type="range" min={0} max={pas.length - 1} value={ou} onChange={e => setI(+e.target.value)} style={{ width: '100%', height: 32, accentColor: '#ffd13b' }}/></label>}
           <ul data-cristal-legende style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>{M.legende(vues).map(c => <li key={c.nom} style={{ display: 'grid', gridTemplateColumns: '18px minmax(0,1fr) auto', gap: 10, alignItems: 'start' }}>
             <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 5, background: c.coul, marginTop: 3 }}/><span>{c.nom}</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{c.n}</b></li>)}</ul>
@@ -141,7 +141,7 @@ function CristalPage({ cristaux, depart, prof, onFermer }) {
             <button type="button" data-forme="glace" aria-pressed={forme === 'glace'} onClick={() => choisir('glace')} style={styleSombre(forme === 'glace')}>Glace</button>
             <button type="button" data-forme="sel" aria-pressed={forme === 'sel'} onClick={() => choisir('sel')} style={styleSombre(forme === 'sel')}>Sel de cuisine</button>
           </div>
-          <span style={{ color: CIEL, fontSize: 14.5 }}>{forme === 'sel' ? 'Dans le sel, les ions chlorure (les grosses boules) et sodium (les petites) alternent dans les trois directions : le cristal est cubique.' : 'Dans la glace, les molécules d’eau s’organisent en hexagones : voilà pourquoi un flocon a six branches.'}</span>
+          <span style={{ color: CIEL, fontSize: 14.5 }}>{forme === 'sel' ? 'Dans le sel, les ions chlorure (les grosses boules) et sodium (les petites) alternent dans les trois directions\u00a0: le cristal est cubique.' : 'Dans la glace, les molécules d’eau s’organisent en hexagones\u00a0: voilà pourquoi un flocon a six branches.'}</span>
         </div>
       </div>}
   </div>, document.body);
