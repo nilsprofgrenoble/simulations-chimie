@@ -13,19 +13,21 @@ const ACCENT = '#0b4f94', GRIS = '#475569';
 
 const lienQr = code => `${window.location.origin}${import.meta.env.BASE_URL}direct/?code=${code}`;
 
-function QrCode({ code, taille }) {
+const lienCartes = code => `${window.location.origin}${import.meta.env.BASE_URL}cartes/?code=${code}`;
+
+function QrCode({ lien, libelle = 'QR code pour rejoindre la séance', taille }) {
   const [svg, setSvg] = useState('');
   useEffect(() => {
     let vivant = true;
     import('qrcode-generator').then(m => {
-      const q = m.default(0, 'M'); q.addData(lienQr(code)); q.make();
+      const q = m.default(0, 'M'); q.addData(lien); q.make();
       if (vivant) setSvg(q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }));
     }).catch(() => {});
     return () => { vivant = false; };
-  }, [code]);
+  }, [lien]);
   if (!svg) return null;
   // SVG produit par la bibliothèque à partir de l'adresse du site (aucun texte saisi par un utilisateur)
-  return <div aria-label="QR code pour rejoindre la séance" role="img" style={{ width: taille, height: taille, flex: 'none', background: '#fff' }} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div aria-label={libelle} role="img" style={{ width: taille, height: taille, flex: 'none', background: '#fff' }} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 // Le code en très grand (adresse, code, QR code, élèves arrivés) : premier écran de la projection, ou plein écran seul
@@ -39,7 +41,7 @@ export function CodeContenu({ code, nb }) {
           <div style={{ fontSize: 'clamp(20px, 2.4vw, 36px)', fontWeight: 700, color: GRIS }}>et tape le code</div>
           <div data-code style={{ fontSize: 'clamp(64px, 13vw, 210px)', fontWeight: 900, letterSpacing: '0.06em', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' }}>{codeLisible(code)}</div>
         </div>
-        <QrCode code={code} taille="clamp(180px, 26vh, 320px)" />
+        <QrCode lien={lienQr(code)} taille="clamp(180px, 26vh, 320px)" />
       </div>
       <div style={{ fontSize: 'clamp(18px, 2vw, 30px)', color: GRIS }}>{nb === 0 ? 'En attente des élèves…' : `${nb} élève${nb > 1 ? 's' : ''} sans compte connecté${nb > 1 ? 's' : ''}`}</div>
     </div>);
@@ -60,7 +62,7 @@ export function CarteCode({ code, invites, onRetirer, occupe }) {
   const nb = invites.length;
   return (
     <div data-carte-code style={{ margin: '10px 0 0', padding: '12px 14px', background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 14, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-      <QrCode code={code} taille={96} />
+      <QrCode lien={lienQr(code)} taille={96} />
       <div style={{ flex: '1 1 240px', minWidth: 0 }}>
         <div style={{ fontSize: 14, color: GRIS, fontWeight: 700 }}>Élèves sans compte : <b style={{ color: ACCENT }}>{ADRESSE_REJOINDRE}</b>, puis le code</div>
         <div data-code style={{ color: '#0f172a', fontSize: 34, fontWeight: 900, letterSpacing: '0.06em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>{codeLisible(code)}</div>
@@ -70,6 +72,13 @@ export function CarteCode({ code, invites, onRetirer, occupe }) {
         </div>
       </div>
       <button type="button" data-code-afficher onClick={() => setGrand(true)} style={styleBouton(true, ACCENT)}>Afficher le code en grand</button>
+      <details data-code-cartes style={{ flexBasis: '100%' }}>
+        <summary style={{ cursor: 'pointer', color: ACCENT, fontWeight: 700, fontSize: 14 }}>Élèves sans téléphone : voter avec des cartes</summary>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
+          <QrCode lien={lienCartes(code)} libelle="QR code pour lire les cartes avec votre téléphone" taille={120} />
+          <p style={{ flex: '1 1 240px', margin: 0, fontSize: 14, color: GRIS }}>Visez ce QR code avec <b>votre</b> téléphone (ne le projetez pas), puis balayez la classe : les réponses des cartes arrivent comme celles des élèves. <a href={lienCartes(code)} target="_blank" rel="noreferrer" style={{ color: ACCENT, fontWeight: 700 }}>Ouvrir la page (et imprimer les cartes)</a></p>
+        </div>
+      </details>
       {liste && nb > 0 && (
         <div style={{ flexBasis: '100%', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {invites.map(i => (

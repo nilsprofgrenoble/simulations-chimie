@@ -124,5 +124,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), indexExos(), securite(env)],
     base: BASE,
+    // Deux pages construites : le site, et « Voter avec des cartes » (/cartes/), légère, pour le téléphone du professeur
+    build: { rollupOptions: { input: { principale: 'index.html', cartes: 'cartes/index.html' } } },
   }
 })
