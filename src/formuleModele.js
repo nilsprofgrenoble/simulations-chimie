@@ -27,16 +27,22 @@ const sansParentheses = t => {
   return t.slice(1, -1).trim();
 };
 function facteurs(t) {
-  return couper(sansParentheses(t.trim()), '·').map(([, x]) => x.trim()).filter(x => x && x !== '1').map(x => {
-    if (x.startsWith('(')) return { g: lireExpression(sansParentheses(x)) };
-    if (NOMBRE.test(x)) return { n: x };
-    return x.endsWith('²') ? { v: x.slice(0, -1), p: 2 } : { v: x, p: 1 };
+  return couper(t.trim(), '·').flatMap(([, brut]) => {
+    const x = brut.trim();
+    if (!x || x === '1') return [];
+    if (x.startsWith('(')) {
+      const e = lireExpression(sansParentheses(x));
+      return e.length === 1 && e[0].s === 1 && !e[0].den.length ? e[0].num : [{ g: e }];   // « /(M·V) » : deux facteurs, pas une parenthèse
+    }
+    if (NOMBRE.test(x)) return [{ n: x }];
+    return [x.endsWith('²') ? { v: x.slice(0, -1), p: 2 } : { v: x, p: 1 }];
   });
 }
 export function lireExpression(t) {
   return couper(t.trim(), '+−').filter(([, x]) => x.trim()).map(([sep, x]) => {
     const [haut, bas] = couper(x.trim(), '/').map(([, y]) => y);
-    return { s: sep === '−' ? -1 : 1, num: facteurs(haut), den: bas ? facteurs(bas) : [] };
+    const num = facteurs(haut);
+    return { s: sep === '−' ? -1 : 1, num: num.length ? num : [{ n: '1' }], den: bas ? facteurs(bas) : [] };
   });
 }
 export function lireRelation(s) {
@@ -66,7 +72,7 @@ export const texte = e => e.map((t, i) => `${i ? (t.s < 0 ? ' − ' : ' + ') : t
 
 // ---------- opérations sur le côté sans l'inconnue (ou sur les deux) ----------
 const enUnTerme = e => (e.length === 1 ? e[0] : { s: 1, num: [{ g: e }], den: [] });
-const multiplier = (e, f) => { const t = enUnTerme(e); return [{ ...t, num: [...t.num, f] }]; };
+const multiplier = (e, f) => { const t = enUnTerme(e); return [{ ...t, num: [...t.num.filter(a => a.n !== '1'), f] }]; };
 const diviser = (e, f) => { const t = enUnTerme(e); return [{ ...t, den: [...t.den, f] }]; };
 // une parenthèse restée seule dans son côté n'est plus utile
 const deballer = e => (e.length === 1 && e[0].s === 1 && !e[0].den.length && e[0].num.length === 1 && e[0].num[0].g ? e[0].num[0].g : e);
@@ -109,6 +115,7 @@ export function toucher(etat, cible) {
     return oui([{ ...T, num: [{ v: x, p: 1 }] }], [{ s: 1, num: [{ r: O }], den: [] }], { k: 'racine' });
   }
   if (cible.lieu === 'num') {
+    if (f.n === '1') return non('Diviser par 1 ne change rien. Touchez autre chose.');
     if (contientF(f, x)) return non(f.v === x ? `${x} est la grandeur cherchée : elle reste. Touchez ce qui l’entoure.` : 'Cette parenthèse contient la grandeur cherchée. Retirez d’abord ce qui l’entoure.');
     return oui([{ ...T, num: T.num.filter((a, i) => i !== cible.i) }], diviser(O, f), { k: 'diviser', quoi: f, i: cible.i });
   }
@@ -143,35 +150,48 @@ export function refusOperation(k, op) {
 }
 
 // ---------- les relations proposées ----------
-// Ajouts avec sommes et parenthèses, absents de isolerChapitres.js (qui n'a que des produits et des quotients)
-export const AVEC_SOMMES = {
+// En plus de isolerChapitres.js (produits et quotients) : les sommes, les parenthèses et les chapitres qui n'y sont pas.
+// Relations reprises de relationsChapitre.js (au programme du chapitre) ; rien avec sinus, logarithme ou racine déjà écrite.
+export const EN_PLUS = {
+  '2gt-lumiere': ['n = c/v', 'A′B′ = AB·OA′/OA'],
+  '1g-fluide': ['p_B = p_A + ρ·g·h'],
+  'stl1-analyses': ['c_A = c_B·V_E/V_A', 'A = k·c', 'ρ = (m_2 − m_1)/V'],
+  'stl1-image-couleur': ['f = 1/T'],
+  'stl1-image-photo': ['γ = OA′/OA', 'D = f′/N'],
+  'stl1-image-numerique': ['D = N/Δt'],
+  'stl1-tout-ou-rien': ['U = U_0 + s·T', 'E = m·c·(T_c − T_i)', 'Δt = E/P'],
+  'stl1-pcm-structure': ['n = m/M', 'c = m/(M·V)'],
+  'stl1-pcm-solutions': ['n = m/M', 'c = n/V', 'c = m/(M·V)'],
+  'stl1-pcm-mouvements': ['v = (x_2 − x_1)/Δt', 'a = (v_2 − v_1)/Δt', 'E_c = m·v²/2'],
+  'stl1-pcm-ondes': ['λ = v/f', 'd = v·τ/2', 'E = h·c/λ'],
   'tstl-thermique': ['Q = m·c·(θ_f − θ_i)', 'R_th = e/(λ·S)'],
   'tstl-fluides': ['p_B = p_A + ρ·g·h'],
   'tstl-spectroscopies': ['A = a·c + b'],
+  'bts-mecanismes': ['v = k·[RBr]·[B]'],
+  'bts-polymeres': ['Ip = M_w/M_n', 'DP_n = M_n/M_0'],
+  'sti1-enjeux': ['E = P·Δt', 'η = P_u/P_r'],
+  'sti1-chimique': ['Q = m·c·Δθ', 'E = m·PC'],
+  'sti1-electrique': ['U = R·I', 'P = U·I', 'P = R·I²', 'P = U²/R', 'E = U·I·Δt'],
+  'sti1-interne': ['T = θ + 273,15', 'ΔU = m·c·(T_f − T_i)', 'Q = m·L', 'R_th = (θ_int − θ_ext)/Φ'],
+  'sti1-mecanique': ['P = m·g', 'F = k·x', 'd = v·Δt', 'E_c = m·v²/2', 'E_p = m·g·z', 'E_m = E_c + E_p'],
+  'sti1-lumiere': ['P = E·S', 'η = P_u/P_r'],
+  'sti1-materiaux': ['ρ = m/V', 'R = ρ·L/S'],
+  'sti1-onde': ['c = λ/T', 'λ = c/f'],
+  'sti1-son': ['c = λ·f', 'd = c·Δt/2', 'I = P/S', 'S = 4·π·r²'],
+  'sti1-em': ['λ = c/f'],
+  'sti2-mesure': ['v = d/Δt'],
+  'sti2-enjeux': ['E = P·Δt', 'P = ΔE/Δt', 'η = P_u/P_a'],
+  'sti2-chimique': ['E = U·Q', 'Q = I·Δt', 'E_m = E/m', 'E_v = E/V'],
+  'sti2-electrique': ['S = U_eff·I_eff', 'k = P/S', 'p = R·I_eff²', 'η = P_2/P_1'],
+  'sti2-interne': ['Φ = ΔT/R_th', 'R_th = e/(λ·S)', 'E = Φ·Δt', 'R_th = R_1 + R_2 + R_3'],
+  'sti2-mecanique': ['F_m = m·a + f', 'P = m·g', 'W = m·g·h', 'E_c = m·v²/2', 'p = F/S', 'v = R·ω', 'P = C·ω', 'M = F·d'],
+  'sti2-lumiere': ['ΔE = h·f', 'P = U·I', 'Q = m·c·Δθ'],
+  'sti2-materiaux': ['Q = m·c·ΔT', 'Q = m·L', 'A = N/Δt', 'E = Δm·c²'],
+  'sti2-combustions': ['n = m/M', 'E = n·E_m'],
+  'sti2-redox': ['Q = I·Δt', 'n_e = Q/F', 'm = M·I·Δt/(2·F)'],
+  'sti2-acido-basique': ['c_1·V_1 = c_2·V_2'],
+  'sti2-onde': ['f = 1/T', 'f_n = n·f'],
+  'sti2-son': ['f = 1/T', 'I = n·I_1', 'I_i = I_r + I_a + I_t', 'R = L_1 − L_2', 'α = 1 − I_r/I_i'],
+  'sti2-em': ['λ = c/f', 'ℓ = λ/4'],
 };
-export const relationsDe = (chap, specs) => [...new Set([...(AVEC_SOMMES[chap] || []), ...(specs[chap] || []).map(s => s.split('|')[0].trim())])];
-
-/** La ligne « sur la copie » : l'opération écrite en rouge des deux côtés, avant de simplifier (rouge, barre : marques de dessin). */
-export function ecriture(etat, cible, op) {
-  const autre = etat.cote === 'g' ? 'd' : 'g', S = etat[etat.cote], O = etat[autre], T = S[cible.t];
-  let nS = S, nO = O;
-  const barrer = a => ({ ...a, barre: true }), rouge = a => ({ ...a, rouge: true });
-  if (op.k === 'diviser') {
-    nS = [{ ...T, num: T.num.map((a, i) => (i === op.i ? barrer(a) : a)), den: [...T.den, barrer(rouge(op.quoi))] }];
-    nO = diviser(O, rouge(op.quoi));
-  } else if (op.k === 'multiplier') {
-    nS = [{ ...T, num: [...T.num, barrer(rouge(op.quoi))], den: T.den.map((a, i) => (i === op.i ? barrer(a) : a)) }];
-    nO = multiplier(O, rouge(op.quoi));
-  } else if (op.k === 'soustraire' || op.k === 'ajouter') {
-    const t = rouge({ ...T, s: -T.s });
-    nS = [...S.map((u, i) => (i === cible.t ? barrer(u) : u)), barrer(t)];
-    nO = [...O, t];
-  } else if (op.k === 'racine') {
-    nS = [{ s: 1, num: [{ r: S, rouge: true }], den: [] }];
-    nO = [{ s: 1, num: [{ r: O, rouge: true }], den: [] }];
-  } else {
-    nS = [{ s: -1, rouge: true, num: [{ g: S }], den: [] }];
-    nO = [{ s: -1, rouge: true, num: [{ g: O }], den: [] }];
-  }
-  return { ...etat, [etat.cote]: nS, [autre]: nO };
-}
+export const relationsDe = (chap, specs) => [...new Set([...(EN_PLUS[chap] || []), ...(specs[chap] || []).map(s => s.split('|')[0].trim())])];

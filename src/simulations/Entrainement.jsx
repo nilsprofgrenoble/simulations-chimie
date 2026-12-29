@@ -413,10 +413,11 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
               prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, 'autres')} />}
         </div>)
         : <div data-liste-chapitre>{listesCompetences(parFiltre(exosChap))}</div>}
+      {!voirRea && (filtre === 'toutes' || filtre === 'REA') && <Suspense fallback={null}><CarteFormulePliee chap={c.id} /></Suspense>}
       {voirRea && <details data-realiser-chapitre open={reaOuvert} onToggle={ev => setReaOuvert(ev.currentTarget.open)} style={{ margin: '10px 0 6px', scrollMarginTop: 84 }}>
         <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 800, color: KIT.txt, minHeight: 44, padding: '8px 0', lineHeight: 1.5, fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === 'REA').couleur, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre <span style={{ fontWeight: 600, fontSize: 13.5, color: KIT.txt2, marginLeft: 4, whiteSpace: 'nowrap' }}>{nbFaits(exosRea)} / {exosRea.length} réussis</span></summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>On isole la grandeur avec des lettres, on convertit les unités, puis on calcule.</div>
-        {c.id.startsWith('tstl-') && <Suspense fallback={null}><CarteFormulePliee chap={c.id} /></Suspense>}
+        <Suspense fallback={null}><CarteFormulePliee chap={c.id} /></Suspense>
         <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
       </details>}
       {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>

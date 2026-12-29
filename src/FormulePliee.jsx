@@ -36,7 +36,7 @@ function Expression({ e, x, agir, dans, neuf, rang }) {
         : <sup>2</sup>);
       const classe = classes(f.v === x && 'fp-x', marques(f));
       return <span className={classes('fp-facteur', marques(f))} data-neuf={nouveau || undefined}>
-        {agir ? <button type="button" className={classes('fp-puce', classe)} data-cible={`${lieu}-${it}-${i}${dans ? '-dans' : ''}`} onClick={toucher(lieu)}>{corps}{!carreApart && exposant}</button>
+        {agir && !(f.n === '1' && e.length === 1) ? <button type="button" className={classes('fp-puce', classe)} data-cible={`${lieu}-${it}-${i}${dans ? '-dans' : ''}`} onClick={toucher(lieu)}>{corps}{!carreApart && exposant}</button>
           : <span className={classes('fp-mot', classe)}>{corps}{exposant}</span>}
         {carreApart && exposant}
       </span>;

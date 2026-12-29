@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import * as M from './formuleModele.js';
+import { CHAPITRES } from './chapitres.js';
 import { SPECS } from './simulations/isolerChapitres.js';
 
 // valeur numérique d'une expression
@@ -29,7 +30,7 @@ function resoudre(etat, v, vus = 0) {
   return false;
 }
 
-const toutes = [...new Set([...Object.values(SPECS).flat().map(s => s.split('|')[0].trim()), ...Object.values(M.AVEC_SOMMES).flat()])];
+const toutes = [...new Set([...Object.values(SPECS).flat().map(s => s.split('|')[0].trim()), ...Object.values(M.EN_PLUS).flat()])];
 let n = 0;
 for (const s of toutes) {
   const rel = M.lireRelation(s);
@@ -37,8 +38,9 @@ for (const s of toutes) {
     const v = {};
     let k = 2; for (const y of M.inconnues(rel)) v[y] = (k += 1.37);
     v.θ_f = 90; v.θ_i = 20;
-    const gauche = rel.g[0].num[0].v;
-    v[gauche] = val(rel.d, v);
+    const [premier, ...autres] = rel.g[0].num;
+    for (const f of autres) v[f.v] ??= (k += 1.37);
+    v[premier.v] = val(rel.d, v) / autres.reduce((a, f) => a * v[f.v] ** f.p, 1);
     assert.ok(resoudre(M.debut(rel, x), v), `pas isolable : ${x} dans ${s}`);
     n++;
   }
@@ -51,4 +53,7 @@ assert.equal(essai('p_B = p_A + ρ·g·h', 'h', { t: 0, lieu: 'num', i: 0 }).dit
 assert.equal(essai('E = k·x²/2', 'x', { t: 0, lieu: 'exp', i: 0 }).ok, false);                 // racine avant de diviser : refusée
 assert.equal(essai('Q = m·c·(θ_f − θ_i)', 'θ_f', { t: 0, lieu: 'num', i: 0, dans: true }).ok, false);
 assert.equal(essai('Φ = Δθ/R_th', 'R_th', { t: 0, lieu: 'den', i: 0 }).etat.cote, 'g');       // l'inconnue monte et change de côté
+for (const id of Object.keys(M.EN_PLUS)) assert.ok(CHAPITRES.some(c => c.id === id), `chapitre inconnu : ${id}`);
+assert.equal(M.lireRelation('c = m/(M·V)').d[0].den.length, 2);
+assert.ok(M.lireRelation('ρ = (m_2 − m_1)/V').d[0].num[0].g);
 console.log(`formuleModele : ${toutes.length} relations, ${n} inconnues isolées, égalité vérifiée à chaque geste`);
