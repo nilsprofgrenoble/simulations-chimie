@@ -36,6 +36,8 @@ import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
 import { Pic } from "../Pictos";
 import { premiereSeanceDemandee, oublierPremiereSeance } from "./directEtapes";
 import { ElevesProf } from "./ElevesProf";
+import { useGroupes, membresDe } from "../groupesClasse";
+import { ChoixGroupe } from "./GroupesClasse";
 import { definirPseudos, carnet, useCarnet, ecrireCarnet, prenomDe, repartirNoms } from "../carnetEleves";
 import { pseudo as pseudoTexte, pseudoValide } from "../classe";
 import { ElevesRejoignent } from "./ElevesRejoignent";
@@ -403,6 +405,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [demandeEnergy, setDemandeEnergy] = useState(lireDemandeEnergy);   // null | 'demande' | 'cree'
   const [classes, setClasses] = useState([]), [classeId, setClasseId] = useState('');
   const [classesLues, setClassesLues] = useState(false);   // vrai dès que le serveur a répondu : évite d'afficher « Aucune classe » / le guide de bienvenue pendant le chargement
+  const [groupeStats, setGroupeStats] = useState('');
   const [eleves, setEleves] = useState([]), [lignes, setLignes] = useState([]), [aVerifier, setAVerifier] = useState([]);
   // « Donner en devoir » (bouton en haut d'une simulation) dépose un devoir à pré-remplir : on ouvre directement l'onglet Devoirs
   const [presetInit] = useState(() => { try { const v = window.sessionStorage.getItem('devoir-preset'); window.sessionStorage.removeItem('devoir-preset'); return v ? JSON.parse(v) : null; } catch { return null; } });
@@ -413,6 +416,7 @@ export function SimulationSuiviProf({ naviguer }) {
   // « Donner en TP » depuis un tableur / texte / grapheur : nouveau TP avec ce document proposé
   const [tpInit] = useState(() => { try { const v = window.sessionStorage.getItem('tp-nouveau-v1'); window.sessionStorage.removeItem('tp-nouveau-v1'); return v ? JSON.parse(v) : null; } catch { return null; } });
   const [onglet, setOnglet] = useState(presetInit || retourInit || tpInit ? 'devoirs' : directInit || new URLSearchParams(window.location.search).has('quiz') ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
+  const [groupes] = useGroupes(DETAILS.includes(onglet) ? classeId : null);   // demi-groupes : filtre des résultats
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : tpInit ? { id: null, doc: tpInit.id ? tpInit : null } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const classeFiche = ficheTP && ficheTP.id ? classeId : '';
   useEffect(() => {   // le devoir ouvert est mémorisé : après un rechargement de la page (ou « Essayer comme un élève »), on le retrouve
@@ -629,6 +633,9 @@ export function SimulationSuiviProf({ naviguer }) {
     { id: 'reglages', label: 'Réglages', icone: 'gear' },
   ];
   const actif = DETAILS.includes(onglet) ? 'stats' : onglet === 'reprendre' ? 'synthese' : onglet === 'projets' ? 'devoirs' : onglet === 'compte' ? 'reglages' : onglet;
+  const groupeChoisi = groupes?.find(g => g.id === groupeStats);
+  const elevesStats = groupeChoisi ? membresDe(groupeChoisi, eleves) : eleves;
+  const lignesStats = groupeChoisi ? lignes.filter(l => new Set(groupeChoisi.membres).has(l.user_id)) : lignes;
   const ouvrirDirect = code => { setDirectCode(!!code); setFicheTP(null); ouvrir('direct'); };
   const dejaLanceServeur = !!(defisProf && defisProf.faits.includes('direct_lance'));
   const choisirOnglet = id => ouvrir(id === 'stats' ? (DETAILS.includes(onglet) ? onglet : 'exos') : id);
@@ -784,6 +791,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps sur les simulations</button>
               <button data-voir-aide onClick={() => ouvrir('aide')} style={stylePetitBouton(onglet === 'aide', '#475569')}>Pas à pas</button>
             </div>)}
+          {actif === 'stats' && groupes?.length > 0 && <div style={{ margin: '0 0 12px' }}><ChoixGroupe groupes={groupes} eleves={eleves} valeur={groupeChoisi?.id} onChoisir={g => setGroupeStats(g?.id || '')} tous="Toute la classe" libelle="Élèves :"/></div>}
 
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
@@ -913,11 +921,11 @@ export function SimulationSuiviProf({ naviguer }) {
 
           {onglet === 'compte' && carteCompte}
 
-          {onglet === 'sims' && <StatsSimsProf key={classe.id} eleves={eleves} lignes={lignes} />}
-          {onglet === 'aide' && <PasAPasProf key={classe.id} eleves={eleves} lignes={lignes} chapitresEnCours={classe.chapitres || []} />}
-          {onglet === 'defis' && <StatsDefisProf key={classe.id} eleves={eleves} parEleveDefis={parEleveDefis} defis={defis} />}
+          {onglet === 'sims' && <StatsSimsProf key={`${classe.id}|${groupeStats}`} eleves={elevesStats} lignes={lignesStats} />}
+          {onglet === 'aide' && <PasAPasProf key={`${classe.id}|${groupeStats}`} eleves={elevesStats} lignes={lignesStats} chapitresEnCours={classe.chapitres || []} />}
+          {onglet === 'defis' && <StatsDefisProf key={`${classe.id}|${groupeStats}`} eleves={elevesStats} parEleveDefis={parEleveDefis} defis={defis} />}
 
-          {onglet === 'exos' && <StatsExosProf key={classe.id} eleves={eleves} parEleve={parEleve} exos={exos} chapitresEnCours={classe.chapitres || []} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
+          {onglet === 'exos' && <StatsExosProf key={`${classe.id}|${groupeStats}`} eleves={elevesStats} parEleve={parEleve} exos={exos} chapitresEnCours={classe.chapitres || []} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           </div>
         </>)}
     </div>

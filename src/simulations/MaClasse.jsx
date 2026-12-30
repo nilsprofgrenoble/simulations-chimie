@@ -1,4 +1,6 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
+import { useGroupes, membresDe } from '../groupesClasse';
+import { ChoixGroupe } from './GroupesClasse';
 import { Pic } from '../Pictos';
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { ouvrirOnglet, ouvrirCopie } from "../ouvertureFenetre";
@@ -92,6 +94,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
   const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${titreCourt(docInitial.titre)}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false, groupe: false }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false), [carnetOuvert, setCarnetOuvert] = useState(false);
   const carnetP = useCarnet(), nom = idf => nomAffiche(carnetP, idf);
+  const [groupes] = useGroupes(essai ? null : classe.id), elevesG = useMemo(() => (eleves || []).map(e => ({ user_id: e.eleve })), [eleves]);
   const [erreur, setErreur] = useState(''), [info, setInfo] = useState(''), [modeDoc, setModeDoc] = useState('copie');
   const charger = useCallback(async (cle = id) => {
     if (!cle) return;
@@ -246,6 +249,8 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
           <legend>Pour</legend>
           <label><input type="radio" name="pour" checked={f.toute} onChange={() => maj('toute', true)}/> Toute la classe{eleves ? ` (${eleves.length})` : ''}</label>
           <label><input type="radio" name="pour" checked={!f.toute} onChange={() => maj('toute', false)} data-certains="1"/> Certains élèves{!f.toute ? ` (${f.choisis.length})` : ''}</label>
+          <ChoixGroupe groupes={groupes} eleves={elevesG} valeur={groupes?.find(g => { const m = membresDe(g, elevesG); return !f.toute && m.length === f.choisis.length && m.every(e => f.choisis.includes(e.user_id)); })?.id}
+            onChoisir={(g, ids) => { maj('toute', false); maj('choisis', ids); }} libelle="Ou un groupe :"/>
         </fieldset>
       </div>
       {!f.toute && <div className="mc-eleves" data-liste-eleves="1">

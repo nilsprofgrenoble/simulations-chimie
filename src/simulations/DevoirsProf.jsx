@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useGroupes, membresDe } from '../groupesClasse';
+import { ChoixGroupe } from './GroupesClasse';
 import { KIT, styleBouton, styleBoite } from "../commun";
 import { useCarnet, nomAffiche } from "../carnetEleves";
 import { rest, useSession } from "../serveur";
@@ -95,6 +97,8 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
   const restants = useMemo(() => filtres.filter(i => i.comp !== 'REA'), [filtres]);
   const nonReussis = useMemo(() => nonReussisParAuMoinsUn(restants, cibles, lignes), [restants, cibles, lignes]);
   const bascule = cle => setChoix(c => (c.includes(cle) ? c.filter(x => x !== cle) : c.length < MAX_EXOS ? [...c, cle] : c));
+  const [groupes] = useGroupes(api === API_SERVEUR ? classe.id : null);
+  const groupeChoisi = groupes?.find(g => { const m = membresDe(g, eleves); return certains && m.length === visés.length && m.every(e => visés.includes(e.user_id)); })?.id;
   const basculeEleve = id => setVisés(v => (v.includes(id) ? v.filter(x => x !== id) : [...v, id]));
   const creer = e => {
     e.preventDefault();
@@ -276,6 +280,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="radio" name="pour-qui" checked={!certains} onChange={() => setCertains(false)} style={{ accentColor: '#0b4f94' }} />Toute la classe ({eleves.length})</label>
           <label style={{ display: 'flex', gap: 6, alignItems: 'center', opacity: cible ? 1 : 0.55 }}><input type="radio" name="pour-qui" checked={certains && cible} disabled={!cible} onChange={() => setCertains(true)} style={{ accentColor: '#0b4f94' }} />Certains élèves seulement</label>
         </div>
+        {cible && <ChoixGroupe groupes={groupes} eleves={eleves} valeur={groupeChoisi} onChoisir={(g, ids) => { setCertains(true); setVisés(ids); }} libelle="Ou un groupe :"/>}
         {!cible && <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Cibler des élèves : disponible après avoir exécuté <code>supabase/07-chapitre-et-ciblage.sql</code> dans Supabase.</div>}
         {certains && cible && (
           <div role="group" aria-label="Élèves visés" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
