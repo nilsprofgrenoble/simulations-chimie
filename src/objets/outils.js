@@ -162,3 +162,27 @@ export const axeX = (I, yc, zc, n = 40) => {
   const face = (x, y, z, w, h, c, plus) => poly([[x, y, z], [x, y + w, z], [x, y + w, z + h], [x, y, z + h]], c, plus);
   return { poly, rond, disque, cyl, face };
 };
+
+// étape avec un dessin, des réglages et une question : renvoie { dit(texte), poser(signature, svg) } ; q = question, rang = ordre des réponses
+export function poste(v, o, { h, alt, regl, q, rang = 0, haut = '6em' }) {
+  v.className = 'obj-vue deux'; let cl = '';
+  v.innerHTML = nb(`<div class="scene"><svg viewBox="0 0 360 ${h}" data-b role="img" aria-label="${alt}"></svg></div><section class="panneau">${regl}<p data-dit aria-live="polite" style="min-height:${haut}"></p><div class="q" data-q></div></section>`);
+  if (q) o.question(o.$('[data-q]'), q, undefined, rang);
+  const svg = o.$('[data-b]'), d = o.$('[data-dit]');
+  return { dit: t => { d.innerHTML = nb(t); }, poser: (sg, html) => { if (sg !== cl) { cl = sg; svg.innerHTML = html(); } } };
+}
+export const curseur = (id, nom, a, b, pas, val, bornes) => `<label for="${id}">${nom} : <span data-v="${id}"></span></label><input id="${id}" type="range" min="${a}" max="${b}" step="${pas}" value="${val}">${bornes ? `<div class="bornes petit"><span>${bornes[0]}</span><span>${bornes[1]}</span></div>` : ''}`;
+export const boutons = (nom, L) => `<p style="margin:0">${nom}</p><div class="choix serre" style="--n:${L.length}">${L.map((x, i) => `<button type="button" data-m="${i}">${x}</button>`).join('')}</div>`;
+// boutons exclusifs : f(indice) à chaque choix, et tout de suite avec le premier
+export const choisir = (v, dep, f) => { const L = [...v.querySelectorAll('[data-m]')], va = i => { L.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); f(i); }; L.forEach((b, i) => { b.onclick = () => va(i); }); va(dep); };
+// repère : x, y, w, h du cadre ; X et Y = [min, max] ; px, py = pas des graduations ; tx, ty = titres
+export const repere = ({ x = 46, y, w = 300, h, X, Y, px, py, tx, ty, dx = 0, dy = 0 }) => {
+  const u = q => x + (q - X[0]) / (X[1] - X[0]) * w, t = q => y + h - (q - Y[0]) / (Y[1] - Y[0]) * h; let g = '';
+  for (let q = Y[0]; q <= Y[1] + 1e-9; q += py) g += `<path d="M${x} ${f1(t(q))}h${w}" stroke="#d3dde6"/><text x="${x - 6}" y="${f1(t(q) + 4.5)}" font-size="13" text-anchor="end" fill="${N}">${fr(q, dy)}</text>`;
+  for (let q = X[0]; q <= X[1] + 1e-9; q += px) g += `<path d="M${f1(u(q))} ${f1(y + h)}v5" stroke="${N}"/><text x="${f1(u(q))}" y="${f1(y + h + 18)}" font-size="13" text-anchor="middle" fill="${N}">${fr(q, dx)}</text>`;
+  g += `<path d="M${x} ${f1(y - 6)}V${f1(y + h)}h${w + 4}" fill="none" stroke="${N}" stroke-width="2"/><text x="${x - 36}" y="${f1(y - 14)}" font-size="13.5" fill="${N}">${ty}</text><text x="${x + w}" y="${f1(y + h + 36)}" font-size="13" text-anchor="end" fill="${N}">${tx}</text>`;
+  const courbe = (f, a, b, c, l = 3.5, plus = '', n = 120) => { let d = ''; for (let i = 0; i <= n; i++) { const q = a + (b - a) * i / n; d += `${i ? 'L' : 'M'}${f1(u(q))} ${f1(t(f(q)))}`; } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${l}" stroke-linejoin="round" ${plus}/>`; };
+  const point = (a, b, c, r = 6.5) => `<circle cx="${f1(u(a))}" cy="${f1(t(b))}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+  return { X: u, Y: t, fond: g, courbe, point };
+};
+export const mot = (x, y, t, c = N, q = 13.5, a = 'middle', plus = '') => `<text x="${f1(x)}" y="${f1(y)}" font-size="${q}" text-anchor="${a}" fill="${c}" ${plus}>${nb(String(t))}</text>`;
