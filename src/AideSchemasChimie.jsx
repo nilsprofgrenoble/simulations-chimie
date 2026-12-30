@@ -68,12 +68,12 @@ function Sigma({ s, su }) {
 function Etalonnage({ s, su }) {
   const smax = Math.max(s.s1, s.sx) * 1.2, cx = s.c1 * s.sx / s.s1;
   const X = c => 46 + (c / (s.c1 * smax / s.s1)) * 260, Y = g => 142 - (g / smax) * 128;
-  return <Cadre h={170} label="Droite d’étalonnage de la conductivité en fonction de la concentration.">
-    <path d="M46 10V142H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>σ</Txt><Txt x={310} y={162} a="end" s={12} c={GRIS}>c</Txt>
+  return <Cadre h={170} label="Droite d’étalonnage en fonction de la concentration.">
+    <path d="M46 10V142H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>{s.y || 'σ'}</Txt><Txt x={310} y={162} a="end" s={12} c={GRIS}>c</Txt>
     <path d={`M46 142L${X(s.c1 * smax / s.s1)} ${Y(smax)}`} stroke={BLEU} strokeWidth="3"/>
     <circle cx={X(s.c1)} cy={Y(s.s1)} r="5" fill={BLEU}/>
     <path d={`M46 ${Y(s.sx)}H${X(cx)}`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/>
-    {su('diluee') && <g><path d={`M${X(cx)} ${Y(s.sx)}V142`} stroke={VERT} strokeDasharray="4 4" strokeWidth="2"/><Txt x={X(cx)} y={158} a="middle" s={12} c={VERT}>c diluée</Txt></g>}
+    {su(s.ligne || 'diluee') && <g><path d={`M${X(cx)} ${Y(s.sx)}V142`} stroke={VERT} strokeDasharray="4 4" strokeWidth="2"/><Txt x={X(cx)} y={158} a="middle" s={12} c={VERT}>{s.x || 'c diluée'}</Txt></g>}
   </Cadre>;
 }
 
@@ -105,6 +105,41 @@ function Electrolyseur({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// spectre RMN : un signal par groupe (0 à 12 ppm, de droite à gauche), traits du multiplet, hauteur selon l'intégration
+function Rmn({ s, su }) {
+  const max = Math.max(...s.pics.map(p => p[2])), X = d => 300 - (d / 12) * 260;
+  const tout = s.pics.every(p => !p[3] || su(p[3]));
+  return <Cadre h={170} label="Spectre RMN du proton.">
+    <path d="M30 138H308" stroke={GRIS} strokeWidth="2.5"/>{[0, 2, 4, 6, 8, 10, 12].map(d => <g key={d}><path d={`M${X(d)} 138v6`} stroke={GRIS}/><Txt x={X(d)} y={156} a="middle" s={11} c={GRIS}>{d}</Txt></g>)}
+    <Txt x={20} y={166} s={11} c={GRIS}>δ (ppm)</Txt>
+    {!tout ? <Txt x={160} y={80} a="middle" s={20} c={GRIS}>?</Txt> : s.pics.map(([d, n, i], j) => Array.from({ length: n }, (_, t) => {
+      const c = [...Array(n)].map((_, r) => { let x = 1; for (let q = 0; q < r; q++) x = x * (n - 1 - q) / (q + 1); return x; }), h = 24 + 80 * (i / max) * c[t] / Math.max(...c);
+      return <path key={`${j}-${t}`} d={`M${X(d) + (t - (n - 1) / 2) * 4} 138v-${h}`} stroke={BLEU} strokeWidth="2"/>;
+    }))}
+  </Cadre>;
+}
+
+// bande du visible et position de la radiation
+function Spectre({ s }) {
+  const X = l => 24 + (Math.log10(l) - Math.log10(100)) / (Math.log10(10000) - Math.log10(100)) * 272;
+  return <Cadre h={90} label={`Position de la radiation de ${s.l} nanomètres.`}>
+    <rect x={X(100)} y="28" width={X(400) - X(100)} height="22" fill="#8b5cf6" opacity=".35"/><rect x={X(400)} y="28" width={X(800) - X(400)} height="22" fill={VERT} opacity=".35"/><rect x={X(800)} y="28" width={X(10000) - X(800)} height="22" fill={ORANGE} opacity=".35"/>
+    <Txt x={(X(100) + X(400)) / 2} y={20} a="middle" s={12}>UV</Txt><Txt x={(X(400) + X(800)) / 2} y={20} a="middle" s={12}>visible</Txt><Txt x={(X(800) + X(10000)) / 2} y={20} a="middle" s={12}>IR</Txt>
+    <path d={`M${X(s.l)} 24V58`} stroke={ENCRE} strokeWidth="3"/><Txt x={X(s.l)} y={76} a="middle" s={13}>{s.l} nm</Txt>
+  </Cadre>;
+}
+
+// spectre infrarouge : bandes vers le bas, nombre d'onde décroissant vers la droite
+function Ir({ s }) {
+  const X = k => 40 + ((4000 - k) / 2600) * 260;
+  return <Cadre h={150} label="Spectre infrarouge simplifié.">
+    <path d="M36 16V116H308" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={308} y={145} a="end" s={11} c={GRIS}>nombre d’onde (cm⁻¹)</Txt>
+    {[4000, 3000, 2000, 1500].map(k => <g key={k}><path d={`M${X(k)} 116v6`} stroke={GRIS}/><Txt x={X(k)} y={132} a="middle" s={11} c={GRIS}>{k}</Txt></g>)}
+    <path d="M40 28H300" stroke={BLEU} strokeWidth="2" opacity=".25"/>
+    {s.bandes.map(([k, f], i) => { const w = f === 'large' ? 34 : 9; return <path key={i} d={`M${X(k) - w} 28Q${X(k)} ${f === 'large' ? 130 : 160} ${X(k) + w} 28`} fill="none" stroke={BLEU} strokeWidth="2.5"/>; })}
+  </Cadre>;
+}
+
+const DESSINS = { rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
