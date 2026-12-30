@@ -56,7 +56,7 @@ export function SimulationInteractives() {
             {NIVEAUX.map(n => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
-        <InteractivesParType type={type} setType={setType} liste={duNiveau} niveau={niveau} prof={prof} choisies={choisies} basculer={basculer} essayer={(liste, i) => setEssai({ liste, i })}/>
+        <InteractivesParType type={type} setType={setType} liste={duNiveau} niveau={niveau} prof={prof} choisies={choisies} basculer={basculer} basculerGroupe={basculerGroupe} essayer={(liste, i) => setEssai({ liste, i })}/>
       </>}
       {prof && choisies.length > 0 && <div data-barre-seance style={{ position: 'sticky', bottom: 64, zIndex: 20, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', padding: 10, borderRadius: 14, background: '#f0fdf4', border: '2px solid #15803d' }}>
         <b style={{ flex: '1 1 120px' }}>{choisies.length} question{choisies.length > 1 ? 's' : ''} choisie{choisies.length > 1 ? 's' : ''}</b>

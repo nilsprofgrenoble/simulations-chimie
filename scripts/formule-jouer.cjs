@@ -14,7 +14,7 @@ const base = process.argv[2], liste = process.argv[3];
     try {
       await p.waitForSelector('[data-chapitre]', { timeout: 15000 });
       await p.evaluate(() => { const d = document.querySelector('[data-realiser-chapitre]'); if (d) d.open = true; });
-      await p.click('[data-formule-ouvrir]', { timeout: 8000 });
+      await p.click(`[data-cle="36:plie-${c}"]`, { timeout: 8000 });
     } catch { manque.push(c); continue; }
     await p.waitForSelector('[data-formule-pliee]');
     const sel = await p.$('[data-formule-pliee] select'); const nb = sel ? await sel.evaluate(s => s.options.length) : 1;
