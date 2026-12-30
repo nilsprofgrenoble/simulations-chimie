@@ -488,7 +488,7 @@ try {
     info[`77:${f.id}:${it.id}`] = { description: court(it.enonce || it.contexte) }
   for (const f of FAM_REA) info[`36:${f.id}`] = { description: court(`${f.groupe} : ${f.titre}.`) }
   const { PLIEES } = await vite.ssrLoadModule('/src/formuleExos.js')
-  for (const f of PLIEES) info[`36:${f.id}`] = { difficulte: 1, taches: [SF.iso], description: court(`${f.titre} : isoler au doigt une grandeur dans les relations du chapitre, la même opération s’appliquant aux deux côtés de l’égalité.`) }
+  for (const f of PLIEES) info[`36:${f.id}`] = { difficulte: 1, taches: [SF.iso], description: court(`${f.titre} : isoler une grandeur des relations du chapitre en choisissant chaque geste, la même opération s’appliquant aux deux côtés de l’égalité.`) }
   for (const sc of SCENARIOS) info[`35:${sc.id}`] = { difficulte: sc.type === 'droite' && sc.prop ? 1 : 2,
     description: sc.type === 'droite' ? `Lire et exploiter un graphique : une droite ${sc.prop ? 'qui passe par l’origine (proportionnalité)' : 'affine'}, avec sa pente.` : 'Lire un graphique : reconnaître l’allure d’une courbe et en tirer une valeur.' }
   for (const e of ENONCES) e.noms.forEach((nom, q) => {

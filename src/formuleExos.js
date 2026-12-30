@@ -16,7 +16,7 @@ export const PLIEES = CHAPITRES.filter(c => relationsDe(c.id, SPECS).length).map
   id: `plie-${c.id}`, chap: c.id, chapitres: [c.id],
   // un thème propre à ce chapitre le range au bon niveau ; sinon « transversal » (jamais un thème partagé avec un autre chapitre)
   domaine: c.domaines.find(d => CHAPITRES.every(o => o === c || !o.domaines.includes(d))) || DOMAINE,
-  titre: `La formule qui se plie : ${c.label.replace(/^[^\p{L}\p{N}]+/u, '')} (${c.niveau})`,
+  titre: `Isoler une grandeur - construis le raisonnement : ${c.label.replace(/^[^\p{L}\p{N}]+/u, '')} (${c.niveau})`,
 }));
 
 /** Isolements à réussir pour 1 étoile, puis pour 2 (et 3). */
