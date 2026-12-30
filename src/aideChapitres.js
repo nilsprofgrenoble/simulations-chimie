@@ -17,6 +17,7 @@ export const CHAPITRES_AIDE = {
   'tstl-ondes-refraction': 'Descartes, angle limite, mesure d’indice, réfractomètre',
   'tstl-ondes-rayonnement': 'Wien, Stefan, photon, indice, éclairage',
   'tstl-ondes-telescope': 'miroir concave, grossissement, diffraction, séparation',
+  'tstl-ondes-transmission': 'décibels, débit, retard, sélectivité, fibre optique',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -37,4 +38,5 @@ export const AIDE_FAMILLES = {
   'tstl-ondes-refraction': ['snell', 'limite', 'mesure', 'refractometre'],
   'tstl-ondes-rayonnement': ['wien', 'stefan', 'photon', 'milieu', 'eclairage'],
   'tstl-ondes-telescope': ['miroir', 'newton', 'diffraction', 'separation'],
+  'tstl-ondes-transmission': ['attenuation', 'debit', 'retard', 'selectivite', 'fibre', 'elargissement'],
 };
