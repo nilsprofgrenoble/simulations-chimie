@@ -3,6 +3,7 @@ import { Riche } from './AideTexte';
 import { phTitrage } from './aideCourbes';
 import { DESSINS_ONDES } from './AideSchemasOndes';
 import { DESSINS_SYSTEMES } from './AideSchemasSystemes';
+import { DESSINS_PCM } from './AideSchemasPcm';
 
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d', BLEU = '#0b4f94';
 const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{typeof children === 'string' ? <Riche t={children} svg/> : children}</text>;
@@ -266,6 +267,6 @@ function Selectivite({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { ...DESSINS_ONDES, ...DESSINS_SYSTEMES, liaison: Liaison, selectivite: Selectivite, telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+const DESSINS = { ...DESSINS_ONDES, ...DESSINS_SYSTEMES, ...DESSINS_PCM, liaison: Liaison, selectivite: Selectivite, telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

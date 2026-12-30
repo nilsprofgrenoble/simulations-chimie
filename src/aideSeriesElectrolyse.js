@@ -64,7 +64,7 @@ const masse = {
       lignes: [
         nombre('charge', 'La quantité d’électricité', { avant: `Q = ${ecrire(I, 2, 2)} × (${min} × 60) =`, vrai: Q, texte: ecrire(Q, 3, 4), unite: 'C', aide: 'Q = I × Δt avec Δt en secondes.', pieges: [[I * min, 'La durée doit être en secondes.']] }),
         choix('relation', 'Les électrons', 'La quantité d’électrons échangée est :', tourner(['n(e⁻) = Q / F', 'n(e⁻) = Q × F', 'n(e⁻) = F / Q'], k), 'n(e⁻) = Q / F', 'F est la charge d’une mole d’électrons.'),
-        choix('metal', 'Le métal', `Le nombre de moles de ${nom} déposé est :`, tourner([`n(e⁻) / ${z}`, `${z} × n(e⁻)`, 'n(e⁻) / 3'], k + 1), `n(e⁻) / ${z}`, `Il faut ${z} électron${z > 1 ? 's' : ''} pour déposer un atome.`),
+        choix('metal', 'Le métal', `Le nombre de moles ${/^a/.test(nom) ? 'd’' : 'de '}${nom} déposé est :`, tourner([`n(e⁻) / ${z}`, `${z} × n(e⁻)`, 'n(e⁻) / 3'], k + 1), `n(e⁻) / ${z}`, `Il faut ${z} électron${z > 1 ? 's' : ''} pour déposer un atome.`),
         nombre('masse', 'La masse', { avant: `m = (${ecrire(Q, 3, 4)} / 96${NB}500)${z > 1 ? ` / ${z}` : ''} × ${v(mm)} =`, vrai: m, texte: ecrire(m, 2, 3), unite: 'g', aide: 'm = n × M.', pieges: z > 1 ? [[Q / F * mm, 'Vous avez oublié de diviser par le nombre d’électrons.']] : [] }),
       ],
     };
