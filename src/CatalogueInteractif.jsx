@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KIT, styleBouton, stylePetitBouton } from './commun';
 import { Pic } from './Pictos';
+import { SceneSelon } from './VignettesSelon';
+import { ACCROCHES } from './accrochesSelon';
 import { PariDessine } from './PariDessine';
 import { SchemaDoigt, DoigtClasse } from './DoigtDirect';
 import { situer } from './doigtModele';
@@ -146,17 +148,19 @@ export function EncartSelon({ chap, prof, naviguer }) {
     naviguer(40);
   };
   return (
-    <div data-encart-selon style={{ margin: '0 0 16px', padding: '14px 16px', borderRadius: 20, border: `2px solid ${VERT_I}`, background: '#f0fdf4', textAlign: 'left' }}>
-      <div style={{ fontSize: 17, fontWeight: 800, color: '#14532d', lineHeight: 1.35 }}>{prof ? 'Avant de commencer : que pensent vos élèves ?' : 'Avant de commencer : et selon toi ?'}</div>
-      <div style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5, marginTop: 2 }}>{prof ? 'La classe prédit, dit pourquoi, puis voit. Deux situations maintenant, la troisième quelques semaines plus tard.' : 'Choisis ce que tu attends, puis regarde ce qui se passe.'}</div>
-      {series.map(g => <div key={g.k} data-serie={g.k} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10, padding: '10px 12px', borderRadius: 14, background: '#fff', border: `1px solid ${KIT.bord}` }}>
-        <div style={{ flex: '1 1 230px', minWidth: 0, lineHeight: 1.45 }}>
-          <b style={{ fontSize: 15.5 }}>{g.titre}</b> <span style={{ fontSize: 13.5, color: KIT.txt2, whiteSpace: 'nowrap' }}>· {g.liste.length} situations</span>
-          {prof && <div style={{ fontSize: 13.5, color: KIT.txt2 }}>Idée testée : « {g.idee} »</div>}
+    <div data-encart-selon style={{ margin: '0 0 16px', display: 'grid', gap: 12, textAlign: 'left' }}>
+      {series.map(g => <section key={g.k} data-serie={g.k} aria-label={g.titre} style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', border: `1px solid ${KIT.bord}`, boxShadow: '0 6px 18px rgba(15,23,42,.08)', display: 'flex', flexWrap: 'wrap' }}>
+        <div style={{ flex: '1 1 260px', minWidth: 0, background: '#f0f7ff', padding: '14px 12px 8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SceneSelon serie={g.k}/></div>
+        <div style={{ flex: '1 1 280px', minWidth: 0, padding: '12px 16px 16px', display: 'grid', gap: 8, alignContent: 'center' }}>
+          <div style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: VERT_I }}>Avant de commencer · {prof ? 'que pensent vos élèves ?' : 'selon toi ?'}</div>
+          <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.35, color: '#0f172a' }}>{ACCROCHES[g.k]}</div>
+          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45 }}>{g.titre} · {g.liste.length} situations {prof ? <>à prédire en classe<br/>Idée testée : « {g.idee} »</> : ': tu prédis, puis tu vois'}</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {prof && <button type="button" data-preparer onClick={() => preparer(g.liste)} style={{ ...styleBouton(true, VERT_I), minHeight: 48, flex: '2 1 190px' }}>Préparer pour ma classe</button>}
+            <button type="button" data-essayer onClick={() => e.ouvrir(g.liste, 0)} style={{ ...(prof ? stylePetitBouton(false) : styleBouton(true, VERT_I)), minHeight: 48, flex: '1 1 110px' }}>{prof ? 'Essayer' : 'Je réponds'}</button>
+          </div>
         </div>
-        <button type="button" data-essayer onClick={() => e.ouvrir(g.liste, 0)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
-        {prof && <button type="button" data-preparer onClick={() => preparer(g.liste)} style={{ ...stylePetitBouton(true, VERT_I), minHeight: 44 }}>Préparer pour ma classe</button>}
-      </div>)}
+      </section>)}
       {e.essai && <Essai liste={e.essai.liste} i={e.essai.i} setI={e.aller} onFermer={e.fermer} prof={prof}/>}
     </div>);
 }
