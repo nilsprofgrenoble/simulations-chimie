@@ -73,4 +73,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'La disposition des instruments sous le capot est simplifiée. Les trois radars sont imaginaires, et leur dispersion est exagérée pour que l’histogramme soit lisible. Les tirages suivent une loi normale. Les marges indiquées sont celles des radars fixes ; elles sont plus grandes pour un radar placé dans une voiture qui roule.' });
 export const monterRadar = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Radar routier', intro: 'Cet appareil mesure une vitesse, et une amende en dépend. Peut-on faire confiance à une seule mesure ?' })],
-  ['Mesurer', mesurer], ['Calculer', calculer], ['Métier', metier]]);
+  ['Mesurer', mesurer, { voir: 'Une voiture d’essai passe toujours à 90,0 km/h devant un radar. Le graphique compte ce que le radar a affiché à chaque passage.', faire: 'Faites passer la voiture vingt fois devant chaque radar. Lequel est dispersé ? Lequel se trompe toujours dans le même sens ?' }], ['Calculer', calculer], ['Métier', metier]]);

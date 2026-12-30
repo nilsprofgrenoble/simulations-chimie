@@ -71,4 +71,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'Le schéma montre 12 ions au lieu de 9,0 × 10²², et les tailles ne sont pas à l’échelle. L’électrolyte contient déjà des ions, non dessinés. Dans le graphite, le lithium et son électron sont représentés ensemble par la pastille Li⁺. Une vraie batterie n’utilise jamais tout son lithium.' });
 export const monterBatterie = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Batterie de téléphone', intro: 'Des feuilles minces, empilées. Entre elles, de minuscules ions font l’aller-retour chaque jour. Suivez-les.' })],
-  ['Charger', charger], ['Calculer', calculer], ['Métier', metier]]);
+  ['Charger', charger, { voir: 'La batterie du téléphone, coupée et très agrandie. À gauche le graphite, à droite l’oxyde. Le téléphone est relié aux deux par un fil.', faire: 'Utilisez le téléphone, puis branchez le chargeur. Suivez les ions orange dans la batterie et les électrons bleus dans le fil.' }], ['Calculer', calculer], ['Métier', metier]]);

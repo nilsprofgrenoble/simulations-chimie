@@ -80,4 +80,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'La disposition des pièces est simplifiée et varie selon les modèles. Les valeurs (3,0 V, 10 kΩ, 0,05 V par degré) sont choisies pour le calcul et changent d’une manette à l’autre. Le décalage dû à l’usure est exagéré. Certaines manettes utilisent un capteur magnétique, sans frottement, qui ne s’use pas de cette façon.' });
 export const monterJoystick = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Joystick de manette', intro: 'Ce petit bloc transforme un geste du pouce en deux tensions. Cherchez les deux pièces électriques qui font ce travail.' })],
-  ['Étalonner', incliner], ['Calculer', calculer], ['Métier', metier]]);
+  ['Étalonner', incliner, { voir: 'La tige du joystick, vue de côté. Quand elle penche, un curseur glisse sur une piste électrique, et la tension affichée change. Le personnage du jeu obéit à cette tension.', faire: 'Penchez la tige et relevez au moins trois points. Ensuite, touchez « Piste usée » et lâchez la tige : le personnage avance-t-il tout seul ?' }], ['Calculer', calculer], ['Métier', metier]]);

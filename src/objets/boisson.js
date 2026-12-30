@@ -72,4 +72,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'Les quantités sont celles d’une boisson très vendue ; elles changent selon les marques. Les tas sont dessinés pour donner une idée des proportions, sans échelle exacte. Pour l’étalonnage, on suppose que le sucre est le seul soluté à alourdir la boisson, et que le saccharose représente tous les sucres.' });
 export const monterBoisson = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Boisson énergisante', intro: 'Voici ce que contient une canette de 250 mL. Quel ingrédient agit le plus ? Est-ce le plus abondant ?' })],
-  ['Doser', doser], ['Calculer', calculer], ['Métier', metier]]);
+  ['Doser', doser, { voir: 'Une balance et une fiole de 100,0 mL. Dessous, un graphique vide : chaque pesée y placera un point.', faire: 'Pesez au moins trois solutions dont on connaît la concentration, puis la boisson. Le graphique donnera sa concentration en sucre.' }], ['Calculer', calculer], ['Métier', metier]]);

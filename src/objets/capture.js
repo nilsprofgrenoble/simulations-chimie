@@ -71,4 +71,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'La marche est calculée par un modèle simple, plus régulier qu’une vraie. Le mouvement est montré dans un plan, alors que les caméras mesurent dans l’espace. Les flèches représentent la vitesse moyenne entre deux positions, avec la même échelle partout.' });
 export const monterCapture = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Caméra de capture de mouvement', intro: 'Voici la caméra d’un studio de jeu vidéo. Elle ne filme pas une personne : elle ne voit que des points. Pourquoi ?' })],
-  ['Capturer', capturer], ['Calculer', calculer], ['Métier', metier]]);
+  ['Capturer', capturer, { voir: 'Une personne marche dans un studio. Les points blancs sont des marqueurs collés sur elle. Les points orange gardent la trace d’un seul marqueur.', faire: 'Choisissez le marqueur à suivre. Puis changez de référentiel : la même marche ne laisse plus la même trace.' }], ['Calculer', calculer], ['Métier', metier]]);

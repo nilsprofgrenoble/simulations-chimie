@@ -80,4 +80,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'Le schéma remplace toutes les lentilles par une seule lentille mince. Les distances ne sont pas à l’échelle : dans un téléphone, la lentille se déplace d’une fraction de millimètre. Le flou est calculé à partir de la largeur du faisceau, sans les corrections faites par le logiciel.' });
 export const monterPhoto = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Appareil photo de téléphone', intro: 'Tout tient dans moins d’un centimètre d’épaisseur. Chaque pièce a son équivalent dans l’œil ou sur vos schémas : lequel ?' })],
-  ['Rendre net', netter], ['Calculer', calculer], ['Métier', metier]]);
+  ['Rendre net', netter, { voir: 'En haut, la lumière partie d’un point de l’objet traverse la lentille et arrive sur le capteur. En bas, la photo obtenue.', faire: 'Déplacez la lentille jusqu’à ce que les rayons se rejoignent exactement sur le capteur : la photo devient nette. Puis changez d’objet.' }], ['Calculer', calculer], ['Métier', metier]]);
