@@ -29,7 +29,7 @@ test('quatre lignes, des réponses écrites acceptées, des pièges refusés, de
   }
 });
 test('chaque question annonce l’unité attendue', () => {
-  for (const { s, f, e } of tout) if (e.lignes.some(l => l.type === 'nombre')) assert.match(e.enonce, /(\ben (mg\/L|mol\/L|g\/L|g|mL|K·W⁻¹|W|m²|°C|s|%|m\/s|Pa|g pour 100 g|10⁻¹⁹ J|S\/m|mmol\/L|V|C|J|°|Hz|m|K|W\/m²|nm|lm\/W|cm|µm|pm|µrad|mm|dB|dB\/km|kbit\/s|ko|µs|kHz|ns|Mbit\/s|rad|10⁻⁴ rad|ms|km\/h|mmol\/L|kΩ|mV|tr\/s|kg|teslas \(T\)|mmol|h|min|mmol·L⁻¹·s⁻¹)(?![\p{L}]))|sans unité/u, `${s.id} ${f.id} : ${e.enonce}`);
+  for (const { s, f, e } of tout) if (e.lignes.some(l => l.type === 'nombre')) assert.match(e.enonce, /(\ben (mg\/L|mol\/L|g\/L|g|mL|K·W⁻¹|W|m²|°C|s|%|m\/s|Pa|g pour 100 g|10⁻¹⁹ J|S\/m|mmol\/L|V|C|J|°|Hz|m|K|W\/m²|nm|lm\/W|cm|µm|pm|µrad|mm|dB|dB\/km|kbit\/s|ko|µs|kHz|ns|Mbit\/s|rad|10⁻⁴ rad|ms|km\/h|mmol\/L|kΩ|mV|tr\/s|kg|teslas \(T\)|mmol|h|min|mmol·L⁻¹·s⁻¹|Bq|kBq|MBq|GBq|j|jours|ans|kJ|MJ|kWh|Wh|N|kN|V\/m|kV\/m|m\/s²|kJ\/mol|MJ\/kg|A|mA|Ω|mW|kW|s⁻¹|µJ|mJ|kg\/s|L|MeV|ans⁻¹|jours⁻¹|min⁻¹|h⁻¹)(?![\p{L}]))|sans unité/u, `${s.id} ${f.id} : ${e.enonce}`);
 });
 test('on retire les lignes par la fin', () => {
   assert.deepEqual([0, 1, 2, 3].map(i => aFaire(i, 1)), [false, false, false, true]);

@@ -67,4 +67,30 @@ function Pile({ s }) {
   </Cadre>;
 }
 
-export const DESSINS_PCM = { tableau: Tableau, centre: Centre, cram: Cram, alcene: Alcene, formule: Formule, pile: Pile };
+// courbe calculée y = f(x), axes gradués aux extrémités. points = [[x, y]] ; marques = [[x, y, texte]] ; droite = [[x1, y1], [x2, y2]]
+function Graphe({ s }) {
+  const xs = s.points.map(p => p[0]), ys = s.points.map(p => p[1]), x0 = Math.min(0, ...xs), x1 = Math.max(...xs), y0 = Math.min(0, ...ys), y1 = Math.max(...ys) * 1.12 || 1;
+  const X = x => 46 + ((x - x0) / (x1 - x0)) * 250, Y = y => 126 - ((y - y0) / (y1 - y0)) * 108;
+  const d = l => l.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('');
+  const n = v => v.toLocaleString('fr-FR', { maximumSignificantDigits: 3 });
+  return <Cadre h={164} label={`Courbe de ${s.ordonnee} en fonction de ${s.abscisse}.`.replace(/_/g, ' ')}>
+    <path d={`M46 10V126H310`} fill="none" stroke={GRIS} strokeWidth="2"/>
+    <path d={d(s.points)} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+    {s.droite && <path d={d(s.droite)} stroke={ORANGE} strokeWidth="2" strokeDasharray="6 4"/>}
+    {(s.marques || []).map(([x, y, t]) => <g key={t}><path d={`M46 ${Y(y)}H${X(x)}V126`} fill="none" stroke={GRIS} strokeDasharray="3 4"/><circle cx={X(x)} cy={Y(y)} r="4.5" fill={ORANGE}/><Txt x={X(x) > 220 ? X(x) - 8 : X(x) + 8} y={X(x) > 220 ? Y(y) - 8 : Y(y) - 6} a={X(x) > 220 ? 'end' : 'start'} s={11.5}>{t}</Txt></g>)}
+    <Txt x={52} y={14} a="start" s={11.5} c={GRIS}>{s.ordonnee}</Txt><Txt x={40} y={130} a="end" s={11}>0</Txt>
+    <Txt x={296} y={141} s={11}>{n(x1)}</Txt><Txt x={312} y={158} a="end" s={11.5} c={GRIS}>{s.abscisse}</Txt>
+  </Cadre>;
+}
+
+// deux armatures planes : + à gauche, − à droite
+function Armatures({ s }) {
+  return <Cadre h={136} label={`Deux armatures séparées de ${s.d}, sous la tension ${s.u}.`}>
+    <rect x="60" y="12" width="12" height="92" fill="#fecaca" stroke={GRIS}/><rect x="248" y="12" width="12" height="92" fill="#bfdbfe" stroke={GRIS}/>
+    {[34, 52, 70, 88].map(y => <Txt key={y} x={48} y={y}>+</Txt>)}{[34, 52, 70, 88].map(y => <Txt key={y} x={274} y={y}>−</Txt>)}
+    <circle cx="160" cy="58" r="13" fill="#fff" stroke={ENCRE} strokeWidth="2"/><Txt x={160} y={63}>{s.q}</Txt>
+    <Txt x={160} y={24} s={11.5} c={GRIS}>{`U = ${s.u}`}</Txt><Txt x={160} y={128} s={11.5} c={GRIS}>{`d = ${s.d}`}</Txt>
+  </Cadre>;
+}
+
+export const DESSINS_PCM = { graphe: Graphe, armatures: Armatures, tableau: Tableau, centre: Centre, cram: Cram, alcene: Alcene, formule: Formule, pile: Pile };
