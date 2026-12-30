@@ -17,6 +17,7 @@ export const CHAPITRES_AIDE = {
   'tstl-ondes-refraction': 'Descartes, angle limite, mesure d’indice, réfractomètre',
   'tstl-ondes-rayonnement': 'Wien, Stefan, photon, indice, éclairage',
   'tstl-ondes-telescope': 'miroir concave, grossissement, diffraction, séparation',
+  'tstl-ondes': 'longueur d’onde, diffraction, interférences, réseau, Doppler, son',
   'tstl-ondes-transmission': 'décibels, débit, retard, sélectivité, fibre optique',
   'tstl-ondes-observer': 'échographie, œil, loupe, microscope, lunette',
   'tstl-ondes-stockage': 'polarisation, cristaux liquides, disques optiques',
@@ -42,5 +43,6 @@ export const AIDE_FAMILLES = {
   'tstl-ondes-telescope': ['miroir', 'newton', 'diffraction', 'separation'],
   'tstl-ondes-observer': ['echographie', 'oeil', 'loupe', 'microscope', 'lunette', 'resolution'],
   'tstl-ondes-stockage': ['polarisation', 'afficheur', 'lecture', 'capacite', 'reseau'],
+  'tstl-ondes': ['onde', 'diffraction', 'interferences', 'reseau', 'doppler', 'son'],
   'tstl-ondes-transmission': ['attenuation', 'debit', 'retard', 'selectivite', 'fibre', 'elargissement'],
 };
