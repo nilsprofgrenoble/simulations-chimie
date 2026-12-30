@@ -1,5 +1,6 @@
 // Schémas des exercices « L'aide qui s'efface » : une valeur n'apparaît qu'une fois la ligne qui la donne remplie.
 import { Riche } from './AideTexte';
+import { SchemaChimie, estChimie } from './AideSchemasChimie';
 
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d';
 const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{children}</text>;
@@ -136,4 +137,4 @@ const DESSINS = {
   },
 };
 
-export function Schema({ s, su, actif, toucher }) { const D = DESSINS[s.type]; return <D s={s} su={su} actif={actif} toucher={toucher}/>; }
+export function Schema({ s, su, actif, toucher }) { if (estChimie(s.type)) return <SchemaChimie s={s} su={su}/>; const D = DESSINS[s.type]; return <D s={s} su={su} actif={actif} toucher={toucher}/>; }

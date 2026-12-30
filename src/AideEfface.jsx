@@ -22,14 +22,17 @@ const Formule = ({ l }) => <span className="ae-formule"><Sym s={l.gauche}/> = {l
 
 const Debut = ({ t }) => <span><Riche t={t}/></span>;
 
+// la réponse reprise dans la phrase : minuscule à l'article ou au verbe, jamais aux formules (Ag⁺, Qr, Ks)
+const minuscule = t => (/^(Le|La|Les|L’|Il|Elle|On|Un|Une|Entre|Au|Oui|Non|Plus|Moins|Allumé|Éteint|Monte|Descend)(?![\p{L}])/u.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+
 /** La ligne telle qu'elle figure sur un corrigé. */
 function Resolue({ l }) {
   if (l.type === 'donnees') return <div className="ae-donnees">{l.champs.map(c => <span key={c.sym}><Sym s={c.sym}/> = {c.vrai}</span>)}</div>;
   if (l.type === 'formule') return <div><Formule l={l}/></div>;
-  if (l.type === 'choix') return <div>{l.question} <b>{l.vrai.charAt(0).toLowerCase() + l.vrai.slice(1)}</b>.</div>;
+  if (l.type === 'choix') return <div>{l.question} <b>{minuscule(l.vrai)}</b>.</div>;
   if (l.type === 'palier') return <div>{l.question} <b>{l.niveau === 'max' ? 'maximale (Pmax)' : 'nulle'}</b>.</div>;
   if (l.type === 'materiel') return <div>Pipette jaugée de <b>{ecrire(l.pipette, 3, 3)}{NB}mL</b>, puis fiole jaugée de <b>{l.fiole}{NB}mL</b>.</div>;
-  return <div className="ae-calcul"><Debut t={l.avant}/>{l.fraction && <Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/>}<span className="ae-fin">{l.fraction && '= '}<b>{l.texte}{NB}{l.unite}</b></span></div>;
+  return <div className="ae-calcul"><Debut t={l.avant}/>{l.fraction && <Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/>}<span className="ae-fin">{l.fraction && '= '}<b>{l.texte}{l.unite === 'sans unité' ? '' : NB + l.unite}</b></span></div>;
 }
 
 const melanger = (l, g) => l.map((x, i) => [Math.sin((i + 1) * 12.9898 + g * 78.233) % 1, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
