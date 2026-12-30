@@ -151,6 +151,33 @@ function Ccm({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// oscillation x(t) : amortie selon s.amorti (0 : sinusoïde)
+function Oscillation({ s }) {
+  const pts = Array.from({ length: 241 }, (_, i) => {
+    const t = (i / 240) * 4, a = s.amorti;
+    let y = Math.cos(2 * Math.PI * t) * Math.exp(-a * t);
+    if (a >= 3) y = a >= 8 ? Math.exp(-0.9 * t) : (1 + 4 * t) * Math.exp(-4 * t);
+    return `${i ? 'L' : 'M'}${40 + i * 1.1} ${70 - 52 * y}`;
+  }).join('');
+  return <Cadre h={140} label="Oscillation en fonction du temps.">
+    <path d="M40 10V132M40 70H312" stroke={GRIS} strokeWidth="2"/><Txt x={312} y={86} a="end" s={11} c={GRIS}>t</Txt><Txt x={34} y={18} a="end" s={11} c={GRIS}>x</Txt>
+    <path d={pts} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+  </Cadre>;
+}
+
+// courbe de résonance : amplitude en fonction de la fréquence, bande à A max / √2
+function Resonance({ s, su }) {
+  const q = s.f0 / (s.f2 - s.f1), X = r => 40 + ((r - 0.6) / 0.8) * 260, A = r => 1 / Math.sqrt(1 + (2 * q * (r - 1)) ** 2);
+  const d = Array.from({ length: 201 }, (_, i) => { const r = 0.6 + (i / 200) * 0.8; return `${i ? 'L' : 'M'}${X(r)} ${130 - 110 * A(r)}`; }).join('');
+  return <Cadre h={164} label="Courbe de résonance.">
+    <path d="M40 10V130H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={312} y={156} a="end" s={11} c={GRIS}>fréquence</Txt>
+    <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+    <path d={`M40 ${130 - 110 / Math.SQRT2}H300`} stroke={ORANGE} strokeDasharray="4 4"/>
+    <Txt x={X(1)} y={146} a="middle" s={12}>f0</Txt>
+    {su('bande') && <path d={`M${X(1 - 0.5 / q)} ${130 - 110 / Math.SQRT2}H${X(1 + 0.5 / q)}`} stroke={VERT} strokeWidth="4"/>}
+  </Cadre>;
+}
+
+const DESSINS = { oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
