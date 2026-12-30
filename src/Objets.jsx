@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { monterOxymetre } from './objets/oxymetre';
+import { monterCeinture } from './objets/ceinture';
 import { Pic } from './Pictos';
 import './objets/objets.css';
 import gifOxymetre from './assets/objets/oxymetre.gif';
@@ -14,6 +15,7 @@ import jpgOxymetre from './assets/objets/oxymetre.jpg';
 
 const OBJETS = [
   { cle: 'oxymetre', chap: 'tstl-spectroscopies', nom: 'L’oxymètre de pouls', sur: 'L’absorbance, à quoi ça sert ?', texte: 'Cette pince mesure la part de l’hémoglobine qui porte du dioxygène, sans piqûre.', appel: 'Une pince qui lit le dioxygène du sang à travers le doigt, avec de la lumière.', gif: gifOxymetre, jpg: jpgOxymetre, monter: monterOxymetre },
+  { cle: 'ceinture', chap: '2gt-forces', nom: 'La ceinture de sécurité', sur: 'Le principe d’inertie, à quoi ça sert ?', texte: 'Un enrouleur caché dans la carrosserie laisse filer la sangle, sauf quand il faut vous retenir.', appel: 'Comment sait-elle qu’il faut se bloquer ? Une simple bille suffit.', monter: monterCeinture },
 ];
 
 function Objet({ o, onFermer }) {
