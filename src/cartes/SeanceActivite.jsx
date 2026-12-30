@@ -7,8 +7,12 @@ import { complet } from './activitesCartes';
 import { LETTRES, COULEURS } from './lettres';
 
 export function SeanceActivite({ seance, pari, act }) {
-  const [etape, setEtape] = useState(0), [votes, setVotes] = useState({}), [parties, setParties] = useState({}), [erreur, setErreur] = useState(''), [relance, setRelance] = useState(0);
+  const cle = `cartes-votes-${pari.id}`;   // les votes survivent à un rechargement de la page
+  const [etape, setEtape] = useState(0), [votes, setVotes] = useState(() => { try { return JSON.parse(localStorage.getItem(cle)) || {}; } catch { return {}; } }), [parties, setParties] = useState({}), [erreur, setErreur] = useState(''), [relance, setRelance] = useState(0);
+  const [balaie, setBalaie] = useState(true);   // à chaque changement d'étape, la lecture s'arrête : les cartes montrent encore l'ancienne lettre
   const envoi = useRef(false);
+  useEffect(() => { try { localStorage.setItem(cle, JSON.stringify(votes)); } catch { /* sans mémoire */ } }, [cle, votes]);
+  const aller = k => { setEtape(k); setBalaie(false); };
   const ouverte = pari.etat === 'ouvert', e = act.etapes[etape], nb = e.choix.length;
 
   const lire = useCallback(cartes => {
@@ -55,13 +59,14 @@ export function SeanceActivite({ seance, pari, act }) {
         <p>{e.texte}</p>
         <ul>{e.choix.map((c, i) => <li key={i}><b style={{ background: COULEURS[i] }}>{LETTRES[i]}</b>{c}</li>)}</ul>
         <div className="boutons">
-          <button type="button" disabled={!etape} onClick={() => setEtape(etape - 1)}>Étape précédente</button>
-          <button type="button" data-etape-suivante className="plein" disabled={etape === act.etapes.length - 1} onClick={() => setEtape(etape + 1)}>Étape suivante</button>
+          <button type="button" disabled={!etape} onClick={() => aller(etape - 1)}>Étape précédente</button>
+          <button type="button" data-etape-suivante className="plein" disabled={etape === act.etapes.length - 1} onClick={() => aller(etape + 1)}>Étape suivante</button>
         </div>
       </section>
-      <LecteurCartes demarrer onLecture={lire} compteur={ouverte ? `${lues} carte${lues > 1 ? 's' : ''}` : 'Question fermée'} />
+      {balaie ? <LecteurCartes demarrer onLecture={lire} compteur={ouverte ? `${lues} carte${lues > 1 ? 's' : ''}` : 'Question fermée'} />
+        : <div className="pause" data-pause><p><b>Demandez aux élèves de tourner leur carte pour cette étape.</b></p><button type="button" data-balayer className="plein" onClick={() => setBalaie(true)}>Les cartes sont prêtes : balayer</button></div>}
       <h2>{envoyees} réponse{envoyees > 1 ? 's' : ''} complète{envoyees > 1 ? 's' : ''} envoyée{envoyees > 1 ? 's' : ''}</h2>
-      {numeros.length > envoyees && <p className="note">Une carte est envoyée quand elle a voté à toutes les étapes.</p>}
+      {numeros.length > envoyees && <p className="note" data-manquantes>Une carte compte quand elle a voté à toutes les étapes. À cette étape, il manque : {numeros.filter(n => votes[n]?.[etape] == null).join(', ') || 'personne'}.</p>}
       <Barres reponses={reponses} nb={nb} />
       <Grille numeros={numeros} reponses={reponses} />
     </div>);

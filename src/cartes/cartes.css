@@ -54,3 +54,5 @@ button:disabled { opacity: .45; cursor: default; }
 .etape ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .etape li { display: flex; gap: 10px; align-items: center; }
 .etape li b { flex: none; width: 32px; line-height: 32px; text-align: center; border-radius: 9px; color: #fff; }
+.pause { background: #fff; border: 2px dashed #0b4f94; border-radius: 16px; padding: 6px 14px 14px; margin-top: 10px; text-align: center; }
+.pause button { width: 100%; }
