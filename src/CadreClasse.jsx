@@ -40,7 +40,7 @@ export function BarreSuite({ suite, revele, reveler, etape = !revele && { lib: '
 }
 
 const lirePremier = cle => { try { return JSON.parse(sessionStorage.getItem(cle)); } catch { return null; } };
-export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false, sansReponse = false }) {
+export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false, sansReponse = false, integre = false }) {
   const cleMemo = !exemple && memo ? `vote1|${memo}` : null;
   const [premier, setPremier] = useState(() => (cleMemo ? lirePremier(cleMemo) : null)), [second, setSecond] = useState(false);
   const [recu, setRecu] = useState(null), [erreur, setErreur] = useState(null);
@@ -62,11 +62,12 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
   }, [exemple, lire]);
 
   useEffect(() => {
+    if (integre) return undefined;   // affiché dans la page (essai à deux écrans) : ni fermeture, ni focus pris
     const f = e => { if (e.key === 'Escape') onFermer(); };
     window.addEventListener('keydown', f); fermerRef.current?.focus();
     return () => window.removeEventListener('keydown', f);
-  }, [onFermer]);
-  useSansDefilement();
+  }, [onFermer, integre]);
+  useSansDefilement(!integre);
 
   const fictifsVus = premier && fictifsApres ? fictifsApres : fictifs;
   const tous = exemple ? fictifsVus : recu?.traces ?? [], n = exemple ? fictifsVus.length : recu?.recus ?? 0;
@@ -92,15 +93,20 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
   // sans réponse à montrer (test « avant ») : on clôt quand même la question avant de passer à la suite
   const clore = fn => fn && (async () => { await montrerZone(true); fn(); });
   const suiteEff = suite && sansReponse ? { ...suite, onSuivante: clore(suite.onSuivante), onClassement: clore(suite.onClassement) } : suite;
-  return createPortal(
-    <div data-doigt-classe role="dialog" aria-modal="true" aria-label="Les réponses de la classe" style={{ position: 'fixed', inset: 0, zIndex: 100002, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left' }}>
+  const ecran = (
+    <div data-doigt-classe data-integre={integre || undefined} role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Les réponses de la classe" style={{ ...(integre ? null : { position: 'fixed', inset: 0, zIndex: 100002, overflowY: 'auto' }), background: '#fff', color: KIT.txt, textAlign: 'left' }}>
       <style>{`
         [data-doigt-classe] { padding: 12px 14px 20px; box-sizing: border-box; }
         [data-doigt-classe] .dc-corps { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-        @media (min-width: 900px) { [data-doigt-classe] { padding: 14px 24px; } [data-doigt-classe] .dc-corps { grid-template-columns: minmax(0, 1fr) minmax(300px, 30vw); align-items: start; } }`}</style>
+        @media (min-width: 900px) { [data-doigt-classe] { padding: 14px 24px; } [data-doigt-classe] .dc-corps { grid-template-columns: minmax(0, 1fr) minmax(300px, 30vw); align-items: start; } }
+        [data-doigt-classe][data-integre] { padding: 12px; container-type: inline-size; }
+        @media (min-width: 1000px) { [data-doigt-classe][data-integre] { zoom: .72; } }
+        [data-doigt-classe][data-integre] .dc-corps { grid-template-columns: minmax(0, 1fr); }
+        [data-doigt-classe][data-integre] h2 { font-size: 21px !important; }
+        @container (min-width: 640px) { [data-doigt-classe][data-integre] .dc-corps { grid-template-columns: minmax(0, 1fr) 260px; } }`}</style>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
         <h2 style={{ margin: 0, fontSize: 'clamp(19px, 2.2vw, 32px)', lineHeight: 1.35, color: KIT.txt, flex: 1, minWidth: 0 }}>{titre}</h2>
-        <button ref={fermerRef} type="button" onClick={onFermer} style={{ ...styleBouton(false), minHeight: 44, flex: 'none' }}>Fermer</button>
+        {!integre && <button ref={fermerRef} type="button" onClick={onFermer} style={{ ...styleBouton(false), minHeight: 44, flex: 'none' }}>Fermer</button>}
       </div>
       <div className="dc-corps">
         {visuel(vue)}
@@ -117,5 +123,6 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
         </div>
       </div>
       {suite && <BarreSuite suite={suiteEff} revele={zone || (sansReponse && !etape)} etape={etape || false} autre={autre}/>}
-    </div>, document.body);
+    </div>);
+  return integre ? ecran : createPortal(ecran, document.body);
 }

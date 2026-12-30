@@ -51,10 +51,10 @@ export function SchemaDoigt({ q, moi, points = [], zones = false, onPoint, large
 
 // ---------- professeur : écran à projeter (cadre commun : CadreClasse.jsx) ----------
 // lire() → { recus, traces, etat } ; exemple : élèves fictifs, rien n'est lu ni envoyé
-export function DoigtClasse({ q, lire, reveler, exemple = false, onFermer, suite, passe }) {
+export function DoigtClasse({ q, lire, reveler, exemple = false, onFermer, suite, passe, integre }) {
   const [dim, boite] = useDimensions();
   const fictifs = useMemo(() => (exemple && dim ? pointsExemple(q, ...dim) : []), [exemple, dim, q]);
-  return <CadreClasse titre={q.question} nomVoir="Montrer les points de la classe" lire={lire} reveler={reveler} exemple={exemple} fictifs={fictifs} onFermer={onFermer} suite={suite} passe={passe}
+  return <CadreClasse titre={q.question} nomVoir="Montrer les points de la classe" lire={lire} reveler={reveler} exemple={exemple} fictifs={fictifs} onFermer={onFermer} suite={suite} passe={passe} integre={integre}
     visuel={({ tous, points, zone }) => <div ref={boite} style={{ minWidth: 0 }}><SchemaDoigt q={q} points={points ? tous : []} zones={zone} hauteurMax="calc(100vh - 170px)"/></div>}>
     {({ tous, zone }) => {
       const bilan = zone && dim && tous.length ? bilanDoigt(q, lisibles(tous).map(([x, y]) => [x * dim[0], y * dim[1]])) : null;
