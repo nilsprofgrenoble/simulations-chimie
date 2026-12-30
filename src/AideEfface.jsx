@@ -119,7 +119,8 @@ function Essai({ serie, famille, etat, terminer, autre, reussir }) {
   const apres = suivant(k, montrees.length);
   useEffect(() => { if (fini && k > 0) suite.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [fini, k]);
   const gain = fini && k > 0 ? gagnees(k, montrees.length) : 0;
-  useEffect(() => { if (gain) reussir(gain); }, [gain]);   // eslint-disable-line react-hooks/exhaustive-deps -- une seule fois par exercice terminé
+  const acheve = fini && k > 0;
+  useEffect(() => { if (acheve) reussir(gain); }, [acheve]);   // eslint-disable-line react-hooks/exhaustive-deps -- une seule fois par exercice terminé
   const modele = exercice(serie, famille, 0);
   const su = id => { const i = ex.lignes.findIndex(l => l.id === id); return i < 0 || !aFaire(i, k) || faites.includes(id); };
 
