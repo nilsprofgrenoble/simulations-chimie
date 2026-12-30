@@ -25,6 +25,9 @@ function resoudre(etat, v, vus = 0) {
     if (!r.ok) { assert.ok(r.dit.length > 10); continue; }
     const a = val(r.etat.g, v), b = val(r.etat.d, v);
     assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)), `égalité fausse après « ${r.dit} » : ${M.texte(r.etat.g)} = ${M.texte(r.etat.d)}`);
+    const ligne = M.ecriture(etat, c, r.op);                                   // la ligne « sur la copie » reste juste
+    const g = val(ligne.g, v), d = val(ligne.d, v);
+    assert.ok(Math.abs(g - d) <= 1e-9 * Math.max(1, Math.abs(g)), `ligne « sur la copie » fausse après « ${r.dit} »`);
     return resoudre(r.etat, v, vus + 1);
   }
   return false;
@@ -45,6 +48,10 @@ for (const s of toutes) {
     n++;
   }
 }
+
+// toutes les fonctions que le dessin appelle existent (une absente casserait chaque geste)
+const dessin = (await import('node:fs')).readFileSync(new URL('./FormulePliee.jsx', import.meta.url), 'utf8');
+for (const [, f] of dessin.matchAll(/\bM\.(\w+)/g)) assert.ok(M[f] !== undefined, `M.${f} manque dans formuleModele.js`);
 
 // quelques gestes précis
 const essai = (s, x, c) => M.toucher(M.debut(M.lireRelation(s), x), c);
