@@ -128,6 +128,9 @@ const CSS_EN = `
   .en-sims { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
   @media (max-width:640px) { .en-sims { grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); } }
   .en-simcarte { text-decoration:none; box-sizing:border-box; display:flex; flex-direction:column; padding:0; overflow:hidden; text-align:left; border:1px solid var(--bord); border-radius:12px; background:#fff; color:var(--txt); font:inherit; cursor:pointer; transition:border-color .12s, box-shadow .12s; }
+  .en-sims > .en-simcarte:only-child { grid-column:1/-1; max-width:560px; }
+  .en-sims > .en-simcarte:only-child .en-simcarte-nom { font-size:16px; }
+  @media (min-width:641px) { .en-sims > .en-simcarte:only-child { flex-direction:row; } .en-sims > .en-simcarte:only-child .en-simcarte-img { flex:0 0 46%; border-bottom:0; border-right:1px solid var(--bord); } .en-sims > .en-simcarte:only-child .en-simcarte-nom { flex:1; } }
   .en-simcarte:hover { border-color:#9db8d6; box-shadow:0 4px 14px rgba(11,79,148,.12); }
   .en-simcarte:focus-visible { outline:3px solid var(--bleu); outline-offset:2px; }
   .en-simcarte-img { display:flex; align-items:center; justify-content:center; aspect-ratio:16/10; background:#eef3f9; border-bottom:1px solid var(--bord); color:#7a93b3; }
