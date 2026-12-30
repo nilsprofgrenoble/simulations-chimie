@@ -29,6 +29,7 @@ import { fusionnerEtabs, etabCanonique, uaiDuNom } from "./etablissements";
 import { EncartEngagement } from "./EncartEngagement";
 import { synchroniserClesValides } from "../syncCles";
 import { CLES_AIDE } from "../aideEtoiles";
+import { PasAPasProf } from "./PasAPasProf";
 import { ComptesProf, ClassesAdmin, SignalementsAdmin } from "./ComptesProf";
 import { ApercuEleve } from "./ApercuEleve";
 import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
@@ -45,7 +46,7 @@ const FicheDevoirTP = lazy(() => import("./MaClasse").then(m => ({ default: m.Fi
 const ProjetsProf = lazy(() => import("./CahierProjet").then(m => ({ default: m.ProjetsProf })));
 
 const ROSE = ACCENT;   // une seule couleur d'action sur tout le site (voir ../theme.js)
-const DETAILS = ['exos', 'defis', 'sims'];
+const DETAILS = ['exos', 'defis', 'sims', 'aide'];
 // « TSTL 1 » → « tstl1 » (2 à 12 lettres minuscules ou chiffres, sans accent ni espace)
 const prefixeDe = nom => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 // Purge annuelle des comptes élèves (supabase/52-classes-conservees.sql) : chaque 1er septembre, à partir de 2027.
@@ -520,8 +521,9 @@ export function SimulationSuiviProf({ naviguer }) {
   const invite = !!sess.profil.invite;   // compte invité (supabase/16-profs-invites.sql) : ni création de classe, ni création de comptes élèves
   const moiId = sess.user?.id, proprio = !classe?.prof_id || !moiId || classe.prof_id === moiId;   // co-professeur : ni suppression, ni partage (09-partage-classe.sql)
   // exercices « je m'entraîne » seuls (pour les compteurs), et exercices + défis des simulations (pour le détail et l'export)
-  const parEleve = new Map(eleves.map(e => [e.user_id, agreger(lignes.filter(l => l.user_id === e.user_id && !estSimulation(l.cle) && !estDefi(l.cle)))]));
-  const parEleveTout = new Map(eleves.map(e => [e.user_id, agreger(lignes.filter(l => l.user_id === e.user_id && !estSimulation(l.cle)))]));
+  const notables = lignes.filter(l => l.reussi || !String(l.cle).startsWith('0:aide.'));
+  const parEleve = new Map(eleves.map(e => [e.user_id, agreger(notables.filter(l => l.user_id === e.user_id && !estSimulation(l.cle) && !estDefi(l.cle)))]));
+  const parEleveTout = new Map(eleves.map(e => [e.user_id, agreger(notables.filter(l => l.user_id === e.user_id && !estSimulation(l.cle)))]));
   const parEleveDefis = new Map(eleves.map(e => [e.user_id, agreger(lignes.filter(l => l.user_id === e.user_id && estDefi(l.cle)))]));
 
   const creerClasse = e => {
@@ -780,6 +782,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button onClick={() => ouvrir('exos')} style={stylePetitBouton(onglet === 'exos', '#475569')}>Exercices par chapitre</button>
               <button onClick={() => ouvrir('defis')} style={stylePetitBouton(onglet === 'defis', '#475569')}>Défis des simulations</button>
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps sur les simulations</button>
+              <button data-voir-aide onClick={() => ouvrir('aide')} style={stylePetitBouton(onglet === 'aide', '#475569')}>Pas à pas</button>
             </div>)}
 
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
@@ -911,6 +914,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {onglet === 'compte' && carteCompte}
 
           {onglet === 'sims' && <StatsSimsProf key={classe.id} eleves={eleves} lignes={lignes} />}
+          {onglet === 'aide' && <PasAPasProf key={classe.id} eleves={eleves} lignes={lignes} chapitresEnCours={classe.chapitres || []} />}
           {onglet === 'defis' && <StatsDefisProf key={classe.id} eleves={eleves} parEleveDefis={parEleveDefis} defis={defis} />}
 
           {onglet === 'exos' && <StatsExosProf key={classe.id} eleves={eleves} parEleve={parEleve} exos={exos} chapitresEnCours={classe.chapitres || []} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}

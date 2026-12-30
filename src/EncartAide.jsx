@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { stylePetitBouton, Etoiles, KIT } from './commun';
 import { Pic } from './Pictos';
@@ -21,6 +21,7 @@ const Regle = () => <svg viewBox="0 0 320 200" className="ae-schema">
 
 export default function EncartAide({ chap, eleve, etoilesSrv, noterEtoiles }) {
   const [ouvert, setOuvert] = useState(false);
+  const commences = useRef(new Set());   // types dont le « commencé » est déjà envoyé
   useEffect(() => {
     if (!ouvert) return undefined;
     const f = e => { if (e.key === 'Escape') setOuvert(false); };
@@ -35,7 +36,8 @@ export default function EncartAide({ chap, eleve, etoilesSrv, noterEtoiles }) {
   // élève connecté : on n'envoie que ce qui dépasse les étoiles déjà dans son compte
   const gagner = async (cle, n) => {
     if (!eleve) noterEtoiles(cle, 0);                      // visiteur : la page se relit sur l'appareil
-    else if (n > (etoilesSrv[cle] || 0) && await enregistrerAide(cle, n)) noterEtoiles(cle, n);
+    else if (n > (etoilesSrv[cle] || 0)) { if (await enregistrerAide(cle, n)) noterEtoiles(cle, n); }
+    else if (!n && !etoilesSrv[cle] && !commences.current.has(cle)) { commences.current.add(cle); enregistrerAide(cle, 0); }
   };
   return (
     <div data-encart-aide style={{ margin: '0 0 16px', textAlign: 'left' }}>
