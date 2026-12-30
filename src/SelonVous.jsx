@@ -251,8 +251,7 @@ export function ClasseSelon({ a, seance, lirePhrases, ...p }) {
             <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${v1 ? `${v1.options[i]} → ` : ''}${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : q.forces?.length === 0 ? 'aucune force' : ''}</div></div>)}
         </div>
         {p.avecCartes && !points && !zone && <div data-lettres style={{ fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.5 }}><b>Avec des cartes : d’abord le schéma, puis la raison.</b>
-          {a.raisons.map((q, i) => <div key={i}><b style={{ color: BLEU }}>{'ABCD'[i]}</b> {q.txt}</div>)}
-          <div><b>Sûr·e ?</b> <b style={{ color: BLEU }}>A</b> oui · <b style={{ color: BLEU }}>B</b> j’hésite</div></div>}
+          {a.raisons.map((q, i) => <div key={i}><b style={{ color: BLEU }}>{'ABCD'[i]}</b> {q.txt}</div>)}</div>}
         {zone && <Voir key={a.cle} a={a} depart={a.options[b.idees.find(x => x.nb)?.o ?? a.options.findIndex(q => q.suivi)]}/>}
       </div>;
     }}>
@@ -271,7 +270,7 @@ export function ClasseSelon({ a, seance, lirePhrases, ...p }) {
         {lirePhrases && !p.exemple && <Phrases lire={lirePhrases}/>}
         {zone && <>
           {b.total > 0 && <><Barre titre="Bon schéma et bonne raison" nb={b.juste} total={b.total}/>{b.fragile > 0 && <Barre titre="Bon schéma, mais une autre raison" nb={b.fragile} total={b.total} couleur="#ca8a04"/>}
-            {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={guillemets(a.idees[x.idee].nom)} nb={x.nb} total={b.total} couleur={ORANGE}/><span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span></div>)}</>}
+            {b.idees.filter(x => x.nb).map(x => <div key={x.o}><Barre titre={guillemets(a.idees[x.idee].nom)} nb={x.nb} total={b.total} couleur={ORANGE}/>{x.surs > 0 && <span style={{ fontSize: 14.5, color: KIT.txt2 }}>dont {x.surs} sans hésiter</span>}</div>)}</>}
           {avant.length > 0 && b.total > 0 && <div data-evolution style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>{SUIVI[a.serie]}</p>
             {[...avant, { cle: a.cle, nom: nomCourt(a), total: b.total, suivi: b.suivi }].map(x => <Barre key={x.cle} titre={x.nom} nb={x.suivi} total={x.total} couleur={ORANGE}/>)}</div>}
           <p style={{ margin: 0 }}>{a.garder}</p>

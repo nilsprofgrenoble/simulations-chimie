@@ -13,10 +13,10 @@ for (const b of BILANS) {
 }
 for (const s of SELON) {
   const a = activiteCartes(s.cle);
-  for (let o = 0; o < s.options.length; o++) for (let r = 0; r < s.raisons.length; r++) for (const c of [0, 1])
-    assert.deepEqual(decoderSelon(s, a.coder([o, r, c])), { o, r, s: c === 0 ? 1 : 0 });
+  for (let o = 0; o < s.options.length; o++) for (let r = 0; r < s.raisons.length; r++)
+    assert.deepEqual(decoderSelon(s, a.coder([o, r])), { o, r, s: 0 });
   assert.ok(a.etapes.every(e => e.choix.length >= 2 && e.choix.length <= 4));
 }
 assert.equal(activiteCartes('fusion-doigt'), null);
-assert.equal(complet(activiteCartes(SELON[0].cle), [0, 1]), false);
+assert.equal(complet(activiteCartes(SELON[0].cle), [0]), false);
 console.log('activitesCartes : ok');
