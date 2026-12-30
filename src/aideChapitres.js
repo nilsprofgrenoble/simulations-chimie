@@ -16,6 +16,7 @@ export const CHAPITRES_AIDE = {
   'tstl-ondes-stationnaires': 'nœuds, modes d’une corde, instruments, tuyaux',
   'tstl-ondes-refraction': 'Descartes, angle limite, mesure d’indice, réfractomètre',
   'tstl-ondes-rayonnement': 'Wien, Stefan, photon, indice, éclairage',
+  'tstl-ondes-telescope': 'miroir concave, grossissement, diffraction, séparation',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -35,4 +36,5 @@ export const AIDE_FAMILLES = {
   'tstl-ondes-stationnaires': ['noeuds', 'modes', 'reglages', 'tuyau'],
   'tstl-ondes-refraction': ['snell', 'limite', 'mesure', 'refractometre'],
   'tstl-ondes-rayonnement': ['wien', 'stefan', 'photon', 'milieu', 'eclairage'],
+  'tstl-ondes-telescope': ['miroir', 'newton', 'diffraction', 'separation'],
 };

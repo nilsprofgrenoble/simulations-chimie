@@ -202,6 +202,26 @@ function Refraction({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// télescope de Newton : miroir concave, petit miroir plan, oculaire sur le côté
+function Telescope() {
+  return <Cadre h={150} label="Télescope de Newton : miroir concave, miroir plan incliné et oculaire.">
+    <path d="M30 40H288M30 120H288" stroke={ENCRE} strokeWidth="2.5"/><path d="M288 40Q306 80 288 120" fill="none" stroke={BLEU} strokeWidth="5"/>
+    <path d="M30 56H295L120 74V140M30 104H295L120 86V140" fill="none" stroke={ORANGE} strokeWidth="1.8"/>
+    <path d="M108 68L134 94" stroke={BLEU} strokeWidth="4"/><rect x="104" y="128" width="32" height="12" fill="none" stroke={ENCRE} strokeWidth="2.5"/>
+    <Txt x={250} y={32} s={11} c={GRIS}>miroir concave</Txt><Txt x={140} y={144} s={11} c={GRIS}>oculaire</Txt>
+  </Cadre>;
+}
+
+// deux taches de diffraction : séparées ou confondues, révélées par la conclusion
+function Airy({ s, su }) {
+  const d = s.separation === null ? 0 : s.separation === 'oui' ? 56 : 14, montre = su('conclusion');
+  return <Cadre h={120} label="Taches de diffraction.">
+    <rect x="60" y="10" width="200" height="100" rx="8" fill={ENCRE}/>
+    {s.separation === null ? <circle cx="160" cy="60" r="20" fill="#fff" opacity=".85"/> : montre ? [-1, 1].map(i => <circle key={i} cx={160 + i * d / 2} cy="60" r="20" fill="#fff" opacity=".65"/>) : <Txt x={160} y={66} a="middle" s={22} c="#fff">?</Txt>}
+    {s.separation === null && <circle cx="160" cy="60" r="34" fill="none" stroke="#fff" strokeWidth="3" opacity=".3"/>}
+  </Cadre>;
+}
+
+const DESSINS = { telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
