@@ -6,7 +6,7 @@ import { DESSINS_SYSTEMES } from './AideSchemasSystemes';
 import { DESSINS_PCM } from './AideSchemasPcm';
 
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d', BLEU = '#0b4f94';
-const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{typeof children === 'string' ? <Riche t={children} svg/> : children}</text>;
+const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{[].concat(children).every(c => typeof c !== 'object') ? <Riche t={[].concat(children).join('')} svg/> : children}</text>;
 const Cadre = ({ h, label, children }) => <svg viewBox={`0 0 320 ${h}`} className="ae-schema" role="img" aria-label={label}>{children}</svg>;
 
 // bécher et, dessous, ce que l'on a trouvé. textes : [nom, valeur, ligne ou null] ; depot : ligne qui fait apparaître le solide
@@ -214,7 +214,8 @@ function Refraction({ s, su }) {
   const s2 = s.n1 * Math.sin(s.i1 * Math.PI / 180) / s.n2, total = s2 >= 1, i2 = total ? 0 : Math.asin(s2), a = s.i1 * Math.PI / 180;
   const montre = su('angle') && su('conclusion') && su('indice'), R = 62;
   return <Cadre h={160} label="Un rayon lumineux arrive sur la surface entre deux milieux.">
-    <rect x="20" y="80" width="280" height="76" fill={BLEU} opacity=".14"/><path d="M20 80H300" stroke={ENCRE} strokeWidth="2"/><path d="M160 10V152" stroke={GRIS} strokeDasharray="5 4"/>
+    {/* on teinte le milieu le plus réfringent */}
+    <rect x="20" y={s.n2 >= s.n1 ? 80 : 4} width="280" height="76" fill={BLEU} opacity=".14"/><path d="M20 80H300" stroke={ENCRE} strokeWidth="2"/><path d="M160 10V152" stroke={GRIS} strokeDasharray="5 4"/>
     <path d={`M${160 - R * Math.sin(a)} ${80 - R * Math.cos(a)}L160 80`} stroke={ORANGE} strokeWidth="3"/>
     {montre ? <path d={total ? `M160 80L${160 + R * Math.sin(a)} ${80 - R * Math.cos(a)}` : `M160 80L${160 + R * Math.sin(i2)} ${80 + R * Math.cos(i2)}`} stroke={ORANGE} strokeWidth="3"/> : <Txt x={196} y={112} a="middle" s={18} c={GRIS}>?</Txt>}
     <Txt x={28} y={22} s={12}>n₁</Txt><Txt x={28} y={148} s={12}>n₂</Txt>
