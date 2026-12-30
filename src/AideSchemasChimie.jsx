@@ -92,6 +92,19 @@ function Potentiels({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// cuve à électrolyse : générateur, deux électrodes, ce qui se forme à chacune
+function Electrolyseur({ s, su }) {
+  const t = ([texte, l], x) => <Txt x={x} y={182} a="middle" s={13} c={!l ? ENCRE : su(l) ? VERT : ORANGE}>{!l || su(l) ? texte : '?'}</Txt>;
+  return <Cadre h={194} label="Cuve à électrolyse reliée à un générateur.">
+    <rect x="128" y="8" width="64" height="30" rx="4" fill="none" stroke={ENCRE} strokeWidth="2.5"/><Txt x={140} y={29} a="middle" s={18}>+</Txt><Txt x={180} y={29} a="middle" s={18}>−</Txt>
+    <path d="M128 23H96V76M192 23H224V76" fill="none" stroke={ENCRE} strokeWidth="2.5"/>
+    <path d="M62 70V152Q62 160 70 160H250Q258 160 258 152V70" fill="none" stroke={ENCRE} strokeWidth="3"/>
+    <rect x="65" y="100" width="190" height="57" fill={BLEU} opacity=".18"/>
+    <rect x="89" y="76" width="14" height="70" fill={GRIS}/><rect x="217" y="76" width="14" height="70" fill={GRIS}/>
+    {t(s.anode, 96)}{t(s.cathode, 224)}
+  </Cadre>;
+}
+
+const DESSINS = { electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
