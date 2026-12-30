@@ -31,7 +31,7 @@ const stefan = {
     const M = 5.67e-8 * T ** 4;
     return {
       enonce: `Un corps assimilé à un corps noir est à T = ${T}${NB}K. Trouvez la puissance rayonnée par mètre carré en W/m² (M = σ × T⁴, σ = 5,67×10⁻⁸${NB}W·m⁻²·K⁻⁴), puis prévoyez ce qui arrive si sa température est multipliée par ${v(f)}.`,
-      schema: spectre(Math.round(2.9e-3 / T * 1e9)),
+      schema: spectre(Number((2.9e-3 / T * 1e9).toPrecision(3))),
       lignes: [
         choix('loi', 'La loi', 'D’après la loi de Stefan, M est proportionnelle à :', tourner(['T⁴', 'T', 'T²'], k), 'T⁴', 'La température agit très fortement.'),
         nombre('puissance', 'La puissance par m²', { avant: `M = 5,67×10⁻⁸ × ${T}⁴ =`, vrai: M, texte: ecrire(M, 3, 3), unite: 'W/m²', aide: 'Calculez d’abord T⁴.', pieges: [[5.67e-8 * T, 'La température est à la puissance 4.']] }),
