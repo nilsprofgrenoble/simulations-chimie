@@ -113,9 +113,9 @@ export function monterObjet(racine, vues) {
         if (sel) svg.querySelectorAll('.pc').forEach(x => x.classList.toggle('flou', x.dataset.p !== sel));
       });
     },
-    metier(v, { titre, texte, cours, apres, femme, fTexte, plus = '', limites }) {
+    metier(v, { titre, texte, cours, apres, femme, fTexte, fTitre = 'Une scientifique à connaître', plus = '', limites }) {
       v.className = 'obj-vue deux';
-      v.innerHTML = nb(`<section class="panneau"><h3>${titre}</h3>${texte}<p class="lien"><b>Dans le cours.</b> ${cours}</p><p class="petit">${apres}</p></section><section class="panneau"><h3>Une scientifique à connaître : ${femme}</h3>${fTexte}</section>${plus}<section class="panneau petit" style="grid-column:1/-1"><b>Limites du modèle</b><p>${limites}</p></section>`);
+      v.innerHTML = nb(`<section class="panneau"><h3>${titre}</h3>${texte}<p class="lien"><b>Dans le cours.</b> ${cours}</p><p class="petit">${apres}</p></section><section class="panneau"><h3>${fTitre} : ${femme}</h3>${fTexte}</section>${plus}<section class="panneau petit" style="grid-column:1/-1"><b>Limites du modèle</b><p>${limites}</p></section>`);
     },
   };
   const aller = i => { arreter(); nav.innerHTML = vues.map((x, j) => `<button type="button" aria-pressed="${i === j}">${x[0]}</button>`).join(''); [...nav.children].forEach((b, j) => { b.onclick = () => aller(j); }); zone.innerHTML = ''; guider(zoneGuide(nav), vues[i][2]); vues[i][1](zone, o); };
@@ -124,10 +124,10 @@ export function monterObjet(racine, vues) {
 }
 // étiquettes à gauche, reliées aux pièces ; utilisé aussi pour fabriquer les vignettes (sans étiquettes)
 // étiquette : colonne de gauche par défaut, ou à l'endroit donné (lab[k] = [x, y, xTexte, yTexte])
-export function eclate(pieces, { svg, lab }, t, etiquettes = true) {
+export function eclate(pieces, { svg, lab, encre = N }, t, etiquettes = true) {
   let et = ''; const e = doux(t);
-  if (etiquettes && e > .55) { const a = (e - .55) / .45; let bas = 1e9; pieces.filter(p => lab[p.k] && lab[p.k].length > 2).forEach(p => { const [x, y, u, w] = lab[p.k], l = p.et.length * 7.6, h = y > w; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M${f1(u - 6)} ${f1(w - 18)}h${f1(l + 12)}v30h${f1(-l - 12)}z" fill="#fff" opacity="0"/><text x="${u}" y="${w}" font-size="14" fill="${N}">${p.et}</text><path d="M${f1(Math.max(u + 6, Math.min(u + l - 10, x)))} ${f1(h ? w + 5 : w - 14)}L${f1(x)} ${f1(y)}" stroke="${N}" stroke-width="1.300"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2.800" fill="${N}"/></g>`; });
-    [...pieces].filter(p => lab[p.k] && lab[p.k].length === 2).sort((p, q) => lab[q.k][1] - lab[p.k][1]).forEach(p => { const [x, y] = lab[p.k], yl = Math.min(y, bas - 26); bas = yl; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M2 ${f1(yl - 22)}h112v32H2z" fill="#fff" opacity="0"/><text x="8" y="${f1(yl - 4)}" font-size="14" fill="${N}">${p.et}</text><path d="M8 ${f1(yl + 3)}H${f1(Math.max(8 + p.et.length * 7.6, Math.min(x - 14, 118)))}L${f1(x + 3)} ${f1(y)}" fill="none" stroke="${N}" stroke-width="1.300"/><circle cx="${f1(x + 3)}" cy="${f1(y)}" r="2.800" fill="${N}"/></g>`; }); }
+  if (etiquettes && e > .55) { const a = (e - .55) / .45; let bas = 1e9; pieces.filter(p => lab[p.k] && lab[p.k].length > 2).forEach(p => { const [x, y, u, w] = lab[p.k], l = p.et.length * 7.6, h = y > w; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M${f1(u - 6)} ${f1(w - 18)}h${f1(l + 12)}v30h${f1(-l - 12)}z" fill="#fff" opacity="0"/><text x="${u}" y="${w}" font-size="14" fill="${encre}">${p.et}</text><path d="M${f1(Math.max(u + 6, Math.min(u + l - 10, x)))} ${f1(h ? w + 5 : w - 14)}L${f1(x)} ${f1(y)}" stroke="${encre}" stroke-width="1.300"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2.800" fill="${encre}"/></g>`; });
+    [...pieces].filter(p => lab[p.k] && lab[p.k].length === 2).sort((p, q) => lab[q.k][1] - lab[p.k][1]).forEach(p => { const [x, y] = lab[p.k], yl = Math.min(y, bas - 26); bas = yl; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M2 ${f1(yl - 22)}h112v32H2z" fill="#fff" opacity="0"/><text x="8" y="${f1(yl - 4)}" font-size="14" fill="${encre}">${p.et}</text><path d="M8 ${f1(yl + 3)}H${f1(Math.max(8 + p.et.length * 7.6, Math.min(x - 14, 118)))}L${f1(x + 3)} ${f1(y)}" fill="none" stroke="${encre}" stroke-width="1.300"/><circle cx="${f1(x + 3)}" cy="${f1(y)}" r="2.800" fill="${encre}"/></g>`; }); }
   return DEFS + svg + et;
 }
 export const piece = (k, c) => `<g class="pc" data-p="${k}">${c}</g>`;
@@ -154,3 +154,11 @@ export const bandeau = (I, X, Y, z, r, h1, h2, a1, a2, c, plus = '') => {
 };
 // indices et exposants dans un texte SVG : ind('K', 's'), ind('c', 'A')
 export const ind = (a, b, q = 11) => `${a}<tspan dy="${f1(q * .35)}" font-size="${q}">${b}</tspan><tspan dy="${f1(-q * .35)}">\u200b</tspan>`;
+// volumes de révolution autour d'un axe parallèle à x (I = iso(…), axe en y = yc, z = zc) : disque(x, r), cyl(x1, x2, r) avec sa face avant, tube (r1 → r2), face plane tournée vers +x
+export const axeX = (I, yc, zc, n = 40) => {
+  const poly = (L, c, plus = '') => `<path d="M${L.map(p => I.s(I.P(...p))).join('L')}z" fill="${c}" ${plus}/>`, rond = (x, r) => [...Array(n)].map((_, i) => [x, yc + r * Math.cos(i / n * TAU), zc + r * Math.sin(i / n * TAU)]);
+  const disque = (x, r, c, plus) => poly(rond(x, r), c, plus);
+  const cyl = (x1, x2, r, c, face = c, r2 = r, op = '') => { const A = rond(x1, r), B = rond(x2, r2); return A.map((p, i) => { const j = (i + 1) % n, a = (i + .5) / n * TAU, ny = Math.cos(a), nz = Math.sin(a); if (ny * .5 + nz * .7 < -.14) return ''; const q = ton(c, .55 + .55 * Math.max(0, nz) + .22 * Math.max(0, ny)); return poly([p, A[j], B[j], B[i]], q, `stroke="${q}" stroke-width=".6" ${op}`); }).join('') + (face ? poly(B, face, op) + poly(B, 'url(#ob-D)', op) : ''); };
+  const face = (x, y, z, w, h, c, plus) => poly([[x, y, z], [x, y + w, z], [x, y + w, z + h], [x, y, z + h]], c, plus);
+  return { poly, rond, disque, cyl, face };
+};

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { analyser, iconeNiveau, titreNiveau } from "../carnet";
 import { tousLesExercices } from "./Entrainement";
 import { etiquettesDefis, nomsSim } from "../suivi";
@@ -137,6 +137,8 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
     </section>);
 }
 
+const CarteCristal = lazy(() => import('../Cristal').then(m => ({ default: m.CarteCristal })));
+
 function Tuiles({ A, lignes }) {
   const nbBadges = A.badges.filter(b => b.ok).length, montrerBadges = badgesVisibles(A, lignes);
   return (
@@ -224,6 +226,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
               : <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={tpListe} pasAPas max={2} />}
             {/* séances en direct : après les devoirs (le travail à faire passe en premier), repliées en une ligne */}
             <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
+            {!apercu && <Suspense fallback={null}><CarteCristal /></Suspense>}
             {etape > 0 && (
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button className="ee-lien" onClick={() => naviguer(prochaine ? Number(prochaine.sim) : 0)}>Simulations →</button>

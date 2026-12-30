@@ -264,3 +264,7 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 ## Le cristal de la classe (script 94)
 
 `94-cristal-classe.sql` ajoute la table `cristal_couches` : à la fin d'une séance liée à une classe, le nombre de bonnes réponses par chapitre (une particule de plus quand une réponse d'activité fausse devient juste). Aucun lien avec un élève. Lecture par `cristaux()` : professeurs et élèves de la classe, élèves sans compte de la séance. Supprimer une séance ne retire rien, supprimer la classe efface tout. Appliqué le 29 décembre 2026 après sauvegarde. Retour en arrière : `94-cristal-classe-retour.sql`.
+
+## Les étoiles dans le cristal (script 96)
+
+`96-cristal-etoiles.sql` ajoute une seule fonction de lecture, `cristal_etoiles` : pour une classe, le total des étoiles de ses élèves à chaque exercice depuis la rentrée, **sans nom, pseudo, compte, date ni nombre d'élèves**, et rien tant que moins de 3 élèves ont une étoile. Mêmes règles que le classement de classe. Aucune table ni donnée nouvelle. Test : `tests/96-cristal-etoiles-test.sql` (tout est annulé). Retour en arrière : `96-cristal-etoiles-retour.sql`. Appliqué le 30 décembre 2026 après sauvegarde. Sans lui, la géode s'affiche sans pyrite.
