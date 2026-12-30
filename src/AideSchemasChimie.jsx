@@ -1,6 +1,7 @@
 // Dessins des exercices de chimie : chaque élément n'apparaît qu'une fois la ligne qui le donne remplie.
 import { Riche } from './AideTexte';
 import { phTitrage } from './aideCourbes';
+import { DESSINS_ONDES } from './AideSchemasOndes';
 
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d', BLEU = '#0b4f94';
 const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{typeof children === 'string' ? <Riche t={children} svg/> : children}</text>;
@@ -189,7 +190,7 @@ function Resonance({ s, su }) {
     <path d="M40 10V130H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={312} y={156} a="end" s={11} c={GRIS}>fréquence</Txt>
     <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
     <path d={`M40 ${130 - 110 / Math.SQRT2}H300`} stroke={ORANGE} strokeDasharray="4 4"/>
-    <Txt x={X(1)} y={146} a="middle" s={12}>f0</Txt>
+    <Txt x={X(1)} y={146} a="middle" s={12}>f₀</Txt>
     {su('bande') && <path d={`M${X(1 - 0.5 / q)} ${130 - 110 / Math.SQRT2}H${X(1 + 0.5 / q)}`} stroke={VERT} strokeWidth="4"/>}
   </Cadre>;
 }
@@ -214,7 +215,7 @@ function Refraction({ s, su }) {
     <rect x="20" y="80" width="280" height="76" fill={BLEU} opacity=".14"/><path d="M20 80H300" stroke={ENCRE} strokeWidth="2"/><path d="M160 10V152" stroke={GRIS} strokeDasharray="5 4"/>
     <path d={`M${160 - R * Math.sin(a)} ${80 - R * Math.cos(a)}L160 80`} stroke={ORANGE} strokeWidth="3"/>
     {montre ? <path d={total ? `M160 80L${160 + R * Math.sin(a)} ${80 - R * Math.cos(a)}` : `M160 80L${160 + R * Math.sin(i2)} ${80 + R * Math.cos(i2)}`} stroke={ORANGE} strokeWidth="3"/> : <Txt x={196} y={112} a="middle" s={18} c={GRIS}>?</Txt>}
-    <Txt x={28} y={22} s={12}>n1</Txt><Txt x={28} y={148} s={12}>n2</Txt>
+    <Txt x={28} y={22} s={12}>n₁</Txt><Txt x={28} y={148} s={12}>n₂</Txt>
   </Cadre>;
 }
 
@@ -239,6 +240,31 @@ function Airy({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// liaison : émetteur, support, récepteur
+function Liaison({ s }) {
+  return <Cadre h={96} label={`Liaison : ${s.a.replace(/_/g, '')}, puis ${s.b.replace(/_/g, '')}.`}>
+    <rect x="22" y="18" width="56" height="40" rx="6" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/><rect x="242" y="18" width="56" height="40" rx="6" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/>
+    <path d="M78 38H236" stroke={ORANGE} strokeWidth="3"/><path d="M228 31L241 38L228 45Z" fill={ORANGE}/>
+    <Txt x={50} y={82} a="middle" s={12}>{s.a}</Txt><Txt x={270} y={82} a="middle" s={12}>{s.b}</Txt>
+  </Cadre>;
+}
+
+// filtre passe-bande : réponse calculée autour de f₀, bande passante et station voisine
+function Selectivite({ s, su }) {
+  const Q = s.f0 / s.df, W = Math.max(1.5 * s.df, 1.25 * s.ecart), X = x => 36 + ((x + W) / (2 * W)) * 272, Y = a => 126 - a * 106;
+  const A = x => { const r = (s.f0 + x) / s.f0; return 1 / Math.sqrt(1 + (Q * (r - 1 / r)) ** 2); };
+  const d = Array.from({ length: 401 }, (_, i) => { const x = -W + (i / 400) * 2 * W; return `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(A(x)).toFixed(1)}`; }).join('');
+  return <Cadre h={164} label="Réponse du filtre passe-bande en fonction de la fréquence, avec la station voisine.">
+    <path d="M36 10V126H312" fill="none" stroke={GRIS} strokeWidth="2"/><Txt x={312} y={160} a="end" s={11} c={GRIS}>fréquence</Txt>
+    <Txt x={30} y={Y(1) + 4} a="end" s={11} c={GRIS}>1</Txt><Txt x={30} y={Y(1 / Math.SQRT2) + 4} a="end" s={11} c={GRIS}>0,71</Txt>
+    <path d={`M36 ${Y(1 / Math.SQRT2)}H312`} stroke={GRIS} strokeDasharray="3 4" opacity=".6"/>
+    <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+    <path d={`M${X(0)} ${Y(1)}V126`} stroke={BLEU} strokeDasharray="4 4"/><Txt x={X(0)} y={142} a="middle" s={12} c={BLEU}>f₀</Txt>
+    <path d={`M${X(s.ecart)} 40V126`} stroke={ORANGE} strokeWidth="2.5"/><Txt x={X(s.ecart) + 4} y={120} s={11} c={ORANGE}>voisine</Txt>
+    {su('voisine') && <path d={`M${X(-s.df / 2)} ${Y(1 / Math.SQRT2)}H${X(s.df / 2)}`} stroke={VERT} strokeWidth="4"/>}
+  </Cadre>;
+}
+
+const DESSINS = { ...DESSINS_ONDES, liaison: Liaison, selectivite: Selectivite, telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
