@@ -14,7 +14,7 @@ const snell = {
     const s = n1 * Math.sin(rad(i1)) / n2, i2 = deg(Math.asin(s));
     const proche = n2 > n1;
     return {
-      enonce: `Un rayon va ${m1 === 'eau' || m1 === 'air' ? 'de l’' : 'du '}${m1} (n₁ = ${v(n1.toFixed(2))}) dans ${m2 === 'eau' || m2 === 'air' ? 'l’' : 'le '}${m2} (n₂ = ${v(n2.toFixed(2))}) avec un angle d’incidence de ${i1}°. Trouvez l’angle de réfraction en °.`,
+      enonce: `Un rayon va ${/^[ae]/.test(m1) ? 'de l’' : m1 === 'silice' ? 'de la ' : 'du '}${m1} (n₁ = ${v(n1.toFixed(2))}) dans ${/^[ae]/.test(m2) ? 'l’' : m2 === 'silice' ? 'la ' : 'le '}${m2} (n₂ = ${v(n2.toFixed(2))}) avec un angle d’incidence de ${i1}°. Trouvez l’angle de réfraction en °.`,
       schema: rayon(n1, n2, i1),
       lignes: [
         choix('normale', 'Les angles', 'Les angles se mesurent par rapport :', tourner(['à la normale', 'à la surface', 'à la verticale'], k), 'à la normale', 'La normale est perpendiculaire à la surface.'),
