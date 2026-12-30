@@ -1,6 +1,6 @@
 // Une séance de questions en direct vue par les cartes : chaque carte prend la place d'un « élève sans compte » (supabase/51),
 // à la première fois qu'on la lit. Aucune modification de la base.
-import { rejoindreAvecCarte, questionCouranteInvite, repondreInvite } from '../simulations/direct';
+import { rejoindreAvecCarte, questionCouranteInvite, repondreInvite, activiteCouranteInvite, repondreActiviteInvite } from '../simulations/direct';
 
 const CLE = 'cartes-seance';
 const lire = code => { try { const m = JSON.parse(localStorage.getItem(CLE)); return m?.code === code ? m.places : {}; } catch { return {}; } };
@@ -31,5 +31,8 @@ function creer(code) {
     return e;
   };
   const envoyer = (n, question, lettre) => repondreInvite(places[n].jeton, question, { choix: lettre });
-  return { ajouter, etat, envoyer, places: () => places, oublier: n => { delete places[n]; ecrire(code, places); } };
+  // activité lancée au tableau (« Avant », « Selon vous »…) : une seule réponse par carte, remplacée si elle change
+  const activite = async () => { const [, p] = Object.entries(places)[0] || []; return p ? activiteCouranteInvite(p.jeton) : null; };
+  const envoyerActivite = (n, pari, trace) => repondreActiviteInvite(places[n].jeton, pari, trace);
+  return { ajouter, etat, envoyer, activite, envoyerActivite, places: () => places, oublier: n => { delete places[n]; ecrire(code, places); } };
 }

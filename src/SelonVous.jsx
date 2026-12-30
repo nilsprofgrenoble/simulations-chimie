@@ -250,6 +250,9 @@ export function ClasseSelon({ a, seance, lirePhrases, ...p }) {
             <b style={{ fontSize: 20, color: BLEU }}>{'ABC'[i]}{zone && q === ok ? ' ✓' : ''}</b><Schema a={a} o={q}/>
             <div style={{ textAlign: 'center', fontWeight: 800, fontSize: 'clamp(17px, 1.6vw, 24px)', minHeight: '1.4em' }}>{points && b.total ? `${v1 ? `${v1.options[i]} → ` : ''}${b.options[i]} élève${b.options[i] > 1 ? 's' : ''}` : q.forces?.length === 0 ? 'aucune force' : ''}</div></div>)}
         </div>
+        {p.avecCartes && !points && !zone && <div data-lettres style={{ fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.5 }}><b>Avec des cartes : d’abord le schéma, puis la raison.</b>
+          {a.raisons.map((q, i) => <div key={i}><b style={{ color: BLEU }}>{'ABCD'[i]}</b> {q.txt}</div>)}
+          <div><b>Sûr·e ?</b> <b style={{ color: BLEU }}>A</b> oui · <b style={{ color: BLEU }}>B</b> j’hésite</div></div>}
         {zone && <Voir key={a.cle} a={a} depart={a.options[b.idees.find(x => x.nb)?.o ?? a.options.findIndex(q => q.suivi)]}/>}
       </div>;
     }}>

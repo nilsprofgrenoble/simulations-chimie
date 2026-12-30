@@ -99,3 +99,7 @@ export async function historiqueClasse(classeId) {
   }
   return liste;
 }
+
+// Activités lancées au tableau (supabase/87), pour un élève sans compte : ici les cartes.
+export const activiteCouranteInvite = jeton => rpcPublic('direct_pari_courant', { p_jeton: jeton });
+export const repondreActiviteInvite = (jeton, pari, trace) => rpcPublic('direct_pari_repondre', { p_pari: pari, p_trace: trace, p_jeton: jeton });

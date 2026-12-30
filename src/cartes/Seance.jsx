@@ -1,9 +1,11 @@
 // La séance en cours : le téléphone du professeur lit les cartes et répond à la question ouverte au tableau.
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { LecteurCartes } from './LecteurCartes';
 import { Barres, Grille } from './Tableaux';
 import { ouvrirSeance } from './seanceCartes';
 import { Telecommande } from './Telecommande';
+import { SeanceActivite } from './SeanceActivite';
+import { activiteCartes } from './activitesCartes';
 import { LETTRES } from './lettres';
 
 export function Seance({ code, onQuitter }) {
@@ -11,11 +13,12 @@ export function Seance({ code, onQuitter }) {
   const [etat, setEtat] = useState(undefined), [erreur, setErreur] = useState('');
   const [vues, setVues] = useState({ question: null, reponses: {} }), [envoyees, setEnvoyees] = useState({ question: null, reponses: {} });
   const envoi = useRef(false), relire = useRef(null);
+  const [pari, setPari] = useState(null);
 
   useEffect(() => {
     let vivant = true, t = null;
     const tour = async () => {
-      try { if (!document.hidden) { const e = await seance.etat(); if (vivant && e) { setEtat(e); setErreur(''); } } }
+      try { if (!document.hidden) { const e = await seance.etat(); if (vivant && e) { setEtat(e); setErreur(''); const p = await seance.activite().catch(() => null); if (vivant) setPari(p); } } }
       catch (e) { if (vivant) setErreur(e.message); }
       if (vivant) { clearTimeout(t); t = setTimeout(tour, 2000); }
     };
@@ -25,6 +28,8 @@ export function Seance({ code, onQuitter }) {
   }, [seance]);
 
   const q = etat?.question;
+  // une activité au tableau passe devant, sauf si un QCM est ouvert
+  const act = useMemo(() => (pari && q?.etat !== 'ouverte' ? activiteCartes(pari.cle) : null), [pari, q?.etat]);
   const ouverte = q?.etat === 'ouverte' && q.type === 'qcm';
   const nbChoix = q?.type === 'qcm' ? Math.min(4, q.choix.length) : 4;
   const idQ = q?.id ?? null;
@@ -79,11 +84,17 @@ export function Seance({ code, onQuitter }) {
   const attente = Object.fromEntries(Object.entries(reponses).filter(([n, l]) => parties[n] !== l).map(([n]) => [n, true]));
   const [titre, detail] = etat === undefined ? ['Visez une première carte', 'Elle vous connecte à la séance.']
     : etat.seance === false ? ['La séance est terminée', '']
+    : pari && q?.etat !== 'ouverte' && etat.seance !== false ? ['Activité sur téléphone', 'Les cartes servent aux QCM, à « Avant », « Après » et « Selon vous ».']
     : !q ? ['En attente de la première question', 'Ouvrez-la ici ou depuis le tableau.']
     : q.type !== 'qcm' ? ['Question à réponse numérique', 'Les cartes ne servent que pour les QCM : passez à la question suivante.']
     : q.etat !== 'ouverte' ? ['Question fermée', 'Les cartes seront lues à la prochaine question.']
     : ['Question ouverte : balayez la classe', q.choix.length > 4 ? `Cette question a ${q.choix.length} propositions : les cartes ne vont que jusqu’à D.` : ''];
 
+  if (act) return (
+    <>
+      <div className="entete"><h2>Balayez la classe à chaque étape</h2><button type="button" onClick={onQuitter}>Quitter</button></div>
+      <SeanceActivite key={pari.id} seance={seance} pari={pari} act={act} />
+    </>);
   return (
     <>
       <div className="entete"><h2>{titre}</h2><button type="button" onClick={onQuitter}>Quitter</button></div>
