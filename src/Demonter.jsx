@@ -5,6 +5,7 @@ import { alea, disque, lim, nb } from './demonter/dessins';
 import { relief, DEFS } from './demonter/relief';
 import { nomsDe, couleurDe, couleurs } from './demonter/legendes';
 import { Pic } from './Pictos';
+import Rail from './Rail';
 import './Demonter.css';
 
 // ====================================================
@@ -235,12 +236,13 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
 // Vignette de l'encart : la formule complète, l'ingrédient que l'on retire, le défaut, puis la loupe avec et sans. En boucle, seulement à l'écran.
 const ETAPES = [['complet', 0], ['retire', 1900], ['defaut', 2600], ['avec', 5400], ['loupe', 7400]], BOUCLE = 10800;
 function Vignette({ p, i, retard }) {
-  const ref = useRef(null), scene = useRef(null), [etape, setEtape] = useState(() => calme() ? 'defaut' : 'complet'), avec = useMemo(() => disque(i.avec()), [i]), sans = useMemo(() => disque(i.sans()), [i]);
+  const ref = useRef(null), scene = useRef(null), [etape, setEtape] = useState(() => calme() ? 'defaut' : 'complet'), [proche, setProche] = useState(false);
+  // les vues à la loupe ne sont dessinées que lorsque la carte arrive à l'écran : la lame reste légère sur téléphone
+  const [avec, sans] = useMemo(() => proche ? [disque(i.avec()), disque(i.sans())] : ['', ''], [i, proche]);
   useEffect(() => {
     let id = 0, t0 = null, vu = false, dernier = null;
     const poser = (k, t) => { const c = `${k} ${t}`; if (c !== dernier && scene.current) { dernier = c; scene.current.innerHTML = svg(p.macro(k, t), p.vue); } };
-    if (calme()) { poser(i.cle, 1); return undefined; }
-    poser(null, 1);
+    const fige = calme();
     const pas = n => {
       id = requestAnimationFrame(pas);
       if (t0 === null) t0 = n + retard;
@@ -251,10 +253,11 @@ function Vignette({ p, i, retard }) {
     const obs = new IntersectionObserver(([x]) => {
       if (x.isIntersecting === vu) return;
       vu = x.isIntersecting; cancelAnimationFrame(id); t0 = null;
-      if (vu) id = requestAnimationFrame(pas);
+      if (vu && !fige) id = requestAnimationFrame(pas);
     }, { threshold: .35 });
-    obs.observe(ref.current);
-    return () => { obs.disconnect(); cancelAnimationFrame(id); };
+    const pres = new IntersectionObserver(([x]) => { if (x.isIntersecting) { pres.disconnect(); poser(fige ? i.cle : null, 1); setProche(true); } }, { rootMargin: '300px' });
+    obs.observe(ref.current); pres.observe(ref.current);
+    return () => { obs.disconnect(); pres.disconnect(); cancelAnimationFrame(id); };
   }, [p, i, retard]);
   return (
     <span className="dm-vignette" data-etape={etape} ref={ref} aria-hidden="true">
@@ -265,10 +268,28 @@ function Vignette({ p, i, retard }) {
     </span>);
 }
 
-// En haut des chapitres de formulation : les produits du chapitre, ouverts en plein écran.
+// Ingrédient montré par défaut : le premier cité par un chapitre pour ce produit, sinon le premier de la formule
+const vedette = p => { const c = Object.values(LIENS).flat().find(([k, i]) => k === p.cle && i); return p.I.find(x => c && x.cle === c[1]) || p.I[0]; };
+
+// Lame à faire défiler (Rail.jsx) : une vignette animée par produit
+function Lame({ titre, liste, ouvrir, lien }) {
+  return (<>
+    <div className="dm-encart-tete"><b>{titre}</b>{lien}</div>
+    <Rail className="dm-rail" nom="Produits">{liste.map(({ p, i }, n) => (
+      <button type="button" key={p.cle} data-produit={p.cle} style={theme(p)} onClick={() => ouvrir({ p: p.cle, i: i.cle })}>
+        <Vignette p={p} i={i} retard={(n % 3) * 700}/>
+        <span className="dm-v-txt"><b>{p.nom}</b><span>{nb(`Et si l’on retire ${i.article} ?`)}</span></span>
+      </button>))}</Rail>
+  </>);
+}
+
+// En haut des chapitres de formulation : une lame avec tous les produits, ceux du chapitre d'abord, ouverts en plein écran.
 // Le chapitre « Produits formulés à déformuler » les montre tous.
 export function EncartDemonter({ chap }) {
-  const tous = chap === CHAPITRE_PRODUITS, liste = useMemo(() => (LIENS[chap] || []).map(([k, i]) => { const p = PRODUITS.find(x => x.cle === k); return { p, i: p.I.find(x => x.cle === i) || p.I[0] }; }), [chap]);
+  const tous = chap === CHAPITRE_PRODUITS, liste = useMemo(() => {
+    const du = (LIENS[chap] || []).map(([k, i]) => { const p = PRODUITS.find(x => x.cle === k); return { p, i: p.I.find(x => x.cle === i) || vedette(p) }; });
+    return du.length ? [...du, ...PRODUITS.filter(p => !du.some(d => d.p === p)).map(p => ({ p, i: vedette(p) }))] : [];
+  }, [chap]);
   const [ouvert, setOuvert] = useState(null);
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -279,20 +300,13 @@ export function EncartDemonter({ chap }) {
   }, [ouvert]);
   if (!tous && !liste.length) return null;
   return (<>
-    {tous ? <div className="dm dm-rayon" style={theme(PRODUITS[0])} data-encart-demonter>
+    <section className="dm-encart" data-encart-demonter aria-label="Produits à déformuler">
       <Reflets/>
-      <p>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</p>
-      <Choix choisir={k => setOuvert({ p: k })}/>
-    </div> : <section className="dm-encart" data-encart-demonter aria-label="Produits à déformuler">
-      <Reflets/>
-      <div className="dm-encart-tete"><b><Pic n="testtube"/>Produits à déformuler</b><a href={chap.startsWith('bts-') ? `?sim=82&chap=${CHAPITRE_PRODUITS}` : '?sim=602'} aria-label="Tous les produits">Voir tous</a></div>
-      <p>{nb('Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.')}</p>
-      <div className="dm-rail">{liste.map(({ p, i }, n) => (
-        <button type="button" key={p.cle} data-produit={p.cle} style={theme(p)} onClick={() => setOuvert({ p: p.cle, i: i.cle })}>
-          <Vignette p={p} i={i} retard={(n % 3) * 700}/>
-          <span className="dm-v-txt"><b>{p.nom}</b><span>{nb(`Et si l’on retire ${i.article} ?`)}</span></span>
-        </button>))}</div>
-    </section>}
+      {tous && <p>{nb('Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.')}</p>}
+      {tous ? FAMILLES.map(([f, nom]) => <Lame key={f} titre={nom} ouvrir={setOuvert} liste={PRODUITS.filter(p => p.famille === f).map(p => ({ p, i: vedette(p) }))}/>)
+        : <Lame titre={<><Pic n="testtube"/>Produits à déformuler</>} liste={liste} ouvrir={setOuvert}
+          lien={<a href={chap.startsWith('bts-') ? `?sim=82&chap=${CHAPITRE_PRODUITS}` : '?sim=602'} aria-label="Tous les produits">Voir tous</a>}/>}
+    </section>
     {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à déformuler"><Demonter depart={ouvert.p} ingredient={ouvert.i} ici={chap} onFermer={() => setOuvert(null)}/></div>, document.body)}
   </>);
 }
