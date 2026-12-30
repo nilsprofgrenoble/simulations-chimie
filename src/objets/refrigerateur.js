@@ -109,4 +109,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'Les températures sont des ordres de grandeur et changent selon les appareils. L’appareil dessiné est un modèle courant, avec la grille du condenseur visible au dos ; sur d’autres, elle est cachée dans les parois. Le schéma montre un circuit simplifié, à plat. On suppose que toute l’énergie prise à l’eau sert à vaporiser le fluide.' });
 export const monterFrigo = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Réfrigérateur', intro: 'Le voici vu de dos : c’est là que tout se passe. Un fluide y tourne en boucle et change d’état deux fois par tour. Où devient-il gazeux ?' })],
-  ['Suivre', suivre], ['Calculer', calculer], ['Métier', metier]]);
+  ['Suivre', suivre, { voir: 'Le réfrigérateur coupé, vu de côté. Un fluide y tourne en boucle dans le tuyau. La loupe du bas montre ses molécules.', faire: 'Suivez les étapes de 1 à 4. À chacune, cherchez si le fluide est liquide ou gazeux, et s’il reçoit ou cède de l’énergie.' }], ['Calculer', calculer], ['Métier', metier]]);

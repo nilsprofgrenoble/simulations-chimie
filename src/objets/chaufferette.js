@@ -74,4 +74,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'La formule Fe₂O₃ est simplifiée : la rouille contient aussi de l’eau. Dans la réalité, une chaufferette perd un peu d’eau et n’utilise pas tout son fer. La courbe est calculée avec un modèle simple. Ne gardez jamais une chaufferette contre la peau en dormant : certaines dépassent 60 °C.' });
 export const monterChaufferette = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Chaufferette de poche', intro: 'Quatre poudres et un peu d’eau. Un seul ingrédient est un réactif, et l’autre réactif n’est pas dans le sachet. Lequel ?' })],
-  ['Réagir', reagir], ['Calculer', calculer], ['Métier', metier]]);
+  ['Réagir', reagir, { voir: 'Une chaufferette posée sur une balance, avec sa température. À droite, ce qu’il reste de fer et le dioxygène de l’air autour d’elle.', faire: 'Sortez-la de son étui et regardez la courbe monter. Puis recommencez dans un sac fermé : que manque-t-il ?' }], ['Calculer', calculer], ['Métier', metier]]);

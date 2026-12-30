@@ -80,4 +80,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'Les mouvements sont ralentis environ 550 fois et très agrandis. L’onde dans l’air est resserrée pour être visible : à 440 Hz, le motif se répète en réalité tous les 77 cm. Certains écouteurs utilisent un autre moteur que la bobine, et la disposition des pièces varie selon les modèles.' });
 export const monterEcouteur = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Écouteur sans fil', intro: 'Tout l’appareil sert à une chose : faire vibrer une membrane. Trouvez-la, puis cherchez qui la met en mouvement.' })],
-  ['Vibrer', vibrer], ['Calculer', calculer], ['Métier', metier]]);
+  ['Vibrer', vibrer, { voir: 'À gauche, l’écouteur coupé en deux. La membrane pousse et tire l’air, dessiné par des points, jusqu’au tympan. Le mouvement est très ralenti et agrandi.', faire: 'Écoutez le son. Changez seulement la fréquence, puis seulement l’amplitude, et regardez à chaque fois ce qui change sur la courbe.' }], ['Calculer', calculer], ['Métier', metier]]);
