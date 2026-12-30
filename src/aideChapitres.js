@@ -14,6 +14,7 @@ export const CHAPITRES_AIDE = {
   'tstl-synthese-organique': 'ester, CCM, rendements, réactions, stéréochimie, Biot, carbocations',
   'tstl-ondes-oscillateurs': 'période, amortissement, énergie, résonance',
   'tstl-ondes-stationnaires': 'nœuds, modes d’une corde, instruments, tuyaux',
+  'tstl-ondes-refraction': 'Descartes, angle limite, mesure d’indice, réfractomètre',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -31,4 +32,5 @@ export const AIDE_FAMILLES = {
   'tstl-synthese-organique': ['ester', 'ccm', 'etapes', 'types', 'stereo', 'biot', 'carbocation'],
   'tstl-ondes-oscillateurs': ['harmonique', 'regimes', 'energie', 'resonance'],
   'tstl-ondes-stationnaires': ['noeuds', 'modes', 'reglages', 'tuyau'],
+  'tstl-ondes-refraction': ['snell', 'limite', 'mesure', 'refractometre'],
 };
