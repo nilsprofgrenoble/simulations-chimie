@@ -10,6 +10,8 @@ import { rest, getSession } from "../serveur";
 import { signauxSuspects } from "../classement";
 import { Pic } from "../Pictos";
 import CarnetPrenoms from "./CarnetPrenoms";
+import { useGroupes, membresDe } from "../groupesClasse";
+import { ChoixGroupe, GroupesClasse } from "./GroupesClasse";
 import { useCarnet, prenomDe, pseudoDe } from "../carnetEleves";
 
 const GrapheurEleveProf = lazy(() => import('./GrapheurEleveProf'));   // chargé seulement quand le professeur ouvre le grapheur d'un élève
@@ -28,6 +30,7 @@ const TRIS = [['temps', 'Temps passé'], ['devoirs', 'Devoirs faits'], ['activit
 
 export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis, etq, proprio, onReinitialiser, onSupprimer, onRetirer, onApercu }) {
   const carnet = useCarnet(), [carnetOuvert, setCarnetOuvert] = useState(false);   // prénoms notés par le professeur : restent dans ce navigateur
+  const [groupes, rechargerGroupes] = useGroupes(classe.id), [groupe, setGroupe] = useState(null);   // filtre par demi-groupe
   const admin = !!getSession()?.admin;   // grapheur et tableur : en préparation, visibles du seul administrateur
   const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null), [vue, setVue] = useState(null);   // « grapheur:<id élève> » ou « tableur:<id élève> » : outil de l'élève ouvert par le professeur
   const [verifiees, setVerifiees] = useState(() => new Set()), [msgVerif, setMsgVerif] = useState('');   // lignes marquées « C'est vérifié » pendant cette visite
@@ -86,9 +89,12 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
       activite: (a, b) => (b.der || '').localeCompare(a.der || ''), id: (a, b) => a.e.identifiant.localeCompare(b.e.identifiant, 'fr', { numeric: true }) };
     return t.sort(cmp[tri]);
   }, [lignes_, tri]);
+  const choisi = groupes?.find(g => g.id === groupe);
+  const vus = choisi ? new Set(membresDe(choisi, eleves).map(e => e.user_id)) : null;
 
-  const actifs = lignes_.filter(x => x.j !== null && x.j <= 7).length, tempsTotal = lignes_.reduce((t, x) => t + x.temps, 0);
-  const nbDevoirs = (devoirs || []).length, devEleves = lignes_.filter(x => x.devTotal > 0), toutFait = devEleves.filter(x => x.devFaits === x.devTotal).length;
+  const affiches = lignes_.filter(x => !vus || vus.has(x.e.user_id));
+  const actifs = affiches.filter(x => x.j !== null && x.j <= 7).length, tempsTotal = affiches.reduce((t, x) => t + x.temps, 0);
+  const nbDevoirs = (devoirs || []).length, devEleves = affiches.filter(x => x.devTotal > 0), toutFait = devEleves.filter(x => x.devFaits === x.devTotal).length;
   const bloc = (fond, ink) => ({ flex: '1 1 150px', background: fond, color: ink, borderRadius: 22, padding: '16px 18px' });
   const gros = { fontFamily: 'Outfit, Inter, sans-serif', fontWeight: 800, fontSize: 30, lineHeight: 1.1, letterSpacing: '-.02em' };
   const etiq = { fontSize: 12.5, color: KIT.txt2, fontWeight: 600 }, etiqB = { fontSize: 13.5, fontWeight: 600, opacity: .92, marginTop: 2 };
@@ -103,9 +109,11 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
         <button onClick={() => setCarnetOuvert(true)} data-ouvrir-carnet className="mc-bouton"><Pic n="users"/> {nbPrenoms ? 'Modifier le carnet de prénoms' : 'Noter les prénoms'}</button>
       </div>
       {carnetOuvert && <CarnetPrenoms eleves={eleves} fermer={() => setCarnetOuvert(false)}/>}
+      <GroupesClasse classe={classe} eleves={eleves} groupes={groupes} recharger={rechargerGroupes}/>
+      <div style={{ marginBottom: groupes?.length ? 12 : 0 }}><ChoixGroupe groupes={groupes} eleves={eleves} valeur={choisi?.id} onChoisir={g => setGroupe(g?.id || null)} tous="Toute la classe" libelle="Afficher :"/></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-        <div style={bloc('#0b4f94', '#fff')}><div style={gros}>{actifs} / {eleves.length}</div><div style={etiqB}>élèves venus ces 7 derniers jours</div></div>
-        <div style={bloc('#f5a31a', '#3a2500')}><div style={gros}>{formatDuree(tempsTotal)}</div><div style={etiqB}>temps passé par la classe</div></div>
+        <div style={bloc('#0b4f94', '#fff')}><div style={gros}>{actifs} / {affiches.length}</div><div style={etiqB}>élèves venus ces 7 derniers jours</div></div>
+        <div style={bloc('#f5a31a', '#3a2500')}><div style={gros}>{formatDuree(tempsTotal)}</div><div style={etiqB}>temps passé par {choisi ? 'le groupe' : 'la classe'}</div></div>
         <div style={bloc('#2cc4ae', '#04352d')}><div style={gros}>{nbDevoirs ? `${toutFait} / ${devEleves.length}` : '—'}</div><div style={etiqB}>{nbDevoirs ? 'élèves à jour de leurs devoirs' : 'aucun devoir donné'}</div></div>
       </div>
 
@@ -115,7 +123,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {trie.map(x => {
+        {trie.filter(x => !vus || vus.has(x.e.user_id)).map(x => {
           const s = statut(x.j), ouv = ouvert === x.e.user_id;
           return (
             <div key={x.e.user_id} data-eleve={x.e.identifiant} style={{ background: ouv ? ACCENT_CLAIR : '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 22, overflow: 'hidden' }}>
