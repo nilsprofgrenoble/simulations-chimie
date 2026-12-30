@@ -33,7 +33,7 @@ const zero = {
     const reste = a - kk * t, fin = a / kk;
     return {
       enonce: `Une réaction d’ordre 0 : [A] = [A]₀ − k t, avec [A]₀ = ${a}${NB}mmol/L et k = ${ecrire(kk, 2, 2)}${NB}mmol·L⁻¹·s⁻¹. Trouvez [A] en mmol/L à t = ${t}${NB}s, puis en s la durée pour consommer tout A.`,
-      schema: tableau(['[A]₀', 'k', 't'], [`${a} mmol/L`, `${ecrire(kk, 2, 2)}`, `${t} s`]),
+      schema: tableau(['[A]₀', 'k', 't'], [`${a} mmol/L`, `${ecrire(kk, 2, 2)} mmol·L⁻¹·s⁻¹`, `${t} s`]),
       lignes: [
         choix('derivee', 'D’où vient la loi', 'Avec v = − d[A]/dt = k, la concentration :', tourner(['diminue de façon affine avec le temps', 'diminue de façon exponentielle', 'reste constante'], k), 'diminue de façon affine avec le temps', 'Dérivée constante : la fonction est affine.'),
         nombre('reste', 'La concentration restante', { avant: `[A] = ${a} − ${ecrire(kk, 2, 2)} × ${t} =`, vrai: reste, texte: g(reste), unite: 'mmol/L', aide: 'Remplacez k et t.' }),
@@ -51,11 +51,11 @@ const un = {
   faire({ a, kk, t, k }) {
     const e = Math.exp(-kk * t), reste = a * e;
     return {
-      enonce: `Une réaction d’ordre 1 : [A] = [A]₀ e^(−k t), avec [A]₀ = ${a}${NB}mmol/L et k = ${ecrire(kk, 2, 2)}${NB}s⁻¹. Trouvez le produit k t (sans unité), puis [A] en mmol/L à t = ${t}${NB}s.`,
+      enonce: `Une réaction d’ordre 1 : [A] = [A]₀ × exp(−k t), avec [A]₀ = ${a}${NB}mmol/L et k = ${ecrire(kk, 2, 2)}${NB}s⁻¹. Trouvez le produit k t (sans unité), puis [A] en mmol/L à t = ${t}${NB}s.`,
       schema: tableau(['[A]₀', 'k', 't'], [`${a} mmol/L`, `${ecrire(kk, 2, 2)} s⁻¹`, `${t} s`]),
       lignes: [
         nombre('kt', 'Le produit k t', { avant: `k t = ${ecrire(kk, 2, 2)} × ${t} =`, vrai: kk * t, texte: ecrire(kk * t, 2, 3), unite: '', aide: 'Des s⁻¹ fois des secondes : sans unité.' }),
-        nombre('reste', 'La concentration restante', { avant: `[A] = ${a} × exp(−${ecrire(kk * t, 2, 3)}) =`, vrai: reste, texte: g(reste), unite: 'mmol/L', aide: 'Touche e^x ou exp de la calculatrice.' }),
+        nombre('reste', 'La concentration restante', { avant: `[A] = ${a} × exp(−${ecrire(kk * t, 2, 3)}) =`, vrai: reste, texte: g(reste), unite: 'mmol/L', aide: 'Touche exponentielle de la calculatrice.' }),
         choix('part', 'La part consommée', 'À cet instant, la proportion de A consommée est d’environ :', tourner([`${Math.round(100 * (1 - e))} %`, `${Math.round(100 * e)} %`], k), `${Math.round(100 * (1 - e))} %`, '1 − [A] / [A]₀.'),
         choix('graphe', 'La linéarisation', 'La droite s’obtient en traçant :', tourner(['ln [A] en fonction de t', '[A] en fonction de t', '1 / t en fonction de [A]'], k + 1), 'ln [A] en fonction de t', 'ln [A] = ln [A]₀ − k t.'),
       ],
@@ -92,10 +92,10 @@ const demi = {
     const t = o ? Math.LN2 / kk : a / (2 * kk);
     return {
       enonce: `Une réaction d’ordre ${o} a pour constante k = ${ecrire(kk, 2, 2)} ${o ? 's⁻¹' : 'mmol·L⁻¹·s⁻¹'}, avec [A]₀ = ${a}${NB}mmol/L. Trouvez la concentration restante en mmol/L à t½, puis t½ en s.`,
-      schema: tableau(['ordre', '[A]₀', 'k'], [String(o), `${a} mmol/L`, ecrire(kk, 2, 2)]),
+      schema: tableau(['ordre', '[A]₀', 'k'], [String(o), `${a} mmol/L`, `${ecrire(kk, 2, 2)} ${o ? 's⁻¹' : 'mmol·L⁻¹·s⁻¹'}`]),
       lignes: [
         nombre('moitie', 'La concentration à t½', { avant: `[A] = ${a} / 2 =`, vrai: a / 2, texte: ecrire(a / 2, 1, 3), unite: 'mmol/L', aide: 'À t½, la moitié de A a disparu.' }),
-        choix('formule', 'La formule', `Pour un ordre ${o} :`, tourner(['t½ = [A]₀ / (2 k)', 't½ = ln 2 / k'], k), o ? 't½ = ln 2 / k' : 't½ = [A]₀ / (2 k)', o ? 'On résout e^(−k t) = 1/2.' : 'On résout [A]₀ − k t = [A]₀ / 2.'),
+        choix('formule', 'La formule', `Pour un ordre ${o} :`, tourner(['t½ = [A]₀ / (2 k)', 't½ = ln 2 / k'], k), o ? 't½ = ln 2 / k' : 't½ = [A]₀ / (2 k)', o ? 'On résout exp(−k t) = 1/2.' : 'On résout [A]₀ − k t = [A]₀ / 2.'),
         nombre('t', 'Le temps de demi-réaction', { avant: o ? `t½ = ln 2 / ${ecrire(kk, 2, 2)} =` : `t½ = ${a} / (2 × ${ecrire(kk, 2, 2)}) =`, vrai: t, texte: g(t), unite: 's', aide: 'Remplacez dans la formule.' }),
         choix('double', 'Si [A]₀ double', 't½ est alors :', tourner(['inchangé', 'multiplié par 2', 'divisé par 2'], k + 1), o ? 'inchangé' : 'multiplié par 2', 'À l’ordre 1, t½ ne dépend pas de [A]₀ ; à l’ordre 0, il lui est proportionnel.'),
       ],

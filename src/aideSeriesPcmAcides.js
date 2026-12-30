@@ -3,6 +3,7 @@ import { NB, ecrire, nombre, choix } from './aideModele.js';
 import { tourner, sci } from './aideOutils.js';
 
 const g = x => ecrire(x, 3, 3);
+const dec = x => x.toFixed(1).replace('.', ',');   // pH et pK_A : toujours une décimale
 const v = x => ecrire(x, 1, 4).replace(/\s/g, '');
 const tableau = (colonnes, ...rangees) => ({ type: 'tableau', colonnes, rangees });
 
@@ -34,11 +35,11 @@ const predominance = {
   faire({ ac, ba, pKa, pH, k }) {
     const r = 10 ** (pH - pKa), pb = 100 * r / (1 + r), dom = pH > pKa ? ba : ac;
     return {
-      enonce: `Le couple ${ac} / ${ba} a un pK_A de ${ecrire(pKa, 2, 2)}. La solution est à pH = ${pH.toFixed(1).replace('.', ',')}. Trouvez le rapport [base] / [acide] (sans unité), puis la proportion de la base en %.`,
-      schema: tableau(['pK_A', 'pH'], [ecrire(pKa, 2, 2), pH.toFixed(1).replace('.', ',')]),
+      enonce: `Le couple ${ac} / ${ba} a un pK_A de ${dec(pKa)}. La solution est à pH = ${pH.toFixed(1).replace('.', ',')}. Trouvez le rapport [base] / [acide] (sans unité), puis la proportion de la base en %.`,
+      schema: tableau(['pK_A', 'pH'], [dec(pKa), pH.toFixed(1).replace('.', ',')]),
       lignes: [
         choix('relation', 'La relation', 'On utilise :', tourner(['pH = pK_A + log([base] / [acide])', 'pH = pK_A + log([acide] / [base])', 'pH = pK_A × [base] / [acide]'], k), 'pH = pK_A + log([base] / [acide])', 'Plus il y a de base, plus le pH est élevé.'),
-        nombre('rapport', 'Le rapport', { avant: `[base] / [acide] = 10 puissance (${pH.toFixed(1).replace('.', ',')} − ${ecrire(pKa, 2, 2)}) =`, vrai: r, texte: ecrire(r, 1, 3), unite: '', aide: '[base] / [acide] = 10 puissance (pH − pK_A).' }),
+        nombre('rapport', 'Le rapport', { avant: `[base] / [acide] = 10 puissance (${pH.toFixed(1).replace('.', ',')} − ${dec(pKa)}) =`, vrai: r, texte: ecrire(r, 1, 3), unite: '', aide: '[base] / [acide] = 10 puissance (pH − pK_A).' }),
         nombre('part', 'La proportion de base', { avant: `% base = ${ecrire(r, 1, 3)} / (1 + ${ecrire(r, 1, 3)}) × 100 =`, vrai: pb, texte: g(pb), unite: '%', aide: 'La base sur la somme des deux formes.' }),
         choix('domine', 'La conclusion', 'L’espèce prédominante est :', [ac, ba], dom, 'pH > pK_A : la base domine. pH < pK_A : l’acide domine.'),
       ],
@@ -54,12 +55,12 @@ const indicateur = {
   faire({ nom, ta, tb, pKa, pH, k }) {
     const max = 0.8, r = 10 ** (pH - pKa), A = Number((max * r / (1 + r)).toFixed(3)), part = 100 * A / max, rap = A / (max - A), pk = pH - Math.log10(rap);
     return {
-      enonce: `Pour ${nom === 'phénolphtaléine' ? 'la ' : nom === 'hélianthine' ? 'l’' : 'le '}${nom} (forme acide ${ta}, forme basique ${tb}), on mesure l’absorbance à la longueur d’onde où seule la forme basique absorbe : A = ${ecrire(max, 3, 3)} quand tout est basique, et A = ${ecrire(A, 3, 3)} à pH = ${ecrire(pH, 2, 2)}. Trouvez la proportion de forme basique en %, puis le pK_A (sans unité).`,
-      schema: tableau(['pH', 'A'], [ecrire(pH, 2, 2), ecrire(A, 3, 3)], ['très basique', ecrire(max, 3, 3)]),
+      enonce: `Pour ${nom === 'phénolphtaléine' ? 'la ' : nom === 'hélianthine' ? 'l’' : 'le '}${nom} (forme acide ${ta}, forme basique ${tb}), on mesure l’absorbance à la longueur d’onde où seule la forme basique absorbe : A = ${ecrire(max, 3, 3)} quand tout est basique, et A = ${ecrire(A, 3, 3)} à pH = ${dec(pH)}. Trouvez la proportion de forme basique en %, puis le pK_A (sans unité).`,
+      schema: tableau(['pH', 'A'], [dec(pH), ecrire(A, 3, 3)], ['très basique', ecrire(max, 3, 3)]),
       lignes: [
         nombre('part', 'La proportion de base', { avant: `% base = ${ecrire(A, 3, 3)} / ${ecrire(max, 3, 3)} × 100 =`, vrai: part, texte: g(part), unite: '%', aide: 'L’absorbance est proportionnelle à la concentration de la forme qui absorbe.' }),
         nombre('rapport', 'Le rapport [base] / [acide]', { avant: `[base] / [acide] = ${ecrire(A, 3, 3)} / (${ecrire(max, 3, 3)} − ${ecrire(A, 3, 3)}) =`, vrai: rap, texte: g(rap), unite: '', aide: 'Ce qui n’est pas basique est acide.' }),
-        nombre('pka', 'Le pK_A', { avant: `pK_A = ${ecrire(pH, 2, 2)} − log ${g(rap)} =`, vrai: pk, texte: g(pk), unite: '', aide: 'pH = pK_A + log([base] / [acide]).' }),
+        nombre('pka', 'Le pK_A', { avant: `pK_A = ${dec(pH)} − log ${g(rap)} =`, vrai: pk, texte: g(pk), unite: '', aide: 'pH = pK_A + log([base] / [acide]).' }),
         choix('teinte', 'La couleur', 'À un pH très supérieur au pK_A, la solution est :', tourner([tb, ta], k), tb, 'La forme basique prédomine quand pH > pK_A + 1.'),
       ],
     };
@@ -74,8 +75,8 @@ const tampon = {
   faire({ pH, i, V, k }) {
     const [couple, pKa] = COUPLES[i], r = 10 ** (pH - pKa), Vb = V * r / (1 + r), Va = V - Vb;
     return {
-      enonce: `On veut ${V}${NB}mL d’une solution tampon de pH = ${ecrire(pH, 2, 2)}, à partir de deux solutions de même concentration : l’une de la forme acide, l’autre de la forme basique du couple choisi. Trouvez le volume de base en mL, puis le volume d’acide en mL.`,
-      schema: tableau(['couple', 'pK_A'], ...tourner([0, 1, 2], k).map(d => COUPLES[(i + d) % COUPLES.length]).map(([c, p]) => [c, ecrire(p, 2, 2)])),
+      enonce: `On veut ${V}${NB}mL d’une solution tampon de pH = ${dec(pH)}, à partir de deux solutions de même concentration : l’une de la forme acide, l’autre de la forme basique du couple choisi. Trouvez le volume de base en mL, puis le volume d’acide en mL.`,
+      schema: tableau(['couple', 'pK_A'], ...tourner([0, 1, 2], k).map(d => COUPLES[(i + d) % COUPLES.length]).map(([c, p]) => [c, dec(p)])),
       lignes: [
         choix('couple', 'Le couple', 'On choisit le couple :', tourner([0, 1, 2], k).map(d => COUPLES[(i + d) % COUPLES.length][0]), couple, 'Son pK_A doit être le plus proche possible du pH visé.'),
         nombre('base', 'Le volume de base', { avant: `V_b = ${V} × ${ecrire(r, 3, 3)} / (1 + ${ecrire(r, 3, 3)}) =`, vrai: Vb, texte: g(Vb), unite: 'mL', aide: `Même concentration : V_b / V_a = [base] / [acide] = 10 puissance (pH − pK_A) = ${ecrire(r, 3, 3)}.` }),
@@ -93,8 +94,8 @@ const co2 = {
   faire({ nom, p, pH, k }) {
     const KH = 34, c = KH * p;
     return {
-      enonce: `Dans ${nom} en bouteille à 25${NB}°C, la pression partielle en CO₂ est ${ecrire(p, 1, 2)}${NB}bar et le pH ${ecrire(pH, 2, 2)}. La loi de Henry donne [CO₂] = K_H × p, avec K_H = ${KH}${NB}mmol/L par bar. Trouvez [CO₂] en mmol/L. Les pK_A valent 6,4 (CO₂ / HCO₃⁻) et 10,3 (HCO₃⁻ / CO₃²⁻).`,
-      schema: tableau(['p (CO₂)', 'pH', 'T'], [`${ecrire(p, 1, 2)} bar`, ecrire(pH, 2, 2), '25 °C']),
+      enonce: `Dans ${nom} en bouteille à 25${NB}°C, la pression partielle en CO₂ est ${ecrire(p, 1, 2)}${NB}bar et le pH ${dec(pH)}. La loi de Henry donne [CO₂] = K_H × p, avec K_H = ${KH}${NB}mmol/L par bar. Trouvez [CO₂] en mmol/L. Les pK_A valent 6,4 (CO₂ / HCO₃⁻) et 10,3 (HCO₃⁻ / CO₃²⁻).`,
+      schema: tableau(['p (CO₂)', 'pH', 'T'], [`${ecrire(p, 1, 2)} bar`, dec(pH), '25 °C']),
       lignes: [
         nombre('henry', 'Le CO₂ dissous', { avant: `[CO₂] = ${KH} × ${ecrire(p, 1, 2)} =`, vrai: c, texte: ecrire(c, 2, 3), unite: 'mmol/L', aide: 'Proportionnel à la pression partielle.' }),
         choix('forme', 'La forme dominante', 'À ce pH, le carbone dissous est surtout sous la forme :', tourner(['CO₂', 'HCO₃⁻', 'CO₃²⁻'], k), 'CO₂', 'pH inférieur au premier pK_A : l’acide du couple domine.'),
@@ -112,10 +113,10 @@ const extraction = {
   faire({ nom, pKa, D, k }) {
     const r1 = 100 / (1 + D), r3 = 100 / (1 + D / 3) ** 3, bas = Math.floor(pKa - 2), haut = Math.ceil(pKa + 3);
     return {
-      enonce: `On extrait ${nom} (pK_A = ${ecrire(pKa, 2, 2)}) d’une eau vers un solvant organique. La forme AH passe dans le solvant, la forme A⁻ reste dans l’eau. Pour la forme AH, avec des volumes égaux, le rapport des concentrations solvant / eau vaut ${D}. Trouvez en % ce qui reste dans l’eau après une extraction, puis après trois extractions avec chaque fois le tiers du solvant.`,
+      enonce: `On extrait ${nom} (pK_A = ${dec(pKa)}) d’une eau vers un solvant organique. La forme AH passe dans le solvant, la forme A⁻ reste dans l’eau. Pour la forme AH, avec des volumes égaux, le rapport des concentrations solvant / eau vaut ${D}. Trouvez en % ce qui reste dans l’eau après une extraction, puis après trois extractions avec chaque fois le tiers du solvant.`,
       schema: tableau(['forme', 'préfère'], ['AH', 'le solvant'], ['A⁻', 'l’eau']),
       lignes: [
-        choix('ph', 'Le pH', 'Pour extraire dans le solvant, on ajuste la phase aqueuse à pH :', tourner([String(bas), String(haut), ecrire(pKa, 2, 2)], k), String(bas), 'Il faut la forme AH : pH nettement inférieur au pK_A.'),
+        choix('ph', 'Le pH', 'Pour extraire dans le solvant, on ajuste la phase aqueuse à pH :', tourner([String(bas), String(haut), dec(pKa)], k), String(bas), 'Il faut la forme AH : pH nettement inférieur au pK_A.'),
         nombre('une', 'Une seule extraction', { avant: `reste = 100 / (1 + ${D}) =`, vrai: r1, texte: g(r1), unite: '%', aide: 'Pour 1 part restée dans l’eau, D parts sont passées dans le solvant.' }),
         nombre('trois', 'Trois extractions', { avant: `reste = 100 / (1 + ${D} / 3)³ =`, vrai: r3, texte: g(r3), unite: '%', aide: 'Chaque extraction, avec un tiers du solvant, laisse 1 / (1 + D/3) de ce qu’il y avait.' }),
         choix('bilan', 'La conclusion', 'À volume total de solvant égal, il vaut mieux :', tourner(['plusieurs petites extractions', 'une seule grosse extraction'], k + 1), 'plusieurs petites extractions', 'Comparez les deux restes.'),
