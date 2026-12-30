@@ -1,0 +1,45 @@
+// Dessins des exercices de chimie : chaque élément n'apparaît qu'une fois la ligne qui le donne remplie.
+const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d', BLEU = '#0b4f94';
+const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{children}</text>;
+const Cadre = ({ h, label, children }) => <svg viewBox={`0 0 320 ${h}`} className="ae-schema" role="img" aria-label={label}>{children}</svg>;
+
+// bécher et, dessous, ce que l'on a trouvé. textes : [nom, valeur, ligne ou null] ; depot : ligne qui fait apparaître le solide
+function Becher({ s, su }) {
+  const depot = s.depot && su(s.depot);
+  return <Cadre h={130 + s.textes.length * 24} label={`Un bécher avec ${s.solide}.`}>
+    <path d="M112 16V100Q112 112 124 112H196Q208 112 208 100V16" fill="none" stroke={GRIS} strokeWidth="3"/>
+    <path d="M114 40H206V100Q206 110 196 110H124Q114 110 114 100Z" fill="#bfdbfe"/>
+    {[[132, 62], [160, 56], [188, 70], [146, 84], [176, 90]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4" fill={BLEU}/>)}
+    {depot && <path d="M115 100Q130 88 145 98Q160 86 178 96Q192 90 205 101Q204 110 196 110H124Q116 110 115 100Z" fill="#e2e8f0" stroke={GRIS} strokeWidth="1.5"/>}
+    <Txt x={220} y={106} c={GRIS} s={13}>{s.solide}</Txt>
+    {s.textes.map(([nom, v, l], i) => <Txt key={i} x={160} y={136 + i * 24} a="middle" s={v.length > 36 ? 12 : 14} c={!l ? ENCRE : su(l) ? VERT : ORANGE}>{nom ? `${nom} = ` : ''}{!l || su(l) ? v : '?'}</Txt>)}
+  </Cadre>;
+}
+
+// axe des pH de 0 à 14. marques : [pH, texte, ligne] ; zones (domaine où le solide existe) : [de, à, nom, ligne]
+function Axe({ s, su }) {
+  const X = p => 20 + (Math.max(0, Math.min(14, p)) / 14) * 280, haut = 14 + s.zones.length * 26;
+  return <Cadre h={haut + 74} label="Un axe des pH, avec les zones où chaque solide existe.">
+    {s.zones.map(([de, a, nom, l], i) => su(l) && <g key={nom}><rect x={X(de)} y={10 + i * 26} width={X(a) - X(de)} height="20" rx="4" fill={i ? '#ede9fe' : '#dbeafe'}/><Txt x={X(a) - 6} y={25 + i * 26} a="end" s={12}>{nom}(s)</Txt></g>)}
+    <path d={`M14 ${haut + 8}H308`} stroke={GRIS} strokeWidth="2.5"/><polygon points={`314,${haut + 8} 304,${haut + 3} 304,${haut + 13}`} fill={GRIS}/>
+    {[0, 7, 14].map(p => <g key={p}><path d={`M${X(p)} ${haut + 3}v10`} stroke={GRIS} strokeWidth="2"/><Txt x={X(p)} y={haut + 28} a="middle" s={12}>{p}</Txt></g>)}
+    <Txt x={312} y={haut} a="end" s={12} c={GRIS}>pH</Txt>
+    {s.marques.map(([p, t, l], i) => (!l || su(l)) && <g key={t}><circle cx={X(p)} cy={haut + 8} r="5" fill={l ? VERT : ORANGE}/><Txt x={Math.max(40, Math.min(280, X(p)))} y={haut + 46 + (i % 2) * 18} a="middle" s={12.5} c={l ? VERT : ORANGE}>{t}</Txt></g>)}
+  </Cadre>;
+}
+
+function Recrist({ s, su }) {
+  const max = s.sc * 1.12, Y = v => 140 - (v / max) * 122;
+  return <Cadre h={170} label="Courbe de solubilité en fonction de la température.">
+    <path d="M46 8V140H308" fill="none" stroke={GRIS} strokeWidth="2.5"/>
+    <path d={`M80 ${Y(s.sf)}Q190 ${Y(s.sf + (s.sc - s.sf) * 0.25)} 268 ${Y(s.sc)}`} fill="none" stroke={BLEU} strokeWidth="3"/>
+    <circle cx="80" cy={Y(s.sf)} r="5" fill={BLEU}/><circle cx="268" cy={Y(s.sc)} r="5" fill={BLEU}/>
+    <Txt x={80} y={158} a="middle" s={12}>{s.Tf} °C</Txt><Txt x={268} y={158} a="middle" s={12}>{s.Tc} °C</Txt><Txt x={52} y={16} s={12} c={GRIS}>solubilité</Txt>
+    <Txt x={86} y={Y(s.sf) - 9} s={12}>{s.sf.toLocaleString('fr-FR')} g</Txt><Txt x={260} y={Y(s.sc) - 4} a="end" s={12}>{s.sc.toLocaleString('fr-FR')} g</Txt>
+    {su('cristaux') && <g><path d={`M274 ${Y(s.sc)}V${Y(s.sf)}`} stroke={VERT} strokeWidth="4"/><Txt x={266} y={(Y(s.sc) + Y(s.sf)) / 2 + 5} a="end" c={VERT} s={12}>se dépose</Txt></g>}
+  </Cadre>;
+}
+
+const DESSINS = { becher: Becher, axe: Axe, recrist: Recrist };
+export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
+export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

@@ -5,6 +5,7 @@ export const CHAPITRES_AIDE = {
   'tstl-regulation': 'Commande, programme, tracé, boucle, courbe',
   'tstl-fluides': 'Vitesse, pression dans une cuve, pompe',
   'tstl-distillation': 'Fraction molaire, rendement',
+  'tstl-solubilite': 'Ks, précipitation, solubilité, pH, recristallisation',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -13,4 +14,5 @@ export const AIDE_FAMILLES = {
   'tstl-regulation': ['commande', 'programme', 'trace', 'boucle', 'courbe'],
   'tstl-fluides': ['vitesse', 'pression', 'pompe'],
   'tstl-distillation': ['fraction', 'rendement'],
+  'tstl-solubilite': ['ks', 'qr', 'solubilite', 'ph', 'separer', 'recristallisation'],
 };
