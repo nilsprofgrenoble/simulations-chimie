@@ -14,11 +14,12 @@ function calcul(avant) {
   const bouts = avant.split('=').map(x => x.trim()).filter(Boolean);
   if (!/=\s*$/.test(avant) || bouts.length < 2) return NaN;
   let t = bouts.at(-1).replace(/(\d)[\u00a0\u202f ](?=\d{3}(?!\d))/g, '$1').replace(/,/g, '.').replace(/−/g, '-')
+    .replace(/10 puissance \(/g, '10**(').replace(/\bln(?=[ (])/g, 'ln').replace(/exp\(/g, 'exp(').replace(/\)³/g, ')**3')
     .replace(/×10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, s, d) => `e${s ? '-' : ''}${[...d].map(x => EXP.indexOf(x)).join('')}`)
     .replace(/×/g, '*').replace(/([\d)])²/g, '$1**2').replace(/([\d)])⁴/g, '$1**4')
     .replace(/arcsin\(/g, 'asin(').replace(/(?<!a)sin ([\d.]+)°/g, 'sin($1)').replace(/log ([\d.e-]+)/g, 'log($1)').replace(/log \(/g, 'log(').replace(/√\(/g, 'sqrt(');
-  if (/[^\d.e+\-*/() ]|[a-z]{2,}/i.test(t.replace(/asin|sin|log|sqrt/g, ''))) return NaN;
-  try { return Function('sin', 'asin', 'log', 'sqrt', `return (${t})`)(sin, asin, Math.log10, Math.sqrt); } catch { return NaN; }
+  if (/[^\d.e+\-*/() ]|[a-z]{2,}/i.test(t.replace(/asin|sin|log|sqrt|exp|ln/g, ''))) return NaN;
+  try { return Function('sin', 'asin', 'log', 'sqrt', 'exp', 'ln', `return (${t})`)(sin, asin, Math.log10, Math.sqrt, Math.exp, Math.log); } catch { return NaN; }
 }
 
 test('le calcul affiché, fait avec les nombres affichés, donne la réponse attendue', () => {
@@ -34,7 +35,7 @@ test('le calcul affiché, fait avec les nombres affichés, donne la réponse att
 });
 
 test('pas de symbole à indice écrit sur la ligne, pas d’article mal accordé', () => {
-  const MAL = /(\b[fmTVc][0-9]\b|\b[mc] (eau|cristaux|diluée|introduite|dissoute)\b|\b(cA|cB|VA|Ve|Ka|Ks|Ke|pKa|Qr|Rf)\b|(?<![\p{L}])(de le|de les|de une|de un|de hydro\p{L}*|d’(propan|butan|méthan|benz)\p{L}*) |[ (]-\d)/u;
+  const MAL = /(\b[fmTVc][0-9]\b|\b[mc] (eau|cristaux|diluée|introduite|dissoute)\b|\b(cA|cB|VA|Ve|Ka|Ks|Ke|pKa|Qr|Rf)\b|(?<![\p{L}])(de le|de les|de une|de un|de [aeiouéè]\p{L}{2,}|de hydro\p{L}*|d’(propan|butan|méthan|benz)\p{L}*) |[ (]-\d)/u;
   const faux = [];
   for (const { s, f, e } of tout) {
     const textes = [e.enonce, ...e.lignes.flatMap(l => [l.titre, l.question, l.aide, l.avant, l.vrai, ...(l.options || [])])].filter(x => typeof x === 'string');
