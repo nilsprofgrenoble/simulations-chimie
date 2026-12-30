@@ -178,6 +178,18 @@ function Resonance({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// mode propre : fuseaux d'une corde, ou enveloppe de l'air dans un tuyau ouvert ou fermé
+function Stationnaire({ s }) {
+  const x0 = 40, L = 240, tuyau = s.forme !== 'corde';
+  const amp = u => s.forme === 'corde' ? Math.sin(s.n * Math.PI * u) : s.forme === 'ouvert' ? Math.cos(Math.PI * u) : Math.sin(Math.PI * u / 2);
+  const d = sg => Array.from({ length: 121 }, (_, i) => { const u = i / 120; return `${i ? 'L' : 'M'}${x0 + u * L} ${55 - sg * 32 * amp(u)}`; }).join('');
+  return <Cadre h={110} label={tuyau ? 'Mode fondamental d’un tuyau.' : `Corde vibrant en ${s.n} fuseaux.`}>
+    {tuyau && <g stroke={ENCRE} strokeWidth="2.5" fill="none"><path d={`M${x0} 14H${x0 + L}M${x0} 96H${x0 + L}`}/>{s.forme === 'ferme' && <path d={`M${x0} 14V96`}/>}</g>}
+    <path d={d(1)} fill="none" stroke={BLEU} strokeWidth="2.5"/><path d={d(-1)} fill="none" stroke={BLEU} strokeWidth="2.5" strokeDasharray="5 4"/>
+    {!tuyau && [0, 1].map(e => <rect key={e} x={x0 - 6 + e * L} y="43" width="8" height="24" fill={ENCRE}/>)}
+  </Cadre>;
+}
+
+const DESSINS = { stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

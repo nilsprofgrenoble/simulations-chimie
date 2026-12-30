@@ -13,6 +13,7 @@ export const CHAPITRES_AIDE = {
   'tstl-spectroscopies': 'RMN, photon, infrarouge, spectrophotométrie',
   'tstl-synthese-organique': 'ester, CCM, rendements, réactions, stéréochimie, Biot, carbocations',
   'tstl-ondes-oscillateurs': 'période, amortissement, énergie, résonance',
+  'tstl-ondes-stationnaires': 'nœuds, modes d’une corde, instruments, tuyaux',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -29,4 +30,5 @@ export const AIDE_FAMILLES = {
   'tstl-spectroscopies': ['signaux', 'multiplet', 'integration', 'photon', 'ir', 'etalonnage'],
   'tstl-synthese-organique': ['ester', 'ccm', 'etapes', 'types', 'stereo', 'biot', 'carbocation'],
   'tstl-ondes-oscillateurs': ['harmonique', 'regimes', 'energie', 'resonance'],
+  'tstl-ondes-stationnaires': ['noeuds', 'modes', 'reglages', 'tuyau'],
 };
