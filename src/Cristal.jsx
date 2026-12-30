@@ -10,7 +10,7 @@ import * as M from './cristalModele';
 //  Modèle : cristalModele.js et geode/formes.js ; 3D : geode/rendu.js ; exercice → chapitre : cristalEtoiles.js.
 //  Toujours sans aucun nom d'élève. Sans 3D sur l'appareil, un flocon dessiné à plat la remplace.
 //  CristalFin : fin de séance (tableau et téléphone), les cristaux de la séance poussent.
-//  CarteCristal : dans l'espace du professeur (image, fond nuit) ou de l'élève (vivante, posée sur la page blanche) ; elle ouvre CristalPage,
+//  CarteCristal : la même pour le professeur et pour l'élève (vivante, posée sur la page claire) ; elle ouvre CristalPage,
 //  de nuit, où une pierre se fend sur les cristaux (année, vitrine des classes).
 // ====================================================
 const NUIT = '#06293c', CIEL = '#c9f2fa';
@@ -167,26 +167,31 @@ function CristalPage({ cristaux, depart, prof, onFermer }) {
 const ImageClasse = ({ c }) => <CristalImage graine={c.id} couches={c.couches} etoiles={useEtoiles(c)} label={`Cristal de ${c.nom}`} style={{ height: 'min(60vh, 340px)' }}/>;
 
 // Aperçu avec bouton. classeId vide : la classe de l'élève. vide : phrase à montrer tant que le cristal n'a pas commencé (sinon rien).
+// Même carte pour l'élève et le professeur : empilée sur téléphone, géode à côté du texte quand il y a la place.
+const CARTE = `.cri-carte { display: grid; grid-template: "texte" "geode" "pied" / minmax(0, 1fr); }
+.cri-pied { grid-area: pied; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; line-height: 1.4; }
+.cri-bouton { border: none; border-radius: 12px; padding: 11px 20px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; color: #3a2500; background: #f5a31a; }
+.cri-bouton:hover { background: #ffb83d; }
+@container (min-width: 700px) { .cri-carte { grid-template: "geode texte" auto "geode pied" auto / minmax(0, 1.25fr) minmax(0, 1fr); align-content: center; gap: 12px 24px; }
+  .cri-carte > :first-child { align-self: end; } .cri-pied { align-self: start; flex-direction: column; align-items: flex-start; gap: 12px; } .cri-pied > div { flex: none !important; } }`;
+
 export function CarteCristal({ classeId, prof = false, vide = null }) {
   const l = useCristaux(null), [ouvert, setOuvert] = useState(false), fermer = () => setOuvert(false), k = l && (classeId ? l.find(c => c.id === classeId) : l[0]), etoiles = useEtoiles(k), nbEtoiles = M.totalEtoiles(etoiles || []);
   const derniere = k?.couches[k.couches.length - 1], gain = derniere ? M.total(k.couches.filter(c => c.s === derniere.s && c.j === derniere.j)) : 0;
   if (!k || (!k.couches.length && !etoiles)) return null;
-  if (!k.couches.length && !nbEtoiles) return vide && <Nuit data-cristal-vide style={{ margin: '12px 0', padding: '14px 16px', lineHeight: 1.45 }}><b style={{ fontSize: 17 }}>Le cristal de la classe</b><div style={{ color: CIEL, fontSize: 15 }}>{vide}</div></Nuit>;
-  if (!prof) return <section data-cristal-carte="eleve" aria-label="Le cristal de ta classe" style={{ textAlign: 'left', margin: '18px 0', color: '#0c1a2e' }}>
-    <h3 className="ee-h" style={{ margin: 0 }}>Le cristal de ta classe</h3>
-    <div style={{ color: '#475569', fontSize: 15, lineHeight: 1.45 }}>Il grandit avec les questions en direct et avec vos étoiles aux exercices. Le cristal ne montre jamais qui a gagné quoi.</div>
-    {ouvert ? <div style={{ height: 300 }}/> : <Cristal graine={k.id} couches={k.couches} etoiles={etoiles} clair style={{ height: 300 }}/>}
-    <div style={{ display: 'flex', gap: '8px 16px', alignItems: 'center', flexWrap: 'wrap', lineHeight: 1.4 }}>
-      <div style={{ flex: '1 1 190px' }}>{gain > 0 && <b style={{ display: 'block', fontSize: 17 }}>{pluriel(gain, 'grain')} de plus à la dernière séance</b>}
-        <span style={{ color: '#475569', fontSize: 15 }}>{[k.couches.length && `${pluriel(M.total(k.couches), 'grain')} de quartz`, nbEtoiles && pluriel(nbEtoiles, 'étoile')].filter(Boolean).join(', ')}</span></div>
-      <button type="button" data-ouvrir-cristal className="ee-cta" onClick={() => setOuvert(true)}>Le voir en grand</button></div>
-    {ouvert && <CristalPage cristaux={[k]} depart={k.id} onFermer={fermer}/>}
+  const nom = prof ? 'Le cristal de la classe' : 'Le cristal de ta classe', gris = { color: '#475569', fontSize: 15, lineHeight: 1.45 }, titre = { margin: 0, fontFamily: "'Outfit', sans-serif", fontSize: 20, fontWeight: 800, color: '#0c1a2e' };
+  if (!k.couches.length && !nbEtoiles) return vide && <section data-cristal-vide style={{ margin: '14px 0', textAlign: 'left' }}><h3 style={titre}>{nom}</h3><div style={gris}>{vide}</div></section>;
+  return <section data-cristal-carte={prof ? 'prof' : 'eleve'} aria-label={nom} style={{ containerType: 'inline-size', textAlign: 'left', margin: '18px 0', color: '#0c1a2e' }}>
+    <style>{CARTE}</style>
+    <div className="cri-carte">
+      <div style={{ gridArea: 'texte' }}><h3 style={titre}>{nom}</h3>
+        <div style={gris}>{prof ? 'Un grain de quartz par bonne réponse aux questions en direct, et les étoiles des exercices en pyrite dorée.' : 'Il grandit avec les questions en direct et avec vos étoiles aux exercices.'} Le cristal ne montre jamais qui a gagné quoi.</div></div>
+      <div style={{ gridArea: 'geode', minWidth: 0, height: 300 }}>{!ouvert && <Cristal graine={k.id} couches={k.couches} etoiles={etoiles} clair style={{ height: 300 }}/>}</div>
+      <div className="cri-pied">
+        <div style={{ flex: '1 1 190px' }}>{gain > 0 && <b style={{ display: 'block', fontSize: 17 }}>{pluriel(gain, 'grain')} de plus à la dernière séance</b>}
+          <span style={gris}>{[k.couches.length && `${pluriel(M.total(k.couches), 'grain')} de quartz`, nbEtoiles && pluriel(nbEtoiles, 'étoile')].filter(Boolean).join(', ')}</span></div>
+        <button type="button" data-ouvrir-cristal className="cri-bouton" onClick={() => setOuvert(true)}>{prof ? 'Le montrer au tableau' : 'Le voir en grand'}</button></div>
+    </div>
+    {ouvert && <CristalPage cristaux={prof ? l : [k]} depart={k.id} prof={prof} onFermer={fermer}/>}
   </section>;
-  return <Nuit data-cristal-carte style={{ margin: '12px 0', display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-    <CristalImage graine={k.id} couches={k.couches} etoiles={etoiles} style={{ width: 150, height: 150, flex: 'none' }}/>
-    <div style={{ flex: '1 1 180px', minWidth: 0, lineHeight: 1.45 }}><b style={{ fontSize: 18 }}>Le cristal de la classe</b>
-      <div style={{ color: CIEL, fontSize: 15 }}>{k.couches.length > 0 && `${pluriel(M.total(k.couches), 'grain')} de quartz, un par bonne réponse aux questions en direct. `}{nbEtoiles > 0 && `${pluriel(nbEtoiles, 'étoile')} gagnées aux exercices, en pyrite dorée. `}Le cristal ne montre jamais qui les a gagnés.</div>
-      <button type="button" data-ouvrir-cristal onClick={() => setOuvert(true)} style={{ ...styleClair, marginTop: 10 }}>Le montrer au tableau</button></div>
-    {ouvert && <CristalPage cristaux={l} depart={k.id} prof onFermer={fermer}/>}
-  </Nuit>;
 }
