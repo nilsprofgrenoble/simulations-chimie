@@ -4,6 +4,7 @@ import { PRODUITS, FAMILLES, LIENS, CHAPITRE_PRODUITS, chapitreDeLIngredient } f
 import { alea, disque, lim, nb } from './demonter/dessins';
 import { relief, DEFS } from './demonter/relief';
 import { nomsDe, couleurDe, couleurs } from './demonter/legendes';
+import { Pic } from './Pictos';
 import './Demonter.css';
 
 // ====================================================
@@ -231,10 +232,43 @@ export function Demonter({ depart, ingredient, ici, onFermer }) {
     </div>);
 }
 
+// Vignette de l'encart : la formule complète, l'ingrédient que l'on retire, le défaut, puis la loupe avec et sans. En boucle, seulement à l'écran.
+const ETAPES = [['complet', 0], ['retire', 1900], ['defaut', 2600], ['avec', 5400], ['loupe', 7400]], BOUCLE = 10800;
+function Vignette({ p, i, retard }) {
+  const ref = useRef(null), scene = useRef(null), [etape, setEtape] = useState(() => calme() ? 'defaut' : 'complet'), avec = useMemo(() => disque(i.avec()), [i]), sans = useMemo(() => disque(i.sans()), [i]);
+  useEffect(() => {
+    let id = 0, t0 = null, vu = false, dernier = null;
+    const poser = (k, t) => { const c = `${k} ${t}`; if (c !== dernier && scene.current) { dernier = c; scene.current.innerHTML = svg(p.macro(k, t), p.vue); } };
+    if (calme()) { poser(i.cle, 1); return undefined; }
+    poser(null, 1);
+    const pas = n => {
+      id = requestAnimationFrame(pas);
+      if (t0 === null) t0 = n + retard;
+      const u = n < t0 ? 0 : (n - t0) % BOUCLE;
+      setEtape(ETAPES.filter(([, d]) => u >= d).pop()[0]);
+      if (u < ETAPES[2][1]) poser(null, 1); else poser(i.cle, Math.round(lim((u - ETAPES[2][1]) / 1700) * 34) / 34);
+    };
+    const obs = new IntersectionObserver(([x]) => {
+      if (x.isIntersecting === vu) return;
+      vu = x.isIntersecting; cancelAnimationFrame(id); t0 = null;
+      if (vu) id = requestAnimationFrame(pas);
+    }, { threshold: .35 });
+    obs.observe(ref.current);
+    return () => { obs.disconnect(); cancelAnimationFrame(id); };
+  }, [p, i, retard]);
+  return (
+    <span className="dm-vignette" data-etape={etape} ref={ref} aria-hidden="true">
+      <span className="dm-v-scene" ref={scene}/>
+      <span className="dm-v-flacon"><Flacon i={i}/></span>
+      <span className="dm-v-loupe"><span {...html(avec)}/><span {...html(sans)}/></span>
+      <em>{etape === 'complet' ? 'Formule complète' : etape === 'avec' ? 'À la loupe, formule complète' : etape === 'loupe' ? 'À la loupe, sans l’ingrédient' : `Sans : ${i.nom.charAt(0).toLowerCase()}${i.nom.slice(1)}`}</em>
+    </span>);
+}
+
 // En haut des chapitres de formulation : les produits du chapitre, ouverts en plein écran.
 // Le chapitre « Produits formulés à déformuler » les montre tous.
 export function EncartDemonter({ chap }) {
-  const tous = chap === CHAPITRE_PRODUITS, liste = (LIENS[chap] || []).map(([k, i]) => ({ p: PRODUITS.find(x => x.cle === k), i }));
+  const tous = chap === CHAPITRE_PRODUITS, liste = useMemo(() => (LIENS[chap] || []).map(([k, i]) => { const p = PRODUITS.find(x => x.cle === k); return { p, i: p.I.find(x => x.cle === i) || p.I[0] }; }), [chap]);
   const [ouvert, setOuvert] = useState(null);
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -249,11 +283,16 @@ export function EncartDemonter({ chap }) {
       <Reflets/>
       <p>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</p>
       <Choix choisir={k => setOuvert({ p: k })}/>
-    </div> : <div className="dm-encart" data-encart-demonter style={theme(liste[0].p)}>
-      <div><b>Produits à déformuler</b><span>Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.</span></div>
-      <nav aria-label="Produits à déformuler">{liste.map(({ p, i }) => <button type="button" key={p.cle} onClick={() => setOuvert({ p: p.cle, i })}>{p.nom}{i && <small>{p.I.find(x => x.cle === i).nom}</small>}</button>)}
-        <a href={chap.startsWith('bts-') ? `?sim=82&chap=${CHAPITRE_PRODUITS}` : '?sim=602'}>Tous les produits</a></nav>
-    </div>}
+    </div> : <section className="dm-encart" data-encart-demonter aria-label="Produits à déformuler">
+      <Reflets/>
+      <div className="dm-encart-tete"><b><Pic n="testtube"/>Produits à déformuler</b><a href={chap.startsWith('bts-') ? `?sim=82&chap=${CHAPITRE_PRODUITS}` : '?sim=602'} aria-label="Tous les produits">Voir tous</a></div>
+      <p>{nb('Retirez un ingrédient, prévoyez le défaut, puis regardez pourquoi à la loupe.')}</p>
+      <div className="dm-rail">{liste.map(({ p, i }, n) => (
+        <button type="button" key={p.cle} data-produit={p.cle} style={theme(p)} onClick={() => setOuvert({ p: p.cle, i: i.cle })}>
+          <Vignette p={p} i={i} retard={(n % 3) * 700}/>
+          <span className="dm-v-txt"><b>{p.nom}</b><span>{nb(`Et si l’on retire ${i.article} ?`)}</span></span>
+        </button>))}</div>
+    </section>}
     {ouvert && createPortal(<div className="dm-plein" role="dialog" aria-modal="true" aria-label="Produits à déformuler"><Demonter depart={ouvert.p} ingredient={ouvert.i} ici={chap} onFermer={() => setOuvert(null)}/></div>, document.body)}
   </>);
 }
