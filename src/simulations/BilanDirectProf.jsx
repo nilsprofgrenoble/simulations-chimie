@@ -168,6 +168,6 @@ export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReu
           <span style={{ flex: '1 1 100%', fontSize: 13 }}>100 séances au maximum par classe, les séances préparées comprises.</span>
         </div>
       </details>
-      {revue && <Suspense fallback={null}><RevoirActivite cle={revue.cle} recus={revue.recus} traces={revue.traces} classeNom={classeNom} onFermer={() => setRevue(null)}/></Suspense>}
+      {revue && <Suspense fallback={null}><RevoirActivite cle={revue.cle} recus={revue.recus} traces={revue.traces} classeNom={classeNom} classeId={classeId} seanceId={choix} onFermer={() => setRevue(null)}/></Suspense>}
     </div>);
 }
