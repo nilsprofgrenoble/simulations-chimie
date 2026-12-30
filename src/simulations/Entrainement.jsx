@@ -23,7 +23,7 @@ const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => 
 const EncartAide = lazy(() => import('../EncartAide'));
 const EncartDemonter = lazy(() => import('../Demonter').then(m => ({ default: m.EncartDemonter })));
 const EncartObjet = lazy(() => import('../Objets').then(m => ({ default: m.EncartObjet })));
-const CHAPITRES_OBJETS = ['tstl-spectroscopies', 'tstl-solubilite', 'tstl-acides-bases', 'tstl-conductivite', 'tstl-oxydoreduction', 'tstl-synthese-organique', '2gt-mesure', '2gt-solutions', '2gt-microscopique', '2gt-transformation-physique', '2gt-transformation-chimique', '2gt-transformation-nucleaire', '2gt-mouvement', '2gt-forces', '2gt-son', '2gt-lumiere', '2gt-circuits']; // les mêmes que `chap` dans OBJETS (src/Objets.jsx)
+const CHAPITRES_OBJETS = ['tstl-spectroscopies', 'tstl-solubilite', 'tstl-acides-bases', 'tstl-conductivite', 'tstl-oxydoreduction', 'tstl-synthese-organique', 'tstl-fluides', 'tstl-electrolyse', 'tstl-ondes-stationnaires', 'tstl-ondes-rayonnement', 'tstl-thermique', '2gt-mesure', '2gt-solutions', '2gt-microscopique', '2gt-transformation-physique', '2gt-transformation-chimique', '2gt-transformation-nucleaire', '2gt-mouvement', '2gt-forces', '2gt-son', '2gt-lumiere', '2gt-circuits']; // les mêmes que `chap` dans OBJETS (src/Objets.jsx)
 // Chapitres de lycée reliés à un produit à déformuler (mêmes clés que LIENS dans demonter/produits.js)
 const CHAPITRES_LYCEE_DEMONTER = ['2gt-solutions', '1g-cohesion', '1g-couleurs', 'tstl-acides-bases', 'tstl-oxydoreduction', 'tstl-solubilite'];
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
