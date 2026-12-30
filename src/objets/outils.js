@@ -14,6 +14,7 @@ export const ton = (h, q) => `rgb(${rvb(h).map(v => Math.round(q < 1 ? v * q : v
 export const DEFS = `<defs><linearGradient id="ob-D" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#0a1424" stop-opacity=".18"/></linearGradient>
 <radialGradient id="ob-B" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0a1424" stop-opacity=".45"/></radialGradient>
 <linearGradient id="ob-V" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0a1424" stop-opacity=".32"/></linearGradient>
+<linearGradient id="ob-C"><stop offset="0" stop-color="#0a1424" stop-opacity=".34"/><stop offset=".14" stop-color="#fff" stop-opacity=".08"/><stop offset=".3" stop-color="#fff" stop-opacity=".62"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset=".82" stop-color="#0a1424" stop-opacity=".16"/><stop offset="1" stop-color="#0a1424" stop-opacity=".4"/></linearGradient>
 <marker id="ob-f" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.600" markerHeight="3.600" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
 export const fleche = (x1, y1, x2, y2, c, w = 5) => { const l = Math.hypot(x2 - x1, y2 - y1); if (l < 3) return ''; const u = (x2 - x1) / l, v = (y2 - y1) / l, t = Math.min(l, w * 2.6), a = x2 - u * t, b = y2 - v * t, q = w * 1.35; return `<path d="M${f1(x1)} ${f1(y1)}L${f1(a)} ${f1(b)}" stroke="${c}" stroke-width="${w}" fill="none"/><path d="M${f1(x2)} ${f1(y2)}L${f1(a - v * q)} ${f1(b + u * q)}L${f1(a + v * q)} ${f1(b - u * q)}z" fill="${c}"/>`; };
 // lettre surmontée d'une flèche (notation vectorielle)
@@ -127,3 +128,19 @@ export const tas = (I, X, Y, z, R, h, cs, bord, n, r, rond = false) => {
   const G = [...Array(n)].map((_, i) => { const a = hasard(i) * TAU, q = Math.sqrt(hasard(i, 2)); return [X + R * q * Math.cos(a), Y + R * q * Math.sin(a), z + h * (1 - q) * .95 + .4, i]; }).sort((p, q) => p[0] + p[1] + p[2] - q[0] - q[1] - q[2]);
   return G.map(([x, y, u, i]) => { const p = I.P(x, y, u), d = r * I.k; return `<rect x="${f1(p[0] - d)}" y="${f1(p[1] - d)}" width="${f1(2 * d)}" height="${f1(2 * d)}" rx="${rond ? f1(d) : 0}" fill="${cs[i % cs.length]}" stroke="${bord}" stroke-width=".4" transform="rotate(${Math.round(hasard(i, 3) * 90)} ${f1(p[0])} ${f1(p[1])})"/>`; }).join('');
 };
+// solide de révolution (bouteille, bécher, bouilloire) : prof = [[rayon, hauteur], …] de bas en haut, arrondi entre deux points
+const EX = 1.2247, EY = .622; // demi-axes de l'ellipse d'un cercle horizontal, pour iso()
+export const tour = (I, X, Y, z, prof, c, { op = 1, haut = c, reflet = 1, bord = '' } = {}) => {
+  const L = []; prof.forEach((p, i) => { const q = prof[i + 1]; L.push(p); if (q && Math.abs(q[0] - p[0]) > .2) for (let j = 1; j < 7; j++) L.push([mix(p[0], q[0], doux(j / 7)), mix(p[1], q[1], j / 7)]); });
+  const Q = L.map(([r, h]) => { const p = I.P(X, Y, z + h); return [p[0], p[1], r * EX * I.k, r * EY * I.k]; }), a = Q[0], b = Q[Q.length - 1];
+  const d = `M${f1(a[0] - a[2])} ${f1(a[1])}A${f1(a[2])} ${f1(a[3])} 0 0 0 ${f1(a[0] + a[2])} ${f1(a[1])}L${Q.map(q => f1(q[0] + q[2]) + ' ' + f1(q[1])).join('L')}A${f1(b[2])} ${f1(b[3])} 0 0 ${haut === 'none' ? 1 : 0} ${f1(b[0] - b[2])} ${f1(b[1])}L${[...Q].reverse().map(q => f1(q[0] - q[2]) + ' ' + f1(q[1])).join('L')}z`;
+  return `<path d="${d}" fill="${c}" opacity="${op}" ${bord}/><path d="${d}" fill="url(#ob-C)" opacity="${reflet}"/>` + (haut === 'none' ? '' : `<ellipse cx="${f1(b[0])}" cy="${f1(b[1])}" rx="${f1(b[2])}" ry="${f1(b[3])}" fill="${haut}" opacity="${op}"/><ellipse cx="${f1(b[0])}" cy="${f1(b[1])}" rx="${f1(b[2])}" ry="${f1(b[3])}" fill="url(#ob-D)" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`);
+};
+// bande collée sur un cylindre (étiquette, graduation), entre deux hauteurs et deux angles (0 = droite, π = gauche, face avant)
+export const bandeau = (I, X, Y, z, r, h1, h2, a1, a2, c, plus = '') => {
+  const S = (a, h) => { const p = I.P(X, Y, z + h); return f1(p[0] + r * EX * I.k * Math.cos(a)) + ' ' + f1(p[1] + r * EY * I.k * Math.sin(a)); }, A = [], B = [];
+  for (let i = 0; i <= 20; i++) { const a = mix(a1, a2, i / 20); A.push(S(a, h1)); B.push(S(a, h2)); }
+  return `<path d="M${A.join('L')}L${B.reverse().join('L')}z" fill="${c}" ${plus}/>`;
+};
+// indices et exposants dans un texte SVG : ind('K', 's'), ind('c', 'A')
+export const ind = (a, b, q = 11) => `${a}<tspan dy="${f1(q * .35)}" font-size="${q}">${b}</tspan><tspan dy="${f1(-q * .35)}">\u200b</tspan>`;
