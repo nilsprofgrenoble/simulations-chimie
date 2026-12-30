@@ -6,7 +6,7 @@ const Cadre = ({ h, label, children }) => <svg viewBox={`0 0 320 ${h}`} classNam
 // bécher et, dessous, ce que l'on a trouvé. textes : [nom, valeur, ligne ou null] ; depot : ligne qui fait apparaître le solide
 function Becher({ s, su }) {
   const depot = s.depot && su(s.depot);
-  return <Cadre h={130 + s.textes.length * 24} label={`Un bécher avec ${s.solide}.`}>
+  return <Cadre h={130 + s.textes.length * 24} label={s.solide ? `Un bécher avec ${s.solide}.` : "Un bécher contenant la solution."}>
     <path d="M112 16V100Q112 112 124 112H196Q208 112 208 100V16" fill="none" stroke={GRIS} strokeWidth="3"/>
     <path d="M114 40H206V100Q206 110 196 110H124Q114 110 114 100Z" fill="#bfdbfe"/>
     {[[132, 62], [160, 56], [188, 70], [146, 84], [176, 90]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4" fill={BLEU}/>)}
@@ -51,6 +51,32 @@ function Titrage({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage };
+// allure de σ = f(V versé) : chaque demi-droite apparaît quand sa ligne est trouvée
+function Sigma({ s, su }) {
+  const [[p1, l1], [p2, l2]] = s.pentes, xe = 172, y0 = { baisse: 50, monte: 128 }[p1], ye = { baisse: p2 === 'fort' ? 112 : 86, monte: 82 }[p1];
+  const yf = p2 === 'fort' ? 24 : ye - 52;
+  return <Cadre h={170} label="Allure de la conductivité en fonction du volume versé.">
+    <path d="M46 10V142H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>σ</Txt><Txt x={310} y={162} a="end" s={12} c={GRIS}>V versé</Txt>
+    <path d={`M${xe} 142V${ye}`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/><Txt x={xe} y={158} a="middle" s={12} c={ORANGE}>Ve</Txt>
+    {su(l1) ? <path d={`M50 ${y0}L${xe} ${ye}`} stroke={BLEU} strokeWidth="3"/> : <Txt x={108} y={76} a="middle" s={18} c={GRIS}>?</Txt>}
+    {su(l2) ? <path d={`M${xe} ${ye}L298 ${yf}`} stroke={BLEU} strokeWidth="3"/> : <Txt x={240} y={76} a="middle" s={18} c={GRIS}>?</Txt>}
+    <circle cx={xe} cy={ye} r="5" fill={ORANGE}/>
+  </Cadre>;
+}
+
+// droite d'étalonnage σ = k·c, avec la lecture de la concentration inconnue
+function Etalonnage({ s, su }) {
+  const smax = Math.max(s.s1, s.sx) * 1.2, cx = s.c1 * s.sx / s.s1;
+  const X = c => 46 + (c / (s.c1 * smax / s.s1)) * 260, Y = g => 142 - (g / smax) * 128;
+  return <Cadre h={170} label="Droite d’étalonnage de la conductivité en fonction de la concentration.">
+    <path d="M46 10V142H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>σ</Txt><Txt x={310} y={162} a="end" s={12} c={GRIS}>c</Txt>
+    <path d={`M46 142L${X(s.c1 * smax / s.s1)} ${Y(smax)}`} stroke={BLEU} strokeWidth="3"/>
+    <circle cx={X(s.c1)} cy={Y(s.s1)} r="5" fill={BLEU}/>
+    <path d={`M46 ${Y(s.sx)}H${X(cx)}`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/>
+    {su('diluee') && <g><path d={`M${X(cx)} ${Y(s.sx)}V142`} stroke={VERT} strokeDasharray="4 4" strokeWidth="2"/><Txt x={X(cx)} y={158} a="middle" s={12} c={VERT}>c diluée</Txt></g>}
+  </Cadre>;
+}
+
+const DESSINS = { becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
