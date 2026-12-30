@@ -21,13 +21,13 @@ const ester = {
   faire({ ac, al, es, f, n, m, k }) {
     const r = m / n * 100;
     return {
-      enonce: `On chauffe ${ecrire(n, 2, 2)}${NB}mol d’${ac} et ${ecrire(n, 2, 2)}${NB}mol d’${al}, avec un catalyseur acide. On obtient ${ecrire(m, 2, 2)}${NB}mol d’ester. Trouvez le rendement en %.`,
+      enonce: `On chauffe ${ecrire(n, 2, 2)}${NB}mol d’${ac} et ${ecrire(n, 2, 2)}${NB}mol ${/^[aeéiouyh]/i.test(al) ? 'd’' : 'de '}${al}, avec un catalyseur acide. On obtient ${ecrire(m, 2, 2)}${NB}mol d’ester. Trouvez le rendement en %.`,
       schema: becher(`acide : ${ac}`, `alcool : ${al}`),
       lignes: [
         choix('produits', 'Les produits', 'On forme :', tourner([`${es} (${f}) et de l’eau`, `un alcane et du dioxyde de carbone`, `un aldéhyde et de l’eau`], k), `${es} (${f}) et de l’eau`, 'Acide carboxylique + alcool ⇌ ester + eau.'),
         choix('limite', 'Le type de réaction', 'Cette réaction est :', tourner(['lente et limitée', 'rapide et totale', 'instantanée et limitée'], k + 1), 'lente et limitée', 'On chauffe et on catalyse pour aller plus vite ; la limite demeure.'),
-        nombre('rendement', 'Le rendement', { avant: `r = ${ecrire(m, 2, 2)} / ${ecrire(n, 2, 2)} =`, vrai: r, texte: ecrire(r, 2, 2), unite: '%', aide: 'Quantité obtenue divisée par la quantité maximale, ici celle du réactif (même quantité), en %.' }),
-        choix('deplacer', 'Pour faire plus d’ester', 'Pour augmenter le rendement, on peut :', tourner(['distiller l’ester ou éliminer l’eau', 'ajouter plus de catalyseur', 'ajouter de l’eau'], k + 2), 'distiller l’ester ou éliminer l’eau', 'Retirer un produit déplace l’équilibre. Un catalyseur ne change pas la limite.'),
+        nombre('rendement', 'Le rendement', { avant: `η = ${ecrire(m, 2, 2)} / ${ecrire(n, 2, 2)} =`, vrai: r, texte: ecrire(r, 2, 2), unite: '%', aide: 'Quantité d’ester obtenue divisée par la quantité maximale possible (celle de chaque réactif, introduits en quantités égales), en %.' }),
+        choix('deplacer', 'Pour faire plus d’ester', 'Pour augmenter le rendement, on peut :', tourner(['éliminer l’eau au fur et à mesure', 'ajouter plus de catalyseur', 'ajouter de l’eau'], k + 2), 'éliminer l’eau au fur et à mesure', 'Retirer un produit déplace l’équilibre. Un catalyseur ne change pas la limite.'),
       ],
     };
   },
@@ -39,13 +39,13 @@ const ccm = {
   faire({ S, P, R, k }) {
     const rf = P / S;
     return {
-      enonce: `Sur une plaque, le front du solvant est à ${v(S.toFixed(1))}${NB}cm de la ligne de dépôt. La tache du produit est à ${v(P.toFixed(1))}${NB}cm, celle du réactif à ${v(R.toFixed(1))}${NB}cm. Le mélange réactionnel montre les deux taches. Trouvez le Rf du produit (sans unité).`,
+      enonce: `Sur une plaque, le front du solvant est à ${v(S.toFixed(1))}${NB}cm de la ligne de dépôt. La tache du produit est à ${v(P.toFixed(1))}${NB}cm, celle du réactif à ${v(R.toFixed(1))}${NB}cm. Le mélange réactionnel montre les deux taches. Trouvez le R_f du produit (sans unité).`,
       schema: { type: 'ccm', S, P, R },
       lignes: [
-        choix('formule', 'La définition', 'Le rapport frontal vaut :', tourner(['Rf = distance de la tache / distance du front', 'Rf = distance du front / distance de la tache', 'Rf = distance du front − distance de la tache'], k), 'Rf = distance de la tache / distance du front', 'Rf est toujours compris entre 0 et 1.'),
-        nombre('rf', 'Le calcul', { avant: `Rf = ${v(P.toFixed(1))} / ${v(S.toFixed(1))} =`, vrai: rf, texte: ecrire(rf, 2, 2), unite: 'sans unité', aide: 'La distance de la tache divisée par celle du front.', pieges: [[S / P, 'Le rapport est à l’envers : Rf ne dépasse pas 1.']] }),
+        choix('formule', 'La définition', 'Le rapport frontal vaut :', tourner(['R_f = distance de la tache / distance du front', 'R_f = distance du front / distance de la tache', 'R_f = distance du front − distance de la tache'], k), 'R_f = distance de la tache / distance du front', 'R_f est toujours compris entre 0 et 1.'),
+        nombre('rf', 'Le calcul', { avant: `R_f = ${v(P.toFixed(1))} / ${v(S.toFixed(1))} =`, vrai: rf, texte: ecrire(rf, 2, 2), unite: 'sans unité', aide: 'La distance de la tache divisée par celle du front.', pieges: [[S / P, 'Le rapport est à l’envers : R_f ne dépasse pas 1.']] }),
         choix('melange', 'Le mélange', 'Deux taches dans le mélange réactionnel signifient que :', tourner(['la réaction n’est pas terminée ou pas totale', 'le mélange est pur', 'le solvant est mauvais'], k + 1), 'la réaction n’est pas terminée ou pas totale', 'Il reste du réactif avec le produit.'),
-        choix('pur', 'Après purification', 'Le produit est pur si sa plaque montre :', tourner(['une seule tache au même Rf que le produit', 'deux taches', 'aucune tache'], k + 2), 'une seule tache au même Rf que le produit', 'Un corps pur ne donne qu’une tache.'),
+        choix('pur', 'Après purification', 'Après purification, on attend sur la plaque du produit :', tourner(['une seule tache au même R_f que le produit', 'deux taches', 'aucune tache'], k + 2), 'une seule tache au même R_f que le produit', 'Une seule tache, au bon R_f : aucun réactif restant n’est détecté.'),
       ],
     };
   },
@@ -61,7 +61,7 @@ const multi = {
       schema: becher(`étape 1 : ${a} %`, `étape 2 : ${b} %`, `étape 3 : ${c} %`),
       lignes: [
         choix('regle', 'La règle', 'Le rendement global est :', tourner(['le produit des rendements', 'la moyenne des rendements', 'la somme des rendements'], k), 'le produit des rendements', 'À chaque étape, on perd une partie de ce qui reste.'),
-        nombre('global', 'Le calcul', { avant: `r = ${v((a / 100).toFixed(2))} × ${v((b / 100).toFixed(2))} × ${v((c / 100).toFixed(2))} =`, vrai: r, texte: ecrire(r, 2, 3), unite: '%', aide: 'Multipliez les trois rendements écrits en nombres décimaux, puis × 100.', pieges: [[(a + b + c) / 3, 'Ce n’est pas la moyenne.']] }),
+        nombre('global', 'Le calcul', { avant: `η = ${v((a / 100).toFixed(2))} × ${v((b / 100).toFixed(2))} × ${v((c / 100).toFixed(2))} =`, vrai: r, texte: ecrire(r, 2, 3), unite: '%', aide: 'Multipliez les trois rendements écrits en nombres décimaux, puis × 100.', pieges: [[(a + b + c) / 3, 'Ce n’est pas la moyenne.']] }),
         choix('comparer', 'Étapes', 'Avec des rendements comparables, une synthèse courte est :', tourner(['plus efficace', 'moins efficace', 'identique'], k + 1), 'plus efficace', 'Chaque étape supplémentaire fait perdre de la matière.'),
         choix('verte', 'Chimie verte', 'Laquelle de ces mesures va dans le sens de la chimie verte ?', tourner(['utiliser un catalyseur et moins de solvant toxique', 'ajouter un grand excès de réactif toxique', 'multiplier les étapes de protection'], k + 2), 'utiliser un catalyseur et moins de solvant toxique', 'Moins de déchets, moins d’énergie, moins de danger.'),
       ],
@@ -74,11 +74,11 @@ const types = {
   cas: [
     { eq: 'CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br', t: 'addition', d: 'une double liaison C=C', a: 'la double liaison C=C' },
     { eq: 'CH₃–CH₂–Br + HO⁻ → CH₃–CH₂–OH + Br⁻', t: 'substitution', d: 'le nucléophile HO⁻', a: 'HO⁻' },
-    { eq: 'CH₃–CH₂–OH → CH₂=CH₂ + H₂O', t: 'élimination', d: 'le groupe OH', a: 'l’alcool' },
+    { eq: 'CH₃–CH₂–OH → CH₂=CH₂ + H₂O', t: 'élimination', d: 'le groupe OH', a: 'l’atome d’oxygène' },
     { eq: 'CH₂=CH₂ + HCl → CH₃–CH₂Cl', t: 'addition', d: 'une double liaison C=C', a: 'la double liaison C=C' },
     { eq: '(CH₃)₃C–Cl + H₂O → (CH₃)₃C–OH + HCl', t: 'substitution', d: 'le nucléophile H₂O', a: 'H₂O' },
     { eq: 'CH₃–CHBr–CH₃ + HO⁻ → CH₃–CH=CH₂ + H₂O + Br⁻', t: 'élimination', d: 'la base HO⁻', a: 'HO⁻' },
-    { eq: 'CH₃–CHO + H₂ → CH₃–CH₂OH', t: 'addition', d: 'une double liaison C=O', a: 'la double liaison C=O' },
+    { eq: 'CH₃–CH=CH₂ + Br₂ → CH₃–CHBr–CH₂Br', t: 'addition', d: 'une double liaison C=C', a: 'la double liaison C=C' },
   ].map((c, k) => ({ ...c, k })),
   faire({ eq, t, a, k }) {
     return {
@@ -134,7 +134,7 @@ const biot = {
 
 const carbocation = {
   id: 'carbocation', court: 'Carbocations', titre: 'Intermédiaires et stabilité',
-  cas: [['CH₃⁺', 0], ['CH₃–CH₂⁺', 1], ['(CH₃)₂CH⁺', 2], ['(CH₃)₃C⁺', 3], ['CH₃–CH⁺–CH₂–CH₃', 2], ['CH₃–CH₂–CH₂⁺', 1], ['(CH₃)₂C⁺–CH₂–CH₃', 3]].map(([f, d], k) => ({ f, d, k })),
+  cas: [['(C₂H₅)₂CH⁺', 2], ['CH₃–CH₂⁺', 1], ['(CH₃)₂CH⁺', 2], ['(CH₃)₃C⁺', 3], ['CH₃–CH⁺–CH₂–CH₃', 2], ['CH₃–CH₂–CH₂⁺', 1], ['(CH₃)₂C⁺–CH₂–CH₃', 3]].map(([f, d], k) => ({ f, d, k })),
   faire({ f, d, k }) {
     const nom = ['nullaire', 'primaire', 'secondaire', 'tertiaire'][d];
     return {

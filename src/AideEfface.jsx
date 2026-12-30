@@ -29,10 +29,10 @@ const minuscule = t => (/^(Le|La|Les|L’|Il|Elle|On|Un|Une|Entre|Au|Oui|Non|Plu
 function Resolue({ l }) {
   if (l.type === 'donnees') return <div className="ae-donnees">{l.champs.map(c => <span key={c.sym}><Sym s={c.sym}/> = {c.vrai}</span>)}</div>;
   if (l.type === 'formule') return <div><Formule l={l}/></div>;
-  if (l.type === 'choix') return <div>{l.question} <b>{minuscule(l.vrai)}</b>.</div>;
-  if (l.type === 'palier') return <div>{l.question} <b>{l.niveau === 'max' ? 'maximale (Pmax)' : 'nulle'}</b>.</div>;
+  if (l.type === 'choix') return <div><Riche t={l.question}/> <b><Riche t={minuscule(l.vrai)}/></b>.</div>;
+  if (l.type === 'palier') return <div>{l.question} <b>{l.niveau === 'max' ? <Riche t="maximale (P_max)"/> : 'nulle'}</b>.</div>;
   if (l.type === 'materiel') return <div>Pipette jaugée de <b>{ecrire(l.pipette, 3, 3)}{NB}mL</b>, puis fiole jaugée de <b>{l.fiole}{NB}mL</b>.</div>;
-  return <div className="ae-calcul"><Debut t={l.avant}/>{l.fraction && <Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/>}<span className="ae-fin">{l.fraction && '= '}<b>{l.texte}{l.unite === 'sans unité' ? '' : NB + l.unite}</b></span></div>;
+  return <div className="ae-calcul"><Debut t={l.avant}/>{l.fraction && <Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/>}<span className="ae-fin">{l.fraction && '= '}<b>{l.texte}{l.unite === 'sans unité' ? '' : <Riche t={(l.unite.startsWith('°') && !l.unite.startsWith('°C') ? '' : NB) + l.unite}/>}</b></span></div>;
 }
 
 const melanger = (l, g) => l.map((x, i) => [Math.sin((i + 1) * 12.9898 + g * 78.233) % 1, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -91,7 +91,7 @@ function AFaire({ l, graine, rate, reussi, schema, su }) {
       <Schema s={schema} su={su} actif={l.id} toucher={v => (v === l.niveau ? reussi() : rate(l.aide))}/></div>;
   }
   if (l.type === 'choix') {
-    return <div><p>{l.question}</p><div className="ae-rang">{l.options.map(o => <button type="button" key={o} className="ae-jeton" data-option={o} onClick={() => (o === l.vrai ? reussi() : rate(l.aide))}>{o}</button>)}</div></div>;
+    return <div><p><Riche t={l.question}/></p><div className="ae-rang">{l.options.map(o => <button type="button" key={o} className="ae-jeton" data-option={o} onClick={() => (o === l.vrai ? reussi() : rate(l.aide))}><Riche t={o}/></button>)}</div></div>;
   }
   if (l.type === 'materiel') {
     const rangee = (nom, titre, valeurs, texte) => <div className="ae-rang" data-large role="group" aria-label={titre}><span className="ae-sym">{titre}</span>
@@ -104,7 +104,7 @@ function AFaire({ l, graine, rate, reussi, schema, su }) {
   }
   return <form onSubmit={valider} className="ae-calcul">
     <Debut t={l.avant}/>{l.fraction && <><Frac haut={<Riche t={l.fraction[0]}/>} bas={<Riche t={l.fraction[1]}/>}/><span>=</span></>}
-    <span className="ae-fin"><input inputMode="decimal" autoComplete="off" value={saisie} onChange={e => setSaisie(e.target.value)} aria-label={`${l.titre}, en ${l.unite}`}/> <Riche t={l.unite}/></span>
+    <span className="ae-fin"><input inputMode="decimal" autoComplete="off" value={saisie} onChange={e => setSaisie(e.target.value)} aria-label={`${l.titre}, en ${l.unite}`.replace(/_/g, ' ')}/> <Riche t={l.unite}/></span>
     <button className="ae-ok">Vérifier</button>
   </form>;
 }
@@ -128,17 +128,17 @@ function Essai({ serie, famille, etat, terminer, autre, reussir }) {
   const su = id => { const i = ex.lignes.findIndex(l => l.id === id); return i < 0 || !aFaire(i, k) || faites.includes(id); };
 
   return <>
-    <p className="ae-enonce">{ex.enonce}</p>
+    <p className="ae-enonce"><Riche t={ex.enonce}/></p>
     {/* pendant un tracé, le graphique est dans la ligne à remplir, sous le doigt */}
     {ex.lignes[active]?.type !== 'palier' && <Schema s={ex.schema} su={su}/>}
     <ol className="ae-lignes">
       {ex.lignes.map((l, i) => {
         const etatLigne = !aFaire(i, k) ? 'montre' : faites.includes(l.id) ? (montrees.includes(l.id) ? 'aide' : 'gagne') : i === active ? 'active' : 'attente';
         return <li key={l.id} data-ligne={l.id} data-etat={etatLigne}>
-          <h3><span className="ae-num">{etatLigne === 'gagne' ? '✓' : i + 1}</span>{l.titre}{etatLigne === 'gagne' && <em>trouvé</em>}{etatLigne === 'aide' && <em>montré</em>}</h3>
+          <h3><span className="ae-num">{etatLigne === 'gagne' ? '✓' : i + 1}</span><span><Riche t={l.titre}/></span>{etatLigne === 'gagne' && <em>trouvé</em>}{etatLigne === 'aide' && <em>montré</em>}</h3>
           {etatLigne === 'active' ? <>
             <AFaire l={l} graine={essai + i} rate={rate} reussi={passer} schema={ex.schema} su={su}/>
-            <p className="ae-retour" role="status">{message}</p>
+            <p className="ae-retour" role="status"><Riche t={message}/></p>
             {erreurs >= 2 && <button type="button" className="ae-lien" onClick={montrer}>Montrez-moi cette ligne</button>}
           </> : etatLigne === 'attente' ? <p className="ae-attente">à vous, ensuite</p> : <Resolue l={l}/>}
         </li>;
@@ -146,7 +146,7 @@ function Essai({ serie, famille, etat, terminer, autre, reussir }) {
     </ol>
     {k > 0 && !fini && <>
       <button type="button" className="ae-aide" aria-expanded={exemple} onClick={() => setExemple(!exemple)}><Pic n="bulb"/>{exemple ? 'Cacher l’exemple' : 'Revoir un exemple résolu'}</button>
-      {exemple && <div className="ae-exemple"><p>{modele.enonce}</p>{modele.lignes.map(l => <div key={l.id}><b>{l.titre}</b><Resolue l={l}/></div>)}</div>}
+      {exemple && <div className="ae-exemple"><p><Riche t={modele.enonce}/></p>{modele.lignes.map(l => <div key={l.id}><b><Riche t={l.titre}/></b><Resolue l={l}/></div>)}</div>}
     </>}
     {fini && <div className="ae-bilan" ref={suite}>
       {k === 0 ? <p>Lisez les quatre lignes. Au prochain exercice, la dernière sera pour vous.</p>
@@ -157,7 +157,7 @@ function Essai({ serie, famille, etat, terminer, autre, reussir }) {
       {gain > 0 && <p data-gain={gain}><Etoiles n={gain} taille={26}/></p>}
       <div className="ae-rang">
         <button type="button" className="ae-ok" data-suivant onClick={() => terminer(apres, k === LIGNES && !montrees.length)}>{k === 0 ? 'J’ai lu, à mon tour' : 'Exercice suivant'}</button>
-        {k === LIGNES && !montrees.length && autre && <button type="button" className="ae-lien" onClick={autre.aller}>Passer à : {autre.titre}</button>}
+        {k === LIGNES && !montrees.length && autre && <button type="button" className="ae-lien" onClick={autre.aller}>Passer à : <Riche t={autre.titre}/></button>}
       </div>
     </div>}
   </>;
@@ -182,10 +182,10 @@ export default function AideEfface({ serie, onEtoiles }) {
   return <div className="ae" ref={haut}>
     <header><p className="ae-sur">{serie.sur}</p><h1>L’aide qui s’efface</h1></header>
     <nav className="ae-familles" aria-label="Type d’exercice">
-      {familles.map(f => <button type="button" key={f.id} data-famille={f.id} aria-pressed={f.id === famille} onClick={() => choisir(f.id)}>{f.court}{tout[f.id]?.seul && <span aria-label="réussi sans aide"> ✓</span>}</button>)}
+      {familles.map(f => <button type="button" key={f.id} data-famille={f.id} aria-pressed={f.id === famille} onClick={() => choisir(f.id)}>{<Riche t={f.court}/>}{tout[f.id]?.seul && <span aria-label="réussi sans aide"> ✓</span>}</button>)}
     </nav>
     <section className="ae-carte">
-      <h2>{familles[i].titre}</h2>
+      <h2><Riche t={familles[i].titre}/></h2>
       <div className="ae-jauge" role="img" aria-label={RETIRE[etat.k]}>{[1, 2, 3, 4].map(n => <i key={n} data-plein={n <= etat.k}/>)}</div>
       <p className="ae-niveau" data-niveau={etat.k}>{RETIRE[etat.k]}</p>
       <Essai key={`${famille}-${etat.essai}-${etat.k}`} serie={serie} famille={famille} etat={etat} terminer={terminer} reussir={reussir} autre={suivante && { titre: suivante.court, aller: () => choisir(suivante.id) }}/>

@@ -17,6 +17,10 @@ export const CHAPITRES_AIDE = {
   'tstl-ondes-refraction': 'Descartes, angle limite, mesure d’indice, réfractomètre',
   'tstl-ondes-rayonnement': 'Wien, Stefan, photon, indice, éclairage',
   'tstl-ondes-telescope': 'miroir concave, grossissement, diffraction, séparation',
+  'tstl-ondes': 'longueur d’onde, diffraction, interférences, réseau, Doppler, son',
+  'tstl-ondes-transmission': 'décibels, débit, retard, sélectivité, fibre optique',
+  'tstl-ondes-observer': 'échographie, œil, loupe, microscope, lunette',
+  'tstl-ondes-stockage': 'polarisation, cristaux liquides, disques optiques',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -26,7 +30,7 @@ export const AIDE_FAMILLES = {
   'tstl-fluides': ['vitesse', 'pression', 'pompe'],
   'tstl-distillation': ['fraction', 'rendement'],
   'tstl-solubilite': ['ks', 'qr', 'solubilite', 'ph', 'separer', 'recristallisation'],
-  'tstl-acides-bases': ['ph', 'ka', 'predominance', 'reaction', 'tampon', 'titrage'],
+  'tstl-acides-bases': ['ph', 'ka', 'predominance', 'reaction', 'tampon', 'titrage', 'demi'],
   'tstl-conductivite': ['precipitation', 'allure', 'kohlrausch', 'acide', 'dilution', 'acidebase', 'etalonnage'],
   'tstl-oxydoreduction': ['pile', 'nernst', 'concentration', 'demi', 'titrage'],
   'tstl-electrolyse': ['electrodes', 'tension', 'masse', 'rendement'],
@@ -37,4 +41,8 @@ export const AIDE_FAMILLES = {
   'tstl-ondes-refraction': ['snell', 'limite', 'mesure', 'refractometre'],
   'tstl-ondes-rayonnement': ['wien', 'stefan', 'photon', 'milieu', 'eclairage'],
   'tstl-ondes-telescope': ['miroir', 'newton', 'diffraction', 'separation'],
+  'tstl-ondes-observer': ['echographie', 'oeil', 'loupe', 'microscope', 'lunette', 'resolution'],
+  'tstl-ondes-stockage': ['polarisation', 'afficheur', 'lecture', 'capacite', 'reseau'],
+  'tstl-ondes': ['onde', 'diffraction', 'interferences', 'reseau', 'doppler', 'son'],
+  'tstl-ondes-transmission': ['attenuation', 'debit', 'retard', 'selectivite', 'fibre', 'elargissement'],
 };

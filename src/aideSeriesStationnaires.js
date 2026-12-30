@@ -51,7 +51,7 @@ const reglages = {
       schema: corde(1),
       lignes: [
         choix('parametre', 'Ce qui change', 'Ici :', tourner(['la longueur diminue', 'la longueur augmente', 'la célérité augmente', 'la célérité diminue'].filter((x, i, a) => x === cause || i !== (a.indexOf(cause) + 2) % 4), k), cause, 'La tension et la masse linéique changent la célérité ; les doigts changent la longueur.'),
-        choix('frequence', 'La fréquence du fondamental', 'La fréquence f1 = v / (2L) :', ['augmente', 'diminue'], effet === 'monte' ? 'augmente' : 'diminue', 'Elle monte avec v, et descend quand L grandit.'),
+        choix('frequence', 'La fréquence du fondamental', 'La fréquence f₁ = v / (2L) :', ['augmente', 'diminue'], effet === 'monte' ? 'augmente' : 'diminue', 'Elle monte avec v, et descend quand L grandit.'),
         choix('hauteur', 'Ce qu’on entend', 'Le son :', ['est plus aigu', 'est plus grave'], effet === 'monte' ? 'est plus aigu' : 'est plus grave', 'La hauteur est liée à la fréquence du fondamental.'),
         choix('timbre', 'Le timbre', 'Deux instruments jouant la même note se distinguent par :', tourner(['leur timbre, lié aux harmoniques', 'leur hauteur', 'la célérité du son dans l’air'], k + 1), 'leur timbre, lié aux harmoniques', 'La hauteur est la même ; les harmoniques diffèrent.'),
       ],

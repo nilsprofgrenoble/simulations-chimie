@@ -1,6 +1,10 @@
 // Dessins des exercices de chimie : chaque élément n'apparaît qu'une fois la ligne qui le donne remplie.
+import { Riche } from './AideTexte';
+import { phTitrage } from './aideCourbes';
+import { DESSINS_ONDES } from './AideSchemasOndes';
+
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d', BLEU = '#0b4f94';
-const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{children}</text>;
+const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{typeof children === 'string' ? <Riche t={children} svg/> : children}</text>;
 const Cadre = ({ h, label, children }) => <svg viewBox={`0 0 320 ${h}`} className="ae-schema" role="img" aria-label={label}>{children}</svg>;
 
 // bécher et, dessous, ce que l'on a trouvé. textes : [nom, valeur, ligne ou null] ; depot : ligne qui fait apparaître le solide
@@ -30,9 +34,9 @@ function Axe({ s, su }) {
 
 function Recrist({ s, su }) {
   const max = s.sc * 1.12, Y = v => 140 - (v / max) * 122;
-  return <Cadre h={170} label="Courbe de solubilité en fonction de la température.">
+  return <Cadre h={170} label="Solubilité aux deux températures de l’exercice.">
     <path d="M46 8V140H308" fill="none" stroke={GRIS} strokeWidth="2.5"/>
-    <path d={`M80 ${Y(s.sf)}Q190 ${Y(s.sf + (s.sc - s.sf) * 0.25)} 268 ${Y(s.sc)}`} fill="none" stroke={BLEU} strokeWidth="3"/>
+    <path d={`M80 ${Y(s.sf)}V140M268 ${Y(s.sc)}V140`} stroke={BLEU} strokeDasharray="4 4" strokeWidth="2"/>
     <circle cx="80" cy={Y(s.sf)} r="5" fill={BLEU}/><circle cx="268" cy={Y(s.sc)} r="5" fill={BLEU}/>
     <Txt x={80} y={158} a="middle" s={12}>{s.Tf} °C</Txt><Txt x={268} y={158} a="middle" s={12}>{s.Tc} °C</Txt><Txt x={52} y={16} s={12} c={GRIS}>solubilité</Txt>
     <Txt x={86} y={Y(s.sf) - 9} s={12}>{s.sf.toLocaleString('fr-FR')} g</Txt><Txt x={260} y={Y(s.sc) - 4} a="end" s={12}>{s.sc.toLocaleString('fr-FR')} g</Txt>
@@ -40,27 +44,32 @@ function Recrist({ s, su }) {
   </Cadre>;
 }
 
-// courbe de titrage pH = f(V) : équivalence et demi-équivalence marquées quand elles sont trouvées
-function Titrage({ s, su }) {
-  const X = V => 46 + (V / (2 * s.Ve)) * 260, Y = p => 148 - (p / 14) * 132, y0 = s.pKa ? Y(s.pKa - 1.6) : Y(2), ym = s.pKa ? Y(s.pKa) : Y(2.4);
-  return <Cadre h={176} label="Courbe de titrage : le pH en fonction du volume de soude versé.">
-    <path d="M46 10V148H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>pH</Txt><Txt x={310} y={170} a="end" s={12} c={GRIS}>V soude</Txt>
-    <path d={`M46 ${y0}C${X(s.Ve * 0.2)} ${ym} ${X(s.Ve * 0.55)} ${ym} ${X(s.Ve * 0.85)} ${Y(Math.max(s.pHe - 2.2, 3.5))}S${X(s.Ve * 0.98)} ${Y(s.pHe - 1)} ${X(s.Ve)} ${Y(s.pHe)}S${X(s.Ve * 1.1)} ${Y(12)} ${X(s.Ve * 1.3)} ${Y(12.2)}L306 ${Y(12.6)}`} fill="none" stroke={BLEU} strokeWidth="3"/>
-    <path d={`M${X(s.Ve)} ${Y(s.pHe)}V148`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/><circle cx={X(s.Ve)} cy={Y(s.pHe)} r="5" fill={ORANGE}/><Txt x={X(s.Ve)} y={164} a="middle" s={12} c={ORANGE}>Ve</Txt>
-    {su('demi') && s.pKa && <g><path d={`M46 ${Y(s.pKa)}H${X(s.Ve / 2)}V148`} fill="none" stroke={VERT} strokeDasharray="4 4" strokeWidth="2"/><Txt x={50} y={Y(s.pKa) - 6} s={12} c={VERT}>pKa</Txt><Txt x={X(s.Ve / 2)} y={164} a="middle" s={12} c={VERT}>Ve/2</Txt></g>}
+// courbe de titrage pH = f(V) calculée (aideCourbes.js), axes gradués ; demi-équivalence marquée dans le mode qui la lit
+function Titrage({ s }) {
+  const X = V => 46 + (V / (2 * s.Ve)) * 256, Y = p => 148 - (p / 14) * 134;
+  const d = Array.from({ length: 401 }, (_, i) => { const V = (i / 400) * 2 * s.Ve; return `${i ? 'L' : 'M'}${X(V).toFixed(1)} ${Y(phTitrage(s, V)).toFixed(1)}`; }).join('');
+  const phe = phTitrage(s, s.Ve), demi = phTitrage(s, s.Ve / 2), vol = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  return <Cadre h={186} label="Courbe de titrage : le pH en fonction du volume de soude versé.">
+    <path d="M46 6V148H312" fill="none" stroke={GRIS} strokeWidth="2"/><Txt x={52} y={12} s={12} c={GRIS}>pH</Txt><Txt x={312} y={182} a="end" s={12} c={GRIS}>volume de soude (mL)</Txt>
+    {[0, 2, 4, 6, 8, 10, 12, 14].map(p => <g key={p}><path d={`M42 ${Y(p)}H46`} stroke={GRIS}/><path d={`M46 ${Y(p)}H302`} stroke={GRIS} opacity=".15"/><Txt x={38} y={Y(p) + 4} a="end" s={11} c={GRIS}>{String(p)}</Txt></g>)}
+    {[0, 1, 2].map(k => <g key={k}><path d={`M${X(k * s.Ve)} 148v4`} stroke={GRIS}/>{k !== 1 && <Txt x={X(k * s.Ve)} y={164} a="middle" s={11} c={GRIS}>{vol(k * s.Ve)}</Txt>}</g>)}
+    <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+    <path d={`M${X(s.Ve)} ${Y(phe)}V148`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/><circle cx={X(s.Ve)} cy={Y(phe)} r="4.5" fill={ORANGE}/><Txt x={X(s.Ve)} y={164} a="middle" s={11} c={ORANGE}>{`V_E = ${vol(s.Ve)}`}</Txt>
+    {s.demi && <g><path d={`M46 ${Y(demi)}H${X(s.Ve / 2)}V148`} fill="none" stroke={VERT} strokeDasharray="4 4" strokeWidth="2"/><circle cx={X(s.Ve / 2)} cy={Y(demi)} r="4" fill={VERT}/><Txt x={X(s.Ve / 2)} y={164} a="middle" s={11} c={VERT}>V_E/2</Txt></g>}
   </Cadre>;
 }
 
-// allure de σ = f(V versé) : chaque demi-droite apparaît quand sa ligne est trouvée
+// σ = f(V versé), volume total supposé constant : loi de Kohlrausch, à la concentration initiale près.
+// ions : [λ, quantité relative à V = 0, quantité relative à l'équivalence] ; apres : somme des λ des ions qui s'accumulent ensuite
 function Sigma({ s, su }) {
-  const [[p1, l1], [p2, l2]] = s.pentes, xe = 172, y0 = { baisse: 50, monte: 128 }[p1], ye = { baisse: p2 === 'fort' ? 112 : 86, monte: 82 }[p1];
-  const yf = p2 === 'fort' ? 24 : ye - 52;
-  return <Cadre h={170} label="Allure de la conductivité en fonction du volume versé.">
-    <path d="M46 10V142H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>σ</Txt><Txt x={310} y={162} a="end" s={12} c={GRIS}>V versé</Txt>
-    <path d={`M${xe} 142V${ye}`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/><Txt x={xe} y={158} a="middle" s={12} c={ORANGE}>Ve</Txt>
-    {su(l1) ? <path d={`M50 ${y0}L${xe} ${ye}`} stroke={BLEU} strokeWidth="3"/> : <Txt x={108} y={76} a="middle" s={18} c={GRIS}>?</Txt>}
-    {su(l2) ? <path d={`M${xe} ${ye}L298 ${yf}`} stroke={BLEU} strokeWidth="3"/> : <Txt x={240} y={76} a="middle" s={18} c={GRIS}>?</Txt>}
-    <circle cx={xe} cy={ye} r="5" fill={ORANGE}/>
+  const s0 = s.ions.reduce((t, [l, a]) => t + l * a, 0), se = s.ions.reduce((t, [l, , b]) => t + l * b, 0), sf = se + s.apres;
+  const haut = Math.max(s0, se, sf) * 1.08, Y = v => 142 - (v / haut) * 130, x0 = 46, xe = 174, x2 = 302;
+  return <Cadre h={170} label="Conductivité en fonction du volume versé.">
+    <path d="M46 8V142H312" fill="none" stroke={GRIS} strokeWidth="2"/><Txt x={36} y={16} a="end" s={12} c={GRIS}>σ</Txt><Txt x={36} y={146} a="end" s={11} c={GRIS}>0</Txt><Txt x={312} y={162} a="end" s={12} c={GRIS}>V versé</Txt>
+    <path d={`M${xe} 142V${Y(se)}`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/><Txt x={xe} y={158} a="middle" s={12} c={ORANGE}>V_E</Txt>
+    {su(s.lignes[0]) ? <path d={`M${x0} ${Y(s0)}L${xe} ${Y(se)}`} stroke={BLEU} strokeWidth="3"/> : <Txt x={108} y={70} a="middle" s={18} c={GRIS}>?</Txt>}
+    {su(s.lignes[1]) ? <path d={`M${xe} ${Y(se)}L${x2} ${Y(sf)}`} stroke={BLEU} strokeWidth="3"/> : <Txt x={240} y={70} a="middle" s={18} c={GRIS}>?</Txt>}
+    <circle cx={xe} cy={Y(se)} r="4.5" fill={ORANGE}/>
   </Cadre>;
 }
 
@@ -113,7 +122,7 @@ function Rmn({ s, su }) {
     <path d="M30 138H308" stroke={GRIS} strokeWidth="2.5"/>{[0, 2, 4, 6, 8, 10, 12].map(d => <g key={d}><path d={`M${X(d)} 138v6`} stroke={GRIS}/><Txt x={X(d)} y={156} a="middle" s={11} c={GRIS}>{d}</Txt></g>)}
     <Txt x={20} y={166} s={11} c={GRIS}>δ (ppm)</Txt>
     {!tout ? <Txt x={160} y={80} a="middle" s={20} c={GRIS}>?</Txt> : s.pics.map(([d, n, i], j) => Array.from({ length: n }, (_, t) => {
-      const c = [...Array(n)].map((_, r) => { let x = 1; for (let q = 0; q < r; q++) x = x * (n - 1 - q) / (q + 1); return x; }), h = 24 + 80 * (i / max) * c[t] / Math.max(...c);
+      const c = [...Array(n)].map((_, r) => { let x = 1; for (let q = 0; q < r; q++) x = x * (n - 1 - q) / (q + 1); return x; }), h = 100 * (i / max) * c[t] / 2 ** (n - 1);
       return <path key={`${j}-${t}`} d={`M${X(d) + (t - (n - 1) / 2) * 4} 138v-${h}`} stroke={BLEU} strokeWidth="2"/>;
     }))}
   </Cadre>;
@@ -132,8 +141,8 @@ function Spectre({ s }) {
 // spectre infrarouge : bandes vers le bas, nombre d'onde décroissant vers la droite
 function Ir({ s }) {
   const X = k => 40 + ((4000 - k) / 2600) * 260;
-  return <Cadre h={150} label="Spectre infrarouge simplifié.">
-    <path d="M36 16V116H308" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={308} y={145} a="end" s={11} c={GRIS}>nombre d’onde (cm⁻¹)</Txt>
+  return <Cadre h={150} label="Allure simplifiée d’un spectre infrarouge : bandes citées seulement.">
+    <path d="M36 16V116H308" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={308} y={145} a="end" s={11} c={GRIS}>nombre d’onde (cm⁻¹)</Txt><Txt x={8} y={14} s={11} c={GRIS}>T (%)</Txt>
     {[4000, 3000, 2000, 1500].map(k => <g key={k}><path d={`M${X(k)} 116v6`} stroke={GRIS}/><Txt x={X(k)} y={132} a="middle" s={11} c={GRIS}>{k}</Txt></g>)}
     <path d="M40 28H300" stroke={BLEU} strokeWidth="2" opacity=".25"/>
     {s.bandes.map(([k, f], i) => { const w = f === 'large' ? 34 : 9; return <path key={i} d={`M${X(k) - w} 28Q${X(k)} ${f === 'large' ? 130 : 160} ${X(k) + w} 28`} fill="none" stroke={BLEU} strokeWidth="2.5"/>; })}
@@ -151,17 +160,25 @@ function Ccm({ s, su }) {
   </Cadre>;
 }
 
-// oscillation x(t) : amortie selon s.amorti (0 : sinusoïde)
+// x(t) pour un oscillateur lâché sans vitesse initiale, ω₀ = 2π/T ; zeta : taux d'amortissement (0 : harmonique, 1 : critique)
+function position(t, zeta) {
+  const w = 2 * Math.PI;
+  if (zeta === 1) return (1 + w * t) * Math.exp(-w * t);
+  if (zeta < 1) { const wd = w * Math.sqrt(1 - zeta * zeta); return Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t)); }
+  const r = Math.sqrt(zeta * zeta - 1), r1 = w * (-zeta + r), r2 = w * (-zeta - r);
+  return (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1);
+}
 function Oscillation({ s }) {
-  const pts = Array.from({ length: 241 }, (_, i) => {
-    const t = (i / 240) * 4, a = s.amorti;
-    let y = Math.cos(2 * Math.PI * t) * Math.exp(-a * t);
-    if (a >= 3) y = a >= 8 ? Math.exp(-0.9 * t) : (1 + 4 * t) * Math.exp(-4 * t);
-    return `${i ? 'L' : 'M'}${40 + i * 1.1} ${70 - 52 * y}`;
-  }).join('');
-  return <Cadre h={140} label="Oscillation en fonction du temps.">
-    <path d="M40 10V132M40 70H312" stroke={GRIS} strokeWidth="2"/><Txt x={312} y={86} a="end" s={11} c={GRIS}>t</Txt><Txt x={34} y={18} a="end" s={11} c={GRIS}>x</Txt>
-    <path d={pts} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+  const X = t => 46 + (t / 4) * 256, Y = y => 70 - 50 * y;
+  const d = Array.from({ length: 401 }, (_, i) => { const t = (i / 400) * 4; return `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(position(t, s.amorti)).toFixed(1)}`; }).join('');
+  return <Cadre h={140} label="Grandeur oscillante en fonction du temps.">
+    <path d="M46 10V132M46 70H312" stroke={GRIS} strokeWidth="2"/><Txt x={312} y={88} a="end" s={11} c={GRIS}>t</Txt><Txt x={14} y={14} s={11} c={GRIS}>x</Txt>
+    {s.amorti === 0 && <g>
+      <Txt x={40} y={Y(1) + 4} a="end" s={11}>{s.A}</Txt><Txt x={40} y={Y(-1) + 4} a="end" s={11}>{`−${s.A}`}</Txt>
+      {[1, -1].map(k => <path key={k} d={`M46 ${Y(k)}H302`} stroke={GRIS} strokeDasharray="3 4" opacity=".6"/>)}
+      <path d={`M${X(1)} ${Y(1)}V76`} stroke={ORANGE} strokeDasharray="3 3"/><Txt x={X(1)} y={88} a="middle" s={11} c={ORANGE}>T</Txt>
+    </g>}
+    <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
   </Cadre>;
 }
 
@@ -173,7 +190,7 @@ function Resonance({ s, su }) {
     <path d="M40 10V130H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={312} y={156} a="end" s={11} c={GRIS}>fréquence</Txt>
     <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
     <path d={`M40 ${130 - 110 / Math.SQRT2}H300`} stroke={ORANGE} strokeDasharray="4 4"/>
-    <Txt x={X(1)} y={146} a="middle" s={12}>f0</Txt>
+    <Txt x={X(1)} y={146} a="middle" s={12}>f₀</Txt>
     {su('bande') && <path d={`M${X(1 - 0.5 / q)} ${130 - 110 / Math.SQRT2}H${X(1 + 0.5 / q)}`} stroke={VERT} strokeWidth="4"/>}
   </Cadre>;
 }
@@ -198,23 +215,24 @@ function Refraction({ s, su }) {
     <rect x="20" y="80" width="280" height="76" fill={BLEU} opacity=".14"/><path d="M20 80H300" stroke={ENCRE} strokeWidth="2"/><path d="M160 10V152" stroke={GRIS} strokeDasharray="5 4"/>
     <path d={`M${160 - R * Math.sin(a)} ${80 - R * Math.cos(a)}L160 80`} stroke={ORANGE} strokeWidth="3"/>
     {montre ? <path d={total ? `M160 80L${160 + R * Math.sin(a)} ${80 - R * Math.cos(a)}` : `M160 80L${160 + R * Math.sin(i2)} ${80 + R * Math.cos(i2)}`} stroke={ORANGE} strokeWidth="3"/> : <Txt x={196} y={112} a="middle" s={18} c={GRIS}>?</Txt>}
-    <Txt x={28} y={22} s={12}>n1</Txt><Txt x={28} y={148} s={12}>n2</Txt>
+    <Txt x={28} y={22} s={12}>n₁</Txt><Txt x={28} y={148} s={12}>n₂</Txt>
   </Cadre>;
 }
 
-// télescope de Newton : miroir concave, petit miroir plan, oculaire sur le côté
+// télescope de Newton : les rayons convergeraient en F (100 ; 80) ; le miroir plan à 45° renvoie le foyer en F′ (140 ; 120), devant l'oculaire
 function Telescope() {
-  return <Cadre h={150} label="Télescope de Newton : miroir concave, miroir plan incliné et oculaire.">
-    <path d="M30 40H288M30 120H288" stroke={ENCRE} strokeWidth="2.5"/><path d="M288 40Q306 80 288 120" fill="none" stroke={BLEU} strokeWidth="5"/>
-    <path d="M30 56H295L120 74V140M30 104H295L120 86V140" fill="none" stroke={ORANGE} strokeWidth="1.8"/>
-    <path d="M108 68L134 94" stroke={BLEU} strokeWidth="4"/><rect x="104" y="128" width="32" height="12" fill="none" stroke={ENCRE} strokeWidth="2.5"/>
-    <Txt x={250} y={32} s={11} c={GRIS}>miroir concave</Txt><Txt x={140} y={144} s={11} c={GRIS}>oculaire</Txt>
+  return <Cadre h={176} label="Télescope de Newton : miroir concave, miroir plan à 45 degrés et oculaire.">
+    <path d="M30 40H288M30 120H126M156 120H288" stroke={ENCRE} strokeWidth="2.5"/><path d="M288 40Q300 80 288 120" fill="none" stroke={BLEU} strokeWidth="5"/>
+    <path d="M30 56H293.8L145.7 74.3L140 120L134 140V168M30 104H293.8L135.6 84.4L140 120L146 140V168" fill="none" stroke={ORANGE} strokeWidth="1.6"/>
+    <path d="M293.8 56L100 80M293.8 104L100 80" stroke={GRIS} strokeDasharray="3 4" opacity=".55"/><circle cx="100" cy="80" r="2.5" fill={GRIS}/><Txt x={94} y={84} a="end" s={11} c={GRIS}>F</Txt>
+    <path d="M126 94L156 64" stroke={BLEU} strokeWidth="4"/><ellipse cx="140" cy="140" rx="16" ry="4" fill="#bfdbfe" stroke={ENCRE} strokeWidth="1.5"/>
+    <Txt x={246} y={32} s={11} c={GRIS}>miroir concave</Txt><Txt x={162} y={144} s={11} c={GRIS}>oculaire</Txt><Txt x={160} y={66} s={11} c={GRIS}>miroir plan</Txt>
   </Cadre>;
 }
 
 // deux taches de diffraction : séparées ou confondues, révélées par la conclusion
 function Airy({ s, su }) {
-  const d = s.separation === null ? 0 : s.separation === 'oui' ? 56 : 14, montre = su('conclusion');
+  const d = s.separation === null ? 0 : Math.min(150, 20 * s.rapport), montre = su('conclusion');
   return <Cadre h={120} label="Taches de diffraction.">
     <rect x="60" y="10" width="200" height="100" rx="8" fill={ENCRE}/>
     {s.separation === null ? <circle cx="160" cy="60" r="20" fill="#fff" opacity=".85"/> : montre ? [-1, 1].map(i => <circle key={i} cx={160 + i * d / 2} cy="60" r="20" fill="#fff" opacity=".65"/>) : <Txt x={160} y={66} a="middle" s={22} c="#fff">?</Txt>}
@@ -222,6 +240,31 @@ function Airy({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// liaison : émetteur, support, récepteur
+function Liaison({ s }) {
+  return <Cadre h={96} label={`Liaison : ${s.a.replace(/_/g, '')}, puis ${s.b.replace(/_/g, '')}.`}>
+    <rect x="22" y="18" width="56" height="40" rx="6" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/><rect x="242" y="18" width="56" height="40" rx="6" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/>
+    <path d="M78 38H236" stroke={ORANGE} strokeWidth="3"/><path d="M228 31L241 38L228 45Z" fill={ORANGE}/>
+    <Txt x={50} y={82} a="middle" s={12}>{s.a}</Txt><Txt x={270} y={82} a="middle" s={12}>{s.b}</Txt>
+  </Cadre>;
+}
+
+// filtre passe-bande : réponse calculée autour de f₀, bande passante et station voisine
+function Selectivite({ s, su }) {
+  const Q = s.f0 / s.df, W = Math.max(1.5 * s.df, 1.25 * s.ecart), X = x => 36 + ((x + W) / (2 * W)) * 272, Y = a => 126 - a * 106;
+  const A = x => { const r = (s.f0 + x) / s.f0; return 1 / Math.sqrt(1 + (Q * (r - 1 / r)) ** 2); };
+  const d = Array.from({ length: 401 }, (_, i) => { const x = -W + (i / 400) * 2 * W; return `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(A(x)).toFixed(1)}`; }).join('');
+  return <Cadre h={164} label="Réponse du filtre passe-bande en fonction de la fréquence, avec la station voisine.">
+    <path d="M36 10V126H312" fill="none" stroke={GRIS} strokeWidth="2"/><Txt x={312} y={160} a="end" s={11} c={GRIS}>fréquence</Txt>
+    <Txt x={30} y={Y(1) + 4} a="end" s={11} c={GRIS}>1</Txt><Txt x={30} y={Y(1 / Math.SQRT2) + 4} a="end" s={11} c={GRIS}>0,71</Txt>
+    <path d={`M36 ${Y(1 / Math.SQRT2)}H312`} stroke={GRIS} strokeDasharray="3 4" opacity=".6"/>
+    <path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/>
+    <path d={`M${X(0)} ${Y(1)}V126`} stroke={BLEU} strokeDasharray="4 4"/><Txt x={X(0)} y={142} a="middle" s={12} c={BLEU}>f₀</Txt>
+    <path d={`M${X(s.ecart)} 40V126`} stroke={ORANGE} strokeWidth="2.5"/><Txt x={X(s.ecart) + 4} y={120} s={11} c={ORANGE}>voisine</Txt>
+    {su('voisine') && <path d={`M${X(-s.df / 2)} ${Y(1 / Math.SQRT2)}H${X(s.df / 2)}`} stroke={VERT} strokeWidth="4"/>}
+  </Cadre>;
+}
+
+const DESSINS = { ...DESSINS_ONDES, liaison: Liaison, selectivite: Selectivite, telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

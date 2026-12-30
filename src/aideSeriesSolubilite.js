@@ -1,4 +1,4 @@
-// « L'aide qui s'efface » : TSTL (SPCL, chimie), solubilité, Ks, précipitation et température. Capacités : sousThemes.tstl-a.js.
+// « L'aide qui s'efface » : TSTL (SPCL, chimie), solubilité, K_s, précipitation et température. Capacités : sousThemes.tstl-a.js.
 import { NB, ecrire, nombre, choix } from './aideModele.js';
 import { tourner, sci, molL } from './aideOutils.js';
 
@@ -15,10 +15,10 @@ const formuleDe = c => SOLIDES[c].f || c;
 const deux = s => (s.na === 2 ? '2 ' : '');
 const equation = c => { const s = SOLIDES[c]; return `${formuleDe(c)}(s) ⇌ ${s.cation} + ${deux(s)}${s.anion}`; };
 const carre = na => (na === 2 ? '²' : '');
-const expression = s => `Ks = [${s.cation}] × [${s.anion}]${carre(s.na)}`;
+const expression = s => `K_s = [${s.cation}] × [${s.anion}]${carre(s.na)}`;
 
 const ks = {
-  id: 'ks', court: 'Ks', titre: 'Écrire la dissolution et Ks',
+  id: 'ks', court: 'K_s', titre: 'Écrire la dissolution et K_s',
   cas: ['AgCl', 'PbI2', 'BaSO4', 'CaF2', 'CaCO3', 'PbCl2', 'AgBr'].map((c, k) => ({ c, k })),
   faire({ c, k }) {
     const s = SOLIDES[c], F = formuleDe(c), ions = `${s.cation} et ${deux(s)}${s.anion}`;
@@ -26,16 +26,16 @@ const ks = {
     const fauxEq = s.na === 2 ? `${F}(s) ⇌ ${s.cation} + ${s.anion}₂` : `${s.cation} + ${s.anion} ⇌ ${F}(s)`;
     const fauxEq2 = `${F}(aq) → ${F}(s)`;
     const exprs = s.na === 2
-      ? [expression(s), `Ks = [${s.cation}] × [${s.anion}]`, `Ks = [${s.cation}] × 2 [${s.anion}]`]
-      : [expression(s), `Ks = [${s.cation}] + [${s.anion}]`, `Ks = [${F}] / ([${s.cation}] × [${s.anion}])`];
+      ? [expression(s), `K_s = [${s.cation}] × [${s.anion}]`, `K_s = [${s.cation}] × 2 [${s.anion}]`]
+      : [expression(s), `K_s = [${s.cation}] + [${s.anion}]`, `K_s = [${F}] / ([${s.cation}] × [${s.anion}])`];
     return {
-      enonce: `Le ${s.nom}, ${F}, est un solide ionique peu soluble dans l’eau. Écrivez sa dissolution et l’expression de son produit de solubilité Ks.`,
+      enonce: `Le ${s.nom}, ${F}, est un solide ionique peu soluble dans l’eau. Écrivez sa dissolution et l’expression de son produit de solubilité K_s.`,
       schema: { type: 'becher', solide: F, depot: 'ions', textes: [['ions', ions, 'ions'], ['', expression(s), 'ks']] },
       lignes: [
         choix('ions', 'Les ions libérés', 'En se dissolvant, une entité du solide libère :', tourner([ions, fauxIons, `${F} seulement`], k), ions, 'La formule du solide doit être électriquement neutre : comptez les charges.'),
         choix('equation', 'L’équation de dissolution', 'L’équation de dissolution est :', tourner([equation(c), fauxEq, fauxEq2], k + 1), equation(c), 'Le solide est à gauche, les ions dissous à droite, avec leurs coefficients.'),
-        choix('ks', 'L’expression de Ks', 'Le produit de solubilité s’écrit :', tourner(exprs, k + 2), expression(s), 'Le solide n’apparaît pas ; chaque concentration est à la puissance de son coefficient.'),
-        choix('dim', 'Ce qui change Ks', 'Ks change si l’on change :', tourner(['la température', 'la masse de solide au fond', 'le volume d’eau'], k), 'la température', 'Ks est une constante d’équilibre.'),
+        choix('ks', 'L’expression de K_s', 'À l’équilibre, le produit de solubilité s’écrit :', tourner(exprs, k + 2), expression(s), 'Le solide n’apparaît pas ; chaque concentration est à la puissance de son coefficient.'),
+        choix('dim', 'Ce qui change K_s', 'K_s change si l’on change :', tourner(['la température', 'la masse de solide au fond', 'le volume d’eau'], k), 'la température', 'K_s est une constante d’équilibre.'),
       ],
     };
   },
@@ -49,32 +49,32 @@ const qr = {
     const conc = x => `${s.cation} : ${molL(x.M)} et ${s.anion} : ${molL(x.X)}`;
     const bon = conc({ M, X });
     return {
-      enonce: `On mélange des volumes égaux d’une solution contenant ${s.cation} à ${molL(2 * M)} et d’une solution contenant ${s.anion} à ${molL(2 * X)}. Pour ${F}, Ks = ${sci(s.Ks)}. Se forme-t-il un précipité ?`,
-      schema: { type: 'becher', solide: F, depot: oui ? 'fin' : null, textes: [['', `Ks = ${sci(s.Ks)}`, null], ['Qr', sci(Q), 'qr'], ['', oui ? 'Qr > Ks' : 'Qr < Ks', 'comparer']] },
+      enonce: `On mélange des volumes égaux d’une solution contenant ${s.cation} à ${molL(2 * M)} et d’une solution contenant ${s.anion} à ${molL(2 * X)}. Pour ${F}, K_s = ${sci(s.Ks)}. Se forme-t-il un précipité ?`,
+      schema: { type: 'becher', solide: F, depot: oui ? 'fin' : null, textes: [['', `K_s = ${sci(s.Ks)}`, null], ['Q_r', sci(Q), 'qr'], ['', oui ? 'Q_r > K_s' : 'Q_r < K_s', 'comparer']] },
       lignes: [
         choix('dilution', 'Les concentrations après mélange', 'Juste après le mélange, les concentrations sont :', tourner([bon, conc({ M: 2 * M, X: 2 * X }), conc({ M: 4 * M, X: 4 * X })], k), bon, 'Le volume a doublé et la quantité de matière n’a pas changé.'),
-        choix('qr', 'Le quotient de réaction', `Qr = [${s.cation}] × [${s.anion}]${carre(s.na)} vaut :`, tourner([sci(Q), sci(Q * 2 ** (1 + s.na)), sci(s.na === 2 ? M * X : M + X)], k + 1), sci(Q), 'Utilisez les concentrations après mélange, chacune à la puissance de son coefficient.'),
-        choix('comparer', 'La comparaison', `On compare Qr à Ks = ${sci(s.Ks)} :`, ['Qr > Ks', 'Qr < Ks'], oui ? 'Qr > Ks' : 'Qr < Ks', 'Comparez d’abord les puissances de dix.'),
-        choix('fin', 'La conclusion', 'Dans le bécher :', ['un précipité se forme', 'tout reste dissous'], oui ? 'un précipité se forme' : 'tout reste dissous', 'Le précipité apparaît quand il y a trop d’ions : Qr plus grand que Ks.'),
+        choix('qr', 'Le quotient de réaction', `Q_r = [${s.cation}] × [${s.anion}]${carre(s.na)} vaut :`, tourner([sci(Q), sci(Q * 2 ** (1 + s.na)), sci(s.na === 2 ? M * X : M + X)], k + 1), sci(Q), 'Utilisez les concentrations après mélange, chacune à la puissance de son coefficient.'),
+        choix('comparer', 'La comparaison', `On compare Q_r à K_s = ${sci(s.Ks)} :`, ['Q_r > K_s', 'Q_r < K_s'], oui ? 'Q_r > K_s' : 'Q_r < K_s', 'Comparez d’abord les puissances de dix.'),
+        choix('fin', 'La conclusion', 'Dans le bécher :', ['un précipité se forme', 'tout reste dissous'], oui ? 'un précipité se forme' : 'tout reste dissous', 'Le précipité apparaît quand il y a trop d’ions : Q_r plus grand que K_s.'),
       ],
     };
   },
 };
 
 const solubilite = {
-  id: 'solubilite', court: 'Solubilité', titre: 'Calculer une solubilité à partir de Ks',
+  id: 'solubilite', court: 'Solubilité', titre: 'Calculer une solubilité à partir de K_s',
   cas: ['AgCl', 'BaSO4', 'CaF2', 'CaCO3', 'PbI2', 'AgBr', 'PbCl2'].map((c, k) => ({ c, k })),
   faire({ c, k }) {
     const s = SOLIDES[c], F = formuleDe(c), sol = s.na === 2 ? Math.cbrt(s.Ks / 4) : Math.sqrt(s.Ks), mg = sol * s.M * 1000, M = ecrire(s.M, 3, 4), texte = ecrire(mg, 2, 3);
-    const rel = s.na === 2 ? 'Ks = 4 s³' : 'Ks = s²';
+    const rel = s.na === 2 ? 'K_s = 4 s³' : 'K_s = s²';
     return {
-      enonce: `Pour le ${s.nom} ${F} : Ks = ${sci(s.Ks)} et M = ${M}${NB}g/mol. Calculez sa solubilité dans l’eau pure, puis sa solubilité massique en mg/L.`,
+      enonce: `Pour le ${s.nom} ${F} : K_s = ${sci(s.Ks)} et M = ${M}${NB}g/mol. Calculez sa solubilité dans l’eau pure, puis sa solubilité massique en mg/L (on néglige les réactions acido-basiques des ions).`,
       schema: { type: 'becher', solide: F, depot: 'ion', textes: [['s', molL(sol), 's'], ['s massique', `${texte} mg/L`, 'massique']] },
       lignes: [
-        choix('rel', 'La relation entre Ks et s', `On dissout s mol de ${F} par litre : ${equation(c)}. Alors :`, tourner(['Ks = s²', 'Ks = 4 s³', 'Ks = s'], k), rel, s.na === 2 ? `[${s.cation}] = s et [${s.anion}] = 2s, à reporter dans ${expression(s)}.` : `[${s.cation}] = s et [${s.anion}] = s.`),
-        choix('s', 'La solubilité molaire', 'La solubilité s vaut :', tourner([molL(sol), molL(s.na === 2 ? Math.sqrt(s.Ks) : s.Ks / 2), molL(s.Ks)], k + 1), molL(sol), s.na === 2 ? 's est la racine cubique de Ks / 4.' : 's est la racine carrée de Ks.'),
+        choix('rel', 'La relation entre K_s et s', `On dissout s mol de ${F} par litre : ${equation(c)}. Alors :`, tourner(['K_s = s²', 'K_s = 4 s³', 'K_s = s'], k), rel, s.na === 2 ? `[${s.cation}] = s et [${s.anion}] = 2s, à reporter dans ${expression(s)}.` : `[${s.cation}] = s et [${s.anion}] = s.`),
+        choix('s', 'La solubilité molaire', 'La solubilité s vaut :', tourner([molL(sol), molL(s.na === 2 ? Math.sqrt(s.Ks) : s.Ks / 2), molL(s.Ks)], k + 1), molL(sol), s.na === 2 ? 's est la racine cubique de K_s / 4.' : 's est la racine carrée de K_s.'),
         nombre('massique', 'La solubilité massique', { avant: `s massique = s × M =`, vrai: mg, texte, unite: 'mg/L', aide: `Multipliez s par M : vous obtenez des g/L, à convertir en mg/L (× 1000).`, pieges: [[mg / 1000, 'Ce résultat est en g/L : on demande des mg/L.']] }),
-        choix('commun', 'Avec un ion déjà présent', `Dans une eau qui contient déjà des ions ${s.anion}, la solubilité est :`, ['plus grande', 'la même', 'plus petite'], 'plus petite', 'Ks ne change pas : s’il y a déjà beaucoup d’anions, il faut moins de cations.'),
+        choix('commun', 'Avec un ion déjà présent', `Dans une eau qui contient déjà des ions ${s.anion}, la solubilité est :`, ['plus grande', 'la même', 'plus petite'], 'plus petite', 'K_s ne change pas : s’il y a déjà beaucoup d’anions, il faut moins de cations.'),
       ],
     };
   },
@@ -92,13 +92,13 @@ const ph = {
   cas: ['Mg²⁺', 'Cu²⁺', 'Fe³⁺', 'Fe²⁺', 'Zn²⁺', 'Ni²⁺', 'Al³⁺'].map((ion, k) => ({ ion, k })),
   faire({ ion, k }) {
     const c = 0.01, h = debut(ion, c), e = exposantDe(h.k), texte = h.pH.toFixed(2).replace('.', ',');
-    const rel = `[HO⁻]${e} = Ks / [${ion}]`;
+    const rel = `[HO⁻]${e} = K_s / [${ion}]`;
     return {
-      enonce: `Une solution contient des ions ${ion} à ${molL(c)}. Pour ${h.f}, Ks = ${sci(h.Ks)}, et Ke = 1,0×10⁻¹⁴. On augmente le pH : à partir de quel pH (sans unité) le précipité apparaît-il ?`,
+      enonce: `Une solution contient des ions ${ion} à ${molL(c)}. Pour ${h.f}, K_s = ${sci(h.Ks)}, et K_e = 1,0×10⁻¹⁴. On augmente le pH : à partir de quel pH (sans unité) le précipité apparaît-il ?`,
       schema: { type: 'axe', marques: [[h.pH, `pH = ${h.pH.toFixed(1).replace('.', ',')}`, 'ph']], zones: [[h.pH, 14, `${h.f}(s)`, 'sens']] },
       lignes: [
-        choix('rel', 'La condition d’apparition', 'Quand le précipité apparaît, Qr = Ks, donc :', tourner([rel, `[HO⁻] = Ks / [${ion}]`, `[HO⁻]${e} = Ks × [${ion}]`], k), rel, `Ks = [${ion}] × [HO⁻]${e} : isolez [HO⁻]${e}.`),
-        choix('oh', 'La concentration en HO⁻', 'On en déduit [HO⁻] :', tourner([molL(h.oh), molL(h.Ks / c), molL(h.Ks ** (1 / h.k))], k + 1), molL(h.oh), `Divisez Ks par [${ion}], puis prenez la racine ${h.k === 3 ? 'cubique' : 'carrée'}.`),
+        choix('rel', 'La condition d’apparition', 'Quand le précipité apparaît, Q_r = K_s, donc :', tourner([rel, `[HO⁻] = K_s / [${ion}]`, `[HO⁻]${e} = K_s × [${ion}]`], k), rel, `K_s = [${ion}] × [HO⁻]${e} : isolez [HO⁻]${e}.`),
+        choix('oh', 'La concentration en HO⁻', 'On en déduit [HO⁻] :', tourner([molL(h.oh), molL(h.Ks / c), molL(h.Ks ** (1 / h.k))], k + 1), molL(h.oh), `Divisez K_s par [${ion}], puis prenez la racine ${h.k === 3 ? 'cubique' : 'carrée'}.`),
         nombre('ph', 'Le pH de début de précipitation', { avant: 'pH = 14 + log [HO⁻] =', vrai: h.pH, texte, unite: 'sans unité', aide: 'pH = 14 + log [HO⁻] à 25 °C.', pieges: [[14 - h.pH, 'Vous avez calculé pOH : le pH vaut 14 − pOH.']] }),
         choix('sens', 'De quel côté ?', `Le précipité ${h.f} existe :`, ['au-dessus de ce pH', 'au-dessous de ce pH'], 'au-dessus de ce pH', 'Plus le pH est grand, plus il y a d’ions HO⁻.'),
       ],
@@ -143,9 +143,9 @@ const recristalliser = {
       enonce: `Solubilité du composé (${nom}) pour 100${NB}g d’eau : ${g(sc)}${NB}g à ${Tc}${NB}°C et ${g(sf)}${NB}g à ${Tf}${NB}°C. On veut recristalliser ${g(m)}${NB}g de ce solide : on le dissout dans le minimum d’eau à ${Tc}${NB}°C, puis on refroidit à ${Tf}${NB}°C. Donnez les masses en g et le rendement en %.`,
       schema: { type: 'recrist', Tc, Tf, sc, sf },
       lignes: [
-        nombre('eau', 'La masse d’eau minimale', { avant: `m eau = ${g(m)} × 100 / ${g(sc)} =`, vrai: eau, texte: g(eau), unite: 'g', aide: `Il faut 100 g d’eau pour ${g(sc)} g de solide à chaud : faites une proportion.`, pieges: [[m / sf * 100, 'Vous avez pris la solubilité à froid : on dissout à chaud.']] }),
+        nombre('eau', 'La masse d’eau minimale', { avant: `m_eau = ${g(m)} × 100 / ${g(sc)} =`, vrai: eau, texte: g(eau), unite: 'g', aide: `Il faut 100 g d’eau pour ${g(sc)} g de solide à chaud : faites une proportion.`, pieges: [[m / sf * 100, 'Vous avez pris la solubilité à froid : on dissout à chaud.']] }),
         nombre('froid', 'Ce qui reste dissous à froid', { avant: 'masse restée dissoute =', vrai: reste, texte: g(reste), unite: 'g', aide: `À ${Tf} °C, 100 g d’eau gardent ${g(sf)} g : ramenez à votre masse d’eau.`, pieges: [[sf, 'C’est la valeur pour 100 g d’eau : vous en avez moins (ou plus).']] }),
-        nombre('cristaux', 'La masse de cristaux', { avant: 'm cristaux = m introduite − m dissoute =', vrai: cristaux, texte: g(cristaux), unite: 'g', aide: 'Ce qui ne peut plus rester dissous se dépose.' }),
+        nombre('cristaux', 'La masse de cristaux', { avant: 'm_cristaux = m_introduite − m_dissoute =', vrai: cristaux, texte: g(cristaux), unite: 'g', aide: 'Ce qui ne peut plus rester dissous se dépose.' }),
         nombre('rdt', 'Le rendement', { avant: 'rendement =', vrai: rdt, texte: g(rdt), unite: '%', aide: 'Masse récupérée divisée par masse introduite, fois 100.' }),
       ],
     };
