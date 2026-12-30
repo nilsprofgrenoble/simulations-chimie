@@ -53,9 +53,11 @@ export function iso(ox, oy, k) {
 
 export function monterObjet(racine, vues) {
   const $ = s => racine.querySelector(s), nav = $('.obj-nav'), zone = $('.obj-vue');
-  let boucle = 0, vu = false;
+  let boucle = 0, vu = false, fins = [];
+  const arreter = () => { cancelAnimationFrame(boucle); fins.forEach(f => f()); fins = []; };
   const o = {
     $,
+    quandFini: f => fins.push(f), // à faire en quittant l'onglet (couper un son…)
     animer: f => { cancelAnimationFrame(boucle); const pas = n => { f(n); boucle = requestAnimationFrame(pas); }; boucle = requestAnimationFrame(pas); },
     // petite question à trois réponses : { q, bon, faux, pq } ; fin(juste) après la réponse
     question(el, x, fin = () => {}, rang = 0) {
@@ -105,9 +107,9 @@ export function monterObjet(racine, vues) {
       v.innerHTML = nb(`<section class="panneau"><h3>${titre}</h3>${texte}<p class="lien"><b>Dans le cours.</b> ${cours}</p><p class="petit">${apres}</p></section><section class="panneau"><h3>Une scientifique à connaître : ${femme}</h3>${fTexte}</section>${plus}<section class="panneau petit" style="grid-column:1/-1"><b>Limites du modèle</b><p>${limites}</p></section>`);
     },
   };
-  const aller = i => { cancelAnimationFrame(boucle); nav.innerHTML = vues.map((x, j) => `<button type="button" aria-pressed="${i === j}">${x[0]}</button>`).join(''); [...nav.children].forEach((b, j) => { b.onclick = () => aller(j); }); zone.innerHTML = ''; vues[i][1](zone, o); };
+  const aller = i => { arreter(); nav.innerHTML = vues.map((x, j) => `<button type="button" aria-pressed="${i === j}">${x[0]}</button>`).join(''); [...nav.children].forEach((b, j) => { b.onclick = () => aller(j); }); zone.innerHTML = ''; vues[i][1](zone, o); };
   aller(0);
-  return () => cancelAnimationFrame(boucle);
+  return arreter;
 }
 // étiquettes à gauche, reliées aux pièces ; utilisé aussi pour fabriquer les vignettes (sans étiquettes)
 export function eclate(pieces, { svg, lab }, t, etiquettes = true) {
@@ -116,3 +118,10 @@ export function eclate(pieces, { svg, lab }, t, etiquettes = true) {
   return DEFS + svg + et;
 }
 export const piece = (k, c) => `<g class="pc" data-p="${k}">${c}</g>`;
+// coupelles et petits tas de poudre (I = iso(…)) : ingrédients d'une boisson, d'une chaufferette…
+export const hasard = (i, s = 1) => { const q = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return q - Math.floor(q); };
+export const coupelle = (I, X, Y, z, r = 24) => I.cyl(X, Y, z, r - 5, 1.6, '#c3d3df', '#e6eff5') + I.cyl(X, Y, z + 1.6, r, 3, '#cfe0ea', '#f4f9fc', r - 2) + I.disque(X, Y, z + 3.4, r - 2, '#e4eef4');
+export const tas = (I, X, Y, z, R, h, cs, bord, n, r, rond = false) => {
+  const G = [...Array(n)].map((_, i) => { const a = hasard(i) * TAU, q = Math.sqrt(hasard(i, 2)); return [X + R * q * Math.cos(a), Y + R * q * Math.sin(a), z + h * (1 - q) * .95 + .4, i]; }).sort((p, q) => p[0] + p[1] + p[2] - q[0] - q[1] - q[2]);
+  return G.map(([x, y, u, i]) => { const p = I.P(x, y, u), d = r * I.k; return `<rect x="${f1(p[0] - d)}" y="${f1(p[1] - d)}" width="${f1(2 * d)}" height="${f1(2 * d)}" rx="${rond ? f1(d) : 0}" fill="${cs[i % cs.length]}" stroke="${bord}" stroke-width=".4" transform="rotate(${Math.round(hasard(i, 3) * 90)} ${f1(p[0])} ${f1(p[1])})"/>`; }).join('');
+};
