@@ -158,7 +158,8 @@ export function ClasseBilan({ a, memo, classeNom, classeId, ...p }) {
   return <CadreClasse {...p} memo={memo} titre={a.nom} nomVoir="Montrer les idées de la classe" fictifs={fictifs} sansReponse={avant}
     visuel={({ tous, points, zone }) => <div style={{ minWidth: 0 }}>
       {points ? <Phrases a={a} b={E.bilanBilan(a, tous)} memo={memo} classeNom={classeNom} classeId={classeId} seance={p.seance} exemple={p.exemple} passe={p.passe}/>
-        : <ol style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 10, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>{a.sujets.map((s, i) => <li key={i}>{s[a.moment].q}</li>)}</ol>}
+        : <ol style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 10, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>{a.sujets.map((s, i) => <li key={i}>{s[a.moment].q}
+          {p.avecCartes && <span data-lettres style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 18px', fontSize: '.85em' }}>{E.ordreChoix(a, i).map((c, k) => <span key={k}><b style={{ color: BLEU }}>{'ABC'[k]}</b> {[s[a.moment].ok, s[a.moment].idee, 'Je ne sais pas'][c]}</span>)}</span>}</li>)}</ol>}
       {zone && !avant && <ol data-reponses style={{ paddingLeft: 24, fontSize: 16, lineHeight: 1.5 }}>{a.sujets.map((s, i) => <li key={i}>{s.apres.q} <b style={{ color: VERT }}>{s.apres.ok}</b></li>)}</ol>}
     </div>}>
     {() => <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45 }}>{avant ? 'Pas de correction aujourd’hui : ne donnez pas les réponses.' : 'Chaque phrase compte les élèves qui suivent encore l’idée.'}</p>}

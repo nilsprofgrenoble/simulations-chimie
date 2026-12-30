@@ -62,7 +62,7 @@ function Juge({ id, cle, onEchec }) {
   return null;
 }
 
-function Ecran({ seanceId, id, cle, onFermer, suite, classeNom, classeId }) {
+function Ecran({ seanceId, id, cle, onFermer, suite, classeNom, classeId, avecCartes }) {
   const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
   const lire = useCallback(async () => {
     const r = await post('direct_pari_traces', { p_seance: seanceId });
@@ -73,7 +73,7 @@ function Ecran({ seanceId, id, cle, onFermer, suite, classeNom, classeId }) {
     const r = await post('direct_phrases_lire', { p_seance: seanceId });
     return r && r.id === id ? r : { recues: 0, phrases: [] };
   }, [seanceId, id]);
-  if (sim) return <SimClasse a={sim} lirePhrases={sim.type === 'selon' ? lirePhrases : undefined} {...(sim.type === 'bilan' ? { classeNom, classeId } : {})} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
+  if (sim) return <SimClasse a={sim} lirePhrases={sim.type === 'selon' ? lirePhrases : undefined} {...(sim.type === 'bilan' ? { classeNom, classeId } : {})} {...(avecCartes && ['bilan', 'selon'].includes(sim.type) ? { avecCartes } : {})} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
@@ -191,7 +191,7 @@ export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, o
         <CatalogueInteractif onLancer={lancer} occupe={occupe}/>
       </details>
       {msg && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{msg}</div>}
-      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer} suite={suite} classeNom={classeNom} classeId={classeId}/>}
+      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer} suite={suite} classeNom={classeNom} classeId={classeId} avecCartes={!!code}/>}
     </div></>);
 }
 
