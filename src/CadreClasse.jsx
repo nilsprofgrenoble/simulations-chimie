@@ -1,3 +1,4 @@
+import { useSansDefilement } from './useSansDefilement';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KIT, styleBouton } from './commun';
@@ -61,10 +62,10 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
 
   useEffect(() => {
     const f = e => { if (e.key === 'Escape') onFermer(); };
-    const avant = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', f); fermerRef.current?.focus();
-    return () => { window.removeEventListener('keydown', f); document.documentElement.style.overflow = avant; };
+    return () => window.removeEventListener('keydown', f);
   }, [onFermer]);
+  useSansDefilement();
 
   const fictifsVus = premier && fictifsApres ? fictifsApres : fictifs;
   const tous = exemple ? fictifsVus : recu?.traces ?? [], n = exemple ? fictifsVus.length : recu?.recus ?? 0;
