@@ -6,6 +6,7 @@ export const CHAPITRES_AIDE = {
   'tstl-fluides': 'Vitesse, pression dans une cuve, pompe',
   'tstl-distillation': 'Fraction molaire, rendement',
   'tstl-solubilite': 'Ks, précipitation, solubilité, pH, recristallisation',
+  'tstl-acides-bases': 'pH, Ka, prédominance, réactions, tampon, titrage',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -15,4 +16,5 @@ export const AIDE_FAMILLES = {
   'tstl-fluides': ['vitesse', 'pression', 'pompe'],
   'tstl-distillation': ['fraction', 'rendement'],
   'tstl-solubilite': ['ks', 'qr', 'solubilite', 'ph', 'separer', 'recristallisation'],
+  'tstl-acides-bases': ['ph', 'ka', 'predominance', 'reaction', 'tampon', 'titrage'],
 };
