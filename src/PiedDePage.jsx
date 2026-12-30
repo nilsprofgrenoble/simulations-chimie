@@ -7,7 +7,7 @@ import { ouvrirSignalement } from "./signalement";
 import { Pic } from "./Pictos";
 
 // Pied de page : présent en bas de toutes les pages du site (compact, sur fond clair).
-const lien = { color: TEXTE2, textDecoration: 'none', background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', fontSize: 13.5, fontWeight: 700 };
+const lien = { color: TEXTE2, textDecoration: 'none', background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', fontSize: 13.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center', minHeight: 28 };
 
 export function PiedDePage({ naviguer, energyUrl }) {
   const aller = id => e => { e.preventDefault(); naviguer(id); };
@@ -16,7 +16,7 @@ export function PiedDePage({ naviguer, energyUrl }) {
       marginTop: 24, fontFamily: "'Nunito', 'Segoe UI', sans-serif", textAlign: 'center',
       /* fond blanc et filet étendus à toute la largeur de l'écran (sans créer de barre de défilement horizontale) */
       boxShadow: '0 0 0 100vmax #ffffff, 0 -1px 0 100vmax #d5dfeb', clipPath: 'inset(-1px -100vmax 0 -100vmax)' }}>
-      <nav aria-label="Liens du pied de page" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 20px' }}>
+      <nav aria-label="Liens du pied de page" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '4px 20px' }}>
         <a href="?" onClick={aller(0)} style={lien}>Accueil</a>
         <a href={cheminSimulation(105, nomsSim[105] || '', import.meta.env.BASE_URL)} onClick={aller(105)} style={lien}>Pour les enseignants</a>
         <a href={`${import.meta.env.BASE_URL}trajectoire.html`} style={lien}>Trajectoire (correction)</a>

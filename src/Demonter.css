@@ -120,12 +120,3 @@
 .dm-v-txt { display: grid; gap: 2px; padding: 10px 12px 12px; line-height: 1.35; }
 .dm-v-txt b { font-size: 17px; color: var(--dm-acc); }
 .dm-v-txt span { font-size: 14.5px; color: #334155; }
-.dm-rail { scrollbar-width: none; }
-.dm-rail::-webkit-scrollbar { display: none; }
-.dm-defil { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.dm-defil > span { flex: 1; position: relative; height: 6px; border-radius: 6px; background: #dfe7f1; overflow: hidden; }
-.dm-defil i { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: #0b4f94; }
-.dm-defil button { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid #c5d2e3; background: #fff; cursor: pointer; }
-.dm-defil button:disabled { opacity: .35; cursor: default; }
-.dm-defil button:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
-.dm-defil svg { width: 22px; height: 22px; fill: none; stroke: #0b4f94; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }

@@ -1,0 +1,10 @@
+/* Lame à faire défiler (Rail.jsx) */
+.rail { scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail-defil { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.rail-defil > span { flex: 1; position: relative; height: 6px; border-radius: 6px; background: #dfe7f1; overflow: hidden; }
+.rail-defil i { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: #0b4f94; }
+.rail-defil button { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid #c5d2e3; background: #fff; cursor: pointer; }
+.rail-defil button:disabled { opacity: .35; cursor: default; }
+.rail-defil button:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
+.rail-defil svg { width: 22px; height: 22px; fill: none; stroke: #0b4f94; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }

@@ -5,6 +5,7 @@ import { alea, disque, lim, nb } from './demonter/dessins';
 import { relief, DEFS } from './demonter/relief';
 import { nomsDe, couleurDe, couleurs } from './demonter/legendes';
 import { Pic } from './Pictos';
+import Rail from './Rail';
 import './Demonter.css';
 
 // ====================================================
@@ -270,25 +271,15 @@ function Vignette({ p, i, retard }) {
 // Ingrédient montré par défaut : le premier cité par un chapitre pour ce produit, sinon le premier de la formule
 const vedette = p => { const c = Object.values(LIENS).flat().find(([k, i]) => k === p.cle && i); return p.I.find(x => c && x.cle === c[1]) || p.I[0]; };
 
-// Lame à faire défiler : au doigt, avec les flèches, ou au clavier
+// Lame à faire défiler (Rail.jsx) : une vignette animée par produit
 function Lame({ titre, liste, ouvrir, lien }) {
-  const ref = useRef(null), [pos, setPos] = useState({ a: 0, l: 1 });
-  const lire = () => { const e = ref.current; if (e) setPos({ a: e.scrollLeft / e.scrollWidth, l: Math.min(1, e.clientWidth / e.scrollWidth) }); };
-  useEffect(() => { const o = new ResizeObserver(lire); o.observe(ref.current); return () => o.disconnect(); }, []);
-  const aller = s => { const e = ref.current; e.scrollBy({ left: s * Math.max(260, e.clientWidth * .8), behavior: calme() ? 'auto' : 'smooth' }); };
-  const defile = pos.l < .995;
   return (<>
     <div className="dm-encart-tete"><b>{titre}</b>{lien}</div>
-    <div className="dm-rail" ref={ref} onScroll={lire}>{liste.map(({ p, i }, n) => (
+    <Rail className="dm-rail" nom="Produits">{liste.map(({ p, i }, n) => (
       <button type="button" key={p.cle} data-produit={p.cle} style={theme(p)} onClick={() => ouvrir({ p: p.cle, i: i.cle })}>
         <Vignette p={p} i={i} retard={(n % 3) * 700}/>
         <span className="dm-v-txt"><b>{p.nom}</b><span>{nb(`Et si l’on retire ${i.article} ?`)}</span></span>
-      </button>))}</div>
-    {defile && <div className="dm-defil">
-      <button type="button" aria-label="Produits précédents" disabled={pos.a < .005} onClick={() => aller(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <span aria-hidden="true"><i style={{ width: `${pos.l * 100}%`, left: `${pos.a * 100}%` }}/></span>
-      <button type="button" aria-label="Produits suivants" disabled={pos.a + pos.l > .995} onClick={() => aller(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>}
+      </button>))}</Rail>
   </>);
 }
 

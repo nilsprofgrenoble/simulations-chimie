@@ -12,7 +12,7 @@ import { ToastRecompense } from "./ToastRecompense";
 import FenetreClassement from "./FenetreClassement";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
 import { NoterEvenement } from "./simulations/DefisProf";
-import { chapitreDe, chapitresDuNiveau, confierNavigation, noterChapitreVu, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
+import { chapitreDe, chapitresDuNiveau, confierNavigation, noterChapitreVu, SIMS_HORS_MENU, TOUS_LES_NIVEAUX } from "./chapitres";
 import { EN_RECOLTE, finRecolte, capturerFigure, envoyerFigure } from "./fiches";
 import { SuiviTemps, nomsSim, simsCachees } from "./suivi";
 import { niveauxSim } from "./lectureSonore";
@@ -1284,6 +1284,7 @@ export default function App() {
   }, []);
   // Un professeur connecté n'a pas d'écran « Mon compte » intermédiaire : on l'emmène directement au suivi
   const idAffiche = activeId === 39 && sessionSb?.profil?.role === 'prof' ? 40 : activeId;
+  const chapDuTitre = idAffiche === 82 ? chapitreDe(chapDeLUrl()) : null;   // page de chapitre : le chapitre en titre, son niveau en dessous
   const active = SIMULATIONS.find(s => s.id === idAffiche) || SIMULATIONS[0];
   const ActiveComponent = active.component;
   const [plotlyReady, setPlotlyReady] = useState(false);
@@ -1500,9 +1501,10 @@ export default function App() {
             <div className="barre-titre-bloc" style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
             <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
-                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(chapDeLUrl())?.replace(/ ([:;?!»])/g, '\u00a0$1') || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label.replace(/ ([:;?!»])/g, '\u00a0$1')}
+                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (chapDuTitre?.label.replace(/^[^\p{L}\p{N}]+/u, '').replace(/ ([:;?!»])/g, '\u00a0$1') || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label.replace(/ ([:;?!»])/g, '\u00a0$1')}
               </span>
             </h1>
+            {chapDuTitre && <div className="barre-titre-niveau" style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{TOUS_LES_NIVEAUX.find(n => n.key === chapDuTitre.niveau)?.label || chapDuTitre.niveau}</div>}
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
             {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', '1STI2D', 'TSTI2D', '1BB'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau ${active.niveau === '1BB' ? '1STL Biochimie-biologie' : active.niveau}`}</div>}
             {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
