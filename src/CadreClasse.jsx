@@ -19,8 +19,8 @@ export const Barre = ({ titre, nb, total, couleur = VERT }) => (
 // debat : avant la réponse, les élèves peuvent se convaincre à deux puis changer leur réponse ; on garde le premier vote (sans noms)
 // sur cet appareil, sous la clé memo, pour montrer l'avant et l'après.
 // suite = { rang, total, onSuivante?, onClassement? } ; flèche droite, espace ou télécommande déclenchent l'action.
-export function BarreSuite({ suite, revele, reveler }) {
-  const action = !revele ? { lib: 'Montrer la réponse', fn: reveler }
+export function BarreSuite({ suite, revele, reveler, etape = !revele && { lib: 'Montrer la réponse', fn: reveler }, autre }) {
+  const action = etape ? etape
     : suite.onSuivante ? { lib: 'Question suivante', fn: suite.onSuivante }
     : suite.onClassement ? { lib: 'Terminer et montrer le classement', fn: suite.onClassement } : null;
   useEffect(() => {
@@ -34,12 +34,13 @@ export function BarreSuite({ suite, revele, reveler }) {
     <style>{'[data-doigt-classe]:has([data-barre-suite]), [data-paris-classe]:has([data-barre-suite]) { padding-bottom: 0; }'}</style>
     <div data-barre-suite style={{ position: 'sticky', bottom: 0, zIndex: 3, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '10px 0 max(6px, env(safe-area-inset-bottom))', marginTop: 12, background: '#fff', borderTop: '1px solid #e2e8f0' }}>
       {suite.total > 0 && <b style={{ color: '#475569' }}>Question interactive {suite.rang} / {suite.total}</b>}
-      {action && <button type="button" data-action-suite onClick={action.fn} style={{ ...styleBouton(true, revele ? BLEU : VERT), minHeight: 50, fontSize: 18, padding: '10px 22px', flex: '0 1 420px' }}>{action.lib}</button>}
+      {action && <button type="button" data-action-suite {...(action.attr ? { [action.attr]: true } : {})} onClick={action.fn} style={{ ...styleBouton(true, revele || action.attr ? BLEU : VERT), minHeight: 50, fontSize: 18, padding: '10px 22px', flex: '0 1 460px' }}>{action.lib}</button>}
+      {autre}
     </div></>);
 }
 
 const lirePremier = cle => { try { return JSON.parse(sessionStorage.getItem(cle)); } catch { return null; } };
-export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false }) {
+export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false, sansReponse = false }) {
   const cleMemo = !exemple && memo ? `vote1|${memo}` : null;
   const [premier, setPremier] = useState(() => (cleMemo ? lirePremier(cleMemo) : null)), [second, setSecond] = useState(false);
   const [recu, setRecu] = useState(null), [erreur, setErreur] = useState(null);
@@ -80,6 +81,17 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
     if (!exemple) { try { await reveler(v); } catch (e) { setErreur(e?.message || 'Action non enregistrée, réessayez.'); return; } }
     setZone(v); if (v) setPoints(true);
   };
+  // Un seul bouton à la fois, dans l'ordre : débattre, voir les votes, montrer la réponse. « Passer à la réponse » reste en petit.
+  const etape = zone ? null
+    : debat && !premier && !points && tous.length >= MIN ? { attr: 'data-discuter', lib: 'Convaincre son voisin ou sa voisine, puis revoter', fn: discuter }
+    : !points && tous.length > 0 ? { attr: 'data-voir', lib: premier ? 'Montrer le nouveau vote' : nomVoir, fn: () => { setPoints(true); setSecond(true); } }
+    : sansReponse ? null : { attr: 'data-reveler', lib: debat ? 'Montrer ce qui se passe vraiment' : 'Montrer la réponse', fn: () => montrerZone(true) };
+  const lien = { background: 'none', border: 'none', font: 'inherit', fontSize: 14.5, color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', minHeight: 44, padding: '0 6px', justifySelf: 'start' };
+  const autre = zone ? <button type="button" data-cacher onClick={() => montrerZone(false)} style={lien}>Cacher la réponse</button>
+    : etape && etape.attr !== 'data-reveler' && !sansReponse ? <button type="button" data-passer onClick={() => montrerZone(true)} style={lien}>Passer directement à la réponse</button> : null;
+  // sans réponse à montrer (test « avant ») : on clôt quand même la question avant de passer à la suite
+  const clore = fn => fn && (async () => { await montrerZone(true); fn(); });
+  const suiteEff = suite && sansReponse ? { ...suite, onSuivante: clore(suite.onSuivante), onClassement: clore(suite.onClassement) } : suite;
   return createPortal(
     <div data-doigt-classe role="dialog" aria-modal="true" aria-label="Les réponses de la classe" style={{ position: 'fixed', inset: 0, zIndex: 100002, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left' }}>
       <style>{`
@@ -98,14 +110,12 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
               <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.' : n < MIN ? `Les réponses s’affichent à partir de ${MIN}, pour que personne ne soit reconnaissable.` : passe ? 'Gardées de la séance, sans aucun nom.' : 'Reçues en direct, sans aucun nom.'}</div></>
               : <div style={{ fontSize: 15, color: KIT.txt2 }}>{erreur ? 'Les réponses sont momentanément indisponibles.' : 'Lecture des réponses…'}</div>}
           </div>
-          {debat && !premier && !zone && tous.length >= MIN && <button type="button" data-discuter onClick={discuter} style={{ ...styleBouton(true, BLEU), minHeight: 50, fontSize: 17 }}>Convaincre son voisin, puis revoter</button>}
-          {!points && tous.length > 0 && <button type="button" data-voir onClick={() => { setPoints(true); setSecond(true); }} style={{ ...styleBouton(!debat || !!premier, BLEU), minHeight: 50, fontSize: 17 }}>{premier ? 'Montrer le deuxième vote' : nomVoir}</button>}
-          {zone ? <button type="button" onClick={() => montrerZone(false)} style={{ ...styleBouton(false), minHeight: 44 }}>Cacher la réponse</button>
-            : suite ? null : <button type="button" onClick={() => montrerZone(true)} style={{ ...styleBouton(points, VERT), minHeight: 50, fontSize: 17 }}>Montrer la réponse</button>}
+          {!suite && etape && <button type="button" {...{ [etape.attr]: true }} onClick={etape.fn} style={{ ...styleBouton(true, etape.attr === 'data-reveler' ? VERT : BLEU), minHeight: 50, fontSize: 17 }}>{etape.lib}</button>}
+          {!suite && autre}
           {erreur && recu && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{erreur}</div>}
           {children(vue)}
         </div>
       </div>
-      {suite && <BarreSuite suite={suite} revele={zone} reveler={() => montrerZone(true)}/>}
+      {suite && <BarreSuite suite={suiteEff} revele={zone || (sansReponse && !etape)} etape={etape || false} autre={autre}/>}
     </div>, document.body);
 }
