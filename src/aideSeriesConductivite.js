@@ -35,14 +35,13 @@ const allure = {
   id: 'allure', court: 'Allure de σ', titre: 'Prévoir la courbe de conductivité',
   cas: PRECIP,
   faire({ M, X, sel,  k }) {
-    const avant = L['NO₃⁻'] - L[X], apres = L['Ag⁺'] + L['NO₃⁻'];
     return {
       enonce: `On verse du nitrate d’argent dans une solution de ${sel}. Prévoyez l’allure de σ (volume total supposé constant). En mS·m²/mol : ${lam(X)} ; ${lam('NO₃⁻')} ; ${lam('Ag⁺')}.`,
       schema: { type: 'sigma', ions: [[L[M], 1, 1], [L[X], 1, 0], [L['NO₃⁻'], 0, 1]], apres: L['Ag⁺'] + L['NO₃⁻'], lignes: ['remplace', 'apres'] },
       lignes: [
         choix('remplace', 'Avant l’équivalence', 'Avant l’équivalence, dans le bécher :', tourner([`${X} est remplacé par NO₃⁻`, `${M} est remplacé par Ag⁺`, `des ions ${X} et NO₃⁻ disparaissent`], k), `${X} est remplacé par NO₃⁻`, 'Chaque Ag⁺ versé précipite avec un ion X⁻ ; NO₃⁻ reste.'),
-        choix('avant', 'La première pente', 'Avant l’équivalence, σ :', tourner(['diminue un peu', 'augmente fortement', 'diminue fortement'], k + 1), 'diminue un peu', `λ(NO₃⁻) est un peu plus petit que λ(${X}) : ${v(avant.toFixed(1)).replace('-', '−')}.`),
-        choix('apres', 'La deuxième pente', 'Après l’équivalence, σ :', tourner(['augmente', 'diminue', 'reste constante'], k + 2), 'augmente', `On ajoute Ag⁺ et NO₃⁻ sans les consommer (${v(apres.toFixed(1))}).`),
+        choix('avant', 'La première pente', 'Avant l’équivalence, σ :', tourner(['diminue un peu', 'augmente fortement', 'diminue fortement'], k + 1), 'diminue un peu', `Un ion ${X} (${v(L[X].toFixed(1))}) est remplacé par un ion NO₃⁻ (${v(L['NO₃⁻'].toFixed(1))}), qui conduit un peu moins bien.`),
+        choix('apres', 'La deuxième pente', 'Après l’équivalence, σ :', tourner(['augmente', 'diminue', 'reste constante'], k + 2), 'augmente', 'On ajoute des ions Ag⁺ et NO₃⁻ sans les consommer : il y a de plus en plus d’ions.'),
         choix('rupture', 'Le volume équivalent', 'On lit V_E :', tourner(['à l’intersection des deux droites', 'au maximum de σ', 'quand σ vaut zéro'], k), 'à l’intersection des deux droites', 'La rupture de pente marque l’équivalence.'),
       ],
     };
@@ -81,7 +80,7 @@ const faible = {
       lignes: [
         choix('relation', 'La relation', `Comme [H₃O⁺] = [${A}] :`, tourner([f, 'σ = λ(H₃O⁺) × c', `σ = (λ(H₃O⁺) + λ(${A})) × c`], k), f, 'Seuls les ions conduisent, et l’acide faible n’est que partiellement dissocié : on ne prend pas c.'),
         nombre('ions', 'La concentration en ions', { avant: `[H₃O⁺] = ${ts} / (${v(L['H₃O⁺'].toFixed(1))} + ${v(L[A].toFixed(1))}) =`, vrai: x * 1000, texte: xm, unite: 'mmol/L', aide: 'σ en mS/m divisée par λ en mS·m²/mol donne des mol/m³, soit des mmol/L.' }),
-        nombre('tau', 'Le taux d’avancement', { avant: `τ = ${xm} / ${v(c * 1000)} =`, vrai: tau, texte: ecrire(tau, 2, 3), unite: '%', aide: 'τ = [H₃O⁺] / c, en pourcentage.' }),
+        nombre('tau', 'Le taux d’avancement', { avant: `τ = ${xm} / ${v(c * 1000)} × 100 =`, vrai: tau, texte: ecrire(tau, 2, 3), unite: '%', aide: 'τ = [H₃O⁺] / c, en pourcentage.' }),
         choix('ka', 'La constante', 'La constante d’acidité s’écrit :', tourner([ka, 'K_A = [H₃O⁺] / c', 'K_A = (c − [H₃O⁺]) / [H₃O⁺]²'], k + 1), ka, `Il reste [${AH}] = c − [H₃O⁺] à l’équilibre.`),
       ],
     };
@@ -115,16 +114,17 @@ const acidebase = {
   cas: AB,
   faire({ AH, fort, A,  k }) {
     const X = AH === 'acide nitrique' ? 'NO₃⁻' : 'Cl⁻';
-    const eq = fort ? 'H₃O⁺ + HO⁻ → 2 H₂O' : `AH + HO⁻ → ${A} + H₂O`;
+    const F = { 'acide chlorhydrique': 'HCl', 'acide nitrique': 'HNO₃', 'acide éthanoïque': 'CH₃COOH', 'acide méthanoïque': 'HCOOH' }[AH];
+    const eq = fort ? 'H₃O⁺ + HO⁻ → 2 H₂O' : `${F} + HO⁻ → ${A} + H₂O`;
     const d = fort ? L['Na⁺'] - L['H₃O⁺'] : L['Na⁺'] + L[A];
     return {
-      enonce: `On titre de l’${AH} (${fort ? 'acide fort' : 'acide faible, noté AH'}) par de la soude (Na⁺, HO⁻). Prévoyez l’allure de σ (volume total supposé constant${fort ? '' : ' ; au départ, les ions de l’acide faible sont négligés'}). En mS·m²/mol : ${lam('Na⁺')} ; ${lam('HO⁻')} ; ${fort ? `${lam('H₃O⁺')} ; ${lam(X)}` : lam(A)}.`,
+      enonce: `On titre de l’${AH}${fort ? '' : ' ' + F} (${fort ? 'acide fort' : 'acide faible'}) par de la soude (Na⁺, HO⁻). Prévoyez l’allure de σ (volume total supposé constant${fort ? '' : ' ; au départ, les ions de l’acide faible sont négligés'}). En mS·m²/mol : ${lam('Na⁺')} ; ${lam('HO⁻')} ; ${fort ? `${lam('H₃O⁺')} ; ${lam(X)}` : lam(A)}.`,
       schema: { type: 'sigma', ions: fort ? [[L['H₃O⁺'], 1, 0], [L[X], 1, 1], [L['Na⁺'], 0, 1]] : [[L['Na⁺'], 0, 1], [L[A], 0, 1]], apres: L['Na⁺'] + L['HO⁻'], lignes: ['avant', 'apres'] },
       lignes: [
-        choix('equation', 'La réaction', 'L’équation du titrage est :', tourner(fort ? [eq, 'Na⁺ + HO⁻ → NaOH(s)', `H₃O⁺ + ${X} → H₂O + HCl`] : [eq, `H₃O⁺ + HO⁻ → 2 H₂O`, `${A} + HO⁻ → AH`], k), eq, fort ? 'Entre un acide fort et la soude, seuls H₃O⁺ et HO⁻ réagissent.' : 'L’acide faible est surtout sous forme AH : c’est lui qui réagit.'),
+        choix('equation', 'La réaction', 'L’équation du titrage est :', tourner(fort ? [eq, 'Na⁺ + HO⁻ → NaOH(s)', `H₃O⁺ + ${X} → H₂O + ${F}`] : [eq, `H₃O⁺ + HO⁻ → 2 H₂O`, `${A} + HO⁻ → ${F}`], k), eq, fort ? 'Entre un acide fort et la soude, seuls H₃O⁺ et HO⁻ réagissent.' : `L’acide faible est surtout sous sa forme ${F} : c’est elle qui réagit.`),
         choix('ions', 'Les ions avant l’équivalence', 'Avant l’équivalence :', tourner(fort ? ['H₃O⁺ est remplacé par Na⁺', 'Na⁺ est remplacé par H₃O⁺', `${X} est consommé`] : [`${A} et Na⁺ apparaissent`, 'H₃O⁺ est remplacé par Na⁺', `${A} est consommé`], k + 1), fort ? 'H₃O⁺ est remplacé par Na⁺' : `${A} et Na⁺ apparaissent`, fort ? 'H₃O⁺ réagit, Na⁺ s’ajoute.' : 'La réaction forme la base conjuguée et la soude apporte Na⁺.'),
         choix('avant', 'La première pente', 'Avant l’équivalence, σ :', tourner(['augmente', 'diminue', 'reste constante'], k + 2), fort ? 'diminue' : 'augmente', fort ? `λ(Na⁺) − λ(H₃O⁺) = ${v(d.toFixed(1)).replace('-', '−')} : négatif.` : `On ajoute deux ions : +${v(d.toFixed(1))}.`),
-        choix('apres', 'La deuxième pente', 'Après l’équivalence, σ :', tourner([`augmente, plus vite qu’avec seulement Na⁺`, 'diminue', 'reste constante'], k), `augmente, plus vite qu’avec seulement Na⁺`, 'Na⁺ et HO⁻ s’accumulent, et HO⁻ conduit très bien.'),
+        choix('apres', 'La deuxième pente', 'Après l’équivalence, σ :', tourner(['augmente fortement', 'diminue', 'reste constante'], k), 'augmente fortement', 'Na⁺ et HO⁻ s’accumulent, et HO⁻ conduit très bien.'),
       ],
     };
   },

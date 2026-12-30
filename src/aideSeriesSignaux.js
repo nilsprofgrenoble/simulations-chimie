@@ -113,7 +113,7 @@ const ampli = {
         choix('relation', 'La relation', 'Tant que le montage ne sature pas :', tourner(['U_s = A × U_e', 'U_s = U_e / A', 'U_s = U_e + A'], k), 'U_s = A × U_e', 'A est un facteur multiplicatif.'),
         nombre('theorie', 'Le produit', { avant: `A × U_e = ${as} × ${ue} =`, vrai: Us, texte: (Us < 0 ? '−' : '') + ecrire(Math.abs(Us), 2, 3), unite: 'V', aide: 'Attention au signe de A.' }),
         choix('saturation', 'Saturation ?', 'Le montage :', ['ne sature pas', 'sature'], sature ? 'sature' : 'ne sature pas', 'On compare le produit à la limite de 12 V.'),
-        nombre('sortie', 'La tension de sortie', { avant: 'U_s =', vrai: res, texte: rs, unite: 'V', aide: 'Si le montage sature, la sortie reste à la limite, du même signe que le produit.' }),
+        nombre('sortie', 'La tension de sortie', { avant: sature ? 'U_s = limite (±12 V) =' : `U_s = ${as} × ${ue} =`, vrai: res, texte: rs, unite: 'V', aide: 'Si le montage sature, la sortie reste à la limite, du même signe que le produit.' }),
       ],
     };
   },

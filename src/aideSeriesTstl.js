@@ -161,7 +161,7 @@ const programme = {
       enonce: `${c.quoi}. La régulation est en tout ou rien, avec un seuil bas de ${c.bas}${NB}${c.u} et un seuil haut de ${c.haut}${NB}${c.u}. Écrivez la règle qui commande ${c.act}.`,
       schema: { type: 'seuils', axe: c.g === 'température' ? 'T' : c.g === 'pression' ? 'P' : 'h', bas: [`${c.bas} ${c.u}`, null], haut: [`${c.haut} ${c.u}`, null] },
       lignes: [
-        choix('marche', 'Mise en marche', `On met ${c.act} en marche quand :`, conditions, c.monte ? sous : dessus, `Demandez-vous ce que fait ${c.act} : fait-il monter ou descendre la ${c.g} ?`),
+        choix('marche', 'Mise en marche', `On met ${c.act} en marche quand :`, conditions, c.monte ? sous : dessus, `Demandez-vous ce que fait ${c.act} : fait-${/^la /.test(c.act) ? 'elle' : 'il'} monter ou descendre la ${c.g} ?`),
         choix('arret', 'Arrêt', `On arrête ${c.act} quand :`, conditions, c.monte ? dessus : sous, `On arrête quand ${c.act} a assez agi : de l’autre côté.`),
         choix('entre', 'Entre les deux seuils', `Entre ${c.bas} et ${c.haut}${NB}${c.u}, le programme :`, ['met en marche', 'ne change rien', 'arrête'], 'ne change rien', 'Deux seuils évitent que l’actionneur bascule sans arrêt.'),
         choix('ecart', 'Si on écarte les seuils', `Avec des seuils plus écartés, ${c.act} démarre :`, ['plus souvent', 'aussi souvent', 'moins souvent'], 'moins souvent', `La ${c.g} met plus de temps à aller d’un seuil à l’autre.`),
@@ -176,7 +176,7 @@ const trace = {
   cas: programme.cas,
   faire(c) {
     const fort = c.monte ? 'max' : '0', faible = c.monte ? '0' : 'max';
-    const aide = `Demandez-vous ce que fait ${c.act} : fait-il monter ou descendre la ${c.g} ?`;
+    const aide = `Demandez-vous ce que fait ${c.act} : fait-${/^la /.test(c.act) ? 'elle' : 'il'} monter ou descendre la ${c.g} ?`;
     const memoire = 'Entre les deux seuils, rien ne change : la commande garde l’état qu’elle avait avant d’y entrer.';
     const axe = c.g === 'température' ? `T (${c.u})` : c.g === 'pression' ? `pression (${c.u})` : `h (${c.u})`;
     return {

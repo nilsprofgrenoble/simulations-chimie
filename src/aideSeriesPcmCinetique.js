@@ -17,7 +17,7 @@ const loi = {
       schema: tableau(['ordre', 'k', '[A]'], [String(o), `${ecrire(kk, 2, 2)} ${unit}`, `${c} mmol/L`]),
       lignes: [
         choix('loi', 'La loi', `Pour un ordre ${o}, on écrit :`, tourner(['v = k', 'v = k × [A]', 'v = k × [A]²'], k), o ? 'v = k × [A]' : 'v = k', 'L’ordre est l’exposant de [A] dans la loi de vitesse.'),
-        nombre('vitesse', 'La vitesse', { avant: o ? `v = ${ecrire(kk, 2, 2)} × ${c} =` : `v = k =`, vrai: vit, texte: ecrire(vit, 2, 3), unite: 'mmol·L⁻¹·s⁻¹', aide: 'La vitesse est en mmol·L⁻¹·s⁻¹.' }),
+        nombre('vitesse', 'La vitesse', { avant: o ? `v = ${ecrire(kk, 2, 2)} × ${c} =` : `v = k = ${ecrire(kk, 2, 2)} =`, vrai: vit, texte: ecrire(vit, 2, 3), unite: 'mmol·L⁻¹·s⁻¹', aide: 'La vitesse est en mmol·L⁻¹·s⁻¹.' }),
         choix('unite', 'L’unité de k', 'Pour cet ordre, k s’exprime en :', tourner(['mmol·L⁻¹·s⁻¹', 's⁻¹', 'L·mmol⁻¹·s⁻¹'], k + 1), unit, 'k × [A] puissance ordre doit avoir l’unité d’une vitesse.'),
         choix('double', 'Si [A] double', 'La vitesse de disparition est alors :', tourner(['multipliée par 2', 'inchangée', 'multipliée par 4'], k), o ? 'multipliée par 2' : 'inchangée', 'Ordre 0 : la vitesse ne dépend pas de [A]. Ordre 1 : elle lui est proportionnelle.'),
       ],

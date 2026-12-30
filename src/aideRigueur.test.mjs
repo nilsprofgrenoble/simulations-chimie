@@ -15,6 +15,7 @@ function calcul(avant) {
   if (!/=\s*$/.test(avant) || bouts.length < 2) return NaN;
   let t = bouts.at(-1).replace(/(\d)[\u00a0\u202f ](?=\d{3}(?!\d))/g, '$1').replace(/,/g, '.').replace(/−/g, '-')
     .replace(/10 puissance \(/g, '10**(').replace(/\bln(?=[ (])/g, 'ln').replace(/exp\(/g, 'exp(').replace(/\)³/g, ')**3')
+    .replace(/× 10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, s, d) => `* 1e${s ? '-' : ''}${[...d].map(x => EXP.indexOf(x)).join('')}`)
     .replace(/×10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, s, d) => `e${s ? '-' : ''}${[...d].map(x => EXP.indexOf(x)).join('')}`)
     .replace(/×/g, '*').replace(/([\d)])²/g, '$1**2').replace(/([\d)])⁴/g, '$1**4')
     .replace(/arcsin\(/g, 'asin(').replace(/(?<!a)sin ([\d.]+)°/g, 'sin($1)').replace(/log ([\d.e-]+)/g, 'log($1)').replace(/log \(/g, 'log(').replace(/√\(/g, 'sqrt(');
@@ -34,8 +35,18 @@ test('le calcul affiché, fait avec les nombres affichés, donne la réponse att
   assert.deepEqual(faux, []);
 });
 
+test('chaque calcul affiché montre les nombres, avec le bon facteur', () => {
+  const faux = [];
+  for (const { s, f, e } of tout) for (const l of e.lignes) if (l.type === 'nombre' && !l.fraction) {
+    if (!/\d/.test(l.avant.replace(/^[^=]*=/, '') || l.avant)) faux.push(`${s.id} ${f.id} ${l.id} : « ${l.avant} » sans nombre`);
+    const x = calcul(l.avant);
+    if (Number.isFinite(x) && x && l.vrai && !l.unite.includes('×10') && Math.abs(x / l.vrai - 1) > 0.01) faux.push(`${s.id} ${f.id} ${l.id} : « ${l.avant} » → ${x}, attendu ${l.vrai}`);
+  }
+  assert.deepEqual(faux.slice(0, 20), []);
+});
+
 test('pas de symbole à indice écrit sur la ligne, pas d’article mal accordé', () => {
-  const MAL = /(\b[fmTVc][0-9]\b|\b[mc] (eau|cristaux|diluée|introduite|dissoute)\b|\b(cA|cB|VA|Ve|Ka|Ks|Ke|pKa|Qr|Rf)\b|(?<![\p{L}])(de le|de les|de une|de un|de [aeiouéè]\p{L}{2,}|de hydro\p{L}*|d’(propan|butan|méthan|benz)\p{L}*) |[ (]-\d)/u;
+  const MAL = /(\b[fmTVc][0-9]\b|\b[mc] (eau|cristaux|diluée|introduite|dissoute)\b|\b(cA|cB|VA|Ve|Ka|Ks|Ke|pKa|Qr|Rf)\b|(?<![\p{L}])(de le|de les|de une|de un|de [aeiouéè]\p{L}{2,}|(?<![\p{L}])[Ll]e [aeiouéè]\p{L}{2,}|(?<![\p{L}])[Dd]u [aeiouéè]\p{L}{2,}|de hydro\p{L}*|d’(propan|butan|méthan|benz)\p{L}*) |[ (]-\d)/u;
   const faux = [];
   for (const { s, f, e } of tout) {
     const textes = [e.enonce, ...e.lignes.flatMap(l => [l.titre, l.question, l.aide, l.avant, l.vrai, ...(l.options || [])])].filter(x => typeof x === 'string');

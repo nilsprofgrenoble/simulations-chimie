@@ -45,7 +45,7 @@ const tension = {
       lignes: [
         choix('nature', 'Spontanée ?', 'Une électrolyse est une réaction :', tourner(['forcée par un générateur', 'spontanée', 'sans échange d’électrons'], k), 'forcée par un générateur', 'Sans générateur, rien ne se passe dans ce sens.'),
         choix('relation', 'La relation', 'La tension seuil vaut :', tourner(['U = E(anode) − E(cathode)', 'U = E(cathode) − E(anode)', 'U = E(anode) + E(cathode)'], k + 1), 'U = E(anode) − E(cathode)', 'U est positive : le potentiel de l’anode est plus grand ici.'),
-        nombre('seuil', 'La tension seuil', { avant: `U_seuil = ${e(Ea)} − (${e(Ec)}) =`, vrai: Us, texte: e(Us), unite: 'V', aide: 'Attention au signe quand le potentiel de la cathode est négatif.', pieges: [[Ea + Ec, 'On soustrait le potentiel de la cathode.']] }),
+        nombre('seuil', 'La tension seuil', { avant: `U_seuil = ${e(Ea)} − ${Ec < 0 ? `(${e(Ec)})` : e(Ec)} =`, vrai: Us, texte: e(Us), unite: 'V', aide: 'Attention au signe quand le potentiel de la cathode est négatif.', pieges: [[Ea + Ec, 'On soustrait le potentiel de la cathode.']] }),
         choix('suffit', 'Le générateur', `Avec ${v(U.toFixed(2))}${NB}V, l’électrolyse :`, ['se produit', 'ne se produit pas'], marche ? 'se produit' : 'ne se produit pas', 'Il faut dépasser la tension seuil.'),
       ],
     };
@@ -59,12 +59,12 @@ const masse = {
   faire({ nom, M, mm, z, I, min, k }) {
     const Q = I * min * 60, m = Q / F / z * mm;
     return {
-      enonce: `On dépose du ${nom} avec un courant de ${ecrire(I, 2, 2)}${NB}A pendant ${min}${NB}min (${M}${z === 1 ? '⁺' : '²⁺'} + ${z === 1 ? '' : '2 '}e⁻ → ${M} ; M = ${v(mm)}${NB}g/mol ; F = 96${NB}500${NB}C/mol). Trouvez la masse déposée en g.`,
+      enonce: `On dépose ${/^a/.test(nom) ? 'de l’' : 'du '}${nom} avec un courant de ${ecrire(I, 2, 2)}${NB}A pendant ${min}${NB}min (${M}${z === 1 ? '⁺' : '²⁺'} + ${z === 1 ? '' : '2 '}e⁻ → ${M} ; M = ${v(mm)}${NB}g/mol ; F = 96${NB}500${NB}C/mol). Trouvez la masse déposée en g.`,
       schema: bac(['', null], [`${nom} (masse)`, 'masse']),
       lignes: [
         nombre('charge', 'La quantité d’électricité', { avant: `Q = ${ecrire(I, 2, 2)} × (${min} × 60) =`, vrai: Q, texte: ecrire(Q, 3, 4), unite: 'C', aide: 'Q = I × Δt avec Δt en secondes.', pieges: [[I * min, 'La durée doit être en secondes.']] }),
         choix('relation', 'Les électrons', 'La quantité d’électrons échangée est :', tourner(['n(e⁻) = Q / F', 'n(e⁻) = Q × F', 'n(e⁻) = F / Q'], k), 'n(e⁻) = Q / F', 'F est la charge d’une mole d’électrons.'),
-        choix('metal', 'Le métal', `Le nombre de moles ${/^a/.test(nom) ? 'd’' : 'de '}${nom} déposé est :`, tourner([`n(e⁻) / ${z}`, `${z} × n(e⁻)`, 'n(e⁻) / 3'], k + 1), `n(e⁻) / ${z}`, `Il faut ${z} électron${z > 1 ? 's' : ''} pour déposer un atome.`),
+        choix('metal', 'Le métal', `Le nombre de moles ${/^a/.test(nom) ? 'd’' : 'de '}${nom} déposé est :`, tourner(z === 1 ? ['n(e⁻)', '2 × n(e⁻)', 'n(e⁻) / 2'] : [`n(e⁻) / ${z}`, `${z} × n(e⁻)`, 'n(e⁻) / 3'], k + 1), z === 1 ? 'n(e⁻)' : `n(e⁻) / ${z}`, `Il faut ${z} électron${z > 1 ? 's' : ''} pour déposer un atome.`),
         nombre('masse', 'La masse', { avant: `m = (${ecrire(Q, 3, 4)} / 96${NB}500)${z > 1 ? ` / ${z}` : ''} × ${v(mm)} =`, vrai: m, texte: ecrire(m, 2, 3), unite: 'g', aide: 'm = n × M.', pieges: z > 1 ? [[Q / F * mm, 'Vous avez oublié de diviser par le nombre d’électrons.']] : [] }),
       ],
     };
@@ -81,7 +81,7 @@ const rendement = {
       schema: bac(['', null], [`${ecrire(exp, 3, 3)} g déposés`, null]),
       lignes: [
         choix('formule', 'La définition', 'Le rendement est :', tourner(['η = masse obtenue / masse théorique', 'η = masse théorique / masse obtenue', 'η = masse théorique − masse obtenue'], k), 'η = masse obtenue / masse théorique', 'On compare ce qu’on obtient à ce qu’on pouvait espérer.'),
-        nombre('rendement', 'Le calcul', { avant: `η = ${ecrire(exp, 3, 3)} / ${ecrire(th, 3, 3)} =`, vrai: r, texte: ecrire(r, 2, 3), unite: '%', aide: 'Multipliez le rapport par 100.', pieges: [[th / exp * 100, 'Le rapport est à l’envers.']] }),
+        nombre('rendement', 'Le calcul', { avant: `η = ${ecrire(exp, 3, 3)} / ${ecrire(th, 3, 3)} × 100 =`, vrai: r, texte: ecrire(r, 2, 3), unite: '%', aide: 'Multipliez le rapport par 100.', pieges: [[th / exp * 100, 'Le rapport est à l’envers.']] }),
         choix('borne', 'Vraisemblance', 'Un rendement supérieur à 100 % :', tourner(['est impossible : il y a une erreur', 'est normal', 'veut dire que l’on a bien travaillé'], k + 1), 'est impossible : il y a une erreur', 'Par exemple, un dépôt mal séché pèse trop.'),
         choix('cause', 'Pourquoi moins ?', 'Une partie du courant a pu servir :', tourner(['à une autre réaction (dégagement de gaz)', 'à créer de la matière', 'à rien, le courant s’est perdu'], k + 2), 'à une autre réaction (dégagement de gaz)', 'Des réactions parasites consomment une partie des électrons.'),
       ],

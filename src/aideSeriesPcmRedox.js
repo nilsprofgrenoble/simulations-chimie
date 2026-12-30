@@ -49,7 +49,7 @@ const role = {
         choix('oxydant', 'L’oxydant', 'L’oxydant est :', tourner([ox, red], k), ox, `L’oxydant gagne des électrons : son nombre d’oxydation diminue (${ROMAIN[a]} → ${ROMAIN[b]}).`),
         choix('reducteur', 'Le réducteur', 'Le réducteur est :', tourner([ox, red], k + 1), red, `Le réducteur cède des électrons : son nombre d’oxydation augmente (${ROMAIN[c]} → ${ROMAIN[d]}).`),
         choix('sort', 'Ce qu’il devient', `L’espèce ${red} est alors :`, tourner(['oxydée', 'réduite'], k), 'oxydée', 'Le réducteur est oxydé, l’oxydant est réduit.'),
-        nombre('electrons', 'Les électrons échangés', { avant: 'nombre d’électrons échangés =', vrai: ne, texte: String(ne), unite: '', aide: 'Multipliez la variation du nombre d’oxydation par le nombre d’atomes concernés, pour l’un des deux couples.' }),
+        nombre('electrons', 'Les électrons échangés', { avant: `électrons échangés = ${ne / (a - b)} × ${a - b} =`, vrai: ne, texte: String(ne), unite: '', aide: 'Multipliez la variation du nombre d’oxydation par le nombre d’atomes concernés, pour l’un des deux couples.' }),
       ],
     };
   },
