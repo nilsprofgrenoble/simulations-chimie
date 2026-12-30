@@ -71,10 +71,10 @@ const suivi = {
     const C = [0, 1, 2, 3].map(i => Number((o ? a * Math.exp(-kk * i * p) : a - kk * i * p).toPrecision(3)));
     const d = C[0] - C[1], r = C[1] / C[0], trouve = o ? Math.log(C[0] / C[1]) / p : d / p;
     return {
-      enonce: `On suit la concentration d’un réactif A au cours du temps (tableau). Trouvez la diminution Δ[A] en mmol/L entre les deux premières mesures, puis la constante de vitesse (en mmol·L⁻¹·s⁻¹ à l’ordre 0, en s⁻¹ à l’ordre 1).`,
+      enonce: `On suit la concentration d’un réactif A au cours du temps (tableau). Trouvez de combien diminue [A], en mmol/L, entre les deux premières mesures, puis la constante de vitesse (en mmol·L⁻¹·s⁻¹ à l’ordre 0, en s⁻¹ à l’ordre 1).`,
       schema: tableau(['t (s)', '0', String(p), String(2 * p), String(3 * p)], ['[A] (mmol/L)', ...C.map(x => ecrire(x, 3, 3))]),
       lignes: [
-        nombre('delta', 'La première diminution', { avant: `Δ[A] = ${v(C[0])} − ${v(C[1])} =`, vrai: d, texte: g(d), unite: 'mmol/L', aide: 'Différence des deux premières concentrations.' }),
+        nombre('delta', 'La première diminution', { avant: `diminution de [A] = ${v(C[0])} − ${v(C[1])} =`, vrai: d, texte: g(d), unite: 'mmol/L', aide: 'Différence des deux premières concentrations.' }),
         choix('ordre', 'L’ordre', 'Les intervalles de temps étant égaux, les mesures montrent que :', tourner(['les diminutions sont égales : ordre 0', 'les rapports successifs sont égaux : ordre 1'], k), o ? 'les rapports successifs sont égaux : ordre 1' : 'les diminutions sont égales : ordre 0', 'Calculez les différences, puis les rapports, entre mesures successives.'),
         nombre('k', 'La constante', o
           ? { avant: `k = ln(${v(C[0])} / ${v(C[1])}) / ${p} =`, vrai: trouve, texte: ecrire(trouve, 3, 3), unite: 's⁻¹', aide: `ln [A] = ln [A]₀ − k t. Ici le rapport vaut ${ecrire(r, 2, 3)}.` }

@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL, PCM, réactions acido-basiques. Capacités : sousThemes.tstl-a.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner, sci } from './aideOutils.js';
 
 const g = x => ecrire(x, 3, 3);
@@ -73,7 +73,7 @@ const tampon = {
   // [pH visé, couple choisi, volume total en mL]
   cas: [[5.0, 0, 100], [7.4, 1, 200], [9.0, 2, 100], [3.8, 3, 50], [10.0, 4, 100], [7.0, 1, 500], [4.5, 0, 200]].map(([pH, i, V], k) => ({ pH, i, V, k })),
   faire({ pH, i, V, k }) {
-    const [couple, pKa] = COUPLES[i], r = 10 ** (pH - pKa), Vb = V * r / (1 + r), Va = V - Vb;
+    const [couple, pKa] = COUPLES[i], r = arrondi(10 ** (pH - pKa)), Vb = arrondi(V * r / (1 + r)), Va = V - Vb;
     return {
       enonce: `On veut ${V}${NB}mL d’une solution tampon de pH = ${dec(pH)}, à partir de deux solutions de même concentration : l’une de la forme acide, l’autre de la forme basique du couple choisi. Trouvez le volume de base en mL, puis le volume d’acide en mL.`,
       schema: tableau(['couple', 'pK_A'], ...tourner([0, 1, 2], k).map(d => COUPLES[(i + d) % COUPLES.length]).map(([c, p]) => [c, dec(p)])),

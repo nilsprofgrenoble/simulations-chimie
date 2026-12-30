@@ -26,14 +26,14 @@ const equation = {
 };
 
 // [noyau, demi-vie, unité, activité initiale en MBq]
-const ISO = [['iode 131', 8.02, 'jours', 400], ['fluor 18', 110, 'min', 300], ['technétium 99m', 6.01, 'h', 800], ['radon 222', 3.82, 'jours', 50], ['césium 137', 30, 'ans', 90], ['carbone 11', 20.4, 'min', 600], ['cobalt 60', 5.27, 'ans', 200]];
+const ISO = [['iode 131', 8.02, 'j', 400], ['fluor 18', 110, 'min', 300], ['technétium 99m', 6.01, 'h', 800], ['radon 222', 3.82, 'j', 50], ['césium 137', 30, 'ans', 90], ['carbone 11', 20.4, 'min', 600], ['cobalt 60', 5.27, 'ans', 200]];
 const decroissance = {
   id: 'decroissance', court: 'Décroissance', titre: 'Loi de décroissance et demi-vie',
   cas: ISO.map(([nom, T, u, A0], k) => ({ nom, T, u, A0, n: [3, 2, 4, 2, 3, 2, 4][k], k })),
   faire({ nom, T, u, A0, n, k }) {
-    const t = Number((n * T).toFixed(2)), reste = A0 / 2 ** n, lam = Math.LN2 / T, inv = `${u}⁻¹`, avec = x => `${sci(x)} ${inv}`;
+    const t = Number((n * T).toFixed(2)), reste = A0 / 2 ** n, lam = Math.LN2 / T, inv = `${u === 'ans' ? 'an' : u}⁻¹`, avec = x => `${sci(x)} ${inv}`;
     return {
-      enonce: `La demi-vie ${/^[aeiou]/.test(nom) ? 'de l’' : 'du '}${nom} vaut ${ecrire(T, 2, 3)}${NB}${u}. Une source a une activité initiale A₀ = ${A0}${NB}MBq. Trouvez la constante radioactive λ (en ${inv}), puis l’activité en MBq au bout de ${ecrire(t, 2, 4)}${NB}${u}.`,
+      enonce: `La demi-vie ${/^[aeiou]/.test(nom) ? 'de l’' : 'du '}${nom} vaut ${ecrire(T, 2, 3)}${NB}${u === 'j' ? 'jours' : u}. Une source a une activité initiale A₀ = ${A0}${NB}MBq. Trouvez la constante radioactive λ (en ${inv}), puis l’activité en MBq au bout de ${ecrire(t, 2, 4)}${NB}${u === 'j' ? 'jours' : u}.`,
       schema: { type: 'graphe', abscisse: `t (${u})`, ordonnee: 'A (MBq)', points: Array.from({ length: 81 }, (_, i) => [(i / 80) * (n + 1) * T, A0 * 2 ** (-(i / 80) * (n + 1))]), marques: [[T, A0 / 2, 'A₀ / 2 à t½']] },
       lignes: [
         choix('loi', 'La loi', 'La loi de décroissance s’écrit :', tourner(['N = N₀ × exp(−λ t)', 'N = N₀ − λ t', 'N = N₀ × exp(λ t)'], k), 'N = N₀ × exp(−λ t)', 'dN = −λ N dt : la diminution est proportionnelle à N.'),
@@ -52,7 +52,7 @@ const activite = {
   faire({ lam, N, c, d, k }) {
     const A = lam * N, mesure = c / d;
     return {
-      enonce: `Une source contient N = ${sci(N)} noyaux radioactifs de constante λ = ${sci(lam)}${NB}s⁻¹. Un compteur enregistre ${c} désintégrations en ${d}${NB}s. Trouvez l’activité de la source en Bq, puis le taux de comptage en s⁻¹.`,
+      enonce: `Une source contient N = ${sci(N)} noyaux radioactifs de constante λ = ${sci(lam)}${NB}s⁻¹. Un compteur enregistre ${c} coups en ${d}${NB}s. Trouvez l’activité de la source en Bq, puis le taux de comptage en s⁻¹.`,
       schema: tableau(['N', 'λ (s⁻¹)', 'coups', 'durée'], [sci(N), sci(lam), String(c), `${d} s`]),
       lignes: [
         choix('def', 'Le becquerel', '1 Bq correspond à :', tourner(['une désintégration par seconde', 'un noyau radioactif', 'une désintégration par minute'], k), 'une désintégration par seconde', 'L’activité est un nombre de désintégrations par seconde.'),

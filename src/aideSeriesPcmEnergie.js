@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL, PCM, énergie (bilans) et énergie mécanique. Capacités : sousThemes.tstl-a.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner } from './aideOutils.js';
 
 const g = x => ecrire(x, 3, 3);
@@ -34,13 +34,13 @@ const fournir = {
   // [énergie utile en kJ, rendements en %]
   cas: [[900, 90, 80], [360, 95, 40], [1200, 80, 75], [500, 50, 90], [2400, 85, 96], [720, 60, 90], [150, 25, 80]].map(([Eu, a, b], k) => ({ Eu, a, b, k })),
   faire({ Eu, a, b, k }) {
-    const inter = Eu / (b / 100), recu = inter / (a / 100), tot = a * b / 100;
+    const inter = arrondi(Eu / (b / 100), 4), recu = inter / (a / 100), tot = a * b / 100;
     return {
       enonce: `Deux convertisseurs sont placés en série : le premier a un rendement de ${a}${NB}%, le second de ${b}${NB}%. On veut ${Eu}${NB}kJ d’énergie utile à la sortie. Trouvez l’énergie à l’entrée du second en kJ, puis celle à l’entrée du premier en kJ.`,
       schema: chaine('entrée', `η₁ = ${a} %`, `η₂ = ${b} %`),
       lignes: [
-        nombre('inter', 'L’entrée du second', { avant: `E₂ = ${Eu} / ${ecrire(b / 100, 2, 2)} =`, vrai: inter, texte: g(inter), unite: 'kJ', aide: 'Énergie reçue = énergie utile / rendement.' }),
-        nombre('recu', 'L’entrée du premier', { avant: `E₁ = ${v(Number(inter.toPrecision(3)))} / ${ecrire(a / 100, 2, 2)} =`, vrai: recu, texte: g(recu), unite: 'kJ', aide: 'La sortie du premier est l’entrée du second.' }),
+        nombre('inter', 'L’entrée du second', { avant: `E₂ = ${Eu} / ${ecrire(b / 100, 2, 2)} =`, vrai: inter, texte: ecrire(inter, 3, 4), unite: 'kJ', aide: 'Énergie reçue = énergie utile / rendement.' }),
+        nombre('recu', 'L’entrée du premier', { avant: `E₁ = ${ecrire(inter, 3, 4)} / ${ecrire(a / 100, 2, 2)} =`, vrai: recu, texte: g(recu), unite: 'kJ', aide: 'La sortie du premier est l’entrée du second.' }),
         nombre('global', 'Le rendement global', { avant: `η = ${ecrire(a / 100, 2, 2)} × ${ecrire(b / 100, 2, 2)} × 100 =`, vrai: tot, texte: c2(tot), unite: '%', aide: 'On multiplie les rendements.' }),
         choix('compare', 'La comparaison', 'Le rendement de l’ensemble est :', tourner(['plus petit que chacun des deux rendements', 'égal à la moyenne des deux', 'plus grand que les deux'], k), 'plus petit que chacun des deux rendements', 'Chaque étape perd de l’énergie.'),
       ],
@@ -81,7 +81,7 @@ const formes = {
       lignes: [
         nombre('ec', 'L’énergie cinétique', { avant: `E_c = 0,5 × ${c2(m)} × ${vi}² =`, vrai: Ec, texte: ecrire(Ec, 2, 4), unite: 'J', aide: 'E_c = ½ m v².' }),
         nombre('ep', 'L’énergie potentielle', { avant: `E_pp = ${c2(m)} × 9,81 × ${z} =`, vrai: Ep, texte: ecrire(Ep, 3, 4), unite: 'J', aide: 'E_pp = m g z.' }),
-        nombre('em', 'La somme', { avant: `E_m = ${v(Number(Ec.toPrecision(4)))} + ${v(Number(Ep.toPrecision(4)))} =`, vrai: E, texte: ecrire(E, 3, 4), unite: 'J', aide: 'Énergie mécanique : E_c + E_pp.' }),
+        nombre('em', 'La somme', { avant: `E_m = ${ecrire(Ec, 1, 4)} + ${ecrire(Ep, 1, 4)} =`, vrai: E, texte: ecrire(E, 3, 4), unite: 'J', aide: 'Énergie mécanique : E_c + E_pp.' }),
         choix('interne', 'L’énergie interne', 'L’énergie interne du mobile dépend surtout :', tourner(['de sa température et de son état physique', 'de sa vitesse d’ensemble', 'de son altitude'], k), 'de sa température et de son état physique', 'Vitesse et altitude d’ensemble relèvent de l’énergie mécanique.'),
       ],
     };
@@ -121,7 +121,7 @@ const travail = {
       schema: tableau(['point', 'altitude'], ['A', `${zA} m`], ['B', `${zB} m`]),
       lignes: [
         choix('formule', 'L’expression', 'Le travail du poids de A à B vaut :', tourner(['m g (z_A − z_B)', 'm g (z_B − z_A)', 'm g × la longueur du trajet'], k), 'm g (z_A − z_B)', 'Positif à la descente, quelle que soit la forme du trajet.'),
-        nombre('w', 'La valeur', { avant: `W = ${c2(m)} × 9,81 × (${zA} − ${zB}) =`, vrai: W, texte: W === 0 ? '0' : txt, unite: 'J', aide: 'Remplacez avec les signes.' }),
+        nombre('w', 'La valeur', { avant: `W = ${c2(m)} × 9,81 × (${v(zA)} − ${v(zB)}) =`, vrai: W, texte: W === 0 ? '0' : txt, unite: 'J', aide: 'Remplacez avec les signes.' }),
         choix('nature', 'La nature', 'Le travail du poids est ici :', tourner(['moteur', 'résistant', 'nul'], k + 1), nature, 'Moteur : positif. Résistant : négatif.'),
         choix('trajet', 'Le trajet', 'Avec un trajet plus long entre A et B, W :', tourner(['ne change pas', 'augmente', 'diminue'], k + 2), 'ne change pas', 'Le poids est une force conservative.'),
       ],
@@ -134,7 +134,7 @@ const lancer = {
   // [masse en kg, vitesse au départ en m/s, fraction de l’énergie perdue en %]
   cas: [[0.20, 10, 10], [0.50, 8, 20], [1.0, 12, 15], [0.15, 20, 25], [2.0, 6, 5], [0.40, 15, 30], [0.060, 25, 40]].map(([m, v0, p], k) => ({ m, v0, p, k })),
   faire({ m, v0, p, k }) {
-    const E0 = m * v0 * v0 / 2, h = v0 * v0 / (2 * G), h2 = h * (1 - p / 100);
+    const E0 = m * v0 * v0 / 2, h = arrondi(v0 * v0 / (2 * G)), h2 = h * (1 - p / 100);
     return {
       enonce: `On lance vers le haut un objet de ${c2(m)}${NB}kg à ${v0}${NB}m/s (g = 9,81${NB}m/s², origine au point de départ). Trouvez E_m au départ en J, puis la hauteur maximale en m sans frottement, puis celle si ${p}${NB}% de E_m est dissipée pendant la montée.`,
       schema: { type: 'graphe', abscisse: 'z (m)', ordonnee: 'E (J)', points: [[0, 0], [h, E0]], droite: [[0, E0], [h, E0]], marques: [[h, E0, 'sans frottement : E_pp = E_m']] },
@@ -153,7 +153,7 @@ const freinage = {
   // [masse en kg, vitesse en km/h, force de freinage en N]
   cas: [[1200, 50, 6000], [1500, 90, 8000], [1000, 30, 5000], [2000, 80, 10000], [80, 25, 200], [1300, 130, 9000], [3500, 70, 15000]].map(([m, vk, F], k) => ({ m, vk, F, k })),
   faire({ m, vk, F, k }) {
-    const vs = vk / 3.6, Ec = m * vs * vs / 2, d = Ec / F;
+    const vs = arrondi(vk / 3.6), Ec = arrondi(m * vs * vs / 2), d = Ec / F;
     return {
       enonce: `Un véhicule de ${m}${NB}kg roulant à ${vk}${NB}km/h freine sur une route horizontale ; la force de freinage, constante, vaut ${F}${NB}N. Trouvez sa vitesse en m/s, son énergie cinétique en J, puis la distance de freinage en m.`,
       schema: chaine(`${vk} km/h`, `force ${F} N`, 'arrêt'),
@@ -172,7 +172,7 @@ const chute = {
   // [masse en kg, hauteur en m, vitesse réellement mesurée en m/s]
   cas: [[0.50, 20, 18], [2.0, 5, 9], [70, 10, 12], [0.10, 45, 25], [5.0, 3.2, 7], [1.5, 12, 14], [0.020, 8, 10]].map(([m, h, vr], k) => ({ m, h, vr, k })),
   faire({ m, h, vr, k }) {
-    const vt = Math.sqrt(2 * G * h), dE = m * G * h - m * vr * vr / 2, f = dE / h;
+    const vt = Math.sqrt(2 * G * h), dE = arrondi(m * G * h - m * vr * vr / 2), f = dE / h;
     return {
       enonce: `Un objet de ${c2(m)}${NB}kg tombe sans vitesse initiale d’une hauteur h = ${c2(h)}${NB}m (g = 9,81${NB}m/s²). Sa vitesse mesurée à l’arrivée vaut ${vr}${NB}m/s. Trouvez la vitesse sans frottement en m/s, l’énergie dissipée en J, puis la force de frottement moyenne en N.`,
       schema: tableau(['m', 'h', 'v mesurée'], [`${c2(m)} kg`, `${c2(h)} m`, `${vr} m/s`]),
@@ -191,7 +191,7 @@ const flipper = {
   // [masse en g, longueur de la rampe en m, angle en degrés, force de frottement en N]
   cas: [[80, 1.0, 6, 0.010], [80, 1.2, 8, 0.020], [100, 0.80, 10, 0.050], [60, 1.5, 5, 0.010], [90, 1.0, 12, 0.040], [70, 2.0, 7, 0.015], [120, 1.1, 9, 0.030]].map(([m, L, a, f], k) => ({ m, L, a, f, k })),
   faire({ m, L, a, f, k }) {
-    const mk = m / 1000, h = L * Math.sin(a * Math.PI / 180), v0 = Math.sqrt(2 * G * h), v1 = Math.sqrt(2 * G * h + 2 * f * L / mk);
+    const mk = m / 1000, h = arrondi(L * Math.sin(a * Math.PI / 180)), v0 = Math.sqrt(2 * G * h), v1 = Math.sqrt(2 * G * h + 2 * f * L / mk);
     return {
       enonce: `Une bille de ${m}${NB}g doit monter une rampe de longueur ${c2(L)}${NB}m inclinée de ${a}° (g = 9,81${NB}m/s²). Trouvez la dénivellation h en m, la vitesse minimale en m/s sans frottement, puis avec une force de frottement de ${ecrire(f, 2, 2)}${NB}N.`,
       schema: tableau(['masse', 'longueur', 'angle', 'frottement'], [`${m} g`, `${c2(L)} m`, `${a}°`, `${ecrire(f, 2, 2)} N`]),
@@ -210,7 +210,7 @@ const reservoir = {
   // [volume turbiné en m³, hauteur de chute en m, durée en h]
   cas: [[1.0e6, 200, 10], [5.0e5, 80, 5], [2.0e6, 500, 24], [1.0e5, 30, 2], [3.0e6, 120, 12], [8.0e5, 300, 8], [4.0e6, 60, 20]].map(([V, h, t], k) => ({ V, h, t, k })),
   faire({ V, h, t, k }) {
-    const m = 1000 * V, E = m * G * h / 1e9, P = E * 1000 / (t * 3600);
+    const m = 1000 * V, E = arrondi(m * G * h / 1e9), P = E * 1000 / (t * 3600);
     return {
       enonce: `Un barrage turbine ${V.toLocaleString('fr-FR')}${NB}m³ d’eau (1000${NB}kg par m³) tombant de ${h}${NB}m, en ${t}${NB}h (g = 9,81${NB}m/s²). Trouvez l’énergie disponible en GJ, puis la puissance moyenne disponible en MW.`,
       schema: chaine('réservoir haut', `chute ${h} m`, 'turbine'),
