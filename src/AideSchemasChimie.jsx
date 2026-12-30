@@ -190,6 +190,18 @@ function Stationnaire({ s }) {
   </Cadre>;
 }
 
-const DESSINS = { stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// dioptre : rayon incident, réfléchi ou réfracté suivant l'angle limite ; le réfracté apparaît quand son angle ou la conclusion est trouvé
+function Refraction({ s, su }) {
+  const s2 = s.n1 * Math.sin(s.i1 * Math.PI / 180) / s.n2, total = s2 >= 1, i2 = total ? 0 : Math.asin(s2), a = s.i1 * Math.PI / 180;
+  const montre = su('angle') && su('conclusion') && su('indice'), R = 62;
+  return <Cadre h={160} label="Un rayon lumineux arrive sur la surface entre deux milieux.">
+    <rect x="20" y="80" width="280" height="76" fill={BLEU} opacity=".14"/><path d="M20 80H300" stroke={ENCRE} strokeWidth="2"/><path d="M160 10V152" stroke={GRIS} strokeDasharray="5 4"/>
+    <path d={`M${160 - R * Math.sin(a)} ${80 - R * Math.cos(a)}L160 80`} stroke={ORANGE} strokeWidth="3"/>
+    {montre ? <path d={total ? `M160 80L${160 + R * Math.sin(a)} ${80 - R * Math.cos(a)}` : `M160 80L${160 + R * Math.sin(i2)} ${80 + R * Math.cos(i2)}`} stroke={ORANGE} strokeWidth="3"/> : <Txt x={196} y={112} a="middle" s={18} c={GRIS}>?</Txt>}
+    <Txt x={28} y={22} s={12}>n1</Txt><Txt x={28} y={148} s={12}>n2</Txt>
+  </Cadre>;
+}
+
+const DESSINS = { refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
