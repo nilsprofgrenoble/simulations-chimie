@@ -1,6 +1,6 @@
 // « L'aide qui s'efface » : TSTL (SPCL, chimie), conductivité et titrages. Capacités : sousThemes.tstl-a.js.
 // λ en mS·m²/mol.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner } from './aideOutils.js';
 
 const v = x => String(x).replace('.', ',');
@@ -135,7 +135,7 @@ const etalonnage = {
   cas: [['chlorure de sodium', 2.0, 25.2, 5], ['chlorure de potassium', 4.0, 60.0, 10], ['nitrate de potassium', 5.0, 72.5, 20], ['chlorure de sodium', 8.0, 101, 10], ['chlorure de potassium', 2.5, 37.5, 50], ['nitrate de potassium', 6.0, 87.0, 4], ['chlorure de sodium', 4.0, 50.4, 100]]
     .map(([nom, c1, s1, f], k) => ({ nom, c1, s1, f, k, sx: Math.round(s1 * [0.62, 0.8, 0.45, 0.7, 1.3, 0.55, 0.9][k] * 10) / 10 })),
   faire({ nom, c1, s1, f, sx, k }) {
-    const cd = c1 * sx / s1, c0 = cd * f;
+    const cd = c1 * sx / s1, c0 = arrondi(cd) * f;
     return {
       enonce: `Des solutions étalons de ${nom} donnent une droite passant par l’origine : σ = ${ecrire(s1, 3, 3)}${NB}mS/m pour ${v(c1.toFixed(1))}${NB}mmol/L. Une solution diluée ${f} fois a σ = ${ecrire(sx, 3, 3)}${NB}mS/m. Trouvez la concentration de la solution de départ en mmol/L.`,
       schema: { type: 'etalonnage', c1, s1, sx },

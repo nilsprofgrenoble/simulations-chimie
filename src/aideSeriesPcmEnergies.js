@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL, PCM, énergie chimique, électrique, et par les ondes. Capacités : sousThemes.tstl-a.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner } from './aideOutils.js';
 
 const g = x => ecrire(x, 3, 3);
@@ -57,7 +57,7 @@ const capacite = {
   faire({ nom, masse, c, Ti, Tf, k }) {
     const dT = Tf - Ti, H = masse * c * dT / 1000;
     return {
-      enonce: `On fait passer ${c2(masse)}${NB}kg d’un corps (${nom}, c = ${c}${NB}J·kg⁻¹·K⁻¹) de ${Ti}${NB}°C à ${Tf}${NB}°C. Trouvez ΔT en K, puis ΔH en kJ.`,
+      enonce: `On fait passer ${c2(masse)}${NB}kg ${/^[aeéiou]/.test(nom) ? 'd’' : 'de '}${nom} (c = ${c}${NB}J·kg⁻¹·K⁻¹) de ${Ti}${NB}°C à ${Tf}${NB}°C. Trouvez ΔT en K, puis ΔH en kJ.`,
       schema: tableau(['m', 'c (J·kg⁻¹·K⁻¹)', 'départ', 'arrivée'], [`${c2(masse)} kg`, String(c), `${Ti} °C`, `${Tf} °C`]),
       lignes: [
         nombre('dt', 'L’écart de température', { avant: `ΔT = ${Tf} − ${Ti} =`, vrai: dT, texte: m(dT), unite: 'K', aide: 'Final moins initial. Un écart de 1 °C vaut un écart de 1 K.' }),
@@ -179,7 +179,7 @@ const joule = {
   // [résistance en Ω, intensité en A, durée en min]
   cas: [[26, 8.7, 3], [50, 4.6, 10], [10, 2.0, 30], [100, 0.50, 60], [5.0, 10, 2], [46, 5.0, 15], [1.5, 1.2, 45]].map(([R, I, t], k) => ({ R, I, t, k })),
   faire({ R, I, t, k }) {
-    const P = R * I * I, E = P * t * 60 / 1000;
+    const P = arrondi(R * I * I), E = P * t * 60 / 1000;
     return {
       enonce: `Une résistance de ${c2(R)}${NB}Ω est traversée par un courant de ${c2(I)}${NB}A pendant ${t}${NB}min. Trouvez la puissance reçue en W, puis l’énergie en kJ.`,
       schema: chaine('énergie électrique', `R = ${c2(R)} Ω`, 'énergie thermique'),
@@ -224,7 +224,7 @@ const batterie = {
       lignes: [
         choix('ah', 'L’ampère-heure', 'L’ampère-heure est une unité de :', tourner(['quantité d’électricité', 'puissance', 'énergie'], k), 'quantité d’électricité', 'Un courant multiplié par une durée.'),
         nombre('q', 'En coulombs', { avant: `Q = ${c2(Q)} × 3600 =`, vrai: C, texte: ecrire(C, 2, 4), unite: 'C', aide: '1 Ah = 3600 C.' }),
-        nombre('e', 'L’énergie', { avant: `E = U × Q = ${c2(U)} × ${c2(Q)} =`, vrai: E, texte: g(E), unite: 'Wh', aide: 'V × Ah = Wh.' }),
+        nombre('e', 'L’énergie', { avant: `Avec Q en Ah : E = U × Q = ${c2(U)} × ${c2(Q)} =`, vrai: E, texte: g(E), unite: 'Wh', aide: 'V × Ah = Wh.' }),
         choix('wh', 'Le wattheure', '1 Wh vaut :', tourner(['3600 J', '60 J', '1 J'], k + 1), '3600 J', '1 W pendant 3600 s.'),
       ],
     };
@@ -315,13 +315,13 @@ const source = {
   // [flux émis en W, distance en m, facteur sur la distance]
   cas: [[10, 1.0, 2], [100, 2.0, 2], [5.0, 0.50, 3], [60, 3.0, 2], [2.0, 0.20, 5], [40, 1.5, 4], [20, 4.0, 3]].map(([F, d, n], k) => ({ F, d, n, k })),
   faire({ F, d, n, k }) {
-    const E = F / (4 * Math.PI * d * d), E2 = E / (n * n);
+    const E = arrondi(F / (4 * Math.PI * d * d)), E2 = E / (n * n);
     return {
       enonce: `Une source ponctuelle émet uniformément un flux Φ = ${c2(F)}${NB}W. Trouvez l’éclairement à d = ${c2(d)}${NB}m en W/m², puis à ${c2(n * d)}${NB}m en W/m².`,
       schema: tableau(['Φ', 'd₁', 'd₂'], [`${c2(F)} W`, `${c2(d)} m`, `${c2(n * d)} m`]),
       lignes: [
         choix('relation', 'La relation', 'À la distance d, l’éclairement vaut :', tourner(['E = Φ / (4 π d²)', 'E = Φ / (2 π d)', 'E = Φ × 4 π d²'], k), 'E = Φ / (4 π d²)', 'Le flux se répartit sur une sphère d’aire 4 π d².'),
-        nombre('e1', 'Le premier éclairement', { avant: `E₁ = ${c2(F)} / (4 × 3,14159 × ${c2(d)}²) =`, vrai: E, texte: g(E), unite: 'W/m²', aide: 'La distance au carré.' }),
+        nombre('e1', 'Le premier éclairement', { avant: `E₁ = ${c2(F)} / (4 × π × ${c2(d)}²) =`, vrai: E, texte: g(E), unite: 'W/m²', aide: 'La distance au carré.' }),
         nombre('e2', 'Le second', { avant: `E₂ = ${g(E)} / ${n}² =`, vrai: E2, texte: g(E2), unite: 'W/m²', aide: `La distance est multipliée par ${n} : l’éclairement est divisé par ${n}².` }),
         choix('loi', 'La loi', 'Quand la distance double, l’éclairement est :', tourner(['divisé par 4', 'divisé par 2', 'inchangé'], k + 1), 'divisé par 4', 'Loi en 1/d².'),
       ],
@@ -334,12 +334,12 @@ const distance = {
   // [flux en W, distance en m, surface en cm², rendement en %]
   cas: [[20, 0.50, 100, 12], [40, 1.0, 200, 15], [10, 0.20, 50, 10], [100, 2.0, 500, 18], [15, 0.30, 80, 14], [60, 1.5, 300, 20], [25, 0.40, 120, 16]].map(([F, d, S, eta], k) => ({ F, d, S, eta, k })),
   faire({ F, d, S, eta, k }) {
-    const E = F / (4 * Math.PI * d * d), Pl = E * S / 1e4, Pe = Pl * eta / 100;
+    const E = arrondi(F / (4 * Math.PI * d * d)), Pl = arrondi(E * S / 1e4), Pe = Pl * eta / 100;
     return {
       enonce: `Un panneau de ${S}${NB}cm², de rendement ${eta}${NB}%, est placé face à une source ponctuelle de flux ${F}${NB}W, à ${c2(d)}${NB}m. Trouvez l’éclairement en W/m², la puissance lumineuse reçue en W, puis la puissance électrique en W.`,
       schema: chaine(`source ${F} W`, `à ${c2(d)} m`, `panneau ${S} cm²`),
       lignes: [
-        nombre('e', 'L’éclairement', { avant: `E = ${F} / (4 × 3,14159 × ${c2(d)}²) =`, vrai: E, texte: g(E), unite: 'W/m²', aide: 'E = Φ / (4 π d²).' }),
+        nombre('e', 'L’éclairement', { avant: `E = ${F} / (4 × π × ${c2(d)}²) =`, vrai: E, texte: g(E), unite: 'W/m²', aide: 'E = Φ / (4 π d²).' }),
         nombre('pl', 'La puissance reçue', { avant: `P_lum = ${g(E)} × ${S} / 10 000 =`, vrai: Pl, texte: g(Pl), unite: 'W', aide: '1 m² = 10 000 cm².' }),
         nombre('pe', 'La puissance électrique', { avant: `P_él = ${g(Pl)} × ${eta} / 100 =`, vrai: Pe, texte: g(Pe), unite: 'W', aide: 'Rendement fois puissance reçue.' }),
         choix('loin', 'Plus loin', 'Si l’on éloigne le panneau, la puissance électrique :', tourner(['diminue', 'augmente', 'reste la même'], k), 'diminue', 'L’éclairement diminue comme 1/d².'),
@@ -353,13 +353,13 @@ const laser = {
   // [puissance en mW, diamètre du faisceau en mm]
   cas: [[1.0, 2.0], [5.0, 3.0], [0.50, 1.0], [100, 4.0], [20, 1.5], [2.0, 5.0], [500, 6.0]].map(([P, D], k) => ({ P, D, k })),
   faire({ P, D, k }) {
-    const S = Math.PI * (D / 2) ** 2, E = P / S * 1000;
+    const S = arrondi(Math.PI * (D / 2) ** 2), E = P / S * 1000;
     return {
       enonce: `Un laser émet ${c2(P)}${NB}mW dans un faisceau de diamètre ${c2(D)}${NB}mm. Trouvez l’aire de la section du faisceau en mm², puis l’éclairement en W/m².`,
       schema: tableau(['puissance', 'diamètre'], [`${c2(P)} mW`, `${c2(D)} mm`]),
       lignes: [
         choix('prop', 'Les propriétés', 'Un faisceau laser est :', tourner(['monochromatique, directif et cohérent', 'polychromatique et diffusé dans toutes les directions'], k), 'monochromatique, directif et cohérent', 'Il concentre l’énergie sur une petite surface.'),
-        nombre('s', 'La section', { avant: `S = 3,14159 × (${c2(D)} / 2)² =`, vrai: S, texte: g(S), unite: 'mm²', aide: 'Aire d’un disque : π r².' }),
+        nombre('s', 'La section', { avant: `S = π × (${c2(D)} / 2)² =`, vrai: S, texte: g(S), unite: 'mm²', aide: 'Aire d’un disque : π r².' }),
         nombre('e', 'L’éclairement', { avant: `E = ${c2(P)} / ${g(S)} × 1000 =`, vrai: E, texte: g(E), unite: 'W/m²', aide: '1 mW/mm² = 1000 W/m².' }),
         choix('danger', 'La sécurité', 'Un laser peu puissant peut être dangereux pour l’œil car :', tourner(['toute sa puissance se concentre sur une très petite surface', 'il émet des rayons gamma'], k + 1), 'toute sa puissance se concentre sur une très petite surface', 'Et l’œil le focalise encore sur la rétine.'),
       ],

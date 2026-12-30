@@ -3,6 +3,7 @@ import { NB, ecrire, nombre, choix } from './aideModele.js';
 import { tourner } from './aideOutils.js';
 
 const g = x => ecrire(x, 3, 3);
+const milliers = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
 const tableau = (colonnes, ...rangees) => ({ type: 'tableau', colonnes, rangees });
 const formuleDe = (nom, f, sous) => ({ type: 'formule', nom, f, sous });
 const ROMAIN = { '-3': '−III', '-2': '−II', '-1': '−I', 0: '0', 1: '+I', 2: '+II', 3: '+III', 4: '+IV', 5: '+V', 6: '+VI', 7: '+VII' };
@@ -23,7 +24,7 @@ const no = {
         choix('regle', 'La règle', 'La somme des nombres d’oxydation vaut :', tourner(['la charge de l’espèce', 'toujours zéro', 'le nombre d’atomes'], k), 'la charge de l’espèce', 'Zéro pour une molécule neutre ou un solide, la charge pour un ion.'),
         choix('connu', 'L’élément connu', 'L’élément dont on connaît le nombre d’oxydation dans cette espèce est :', tourner(['O (−II)', 'H (+I)'], k), autre, 'Usuellement : O vaut −II et H vaut +I.'),
         choix('equation', 'L’équation', `Si x est le nombre d’oxydation de ${el}, on écrit :`, tourner([rel, rel.replace(/= .*/, q === 0 ? '= −2' : '= 0')], k + 1), rel, 'Somme de tous les atomes = charge.'),
-        choix('valeur', 'La valeur', `Le nombre d’oxydation de ${el} est :`, tourner([ROMAIN[n], ROMAIN[n - 1] || '−I', ROMAIN[n + 1] || '+VI'], k + 2), ROMAIN[n], 'On résout l’équation.'),
+        choix('valeur', 'La valeur', `Le nombre d’oxydation de ${el} est :`, tourner([ROMAIN[n], ROMAIN[n - 1] || ROMAIN[n + 2], ROMAIN[n + 1] || ROMAIN[n - 2]], k + 2), ROMAIN[n], 'On résout l’équation.'),
       ],
     };
   },
@@ -118,7 +119,7 @@ const F = 96500;
 const quantite = {
   id: 'quantite', court: 'Q et limitant', titre: 'Quantité d’électricité débitée',
   // [masse de zinc en g, volume en mL, concentration en Cu²⁺ en mol/L]
-  cas: [[1.31, 100, 0.10], [0.327, 100, 0.20], [2.62, 200, 0.50], [0.654, 50, 0.40], [3.27, 100, 1.00], [0.196, 200, 0.10], [6.54, 250, 0.20]].map(([m, V, c], k) => ({ m, V, c, k })),
+  cas: [[1.31, 100, 0.10], [0.327, 100, 0.20], [2.29, 200, 0.50], [0.654, 50, 0.40], [3.27, 100, 1.00], [0.458, 200, 0.10], [6.54, 250, 0.20]].map(([m, V, c], k) => ({ m, V, c, k })),
   faire({ m, V, c, k }) {
     const nz = 1000 * m / 65.4, nc = c * V, lim = Math.min(nz, nc), Q = 2 * lim * F / 1000, qui = nz < nc ? 'Zn' : 'Cu²⁺';
     return {
@@ -144,8 +145,8 @@ const duree = {
       enonce: `Une pile de tension ${ecrire(U, 2, 2)}${NB}V peut débiter Q = ${ecrire(Q, 1, 4)}${NB}C. Elle alimente un montage qui demande ${I}${NB}mA. Trouvez sa durée de fonctionnement Δt en s, puis en h.`,
       schema: tableau(['Q', 'i', 'U'], [`${ecrire(Q, 1, 4)} C`, `${I} mA`, `${ecrire(U, 2, 2)} V`]),
       lignes: [
-        nombre('duree', 'La durée', { avant: `Δt = Q / i = ${Q} / ${ecrire(I / 1000, 1, 3)} =`, vrai: t, texte: ecrire(t, 3, 4), unite: 's', aide: 'i en ampères.' }),
-        nombre('heures', 'En heures', { avant: `Δt = ${Math.round(t)} / 3600 =`, vrai: h, texte: g(h), unite: 'h', aide: '1 h = 3600 s.' }),
+        nombre('duree', 'La durée', { avant: `Δt = Q / i = ${milliers(Q)} / ${ecrire(I / 1000, 1, 3)} =`, vrai: t, texte: ecrire(t, 3, 4), unite: 's', aide: 'i en ampères.' }),
+        nombre('heures', 'En heures', { avant: `Δt = ${milliers(Math.round(t))} / 3 600 =`, vrai: h, texte: g(h), unite: 'h', aide: '1 h = 3600 s.' }),
         choix('intensite', 'Si l’intensité double', 'La durée de fonctionnement est alors :', tourner(['divisée par 2', 'multipliée par 2', 'inchangée'], k), 'divisée par 2', 'Δt = Q / i.'),
         choix('serie', 'Deux piles en série', 'Deux piles identiques en série, débitant la même intensité, fournissent :', tourner(['une tension double pendant la même durée', 'la même tension pendant une durée double', 'une tension et une durée doubles'], k + 1), 'une tension double pendant la même durée', 'Les tensions s’ajoutent ; le même courant traverse les deux piles.'),
       ],

@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL (SPCL, chimie), solubilité, K_s, précipitation et température. Capacités : sousThemes.tstl-a.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner, sci, molL } from './aideOutils.js';
 
 const SOLIDES = {
@@ -65,7 +65,7 @@ const solubilite = {
   id: 'solubilite', court: 'Solubilité', titre: 'Calculer une solubilité à partir de K_s',
   cas: ['AgCl', 'BaSO4', 'CaF2', 'CaCO3', 'PbI2', 'AgBr', 'PbCl2'].map((c, k) => ({ c, k })),
   faire({ c, k }) {
-    const s = SOLIDES[c], F = formuleDe(c), sol = s.na === 2 ? Math.cbrt(s.Ks / 4) : Math.sqrt(s.Ks), mg = sol * s.M * 1000, M = ecrire(s.M, 3, 4), texte = ecrire(mg, 2, 3);
+    const s = SOLIDES[c], F = formuleDe(c), sol = s.na === 2 ? Math.cbrt(s.Ks / 4) : Math.sqrt(s.Ks), mg = arrondi(sol) * s.M * 1000, M = ecrire(s.M, 3, 4), texte = ecrire(mg, 2, 3);
     const rel = s.na === 2 ? 'K_s = 4 s³' : 'K_s = s²';
     return {
       enonce: `Pour ${/^[aeiou]/.test(s.nom) ? 'l’' : 'le '}${s.nom} ${F} : K_s = ${sci(s.Ks)} et M = ${M}${NB}g/mol. Calculez sa solubilité dans l’eau pure, puis sa solubilité massique en mg/L (on néglige les réactions acido-basiques des ions).`,
@@ -138,7 +138,7 @@ const recristalliser = {
     { nom: 'nitrate de potassium', m: 80, sc: 169, sf: 64, Tf: 40 }, { nom: 'acétanilide', m: 4.5, sc: 5.5, sf: 0.54, Tc: 100 }, { nom: 'nitrate de potassium', m: 100, sc: 110, sf: 32, Tc: 60 },
   ],
   faire({ nom, m, sc, sf, Tc = 80, Tf = 20 }) {
-    const g = x => ecrire(x, 2, 3), eau = m / sc * 100, reste = sf * eau / 100, cristaux = m - reste, rdt = cristaux / m * 100;
+    const g = x => ecrire(x, 2, 3), eau = m / sc * 100, reste = sf * eau / 100, cristaux = arrondi(m - reste), rdt = cristaux / m * 100;
     return {
       enonce: `Solubilité ${/^[aeiou]/.test(nom) ? 'de l’' : 'du '}${nom} pour 100${NB}g d’eau : ${g(sc)}${NB}g à ${Tc}${NB}°C et ${g(sf)}${NB}g à ${Tf}${NB}°C. On veut recristalliser ${g(m)}${NB}g de ce solide : on le dissout dans le minimum d’eau à ${Tc}${NB}°C, puis on refroidit à ${Tf}${NB}°C. Donnez les masses en g et le rendement en %.`,
       schema: { type: 'recrist', Tc, Tf, sc, sf },

@@ -16,11 +16,12 @@ const deriver = {
   cas: [[2, 3, 2], [1.5, 4, 3], [4, 1, 1], [0.5, 6, 4], [3, 2, 2], [2.5, 5, 3], [5, 1, 2]].map(([a, b, t], k) => ({ a, b, t, k })),
   faire({ a, b, t, k }) {
     const v = 2 * a * t + b;
+    const terme = (co, x) => (co === '1' || co === '1,0' ? x : `${co} ${x}`), deux = ecrire(2 * a, 1, 3);
     return {
-      enonce: `Un mobile a pour position x(t) = ${c2(a)} t² + ${b} t, avec x en m et t en s. Trouvez sa vitesse en m/s à t = ${t}${NB}s, puis son accélération en m/s².`,
+      enonce: `Un mobile a pour position x(t) = ${c2(a)} t² + ${terme(String(b), 't')}, avec x en m et t en s. Trouvez sa vitesse en m/s à t = ${t}${NB}s, puis son accélération en m/s².`,
       schema: { type: 'graphe', abscisse: 't (s)', ordonnee: 'x (m)', points: courbe(s => a * s * s + b * s, t * 1.4) },
       lignes: [
-        choix('expression', 'La vitesse en fonction de t', 'En dérivant x(t) :', tourner([`v(t) = ${ecrire(2 * a, 1, 3)} t + ${b}`, `v(t) = ${c2(a)} t + ${b}`, `v(t) = ${ecrire(2 * a, 1, 3)} t`], k), `v(t) = ${ecrire(2 * a, 1, 3)} t + ${b}`, 'La dérivée de t² est 2t, celle de t est 1.'),
+        choix('expression', 'La vitesse en fonction de t', 'En dérivant x(t) :', tourner([`v(t) = ${terme(deux, 't')} + ${b}`, `v(t) = ${terme(c2(a), 't')} + ${b}`, `v(t) = ${terme(deux, 't')}`], k), `v(t) = ${terme(deux, 't')} + ${b}`, 'La dérivée de t² est 2t, celle de t est 1.'),
         nombre('vitesse', 'La vitesse à cet instant', { avant: `v = ${ecrire(2 * a, 1, 3)} × ${t} + ${b} =`, vrai: v, texte: g(v), unite: 'm/s', aide: 'Remplacez t.' }),
         nombre('acceleration', 'L’accélération', { avant: `a = dv/dt = 2 × ${c2(a)} =`, vrai: 2 * a, texte: c2(2 * a), unite: 'm/s²', aide: 'On dérive la vitesse.' }),
         choix('nature', 'La nature du mouvement', 'Ce mouvement rectiligne est :', tourner(['uniformément accéléré', 'uniforme', 'ralenti'], k + 1), 'uniformément accéléré', 'L’accélération est constante, dans le sens de la vitesse.'),

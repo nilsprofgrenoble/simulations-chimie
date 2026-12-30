@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL, ondes (diffraction, interférences, réseau, Doppler, son). Capacités : sousThemes.ondes.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner, sci } from './aideOutils.js';
 
 const v = x => String(x).replace('.', ',');
@@ -48,7 +48,7 @@ const reseau = {
   // [traits par millimètre, angle de la tache d’ordre 1 en °]
   cas: [[500, 18.4], [600, 19.0], [300, 11.2], [500, 15.4], [1000, 39.3], [600, 23.0], [300, 9.1]].map(([N, t], k) => ({ N, t, k })),
   faire({ N, t, k }) {
-    const a = 1000 / N, l = a * Math.sin(rad(t)) * 1000, as = ecrire(a, 3, 3), ts = v(t.toFixed(1));
+    const a = arrondi(1000 / N), l = a * Math.sin(rad(Number(t.toFixed(1)))) * 1000, as = ecrire(a, 3, 3), ts = v(t.toFixed(1));
     return {
       enonce: `Un réseau porte ${N} traits par millimètre. Éclairé sous incidence normale, il donne sa première tache (k = 1) à θ = ${ts}° de la tache centrale. On a sin θ = k λ / a. Trouvez le pas a en µm, puis λ en nm.`,
       schema: { type: 'reseau', t, support: 'réseau' },

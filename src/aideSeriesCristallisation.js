@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL (SPCL, systèmes et procédés), évaporation et cristallisation. Capacités : sousThemes.tstl-b.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner } from './aideOutils.js';
 
 const g = x => ecrire(x, 3, 3);
@@ -31,7 +31,7 @@ const masse = {
   // [masse d’eau en g, température chaude, température froide]
   cas: [[100, 60, 20], [200, 40, 20], [50, 80, 20], [150, 60, 40], [100, 80, 40], [250, 40, 20], [80, 80, 60]].map(([m, th, tf], k) => ({ m, th, tf, k })),
   faire({ m, th, tf, k }) {
-    const debut = S[th] * m / 100, reste = S[tf] * m / 100, cristaux = debut - reste, r = 100 * cristaux / debut;
+    const debut = arrondi(S[th] * m / 100), reste = S[tf] * m / 100, cristaux = debut - reste, r = 100 * cristaux / debut;
     return {
       enonce: `La solubilité du nitrate de potassium, pour 100 g d’eau, vaut ${S[th]}${NB}g à ${th}${NB}°C et ${S[tf]}${NB}g à ${tf}${NB}°C. On refroidit de ${th}${NB}°C à ${tf}${NB}°C une solution saturée contenant ${m}${NB}g d’eau. Trouvez la masse de cristaux en g, puis le rendement en %.`,
       schema: becher([['eau', `${m} g`, null], ['cristaux', `${g(cristaux)} g`, 'cristaux']], 'cristaux'),

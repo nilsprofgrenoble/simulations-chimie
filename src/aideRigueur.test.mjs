@@ -14,7 +14,7 @@ function calcul(avant) {
   const bouts = avant.split('=').map(x => x.trim()).filter(Boolean);
   if (!/=\s*$/.test(avant) || bouts.length < 2) return NaN;
   let t = bouts.at(-1).replace(/(\d)[\u00a0\u202f ](?=\d{3}(?!\d))/g, '$1').replace(/,/g, '.').replace(/−/g, '-')
-    .replace(/10 puissance \(/g, '10**(').replace(/\bln(?=[ (])/g, 'ln').replace(/exp\(/g, 'exp(').replace(/\)³/g, ')**3')
+    .replace(/π/g, '3.14159265').replace(/10 puissance \(/g, '10**(').replace(/\bln(?=[ (])/g, 'ln').replace(/exp\(/g, 'exp(').replace(/\)³/g, ')**3')
     .replace(/× 10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, s, d) => `* 1e${s ? '-' : ''}${[...d].map(x => EXP.indexOf(x)).join('')}`)
     .replace(/×10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, s, d) => `e${s ? '-' : ''}${[...d].map(x => EXP.indexOf(x)).join('')}`)
     .replace(/×/g, '*').replace(/([\d)])²/g, '$1**2').replace(/([\d)])⁴/g, '$1**4')
@@ -72,4 +72,13 @@ test('courbe de titrage : départ, demi-équivalence et équivalence', () => {
   assert.ok(Math.abs(phTitrage(fort, 10) - 7) < 0.01);
   let avant = 0;
   for (let V = 0; V <= 20; V += 0.05) { const p = phTitrage(faible, V); assert.ok(p >= avant); avant = p; }   // la courbe ne revient jamais en arrière
+});
+
+test('aucune question à choix ne propose deux fois la même réponse, et la bonne y figure', () => {
+  const faux = [];
+  for (const { s, f, e } of tout) for (const l of e.lignes) if (l.type === 'choix') {
+    const n = l.options.map(String);
+    if (new Set(n).size !== n.length || !n.includes(String(l.vrai))) faux.push(`${s.id} ${f.id} ${l.id} : ${n.join(' | ')}`);
+  }
+  assert.deepEqual([...new Set(faux)].slice(0, 20), []);
 });

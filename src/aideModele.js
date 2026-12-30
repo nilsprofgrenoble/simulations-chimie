@@ -33,3 +33,6 @@ export function exercice(serie, famille, k) {
   const f = serie.familles.find(x => x.id === famille);
   return { famille, ...f.faire(f.cas[k % f.cas.length]) };
 }
+
+/** La valeur à n chiffres significatifs : celle que l’élève lit, puis réutilise à la ligne suivante. */
+export const arrondi = (x, n = 3) => Number(x.toPrecision(n));
