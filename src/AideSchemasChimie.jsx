@@ -121,11 +121,11 @@ function Rmn({ s, su }) {
 
 // bande du visible et position de la radiation
 function Spectre({ s }) {
-  const X = l => 24 + (Math.log10(l) - Math.log10(100)) / (Math.log10(10000) - Math.log10(100)) * 272;
-  return <Cadre h={90} label={`Position de la radiation de ${s.l} nanomètres.`}>
+  const X = l => 24 + (Math.log10(Math.min(10000, Math.max(100, l))) - 2) / 2 * 272;
+  return <Cadre h={90} label="Position de la radiation sur le spectre.">
     <rect x={X(100)} y="28" width={X(400) - X(100)} height="22" fill="#8b5cf6" opacity=".35"/><rect x={X(400)} y="28" width={X(800) - X(400)} height="22" fill={VERT} opacity=".35"/><rect x={X(800)} y="28" width={X(10000) - X(800)} height="22" fill={ORANGE} opacity=".35"/>
     <Txt x={(X(100) + X(400)) / 2} y={20} a="middle" s={12}>UV</Txt><Txt x={(X(400) + X(800)) / 2} y={20} a="middle" s={12}>visible</Txt><Txt x={(X(800) + X(10000)) / 2} y={20} a="middle" s={12}>IR</Txt>
-    <path d={`M${X(s.l)} 24V58`} stroke={ENCRE} strokeWidth="3"/><Txt x={X(s.l)} y={76} a="middle" s={13}>{s.l} nm</Txt>
+    <path d={`M${X(s.l)} 24V58`} stroke={ENCRE} strokeWidth="3"/><Txt x={Math.min(230, Math.max(90, X(s.l)))} y={76} a="middle" s={13}>{s.texte || `${s.l} nm`}</Txt>
   </Cadre>;
 }
 
@@ -202,6 +202,26 @@ function Refraction({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// télescope de Newton : miroir concave, petit miroir plan, oculaire sur le côté
+function Telescope() {
+  return <Cadre h={150} label="Télescope de Newton : miroir concave, miroir plan incliné et oculaire.">
+    <path d="M30 40H288M30 120H288" stroke={ENCRE} strokeWidth="2.5"/><path d="M288 40Q306 80 288 120" fill="none" stroke={BLEU} strokeWidth="5"/>
+    <path d="M30 56H295L120 74V140M30 104H295L120 86V140" fill="none" stroke={ORANGE} strokeWidth="1.8"/>
+    <path d="M108 68L134 94" stroke={BLEU} strokeWidth="4"/><rect x="104" y="128" width="32" height="12" fill="none" stroke={ENCRE} strokeWidth="2.5"/>
+    <Txt x={250} y={32} s={11} c={GRIS}>miroir concave</Txt><Txt x={140} y={144} s={11} c={GRIS}>oculaire</Txt>
+  </Cadre>;
+}
+
+// deux taches de diffraction : séparées ou confondues, révélées par la conclusion
+function Airy({ s, su }) {
+  const d = s.separation === null ? 0 : s.separation === 'oui' ? 56 : 14, montre = su('conclusion');
+  return <Cadre h={120} label="Taches de diffraction.">
+    <rect x="60" y="10" width="200" height="100" rx="8" fill={ENCRE}/>
+    {s.separation === null ? <circle cx="160" cy="60" r="20" fill="#fff" opacity=".85"/> : montre ? [-1, 1].map(i => <circle key={i} cx={160 + i * d / 2} cy="60" r="20" fill="#fff" opacity=".65"/>) : <Txt x={160} y={66} a="middle" s={22} c="#fff">?</Txt>}
+    {s.separation === null && <circle cx="160" cy="60" r="34" fill="none" stroke="#fff" strokeWidth="3" opacity=".3"/>}
+  </Cadre>;
+}
+
+const DESSINS = { telescope: Telescope, airy: Airy, refraction: Refraction, stationnaire: Stationnaire, oscillation: Oscillation, resonance: Resonance, ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

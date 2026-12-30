@@ -28,7 +28,7 @@ test('quatre lignes, des réponses écrites acceptées, des pièges refusés, de
   }
 });
 test('chaque question annonce l’unité attendue', () => {
-  for (const { s, f, e } of tout) if (e.lignes.some(l => l.type === 'nombre')) assert.match(e.enonce, /(\ben (mg\/L|mol\/L|g\/L|g|mL|K·W⁻¹|W|m²|°C|s|%|m\/s|Pa|S\/m|mmol\/L|V|C|J|°|Hz|m)(?![\p{L}]))|sans unité/u, `${s.id} ${f.id} : ${e.enonce}`);
+  for (const { s, f, e } of tout) if (e.lignes.some(l => l.type === 'nombre')) assert.match(e.enonce, /(\ben (mg\/L|mol\/L|g\/L|g|mL|K·W⁻¹|W|m²|°C|s|%|m\/s|Pa|S\/m|mmol\/L|V|C|J|°|Hz|m|K|W\/m²|nm|lm\/W|cm|µm|pm|µrad|mm)(?![\p{L}]))|sans unité/u, `${s.id} ${f.id} : ${e.enonce}`);
 });
 test('on retire les lignes par la fin', () => {
   assert.deepEqual([0, 1, 2, 3].map(i => aFaire(i, 1)), [false, false, false, true]);
