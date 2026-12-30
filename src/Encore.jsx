@@ -124,8 +124,14 @@ function Phrases({ a, b, memo, classeNom, exemple, passe }) {
   useEffect(() => {
     if (avant && !exemple && !passe && b.total > 0) E.garderBilan({ memo, chap: a.chap, classe: classeNom, total: b.total, idees: idees.split(',').map(Number), date: Date.now() });
   }, [avant, exemple, passe, memo, a.chap, classeNom, b.total, idees]);
-  const ancien = useMemo(() => (avant || exemple ? null : E.avantDe(a.chap, classeNom)), [avant, exemple, a.chap, classeNom]);
+  const anciens = useMemo(() => (avant || exemple ? [] : E.avantsDe(a.chap, classeNom)), [avant, exemple, a.chap, classeNom]);
+  const [choisi, setChoisi] = useState(null);   // demi-groupes : on choisit à quel « avant » se comparer
+  const ancien = anciens.find(x => x.date === choisi) || anciens[anciens.length - 1] || null;
   return <div data-bilan-sim style={{ display: 'grid', gap: 8, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>
+    {anciens.length > 1 && <label style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontWeight: 700 }}>Comparer avec le « avant » du
+      <select data-choix-avant value={ancien.date} onChange={ev => setChoisi(Number(ev.target.value))} style={{ font: 'inherit', minHeight: 44, borderRadius: 10, border: `2px solid ${BLEU}`, padding: '4px 8px', background: '#fff', color: KIT.txt }}>
+        {anciens.map(x => <option key={x.date} value={x.date}>{new Date(x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à {new Date(x.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} ({x.total} élèves)</option>)}
+      </select></label>}
     {b.sujets.map((s, i) => <p key={i} data-phrase-idee style={{ ...bloc('#f8fafc'), margin: 0, border: `1px solid ${KIT.bord}` }}>
       <b>« {s.nom} »</b><br/>{ancien ? <>{n(ancien.idees[i], ancien.total)} avant, <b style={{ color: BLEU }}>{n(s.idee, b.total)} après</b>.</> : <>{n(s.idee, b.total)}{avant ? ' avant le chapitre.' : ' après le chapitre.'}</>}
     </p>)}
