@@ -558,6 +558,17 @@ export function SimulationSuiviProf({ naviguer }) {
     if (!window.confirm(`Retirer ${id} de la classe ? Son compte n’est pas supprimé : il garde ses étoiles et son niveau, et pourra rejoindre une autre classe. Ses documents et sa participation à la classe sont effacés.`)) return;
     proteger(async () => { await rest('rpc/retirer_de_la_classe', { method: 'POST', corps: { e: userId } }); await chargerClasse(classeId); setMsg(`${id} est retiré de la classe.`); });
   };
+  // Renommer : seul le nom affiché change ; le préfixe, donc les identifiants des élèves, reste le même
+  const renommerClasse = e => {
+    e.preventDefault();
+    const nom = e.target.elements.nom.value.trim();
+    if (!nom || nom === classe.nom) return;
+    proteger(async () => {
+      await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { nom } });
+      setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, nom } : c)));
+      setMsg(`Classe renommée « ${nom} ». Les identifiants des élèves ne changent pas.`);
+    });
+  };
   const basculerClassement = actif => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { classement_classe: actif } });
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, classement_classe: actif } : c)));
@@ -845,6 +856,13 @@ export function SimulationSuiviProf({ naviguer }) {
                   <h3>Élèves et comptes</h3>
                   <p className="sp-sous">{invite ? 'Téléchargez les résultats de la classe. Pour ajouter un élève, demandez à l’administrateur du site.' : 'Ajoutez des comptes si un élève arrive en cours d’année, ou téléchargez les résultats de la classe.'}</p>
                 </div></div>
+                {proprio && (
+                  <form key={`${classe.id}|${classe.nom}`} data-renommer-classe onSubmit={renommerClasse} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14, paddingBottom: 12, borderBottom: '1px solid #e3eaf3' }}>
+                    <label style={{ fontSize: 14, color: KIT.txt2 }}>Nom de la classe :{' '}
+                      <input name="nom" defaultValue={classe.nom} maxLength={40} required aria-label="Nom de la classe" style={{ ...champ, width: 200, maxWidth: '100%' }} /></label>
+                    <button type="submit" style={styleBouton(false, '#0b4f94')} disabled={occupe}>Renommer</button>
+                    <span className="sp-sous" style={{ flex: '1 1 100%', margin: 0, fontSize: 13 }}>Les identifiants et les mots de passe des élèves ne changent pas.</span>
+                  </form>)}
                 <div className="sp-actions">
                   {!invite && <label style={{ fontSize: 14, color: KIT.txt2 }}>Nombre de nouveaux élèves :{' '}
                     <input type="number" min={1} max={40} value={ajout} onChange={e => setAjout(e.target.value)} style={{ ...champ, width: 64 }} aria-label="Nombre d’élèves à ajouter" /></label>}
