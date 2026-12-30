@@ -1,14 +1,19 @@
 // « À quoi ça sert ? » : un objet du quotidien à démonter, relié à un chapitre et à un métier.
+// Carte : vignette animée 360×225 (src/assets/objets/<cle>.gif et .jpg), même style que les cartes de simulation (.en-simcarte).
+// Métiers : nommer le domaine (« la maintenance biomédicale »), jamais une personne au masculin ou au féminin ; présenter une femme scientifique.
 // Ajouter un objet : un moteur src/objets/<cle>.js (monter(racine) renvoie de quoi l'arrêter), une entrée dans OBJETS,
 // et le chapitre dans CHAPITRES_OBJETS (src/simulations/Entrainement.jsx).
 // Page ?sim=603&objet=oxymetre ; EncartObjet : en haut du chapitre.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { monterOxymetre } from './objets/oxymetre';
+import { Pic } from './Pictos';
 import './objets/objets.css';
+import gifOxymetre from './assets/objets/oxymetre.gif';
+import jpgOxymetre from './assets/objets/oxymetre.jpg';
 
 const OBJETS = [
-  { cle: 'oxymetre', chap: 'tstl-spectroscopies', nom: 'L’oxymètre de pouls', sur: 'L’absorbance, à quoi ça sert ?', texte: 'Cette pince mesure la part de l’hémoglobine qui porte du dioxygène, sans piqûre.', appel: 'Démonter l’oxymètre', monter: monterOxymetre },
+  { cle: 'oxymetre', chap: 'tstl-spectroscopies', nom: 'L’oxymètre de pouls', sur: 'L’absorbance, à quoi ça sert ?', texte: 'Cette pince mesure la part de l’hémoglobine qui porte du dioxygène, sans piqûre.', appel: 'Une pince qui lit le dioxygène du sang à travers le doigt, avec de la lumière.', gif: gifOxymetre, jpg: jpgOxymetre, monter: monterOxymetre },
 ];
 
 function Objet({ o, onFermer }) {
@@ -33,9 +38,12 @@ export function EncartObjet({ chap }) {
   }, [ouvert]);
   if (!o) return null;
   return (<>
-    <div className="obj-encart" data-encart-objet>
-      <div><b>{o.sur}</b><span>{o.nom}. {o.texte}</span></div>
-      <button type="button" onClick={() => setOuvert(true)}>{o.appel}</button>
+    <div data-encart-objet style={{ marginBottom: 16 }}>
+      <div className="obj-titre"><Pic n="bulb"/>À quoi ça sert ?</div>
+      <button type="button" className="en-simcarte obj-carte" onClick={() => setOuvert(true)}>
+        <span className="en-simcarte-img"><img className="anim" src={o.gif} alt=""/><img className="fixe" src={o.jpg} alt=""/></span>
+        <span className="obj-carte-txt"><b>{o.nom}</b><span>{o.appel}</span><i>Démonter <span aria-hidden="true"><Pic n="play"/></span></i></span>
+      </button>
     </div>
     {ouvert && createPortal(<div className="obj-plein" role="dialog" aria-modal="true" aria-label={o.nom}><Objet o={o} onFermer={() => setOuvert(false)}/></div>, document.body)}
   </>);
