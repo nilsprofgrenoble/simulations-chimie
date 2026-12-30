@@ -7,5 +7,6 @@ import { CONDUCTIVITE_TSTL } from './aideSeriesConductivite.js';
 import { REDOX_TSTL } from './aideSeriesRedox.js';
 import { ELECTROLYSE_TSTL } from './aideSeriesElectrolyse.js';
 import { SPECTRO_TSTL } from './aideSeriesSpectro.js';
+import { SYNTHESE_TSTL } from './aideSeriesSynthese.js';
 
-export const SERIES_AIDE = Object.fromEntries([SOLUTIONS_2GT, THERMIQUE_TSTL, REGULATION_TSTL, FLUIDES_TSTL, DISTILLATION_TSTL, SOLUBILITE_TSTL, ACIDES_TSTL, CONDUCTIVITE_TSTL, REDOX_TSTL, ELECTROLYSE_TSTL, SPECTRO_TSTL].map(s => [s.id, s]));
+export const SERIES_AIDE = Object.fromEntries([SOLUTIONS_2GT, THERMIQUE_TSTL, REGULATION_TSTL, FLUIDES_TSTL, DISTILLATION_TSTL, SOLUBILITE_TSTL, ACIDES_TSTL, CONDUCTIVITE_TSTL, REDOX_TSTL, ELECTROLYSE_TSTL, SPECTRO_TSTL, SYNTHESE_TSTL].map(s => [s.id, s]));

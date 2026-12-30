@@ -140,6 +140,17 @@ function Ir({ s }) {
   </Cadre>;
 }
 
-const DESSINS = { rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// plaque de chromatographie : ligne de dépôt, front du solvant, taches du réactif, du mélange et du produit
+function Ccm({ s, su }) {
+  const Y = d => 150 - (d / s.S) * 120;
+  return <Cadre h={180} label="Plaque de chromatographie sur couche mince.">
+    <rect x="90" y="10" width="140" height="156" fill="none" stroke={ENCRE} strokeWidth="2"/>
+    <path d={`M90 ${Y(0)}H230`} stroke={GRIS} strokeWidth="2"/><path d={`M90 ${Y(s.S)}H230`} stroke={BLEU} strokeDasharray="5 4" strokeWidth="2"/><Txt x={236} y={Y(s.S) + 4} s={11} c={BLEU}>front</Txt>
+    {[[120, [s.R]], [160, [s.R, s.P]], [200, [s.P]]].map(([x, ds], i) => ds.map(d => <ellipse key={`${i}-${d}`} cx={x} cy={Y(d)} rx="9" ry="6" fill={su('rf') && d === s.P ? VERT : ORANGE}/>))}
+    {['R', 'M', 'P'].map((t, i) => <Txt key={t} x={120 + 40 * i} y={179} a="middle" s={12}>{t}</Txt>)}
+  </Cadre>;
+}
+
+const DESSINS = { ccm: Ccm, rmn: Rmn, spectre: Spectre, ir: Ir, electrolyseur: Electrolyseur, potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }

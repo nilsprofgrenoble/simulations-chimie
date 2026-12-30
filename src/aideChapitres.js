@@ -11,6 +11,7 @@ export const CHAPITRES_AIDE = {
   'tstl-oxydoreduction': 'sens spontané, Nernst, concentration, demi-équations, titrage',
   'tstl-electrolyse': 'électrodes, tension seuil, masse déposée, rendement',
   'tstl-spectroscopies': 'RMN, photon, infrarouge, spectrophotométrie',
+  'tstl-synthese-organique': 'ester, CCM, rendements, réactions, stéréochimie, Biot, carbocations',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -25,4 +26,5 @@ export const AIDE_FAMILLES = {
   'tstl-oxydoreduction': ['pile', 'nernst', 'concentration', 'demi', 'titrage'],
   'tstl-electrolyse': ['electrodes', 'tension', 'masse', 'rendement'],
   'tstl-spectroscopies': ['signaux', 'multiplet', 'integration', 'photon', 'ir', 'etalonnage'],
+  'tstl-synthese-organique': ['ester', 'ccm', 'etapes', 'types', 'stereo', 'biot', 'carbocation'],
 };
