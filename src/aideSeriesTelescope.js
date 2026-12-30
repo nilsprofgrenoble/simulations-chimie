@@ -34,7 +34,7 @@ const newton = {
       lignes: [
         choix('plan', 'Le petit miroir plan', 'Le miroir secondaire sert à :', tourner(['renvoyer l’image sur le côté du tube', 'grossir l’image', 'faire converger la lumière'], k), 'renvoyer l’image sur le côté du tube', 'Un miroir plan ne change pas la taille de l’image.'),
         choix('afocal', 'Le réglage', 'Pour observer sans fatigue, on règle le télescope pour que :', tourner(['l’image finale soit à l’infini', 'l’image finale soit sur l’œil', 'l’image intermédiaire disparaisse'], k + 1), 'l’image finale soit à l’infini', 'L’image intermédiaire est dans le plan focal de l’oculaire.'),
-        choix('formule', 'Le grossissement', 'Il vaut :', tourner(['G = f1′ / f2′', 'G = f2′ / f1′', 'G = f1′ × f2′'], k + 2), 'G = f1′ / f2′', 'Objectif à longue focale, oculaire à courte focale.'),
+        choix('formule', 'Le grossissement', 'Il vaut :', tourner(['G = f₁′ / f₂′', 'G = f₂′ / f₁′', 'G = f₁′ × f₂′'], k + 2), 'G = f₁′ / f₂′', 'Objectif à longue focale, oculaire à courte focale.'),
         nombre('grossissement', 'Le calcul', { avant: `G = ${f1} / ${f2} =`, vrai: G, texte: ecrire(G, 3, 3), unite: 'sans unité', aide: 'Les deux focales dans la même unité.', pieges: [[f2 / f1, 'Le rapport est à l’envers.']] }),
       ],
     };
@@ -66,7 +66,7 @@ const separation = {
     const th = 1.22 * l * 1e-9 / D * 1e6, ok = sep > th;
     return {
       enonce: `Deux étoiles sont séparées d’un angle de ${v(sep.toFixed(1))}${NB}µrad. On les observe à ${l}${NB}nm avec D = ${v(D.toFixed(2))}${NB}m (critère : distinctes si l’angle dépasse θ = 1,22 λ / D). Les voit-on séparées ? Trouvez θ en µrad.`,
-      schema: { type: 'airy', separation: ok ? 'oui' : 'non' },
+      schema: { type: 'airy', separation: ok ? 'oui' : 'non', rapport: sep / th },
       lignes: [
         nombre('theta', 'La limite', { avant: `θ = 1,22 × ${sci(l * 1e-9)} / ${v(D.toFixed(2))} =`, vrai: th, texte: ecrire(th, 2, 3), unite: 'µrad', aide: 'Convertissez λ en mètres, puis le résultat en µrad.' }),
         choix('comparer', 'La comparaison', `L’angle entre les étoiles (${v(sep.toFixed(1))} µrad) est :`, ['plus grand que θ', 'plus petit que θ'], ok ? 'plus grand que θ' : 'plus petit que θ', 'On compare les deux angles.'),

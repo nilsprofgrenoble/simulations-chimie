@@ -1,3 +1,4 @@
+import { Riche } from './AideTexte';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { stylePetitBouton, Etoiles, KIT } from './commun';
@@ -50,7 +51,7 @@ export default function EncartAide({ chap, eleve, etoilesSrv, noterEtoiles }) {
               {f.id === 'programme' ? <Regle/> : <Schema s={exercice(serie, f.id, 0).schema} su={() => true}/>}
             </span>
             <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, flexWrap: 'wrap', padding: '8px 10px', width: '100%', boxSizing: 'border-box' }}>
-              <span style={{ fontWeight: 800, fontSize: 14.5, color: '#0b4f94', fontFamily: TITRE_B }}>{f.court}</span>
+              <span style={{ fontWeight: 800, fontSize: 14.5, color: '#0b4f94', fontFamily: TITRE_B }}><Riche t={f.court}/></span>
               <span data-etoiles={cleAide(serie.id, f.id)}><Etoiles n={notes[i]} taille={13}/></span>
             </span>
           </button>))}
