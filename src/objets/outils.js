@@ -112,9 +112,11 @@ export function monterObjet(racine, vues) {
   return arreter;
 }
 // étiquettes à gauche, reliées aux pièces ; utilisé aussi pour fabriquer les vignettes (sans étiquettes)
+// étiquette : colonne de gauche par défaut, ou à l'endroit donné (lab[k] = [x, y, xTexte, yTexte])
 export function eclate(pieces, { svg, lab }, t, etiquettes = true) {
   let et = ''; const e = doux(t);
-  if (etiquettes && e > .55) { const a = (e - .55) / .45; let bas = 1e9; [...pieces].filter(p => lab[p.k]).sort((p, q) => lab[q.k][1] - lab[p.k][1]).forEach(p => { const [x, y] = lab[p.k], yl = Math.min(y, bas - 26); bas = yl; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M2 ${f1(yl - 22)}h112v32H2z" fill="#fff" opacity="0"/><text x="8" y="${f1(yl - 4)}" font-size="14" fill="${N}">${p.et}</text><path d="M8 ${f1(yl + 3)}H${f1(Math.max(8 + p.et.length * 7.6, Math.min(x - 14, 118)))}L${f1(x + 3)} ${f1(y)}" fill="none" stroke="${N}" stroke-width="1.300"/><circle cx="${f1(x + 3)}" cy="${f1(y)}" r="2.800" fill="${N}"/></g>`; }); }
+  if (etiquettes && e > .55) { const a = (e - .55) / .45; let bas = 1e9; pieces.filter(p => lab[p.k] && lab[p.k].length > 2).forEach(p => { const [x, y, u, w] = lab[p.k], l = p.et.length * 7.6, h = y > w; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M${f1(u - 6)} ${f1(w - 18)}h${f1(l + 12)}v30h${f1(-l - 12)}z" fill="#fff" opacity="0"/><text x="${u}" y="${w}" font-size="14" fill="${N}">${p.et}</text><path d="M${f1(Math.max(u + 6, Math.min(u + l - 10, x)))} ${f1(h ? w + 5 : w - 14)}L${f1(x)} ${f1(y)}" stroke="${N}" stroke-width="1.300"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2.800" fill="${N}"/></g>`; });
+    [...pieces].filter(p => lab[p.k] && lab[p.k].length === 2).sort((p, q) => lab[q.k][1] - lab[p.k][1]).forEach(p => { const [x, y] = lab[p.k], yl = Math.min(y, bas - 26); bas = yl; et += `<g class="pc" data-p="${p.k}" opacity="${f1(a)}"><path d="M2 ${f1(yl - 22)}h112v32H2z" fill="#fff" opacity="0"/><text x="8" y="${f1(yl - 4)}" font-size="14" fill="${N}">${p.et}</text><path d="M8 ${f1(yl + 3)}H${f1(Math.max(8 + p.et.length * 7.6, Math.min(x - 14, 118)))}L${f1(x + 3)} ${f1(y)}" fill="none" stroke="${N}" stroke-width="1.300"/><circle cx="${f1(x + 3)}" cy="${f1(y)}" r="2.800" fill="${N}"/></g>`; }); }
   return DEFS + svg + et;
 }
 export const piece = (k, c) => `<g class="pc" data-p="${k}">${c}</g>`;
