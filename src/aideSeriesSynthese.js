@@ -26,7 +26,7 @@ const ester = {
       lignes: [
         choix('produits', 'Les produits', 'On forme :', tourner([`${es} (${f}) et de l’eau`, `un alcane et du dioxyde de carbone`, `un aldéhyde et de l’eau`], k), `${es} (${f}) et de l’eau`, 'Acide carboxylique + alcool ⇌ ester + eau.'),
         choix('limite', 'Le type de réaction', 'Cette réaction est :', tourner(['lente et limitée', 'rapide et totale', 'instantanée et limitée'], k + 1), 'lente et limitée', 'On chauffe et on catalyse pour aller plus vite ; la limite demeure.'),
-        nombre('rendement', 'Le rendement', { avant: `η = ${ecrire(m, 2, 2)} / ${ecrire(n, 2, 2)} =`, vrai: r, texte: ecrire(r, 2, 2), unite: '%', aide: 'Quantité d’ester obtenue divisée par la quantité maximale possible (celle de chaque réactif, introduits en quantités égales), en %.' }),
+        nombre('rendement', 'Le rendement', { avant: `η = ${ecrire(m, 2, 2)} / ${ecrire(n, 2, 2)} × 100 =`, vrai: r, texte: ecrire(r, 2, 2), unite: '%', aide: 'Quantité d’ester obtenue divisée par la quantité maximale possible (celle de chaque réactif, introduits en quantités égales), en %.' }),
         choix('deplacer', 'Pour faire plus d’ester', 'Pour augmenter le rendement, on peut :', tourner(['éliminer l’eau au fur et à mesure', 'ajouter plus de catalyseur', 'ajouter de l’eau'], k + 2), 'éliminer l’eau au fur et à mesure', 'Retirer un produit déplace l’équilibre. Un catalyseur ne change pas la limite.'),
       ],
     };
@@ -61,7 +61,7 @@ const multi = {
       schema: becher(`étape 1 : ${a} %`, `étape 2 : ${b} %`, `étape 3 : ${c} %`),
       lignes: [
         choix('regle', 'La règle', 'Le rendement global est :', tourner(['le produit des rendements', 'la moyenne des rendements', 'la somme des rendements'], k), 'le produit des rendements', 'À chaque étape, on perd une partie de ce qui reste.'),
-        nombre('global', 'Le calcul', { avant: `η = ${v((a / 100).toFixed(2))} × ${v((b / 100).toFixed(2))} × ${v((c / 100).toFixed(2))} =`, vrai: r, texte: ecrire(r, 2, 3), unite: '%', aide: 'Multipliez les trois rendements écrits en nombres décimaux, puis × 100.', pieges: [[(a + b + c) / 3, 'Ce n’est pas la moyenne.']] }),
+        nombre('global', 'Le calcul', { avant: `η = ${v((a / 100).toFixed(2))} × ${v((b / 100).toFixed(2))} × ${v((c / 100).toFixed(2))} × 100 =`, vrai: r, texte: ecrire(r, 2, 3), unite: '%', aide: 'Multipliez les trois rendements écrits en nombres décimaux, puis × 100.', pieges: [[(a + b + c) / 3, 'Ce n’est pas la moyenne.']] }),
         choix('comparer', 'Étapes', 'Avec des rendements comparables, une synthèse courte est :', tourner(['plus efficace', 'moins efficace', 'identique'], k + 1), 'plus efficace', 'Chaque étape supplémentaire fait perdre de la matière.'),
         choix('verte', 'Chimie verte', 'Laquelle de ces mesures va dans le sens de la chimie verte ?', tourner(['utiliser un catalyseur et moins de solvant toxique', 'ajouter un grand excès de réactif toxique', 'multiplier les étapes de protection'], k + 2), 'utiliser un catalyseur et moins de solvant toxique', 'Moins de déchets, moins d’énergie, moins de danger.'),
       ],
@@ -125,7 +125,7 @@ const biot = {
       lignes: [
         choix('loi', 'La loi de Biot', 'Elle s’écrit :', tourner(['α = [α] × l × c', 'α = [α] / (l × c)', 'α = l / ([α] × c)'], k), 'α = [α] × l × c', 'La déviation croît avec la longueur et la concentration.'),
         nombre('pur', 'Le pouvoir rotatoire attendu', { avant: `α pur = ${v(a0)} × ${v(l)} × ${v(c.toFixed(2))} =`, vrai: max, texte: ecrire(max, 2, 3), unite: '°', aide: 'On multiplie les trois valeurs.' }),
-        nombre('ee', 'L’excès', { avant: `ee = ${v(obs)} / ${ecrire(max, 2, 3)} =`, vrai: ee, texte: ecrire(ee, 2, 3), unite: '%', aide: 'Rapport de la valeur mesurée à la valeur de l’énantiomère pur, en %.', pieges: [[max / obs * 100, 'Le rapport est à l’envers.']] }),
+        nombre('ee', 'L’excès', { avant: `ee = ${v(obs)} / ${ecrire(max, 2, 3)} × 100 =`, vrai: ee, texte: ecrire(ee, 2, 3), unite: '%', aide: 'Rapport de la valeur mesurée à la valeur de l’énantiomère pur, en %.', pieges: [[max / obs * 100, 'Le rapport est à l’envers.']] }),
         choix('racemique', 'Le racémique', 'Un mélange racémique dévie la lumière de :', tourner(['0°', 'la valeur maximale', 'la moitié de la valeur maximale'], k + 1), '0°', 'Les deux effets se compensent.'),
       ],
     };

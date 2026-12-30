@@ -70,6 +70,7 @@ const integration = {
   ].map((c, k) => ({ ...c, k })),
   faire({ nom, f, H, m, pics, k }) {
     const tot = m.reduce((a, b) => a + b, 0), unit = tot / H, n1 = Math.round(m[0] / unit);
+    const grp = n1 > 1 ? `un groupe de ${n1} protons équivalents` : 'un seul proton';
     return {
       enonce: `Le spectre RMN ${nom.startsWith('le ') ? 'du ' + nom.slice(3) : 'de ' + nom} (${f}) montre, de gauche à droite, des marches de ${m.join(' ; ')} (hauteurs en mm). Trouvez le nombre de protons du signal de la première marche (sans unité).`,
       schema: rmn(pics.map(([d, t], i) => [d, t, m[i], null])),
@@ -77,7 +78,7 @@ const integration = {
         choix('total', 'La somme des marches', 'La hauteur totale vaut :', tourner([`${tot} mm`, `${m[0]} mm`, `${tot * 2} mm`], k), `${tot} mm`, 'On additionne les marches : elles représentent tous les protons.'),
         choix('parH', 'La hauteur pour un proton', `Avec ${H} protons, un proton correspond à :`, tourner(new Set([unit, unit * 2, H]).size === 3 ? [`${v(unit)} mm`, `${v(unit * 2)} mm`, `${H} mm`] : [`${v(unit)} mm`, `${v(unit * 2)} mm`, `${v(unit * 3)} mm`], k + 1), `${v(unit)} mm`, 'Hauteur totale divisée par le nombre total de protons.'),
         nombre('protons', 'La première marche', { avant: `${m[0]} / ${v(unit)} =`, vrai: n1, texte: String(n1), unite: 'sans unité', aide: 'Divisez la marche par la hauteur d’un proton.' }),
-        choix('conclusion', 'Que dit cette marche ?', 'Cette marche correspond à :', tourner([`un groupe de ${n1} protons équivalents`, `${n1} protons voisins`, `un déplacement de ${n1} ppm`], k + 2), `un groupe de ${n1} protons équivalents`, 'L’intégration compte les protons du groupe.'),
+        choix('conclusion', 'Que dit cette marche ?', 'Cette marche correspond à :', tourner([grp, `${n1} proton${n1 > 1 ? 's' : ''} voisin${n1 > 1 ? 's' : ''}`, `un déplacement de ${n1} ppm`], k + 2), grp, 'L’intégration compte les protons du groupe.'),
       ],
     };
   },
@@ -90,7 +91,7 @@ const photon = {
     const E = 6.63e-34 * 3.0e8 / (l * 1e-9);
     const t = ecrire(E * 1e19, 2, 3);
     return {
-      enonce: `Une radiation ${domaine === 'UV' ? 'ultraviolette' : domaine === 'IR' ? 'infrarouge' : 'visible'} de longueur d’onde λ = ${l}${NB}nm est absorbée (h = 6,63×10⁻³⁴${NB}J·s ; c = 3,0×10⁸${NB}m/s). Trouvez l’énergie du photon, en 10⁻¹⁹ J.`,
+      enonce: `Une radiation ${domaine === 'UV' ? 'ultraviolette' : domaine === 'IR' ? 'infrarouge' : 'visible'} de longueur d’onde λ = ${l >= 1000 ? `${Math.floor(l / 1000)}${NB}${String(l % 1000).padStart(3, '0')}` : l}${NB}nm est absorbée (h = 6,63×10⁻³⁴${NB}J·s ; c = 3,0×10⁸${NB}m/s). Trouvez l’énergie du photon, en 10⁻¹⁹ J.`,
       schema: { type: 'spectre', l },
       lignes: [
         choix('formule', 'La relation', 'L’énergie d’un photon vaut :', tourner(['E = h × c / λ', 'E = h × λ / c', 'E = h / (c × λ)'], k), 'E = h × c / λ', 'Plus λ est petite, plus l’énergie est grande.'),
@@ -105,7 +106,7 @@ const photon = {
 const LIAISONS = { 'un alcool': 'O–H seule', 'une cétone': 'C=O seule', 'un acide carboxylique': 'C=O et O–H', 'un ester': 'C=O seule', 'un aldéhyde': 'C=O et C–H', 'une amine': 'N–H seule', 'un alcène': 'C=C seule' };
 const ir = {
   id: 'ir', court: 'Spectre IR', titre: 'Reconnaître une fonction en IR',
-  cas: [['un alcool', 'O–H lié (3200 à 3400 cm⁻¹, large)', [[3300, 'large']]], ['une cétone', 'C=O (vers 1715 cm⁻¹)', [[1715, 'fin']]], ['un acide carboxylique', 'O–H très large (2500 à 3200) et C=O (vers 1710)', [[2900, 'large'], [1710, 'fin']]], ['un ester', 'C=O (vers 1740) et pas de O–H', [[1740, 'fin']]], ['un aldéhyde', 'C=O (vers 1725) et C–H aldéhyde (vers 2750)', [[2750, 'fin'], [1725, 'fin']]], ['une amine', 'N–H (3300 à 3500)', [[3400, 'fin']]], ['un alcène', 'C=C (vers 1650)', [[1650, 'fin']]]]
+  cas: [['un alcool', 'O–H lié (3200 à 3400 cm⁻¹, large)', [[3300, 'large']]], ['une cétone', 'C=O (vers 1715 cm⁻¹)', [[1715, 'fin']]], ['un acide carboxylique', 'O–H très large (2500 à 3200 cm⁻¹) et C=O (vers 1710 cm⁻¹)', [[2900, 'large'], [1710, 'fin']]], ['un ester', 'C=O (vers 1740 cm⁻¹) et pas de O–H', [[1740, 'fin']]], ['un aldéhyde', 'C=O (vers 1725 cm⁻¹) et C–H aldéhyde (vers 2750 cm⁻¹)', [[2750, 'fin'], [1725, 'fin']]], ['une amine', 'N–H (3300 à 3500 cm⁻¹)', [[3400, 'fin']]], ['un alcène', 'C=C (vers 1650 cm⁻¹)', [[1650, 'fin']]]]
     .map(([fam, b, bandes], k) => ({ fam, b, bandes, k })),
   faire({ fam, b, bandes, k }) {
     const autres = ['un alcool', 'une cétone', 'un acide carboxylique', 'un ester', 'un aldéhyde', 'une amine', 'un alcène'].filter(x => x !== fam);

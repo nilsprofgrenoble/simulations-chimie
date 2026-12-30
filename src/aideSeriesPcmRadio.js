@@ -33,7 +33,7 @@ const decroissance = {
   faire({ nom, T, u, A0, n, k }) {
     const t = Number((n * T).toFixed(2)), reste = A0 / 2 ** n, lam = Math.LN2 / T, inv = `${u}⁻¹`, avec = x => `${sci(x)} ${inv}`;
     return {
-      enonce: `La demi-vie du ${nom} vaut ${ecrire(T, 2, 3)}${NB}${u}. Une source a une activité initiale A₀ = ${A0}${NB}MBq. Trouvez la constante radioactive λ (en ${inv}), puis l’activité en MBq au bout de ${ecrire(t, 2, 4)}${NB}${u}.`,
+      enonce: `La demi-vie ${/^[aeiou]/.test(nom) ? 'de l’' : 'du '}${nom} vaut ${ecrire(T, 2, 3)}${NB}${u}. Une source a une activité initiale A₀ = ${A0}${NB}MBq. Trouvez la constante radioactive λ (en ${inv}), puis l’activité en MBq au bout de ${ecrire(t, 2, 4)}${NB}${u}.`,
       schema: { type: 'graphe', abscisse: `t (${u})`, ordonnee: 'A (MBq)', points: Array.from({ length: 81 }, (_, i) => [(i / 80) * (n + 1) * T, A0 * 2 ** (-(i / 80) * (n + 1))]), marques: [[T, A0 / 2, 'A₀ / 2 à t½']] },
       lignes: [
         choix('loi', 'La loi', 'La loi de décroissance s’écrit :', tourner(['N = N₀ × exp(−λ t)', 'N = N₀ − λ t', 'N = N₀ × exp(λ t)'], k), 'N = N₀ × exp(−λ t)', 'dN = −λ N dt : la diminution est proportionnelle à N.'),

@@ -52,7 +52,7 @@ const diffraction = {
       lignes: [
         choix('tache', 'L’image d’une étoile', 'À cause de la diffraction, l’image d’une étoile est :', tourner(['une petite tache', 'un point parfait', 'un anneau sombre'], k), 'une petite tache', 'Le bord de l’ouverture diffracte la lumière.'),
         choix('formule', 'La formule', 'Le rayon angulaire de la tache vaut :', tourner(['θ = 1,22 λ / D', 'θ = 1,22 D / λ', 'θ = λ × D'], k + 1), 'θ = 1,22 λ / D', 'Grand diamètre : petite tache.'),
-        nombre('theta', 'L’angle', { avant: `θ = 1,22 × ${sci(l * 1e-9)} / ${v(D)} =`, vrai: th * 1e6, texte: t, unite: 'µrad', aide: 'λ et D en mètres ; 1 µrad = 10⁻⁶ rad.' }),
+        nombre('theta', 'L’angle', { avant: `θ = 1,22 × ${sci(l * 1e-9)} / ${v(D)} × 10⁶ =`, vrai: th * 1e6, texte: t, unite: 'µrad', aide: 'λ et D en mètres ; 1 µrad = 10⁻⁶ rad.' }),
         choix('diametre', 'Si D double', 'Avec un diamètre deux fois plus grand, la tache :', tourner(['est deux fois plus petite', 'est deux fois plus grande', 'ne change pas'], k + 2), 'est deux fois plus petite', 'θ est inversement proportionnel à D.'),
       ],
     };
@@ -68,7 +68,7 @@ const separation = {
       enonce: `Deux étoiles sont séparées d’un angle de ${v(sep.toFixed(1))}${NB}µrad. On les observe à ${l}${NB}nm avec D = ${v(D.toFixed(2))}${NB}m (critère : distinctes si l’angle dépasse θ = 1,22 λ / D). Les voit-on séparées ? Trouvez θ en µrad.`,
       schema: { type: 'airy', separation: ok ? 'oui' : 'non', rapport: sep / th },
       lignes: [
-        nombre('theta', 'La limite', { avant: `θ = 1,22 × ${sci(l * 1e-9)} / ${v(D.toFixed(2))} =`, vrai: th, texte: ecrire(th, 2, 3), unite: 'µrad', aide: 'Convertissez λ en mètres, puis le résultat en µrad.' }),
+        nombre('theta', 'La limite', { avant: `θ = 1,22 × ${sci(l * 1e-9)} / ${v(D.toFixed(2))} × 10⁶ =`, vrai: th, texte: ecrire(th, 2, 3), unite: 'µrad', aide: 'Convertissez λ en mètres, puis le résultat en µrad.' }),
         choix('comparer', 'La comparaison', `L’angle entre les étoiles (${v(sep.toFixed(1))} µrad) est :`, ['plus grand que θ', 'plus petit que θ'], ok ? 'plus grand que θ' : 'plus petit que θ', 'On compare les deux angles.'),
         choix('conclusion', 'La conclusion', 'Les étoiles sont vues :', ['séparées', 'confondues'], ok ? 'séparées' : 'confondues', 'Deux taches qui se recouvrent trop se confondent.'),
         choix('ameliorer', 'Pour mieux séparer', 'On peut :', tourner(['prendre un instrument de plus grand diamètre', 'grossir davantage avec l’oculaire', 'observer à plus grande longueur d’onde'], k), 'prendre un instrument de plus grand diamètre', 'Le grossissement ne crée pas de détails : c’est D qui compte.'),

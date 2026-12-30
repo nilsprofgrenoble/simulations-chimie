@@ -22,7 +22,7 @@ const phFort = {
       lignes: [
         choix('espece', 'L’ion apporté', 'La solution apporte, totalement :', tourner([conc, `[${autre}] = ${molL(c)}`, `[${ion}] = ${molL(c / 10)}`], e + m), conc, acide ? 'Un acide fort réagit totalement avec l’eau et forme H₃O⁺.' : 'Une base forte libère totalement des ions HO⁻.'),
         choix('formule', 'La formule du pH', 'Ici, le pH se calcule par :', tourner(['pH = − log c', 'pH = 14 + log c', 'pH = log c'], e), acide ? 'pH = − log c' : 'pH = 14 + log c', 'pH = − log [H₃O⁺] ; pour une base, [H₃O⁺] = K_e / [HO⁻].'),
-        nombre('ph', 'Le pH', { avant: 'pH =', vrai: pH, texte: t(pH), unite: 'sans unité', aide: acide ? 'pH = − log c.' : 'pH = 14 + log c.', pieges: [[14 - pH, 'Vérifiez : un acide a un pH inférieur à 7, une base un pH supérieur à 7.']] }),
+        nombre('ph', 'Le pH', { avant: acide ? `pH = − log ${sci(c)} =` : `pH = 14 + log ${sci(c)} =`, vrai: pH, texte: t(pH), unite: 'sans unité', aide: acide ? 'pH = − log c.' : 'pH = 14 + log c.', pieges: [[14 - pH, 'Vérifiez : un acide a un pH inférieur à 7, une base un pH supérieur à 7.']] }),
         choix('dilution', 'Après dilution par 10', 'Après dilution par 10, le pH vaut :', tourner([t(dil), t(acide ? pH - 1 : pH + 1), t(pH / 10)], m), t(dil), 'Diluer rapproche le pH de 7, d’une unité quand on dilue par 10.'),
       ],
     };
@@ -41,7 +41,7 @@ const faible = {
   faire({ AH, A, nom, pKa, autre, k }) {
     const eq = `${AH} + H₂O ⇌ ${A} + H₃O⁺`, ka = `[${A}] × [H₃O⁺] / [${AH}]`, plusFort = pKa < autre.pKa ? AH : autre.AH;
     return {
-      enonce: `On dissout dans l’eau l’${nom} ${AH} (pK_A = ${v(pKa)}). Comparez-la à ${autre.AH} (pK_A = ${v(autre.pKa)}).`,
+      enonce: `On dissout dans l’eau l’${nom} ${AH} (pK_A = ${v(pKa)}). Comparez-le à ${autre.AH} (pK_A = ${v(autre.pKa)}).`,
       schema: axe([[pKa, `${AH} : ${v(pKa)}`, null], [autre.pKa, `${autre.AH} : ${v(autre.pKa)}`, null]], []),
       lignes: [
         choix('equation', 'La réaction avec l’eau', 'L’équation est :', tourner([eq, `${AH} + H₂O → ${A} + H₃O⁺`, `${A} + H₂O ⇌ ${AH} + HO⁻`], k), eq, 'Un acide faible cède un proton à l’eau, et la réaction n’est pas totale.'),

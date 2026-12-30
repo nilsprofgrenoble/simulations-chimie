@@ -4,6 +4,7 @@ import { tourner, molL, sci, exposant } from './aideOutils.js';
 
 const v = x => String(x).replace('.', ',');
 const e2 = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2).replace('.', ',');
+const par = x => (x < 0 ? `(${e2(x)})` : e2(x)); // parenthèses seulement pour un nombre négatif
 const ent = x => (x < 0 ? '−' : '') + Math.abs(x);
 const pot = (marques) => ({ type: 'potentiels', marques }); // [[nom, E°, ligne]]
 const COUPLES = {
@@ -28,7 +29,7 @@ const pile = {
         choix('oxydant', 'L’oxydant le plus fort', 'L’oxydant le plus fort est :', [a.ox, b.ox], a.ox, 'Le couple de plus grand potentiel a l’oxydant le plus fort.'),
         choix('reducteur', 'Le réducteur le plus fort', 'Le réducteur le plus fort est :', [a.red, b.red], b.red, 'Le couple de plus petit potentiel a le réducteur le plus fort.'),
         choix('equation', 'La réaction', 'La réaction spontanée est :', tourner([eq, inverse, `${a.ox} + ${b.ox} → ${a.red} + ${b.red}`], k), eq, 'L’oxydant le plus fort réagit avec le réducteur le plus fort.'),
-        choix('k', 'La constante K', `Ici log K = ${n} × (${e2(a.E)} − (${e2(b.E)})) / 0,06 vaut environ ${Math.round(n * (a.E - b.E) / 0.06)}. La réaction est :`, tourner(['quasi totale', 'très limitée', 'à moitié avancée'], k + 1), 'quasi totale', `K vaut environ ${sci(K)} : bien plus grand que 10⁴.`),
+        choix('k', 'La constante K', `Ici log K = ${n} × (${e2(a.E)} − ${par(b.E)}) / 0,06 vaut environ ${Math.round(n * (a.E - b.E) / 0.06)}. La réaction est :`, tourner(['quasi totale', 'très limitée', 'à moitié avancée'], k + 1), 'quasi totale', `K vaut environ ${sci(K)} : bien plus grand que 10⁴.`),
       ],
     };
   },
@@ -43,7 +44,7 @@ const nernst = {
       enonce: `Une électrode de ${red} plonge dans une solution de ${ox} à ${molL(C)} (E° = ${e2(E)}${NB}V, à 25${NB}°C). Calculez le potentiel du couple en V.`,
       schema: pot([['E°', E, null], ['E', Ec, 'potentiel']]),
       lignes: [
-        choix('demi', 'La demi-équation', 'La demi-équation est :', tourner([`${ox} + ${n === 1 ? 'e⁻' : n + ' e⁻'} ⇌ ${red_s}`, `${red_s} + ${n} e⁻ ⇌ ${ox}`, `${ox} ⇌ ${red_s} + ${n} e⁻`], k), `${ox} + ${n === 1 ? 'e⁻' : n + ' e⁻'} ⇌ ${red_s}`, 'L’oxydant gagne des électrons pour donner le réducteur.'),
+        choix('demi', 'La demi-équation', 'La demi-équation est :', tourner([`${ox} + ${n === 1 ? 'e⁻' : n + ' e⁻'} ⇌ ${red_s}`, `${red_s} + ${n === 1 ? 'e⁻' : n + ' e⁻'} ⇌ ${ox}`, `${ox} ⇌ ${red_s} + ${n === 1 ? 'e⁻' : n + ' e⁻'}`], k), `${ox} + ${n === 1 ? 'e⁻' : n + ' e⁻'} ⇌ ${red_s}`, 'L’oxydant gagne des électrons pour donner le réducteur.'),
         choix('nernst', 'La relation de Nernst', 'La relation de Nernst s’écrit (le solide n’apparaît pas) :', tourner([f, `E = E° − (0,06 / ${n}) × log [${ox}]`, `E = E° × [${ox}]`], k + 1), f, 'L’oxydant au numérateur : plus il est concentré, plus E est grand.'),
         nombre('potentiel', 'Le potentiel', { avant: `E = ${e2(E)} + (0,06 / ${n}) × log ${sci(C)} =`, vrai: Ec, texte: e2(Ec), unite: 'V', aide: `log de 10${exposant(Math.round(Math.log10(C)))} vaut ${ent(Math.round(Math.log10(C)))}.`, pieges: [[E - pas, 'Attention au signe du logarithme.']] }),
         choix('effet', 'Si on dilue encore', `Si la concentration en ${ox} diminue, le potentiel :`, tourner(['diminue', 'augmente', 'ne change pas'], k + 2), 'diminue', 'Moins d’oxydant : le couple devient moins oxydant.'),
@@ -63,7 +64,7 @@ const concentration = {
       lignes: [
         nombre('potentiel', 'Le potentiel de l’électrode', { avant: `E = U + E_réf = ${e2(U)} + 0,21 =`, vrai: E1, texte: e2(E1), unite: 'V', aide: 'U = E − E_réf, donc E = U + E_réf.', pieges: [[U - Ere, 'On ajoute la référence.']] }),
         choix('nernst', 'La relation', 'D’après Nernst, log [' + ox + '] vaut :', tourner([`(E − E°) / (0,06 / ${n})`, `(E° − E) / (0,06 / ${n})`, `(E − E°) × (0,06 / ${n})`], k), `(E − E°) / (0,06 / ${n})`, 'On isole le logarithme dans E = E° + (0,06 / n) log C.'),
-        choix('log', 'La valeur du logarithme', `log [${ox}] vaut :`, tourner([ent(Math.round(logC)), ent(-Math.round(logC)), ent(Math.round(logC) - 2)], k + 1), ent(Math.round(logC)), `(${e2(E1)} − (${e2(E)})) / ${v(0.06 / n)} = ${ent(Math.round(logC))}.`),
+        choix('log', 'La valeur du logarithme', `log [${ox}] vaut :`, tourner([ent(Math.round(logC)), ent(-Math.round(logC)), ent(Math.round(logC) - 2)], k + 1), ent(Math.round(logC)), `(${e2(E1)} − ${par(E)}) / ${v(0.06 / n)} = ${ent(Math.round(logC))}.`),
         choix('concentration', 'La concentration', `[${ox}] vaut environ :`, tourner([molL(10 ** Math.round(logC)), molL(10 ** (Math.round(logC) - 1)), molL(10 ** (Math.round(logC) + 1))], k + 2), molL(10 ** Math.round(logC)), 'c = 10 puissance log c.'),
       ],
     };
@@ -74,16 +75,17 @@ const demi = {
   id: 'demi', court: 'Demi-équations', titre: 'Équilibrer une demi-équation',
   cas: [
     { ox: 'MnO₄⁻', red: 'Mn²⁺', eau: 4, h: 8, e: 5, milieu: 'acide' }, { ox: 'Cr₂O₇²⁻', red: '2 Cr³⁺', eau: 7, h: 14, e: 6, milieu: 'acide' }, { ox: 'NO₃⁻', red: 'NO', eau: 2, h: 4, e: 3, milieu: 'acide' },
-    { ox: 'H₂O₂', red: '2 H₂O', eau: 0, h: 2, e: 2, milieu: 'acide' }, { ox: 'ClO⁻', red: 'Cl⁻', eau: 1, h: 2, e: 2, milieu: 'acide' }, { ox: 'IO₃⁻', red: '½ I₂', eau: 3, h: 6, e: 5, milieu: 'acide' }, { ox: 'O₂', red: '2 H₂O', eau: 0, h: 4, e: 4, milieu: 'acide' },
+    { ox: 'H₂O₂', red: '2 H₂O', eau: 0, h: 2, e: 2, milieu: 'acide' }, { ox: 'ClO⁻', red: 'Cl⁻', eau: 1, h: 2, e: 2, milieu: 'acide' }, { ox: '2 IO₃⁻', red: 'I₂', eau: 6, h: 12, e: 10, milieu: 'acide' }, { ox: 'O₂', red: '2 H₂O', eau: 0, h: 4, e: 4, milieu: 'acide' },
   ].map((c, k) => ({ ...c, k })),
   faire({ ox, red, eau, h, e, k }) {
+    const nu = s => s.replace(/^\d /, ''); // sans le nombre stœchiométrique
     const eauTxt = eau ? ` + ${eau === 1 ? '' : eau + ' '}H₂O` : '';
     const eq = `${ox} + ${h} H⁺ + ${e} e⁻ ⇌ ${red}${eauTxt}`;
     return {
-      enonce: `Équilibrez en milieu acide la demi-équation du couple ${ox} / ${red.replace(/^(2|½) /, '')}.`,
-      schema: { type: 'becher', solide: null, depot: null, textes: [['', `oxydant : ${ox}`, null], ['', `réducteur : ${red.replace(/^(2|½) /, '')}`, null]] },
+      enonce: `Équilibrez en milieu acide la demi-équation du couple ${nu(ox)} / ${nu(red)}.`,
+      schema: { type: 'becher', solide: null, depot: null, textes: [['', `oxydant : ${nu(ox)}`, null], ['', `réducteur : ${nu(red)}`, null]] },
       lignes: [
-        choix('o', 'L’oxygène', eau ? 'Pour équilibrer les atomes d’oxygène, on ajoute :' : 'Les atomes d’oxygène sont déjà équilibrés, on ajoute :', tourner(eau ? ['H₂O', 'O₂', 'H⁺'] : ['rien', 'O₂', 'HO⁻'], k), eau ? 'H₂O' : 'rien', 'On équilibre O avec des molécules d’eau.'),
+        choix('o', 'L’oxygène', eau ? 'Pour équilibrer les atomes d’oxygène, on ajoute :' : 'Pour équilibrer les atomes d’oxygène, on écrit du côté droit :', tourner(eau ? ['H₂O', 'O₂', 'H⁺'] : ['2 H₂O', 'H₂O', 'O₂'], k), eau ? 'H₂O' : '2 H₂O', 'On équilibre O avec des molécules d’eau.'),
         choix('h', 'L’hydrogène', 'Le nombre d’ions H⁺ à ajouter est :', tourner([String(h), String(h + 2), String(h - 1)], k + 1), String(h), 'On équilibre H avec des ions H⁺.'),
         choix('e', 'Les charges', 'Le nombre d’électrons à ajouter est :', tourner([String(e), String(e + 1), String(e - 1)], k + 2), String(e), 'La charge totale doit être la même des deux côtés.'),
         choix('bilan', 'La demi-équation', 'La demi-équation complète est :', tourner([eq, `${red}${eauTxt} + ${h} H⁺ + ${e} e⁻ ⇌ ${ox}`, `${ox} + ${h} H⁺ ⇌ ${red}${eauTxt} + ${e} e⁻`], k), eq, 'Les électrons sont du côté de l’oxydant.'),

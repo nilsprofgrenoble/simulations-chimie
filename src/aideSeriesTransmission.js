@@ -53,7 +53,7 @@ const retard = {
       schema: lien('émission', 'réception'),
       lignes: [
         choix('relation', 'La relation', 'Le retard vaut :', tourner(['τ = L / v', 'τ = v / L', 'τ = L × v'], k), 'τ = L / v', 'Une durée est une distance divisée par une vitesse.'),
-        nombre('retard', 'Le calcul', { avant: `τ = ${L} / ${sci(c)} =`, vrai: t, texte: ecrire(t, 2, 3), unite: 'µs', aide: 'Résultat en secondes, puis × 10⁶.' }),
+        nombre('retard', 'Le calcul', { avant: `τ = ${L} / ${sci(c)} × 10⁶ =`, vrai: t, texte: ecrire(t, 2, 3), unite: 'µs', aide: 'Résultat en secondes, puis × 10⁶.' }),
         choix('mesure', 'En sens inverse', 'Si l’on connaît L et τ, on peut trouver :', tourner(['la célérité dans le câble', 'la puissance injectée', 'la résistance du câble'], k + 1), 'la célérité dans le câble', 'v = L / τ.'),
         choix('limite', 'Propagation', 'Dans un câble ou une fibre, la propagation est :', tourner(['guidée', 'libre', 'instantanée'], k + 2), 'guidée', 'La propagation libre s’étale dans l’espace et s’affaiblit par divergence.'),
       ],
