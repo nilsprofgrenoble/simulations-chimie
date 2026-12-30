@@ -45,10 +45,15 @@
 .fp-copie p { margin: 0 0 6px; font-size: 14.5px; color: #334155; }
 .fp-copie .fp-egalite { font-size: 18px; justify-content: flex-start; margin-top: 6px; }
 
-.fp-carte { display: flex; gap: 10px; align-items: center; width: 100%; max-width: 760px; margin: 0 0 14px; padding: 12px 14px; text-align: left; border-radius: 18px; border: 2px solid #0b4f94; background: #eff6ff; color: #0f172a; font: inherit; cursor: pointer; }
-.fp-carte b { display: block; font-size: 16px; color: #0b4f94; }
-.fp-carte small { display: block; font-size: 13.5px; color: #334155; }
 @media (max-width: 420px) { .fp-scene > .fp-egalite { font-size: 21px; column-gap: 6px; } .fp-op, .fp-par { padding: 0 2px; } }
 .fp-fin > b svg { width: 20px; height: 20px; flex: none; }
-.fp-carte > svg { width: 30px; height: 30px; flex: none; }
 .fp-bloc { border-radius: 16px; }
+.fp-fn, .fp-puiss { display: inline-flex; align-items: center; }
+.fp-nom { padding-right: 4px; }
+.fp-puiss { align-items: flex-end; }
+.fp-puiss > span:first-child { line-height: 1.4; }
+.fp-puiss > sup { font-size: .72em; top: 0; vertical-align: baseline; position: static; margin: 0 0 1em 1px; line-height: 1.2; display: inline-flex; align-items: center; }
+.fp-puiss > sup .fp-mot, .fp-puiss > sup .fp-op, .fp-puiss > sup .fp-par { padding: 0 1px; }
+.fp-puiss > sup .fp-frac > span { padding: 0 2px; }
+.fp-note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; line-height: 1.4; margin: 0 0 10px; }
+.fp-cherche button[data-fait] { box-shadow: 0 0 0 2px #16a34a; }

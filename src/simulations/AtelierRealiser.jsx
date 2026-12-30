@@ -1,4 +1,6 @@
 import CodeExo from '../CodeExo';
+import { FormuleNotee } from "../FormulePliee";
+import { PLIEES } from "../formuleExos";
 import { useState, useMemo } from "react";
 import { CHAPITRES } from "../chapitres";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, indicesProfond, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
@@ -114,10 +116,10 @@ function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
 const COULEUR_REA = '#357f54';
 const INTRO_REA = 'Mener un calcul sans se tromper. Choisis d’abord le type d’exercice dont tu as besoin.';
 export function SimulationAtelierRealiser() {
-  const items = useMemo(() => construireItems(FAMILLES), []);
+  const items = useMemo(() => construireItems([...FAMILLES, ...PLIEES]), []);
   // Calculs d'un chapitre : la MÊME fonction que la page du chapitre (exosReaDuChapitre), dans l'ordre des 3 étapes → mêmes exercices, même nombre, quelle que soit la porte
   const listeDuChapitre = useMemo(() => {
-    const exos = FAMILLES.map(f => ({ cle: `36:${f.id}`, comp: 'REA', domaine: f.domaine || 'Tous thèmes (transversal)', ...(f.chapitres ? { chapitres: f.chapitres } : {}) }));
+    const exos = [...FAMILLES, ...PLIEES].map(f => ({ cle: `36:${f.id}`, comp: 'REA', domaine: f.domaine || 'Tous thèmes (transversal)', ...(f.chapitres ? { chapitres: f.chapitres } : {}) }));
     const parChap = new Map(CHAPITRES.map(c => {
       const cles = new Set(exosReaDuChapitre(exos, c).map(e => e.cle));
       return [c.id, items.filter(i => cles.has(i.cle)).sort((a, b) => (a.etape || 9) - (b.etape || 9) || rangParcours(a.id) - rangParcours(b.id))];
@@ -150,8 +152,16 @@ export function SimulationAtelierRealiser() {
       {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
       {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}><Pic n="play"/></button>}
     </>);
+  const entete = <FilAriane code="REA" couleur={COULEUR_REA} types={TYPES_REA} chapitres={CHAPITRES} sel={{ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch || it.chapitres?.[0] || "", st: sel.st }} setSel={setSel} dansExercice />;
+  if (it.id.startsWith('plie-')) return (
+    <div key={it.id} style={{ ...cardStyle, textAlign: 'left' }}>
+      {entete}
+      <h2 style={{ margin: '0 0 8px', fontSize: 19, color: KIT.txt, fontWeight: 800 }}>{it.titre}<CodeExo cle={it.cle} /></h2>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>{navigation}</div>
+      <div style={{ maxWidth: 640 }}><FormuleNotee chap={it.chapitres[0]} /></div>
+    </div>);
   return (
     <ExerciceRea key={`${it.id}:${sel.ch || ''}`} ch={sel.ch || it.chapitres?.[0] || ''} id={it.id} titre={it.titre} detail={it.detail} navigation={navigation}
-      entete={<FilAriane code="REA" couleur={COULEUR_REA} types={TYPES_REA} chapitres={CHAPITRES} sel={{ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch || it.chapitres?.[0] || "", st: sel.st }} setSel={setSel} dansExercice />} />
+      entete={entete} />
   );
 }

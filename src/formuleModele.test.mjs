@@ -4,14 +4,15 @@ import { CHAPITRES } from './chapitres.js';
 import { SPECS } from './simulations/isolerChapitres.js';
 
 // valeur numérique d'une expression
+const MATHS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan, ln: Math.log, log: Math.log10, exp: Math.exp, exp10: a => 10 ** a, sqrt: Math.sqrt };
 const val = (e, v) => e.reduce((s, t) => s + t.s * t.num.reduce((a, f) => a * valF(f, v), 1) / t.den.reduce((a, f) => a * valF(f, v), 1), 0);
-const valF = (f, v) => (f.v !== undefined ? v[f.v] ** f.p : f.n !== undefined ? (f.n === 'π' ? Math.PI : Number(f.n.replace(',', '.'))) : f.g ? val(f.g, v) : Math.sqrt(val(f.r, v)));
+const valF = (f, v) => (f.v !== undefined ? v[f.v] : f.n !== undefined ? (f.n === 'π' ? Math.PI : f.n === 'ln2' ? Math.LN2 : Number(f.n.replace(',', '.'))) : f.g ? val(f.g, v) : MATHS[f.fn](val(f.a, v))) ** (f.p || 1);
 const cibles = S => S.flatMap((t, ti) => [
   ...t.num.map((f, i) => ({ t: ti, lieu: 'num', i })), ...t.den.map((f, i) => ({ t: ti, lieu: 'den', i })),
   { t: ti, lieu: 'exp', i: 0 }, { t: ti, lieu: 'signe', i: 0 }]);
 const possible = (etat, c) => {
   const t = etat[etat.cote][c.t];
-  if (c.lieu === 'exp') return t.num.some(f => f.v === etat.x && f.p === 2);
+  if (c.lieu === 'exp') return t.num[0]?.p === 2 && M.contient([{ ...t, num: [t.num[0]], den: [] }], etat.x);
   if (c.lieu === 'signe') return t.s < 0 && etat[etat.cote].length === 1;
   return true;
 };
@@ -38,12 +39,15 @@ let n = 0;
 for (const s of toutes) {
   const rel = M.lireRelation(s);
   for (const x of M.inconnues(rel)) {
+    // valeurs d'essai petites (angles en radians, puissances sans débordement) ; la grandeur de gauche est calculée
     const v = {};
-    let k = 2; for (const y of M.inconnues(rel)) v[y] = (k += 1.37);
-    v.θ_f = 90; v.θ_i = 20;
+    let k = 0; const nouveau = y => (v[y] ??= /^(i_|θ|α)/.test(y) ? 0.3 + 0.07 * k++ : /^n_/.test(y) ? 1 + 0.2 * k++ : 0.4 + 0.11 * k++);
+    for (const y of M.inconnues(rel)) nouveau(y);
+    if (v.θ_f !== undefined) [v.θ_f, v.θ_i] = [9, 2];
     const [premier, ...autres] = rel.g[0].num;
-    for (const f of autres) v[f.v] ??= (k += 1.37);
-    v[premier.v] = val(rel.d, v) / autres.reduce((a, f) => a * v[f.v] ** f.p, 1);
+    for (const f of autres) if (f.v !== undefined) nouveau(f.v); else if (f.a) nouveau(f.a[0].num[0].v);
+    if (premier.fn) v[premier.a[0].num[0].v] = MATHS[M.INVERSE[premier.fn]](val(rel.d, v) / autres.reduce((a, f) => a * valF(f, v), 1));
+    else v[premier.v] = (val(rel.d, v) / autres.reduce((a, f) => a * valF(f, v), 1)) ** (1 / (premier.p || 1));
     assert.ok(resoudre(M.debut(rel, x), v), `pas isolable : ${x} dans ${s}`);
     n++;
   }
