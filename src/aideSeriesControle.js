@@ -25,8 +25,8 @@ const moteur = {
 
 const champ = {
   id: 'champ', court: 'Champ magnétique', titre: 'Sources et ordres de grandeur',
-  cas: [['la Terre, en France', '5×10⁻⁵ T', 'le noyau liquide de la Terre'], ['un aimant de réfrigérateur puissant, à sa surface', '0,1 T', 'un aimant permanent'], ['un appareil d’IRM', '1,5 T', 'des bobines parcourues par un courant'],
-    ['l’intérieur d’une bobine de travaux pratiques', '10⁻³ T', 'des bobines parcourues par un courant'], ['la Terre, près de l’équateur', '3×10⁻⁵ T', 'le noyau liquide de la Terre'], ['un aimant au néodyme, à sa surface', '1 T', 'un aimant permanent'], ['un électroaimant de laboratoire', '1 T', 'des bobines parcourues par un courant']].map(([nom, B, source], k) => ({ nom, B, source, k })),
+  cas: [['la Terre, en France', '5×10⁻⁵ T', 'le noyau liquide de la Terre'], ['un petit aimant en ferrite, à sa surface', '0,1 T', 'un aimant permanent'], ['un appareil d’IRM', '1,5 T', 'des bobines parcourues par un courant'],
+    ['l’intérieur d’une bobine de travaux pratiques', '10⁻³ T', 'des bobines parcourues par un courant'], ['la Terre, près de l’équateur', '3×10⁻⁵ T', 'le noyau liquide de la Terre'], ['un aimant au néodyme, à sa surface', '0,5 T', 'un aimant permanent'], ['un électroaimant de laboratoire', '1 T', 'des bobines parcourues par un courant']].map(([nom, B, source], k) => ({ nom, B, source, k })),
   faire({ nom, B, source, k }) {
     const ordres = ['5×10⁻⁵ T', '10⁻³ T', '0,1 T', '1 T', '100 T'];
     const autres = ordres.filter(o => o !== B && !(B === '3×10⁻⁵ T' && o === '5×10⁻⁵ T') && !(B === '1,5 T' && o === '1 T') && !(B === '1 T' && o === '0,1 T'));
