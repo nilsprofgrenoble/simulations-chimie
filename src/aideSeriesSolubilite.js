@@ -114,7 +114,7 @@ const separer = {
     const a = debut(A, 0.01), b = debut(B, 0.01), finA = debut(A, 1e-5).pH;
     const v = x => x.toFixed(1).replace('.', ','), bas = Math.ceil(finA * 10) / 10, haut = Math.floor(b.pH * 10) / 10;
     const milieu = (bas + haut) / 2, choisi = v(milieu), trop = v(b.pH + 1.2), peu = v(Math.max(0.3, a.pH - 1));
-    const zones = [[a.pH, 14, a.f, 'premier'], [b.pH, 14, b.f, 'reste']];
+    const zones = [[a.pH, 14, `${a.f}(s)`, 'premier'], [b.pH, 14, `${b.f}(s)`, 'reste']];
     const pieges = tourner([choisi, trop, peu], k);
     return {
       enonce: `Une solution contient des ions ${A} et ${B}, à ${molL(0.01)} chacun. ${a.f} commence à précipiter à pH ${v(a.pH)} et ${A} a disparu de la solution à pH ${v(finA)}. ${b.f} commence à précipiter à pH ${v(b.pH)}. Comment les séparer ?`,

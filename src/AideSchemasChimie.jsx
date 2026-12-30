@@ -20,7 +20,7 @@ function Becher({ s, su }) {
 function Axe({ s, su }) {
   const X = p => 20 + (Math.max(0, Math.min(14, p)) / 14) * 280, haut = 14 + s.zones.length * 26;
   return <Cadre h={haut + 74} label="Un axe des pH, avec les zones où chaque solide existe.">
-    {s.zones.map(([de, a, nom, l], i) => su(l) && <g key={nom}><rect x={X(de)} y={10 + i * 26} width={X(a) - X(de)} height="20" rx="4" fill={i ? '#ede9fe' : '#dbeafe'}/><Txt x={X(a) - 6} y={25 + i * 26} a="end" s={12}>{nom}(s)</Txt></g>)}
+    {s.zones.map(([de, a, nom, l], i) => su(l) && <g key={nom}><rect x={X(de)} y={10 + i * 26} width={X(a) - X(de)} height="20" rx="4" fill={i ? '#ede9fe' : '#dbeafe'}/><Txt x={X(a) - 6} y={25 + i * 26} a="end" s={12}>{nom}</Txt></g>)}
     <path d={`M14 ${haut + 8}H308`} stroke={GRIS} strokeWidth="2.5"/><polygon points={`314,${haut + 8} 304,${haut + 3} 304,${haut + 13}`} fill={GRIS}/>
     {[0, 7, 14].map(p => <g key={p}><path d={`M${X(p)} ${haut + 3}v10`} stroke={GRIS} strokeWidth="2"/><Txt x={X(p)} y={haut + 28} a="middle" s={12}>{p}</Txt></g>)}
     <Txt x={312} y={haut} a="end" s={12} c={GRIS}>pH</Txt>
@@ -40,6 +40,17 @@ function Recrist({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { becher: Becher, axe: Axe, recrist: Recrist };
+// courbe de titrage pH = f(V) : équivalence et demi-équivalence marquées quand elles sont trouvées
+function Titrage({ s, su }) {
+  const X = V => 46 + (V / (2 * s.Ve)) * 260, Y = p => 148 - (p / 14) * 132, y0 = s.pKa ? Y(s.pKa - 1.6) : Y(2), ym = s.pKa ? Y(s.pKa) : Y(2.4);
+  return <Cadre h={176} label="Courbe de titrage : le pH en fonction du volume de soude versé.">
+    <path d="M46 10V148H312" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={40} y={16} a="end" s={12} c={GRIS}>pH</Txt><Txt x={310} y={170} a="end" s={12} c={GRIS}>V soude</Txt>
+    <path d={`M46 ${y0}C${X(s.Ve * 0.2)} ${ym} ${X(s.Ve * 0.55)} ${ym} ${X(s.Ve * 0.85)} ${Y(Math.max(s.pHe - 2.2, 3.5))}S${X(s.Ve * 0.98)} ${Y(s.pHe - 1)} ${X(s.Ve)} ${Y(s.pHe)}S${X(s.Ve * 1.1)} ${Y(12)} ${X(s.Ve * 1.3)} ${Y(12.2)}L306 ${Y(12.6)}`} fill="none" stroke={BLEU} strokeWidth="3"/>
+    <path d={`M${X(s.Ve)} ${Y(s.pHe)}V148`} stroke={ORANGE} strokeDasharray="4 4" strokeWidth="2"/><circle cx={X(s.Ve)} cy={Y(s.pHe)} r="5" fill={ORANGE}/><Txt x={X(s.Ve)} y={164} a="middle" s={12} c={ORANGE}>Ve</Txt>
+    {su('demi') && s.pKa && <g><path d={`M46 ${Y(s.pKa)}H${X(s.Ve / 2)}V148`} fill="none" stroke={VERT} strokeDasharray="4 4" strokeWidth="2"/><Txt x={50} y={Y(s.pKa) - 6} s={12} c={VERT}>pKa</Txt><Txt x={X(s.Ve / 2)} y={164} a="middle" s={12} c={VERT}>Ve/2</Txt></g>}
+  </Cadre>;
+}
+
+const DESSINS = { becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
