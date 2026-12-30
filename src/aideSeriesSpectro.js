@@ -22,14 +22,14 @@ const signaux = {
   cas: MOL,
   faire({ nom, f, g, k }) {
     const n = g.length, sig = x => `${x} ${x > 1 ? 'signaux' : 'signal'}`;
-    const grand = [...g].sort((a, b) => b[1] - a[1])[0];
+    const sansOH = g.filter(x => x[0] !== 'OH'), grand = [...sansOH].sort((a, b) => b[1] - a[1])[0];
     return {
-      enonce: `Dans ${nom} (${f}), prévoyez le nombre de signaux du spectre RMN du proton.`,
+      enonce: `Dans ${nom} (${f}), prévoyez le nombre de signaux du spectre RMN du proton.${g.some(x => x[0] === 'OH') ? ' Le signal de OH a une position variable.' : ''}`,
       schema: rmn(g.map(([, d, m, i]) => [d, m, i, 'nombre'])),
       lignes: [
         choix('equivalents', 'Les protons équivalents', 'Des protons équivalents donnent :', tourner(['un seul signal', 'un signal chacun', 'aucun signal'], k), 'un seul signal', 'Même environnement chimique : même déplacement.'),
-        choix('nombre', 'Le nombre de signaux', `Le spectre de ${nom} compte :`, tourner([sig(n), sig(n + 1), sig(n + 2)], k + 1), sig(n), 'On compte les groupes de protons équivalents.'),
-        choix('deplacement', 'Le plus déplacé', 'Le signal au plus grand déplacement vient de :', tourner(g.length > 1 ? g.map(x => x[0]).slice(0, 3) : [g[0][0], 'aucun proton', 'les carbones'], k + 2), grand[0], 'Un proton proche d’un oxygène est déplacé vers les grandes valeurs.'),
+        choix('nombre', 'Le nombre de signaux', `Le spectre ${nom.startsWith('le ') ? 'du ' + nom.slice(3) : 'de ' + nom} compte :`, tourner([sig(n), sig(n + 1), sig(n + 2)], k + 1), sig(n), 'On compte les groupes de protons équivalents.'),
+        choix('deplacement', 'Le plus déplacé', `${g.some(x => x[0] === 'OH') ? 'OH mis à part, le' : 'Le'} signal au plus grand déplacement vient de :`, tourner(sansOH.length > 1 ? sansOH.map(x => x[0]).slice(0, 3) : [sansOH[0][0], 'aucun proton', 'les carbones'], k + 2), grand[0], 'Un proton proche d’un oxygène est déplacé vers les grandes valeurs.'),
         choix('aire', 'La courbe d’intégration', 'La hauteur des marches de l’intégration est proportionnelle :', tourner(['au nombre de protons du signal', 'au déplacement chimique', 'au nombre de voisins'], k), 'au nombre de protons du signal', 'L’intégration compte les protons.'),
       ],
     };
@@ -60,14 +60,19 @@ const multiplet = {
 const integration = {
   id: 'integration', court: 'Intégration', titre: 'RMN : compter les protons',
   cas: [
-    { nom: 'l’éthanol', f: 'C₂H₆O', H: 6, m: [30, 20, 10] }, { nom: 'l’éthanoate d’éthyle', f: 'C₄H₈O₂', H: 8, m: [18, 12, 18] }, { nom: 'l’acide propanoïque', f: 'C₃H₆O₂', H: 6, m: [24, 16, 8] },
-    { nom: 'le propan-2-ol', f: 'C₃H₈O', H: 8, m: [36, 6, 6] }, { nom: 'l’éthanoate de méthyle', f: 'C₃H₆O₂', H: 6, m: [15, 15] }, { nom: 'le 1-chloropropane', f: 'C₃H₇Cl', H: 7, m: [21, 14, 14] }, { nom: 'le méthylpropanoate de méthyle', f: 'C₅H₁₀O₂', H: 10, m: [36, 18, 6] },
+    { nom: 'l’éthanol', f: 'C₂H₆O', H: 6, m: [20, 10, 30], pics: [[3.6, 4], [2.6, 1], [1.2, 3]] },
+    { nom: 'l’éthanoate d’éthyle', f: 'C₄H₈O₂', H: 8, m: [12, 18, 18], pics: [[4.1, 4], [2.0, 1], [1.3, 3]] },
+    { nom: 'l’acide propanoïque', f: 'C₃H₆O₂', H: 6, m: [8, 16, 24], pics: [[11.5, 1], [2.4, 4], [1.1, 3]] },
+    { nom: 'le propan-2-ol', f: 'C₃H₈O', H: 8, m: [6, 6, 36], pics: [[4.0, 7], [2.2, 1], [1.2, 2]] },
+    { nom: 'l’éthanoate de méthyle', f: 'C₃H₆O₂', H: 6, m: [15, 15], pics: [[3.7, 1], [2.0, 1]] },
+    { nom: 'le 1-chloropropane', f: 'C₃H₇Cl', H: 7, m: [14, 14, 21], pics: [[3.5, 3], [1.8, 6], [1.0, 3]] },
+    { nom: 'le 2-méthylpropanoate de méthyle', f: 'C₅H₁₀O₂', H: 10, m: [18, 6, 36], pics: [[3.7, 1], [2.55, 7], [1.2, 2]] },
   ].map((c, k) => ({ ...c, k })),
-  faire({ nom, f, H, m, k }) {
+  faire({ nom, f, H, m, pics, k }) {
     const tot = m.reduce((a, b) => a + b, 0), unit = tot / H, n1 = Math.round(m[0] / unit);
     return {
-      enonce: `Le spectre RMN de ${nom} (${f}) montre des marches de ${m.join(' ; ')} (hauteurs en mm). Trouvez le nombre de protons de la première marche (sans unité).`,
-      schema: rmn(m.map((h, i) => [1.2 + i * 1.6, 1, h, null])),
+      enonce: `Le spectre RMN ${nom.startsWith('le ') ? 'du ' + nom.slice(3) : 'de ' + nom} (${f}) montre, de gauche à droite, des marches de ${m.join(' ; ')} (hauteurs en mm). Trouvez le nombre de protons du signal de la première marche (sans unité).`,
+      schema: rmn(pics.map(([d, t], i) => [d, t, m[i], null])),
       lignes: [
         choix('total', 'La somme des marches', 'La hauteur totale vaut :', tourner([`${tot} mm`, `${m[0]} mm`, `${tot * 2} mm`], k), `${tot} mm`, 'On additionne les marches : elles représentent tous les protons.'),
         choix('parH', 'La hauteur pour un proton', `Avec ${H} protons, un proton correspond à :`, tourner(new Set([unit, unit * 2, H]).size === 3 ? [`${v(unit)} mm`, `${v(unit * 2)} mm`, `${H} mm`] : [`${v(unit)} mm`, `${v(unit * 2)} mm`, `${v(unit * 3)} mm`], k + 1), `${v(unit)} mm`, 'Hauteur totale divisée par le nombre total de protons.'),
@@ -85,7 +90,7 @@ const photon = {
     const E = 6.63e-34 * 3.0e8 / (l * 1e-9);
     const t = ecrire(E * 1e19, 2, 3);
     return {
-      enonce: `Une radiation ${domaine === 'visible' ? 'visible' : domaine} de longueur d’onde λ = ${l}${NB}nm est absorbée (h = 6,63×10⁻³⁴${NB}J·s ; c = 3,0×10⁸${NB}m/s). Trouvez l’énergie du photon, en J (écrivez seulement le nombre qui précède ×10⁻¹⁹).`,
+      enonce: `Une radiation ${domaine === 'UV' ? 'ultraviolette' : domaine === 'IR' ? 'infrarouge' : 'visible'} de longueur d’onde λ = ${l}${NB}nm est absorbée (h = 6,63×10⁻³⁴${NB}J·s ; c = 3,0×10⁸${NB}m/s). Trouvez l’énergie du photon, en 10⁻¹⁹ J.`,
       schema: { type: 'spectre', l },
       lignes: [
         choix('formule', 'La relation', 'L’énergie d’un photon vaut :', tourner(['E = h × c / λ', 'E = h × λ / c', 'E = h / (c × λ)'], k), 'E = h × c / λ', 'Plus λ est petite, plus l’énergie est grande.'),
@@ -97,6 +102,7 @@ const photon = {
   },
 };
 
+const LIAISONS = { 'un alcool': 'O–H seule', 'une cétone': 'C=O seule', 'un acide carboxylique': 'C=O et O–H', 'un ester': 'C=O seule', 'un aldéhyde': 'C=O et C–H', 'une amine': 'N–H seule', 'un alcène': 'C=C seule' };
 const ir = {
   id: 'ir', court: 'Spectre IR', titre: 'Reconnaître une fonction en IR',
   cas: [['un alcool', 'O–H lié (3200 à 3400 cm⁻¹, large)', [[3300, 'large']]], ['une cétone', 'C=O (vers 1715 cm⁻¹)', [[1715, 'fin']]], ['un acide carboxylique', 'O–H très large (2500 à 3200) et C=O (vers 1710)', [[2900, 'large'], [1710, 'fin']]], ['un ester', 'C=O (vers 1740) et pas de O–H', [[1740, 'fin']]], ['un aldéhyde', 'C=O (vers 1725) et C–H aldéhyde (vers 2750)', [[2750, 'fin'], [1725, 'fin']]], ['une amine', 'N–H (3300 à 3500)', [[3400, 'fin']]], ['un alcène', 'C=C (vers 1650)', [[1650, 'fin']]]]
@@ -108,7 +114,7 @@ const ir = {
       schema: { type: 'ir', bandes },
       lignes: [
         choix('axe', 'La lecture', 'En abscisse d’un spectre IR, on lit :', tourner(['le nombre d’onde, en cm⁻¹', 'la longueur d’onde, en nm', 'le déplacement, en ppm'], k), 'le nombre d’onde, en cm⁻¹', 'Les bandes pointent vers le bas : la transmittance diminue.'),
-        choix('liaison', 'La liaison', 'La bande la plus caractéristique vient d’une liaison :', tourner(['C=O', 'O–H', 'C=C', 'N–H'], k + 1), fam === 'un alcool' ? 'O–H' : fam === 'une amine' ? 'N–H' : fam === 'un alcène' ? 'C=C' : 'C=O', 'Comparez la position à la table de l’énoncé.'),
+        choix('liaison', 'Les liaisons', 'Les bandes citées viennent de :', tourner([LIAISONS[fam], ...['C=O seule', 'O–H seule', 'C=C seule', 'N–H seule', 'C=O et O–H'].filter(x => x !== LIAISONS[fam]).slice(k % 2, k % 2 + 2)], k + 1), LIAISONS[fam], 'Comparez chaque bande aux valeurs données dans l’énoncé.'),
         choix('famille', 'La famille', 'La molécule est :', tourner([fam, autres[k % autres.length], autres[(k + 2) % autres.length]], k + 2), fam, 'On utilise toutes les bandes données ensemble.'),
         choix('preuve', 'La preuve', 'Pour confirmer la molécule entière, on :', tourner(['compare au spectre RMN ou à une référence', 'regarde la couleur', 'pèse l’échantillon'], k), 'compare au spectre RMN ou à une référence', 'L’IR donne les fonctions, pas toute la structure.'),
       ],

@@ -3,7 +3,7 @@ import { Riche } from './AideTexte';
 import { SchemaChimie, estChimie } from './AideSchemasChimie';
 
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', VERT = '#15803d';
-const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{children}</text>;
+const Txt = ({ x, y, a = 'start', c = ENCRE, s = 14, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{typeof children === 'string' ? <Riche t={children} svg/> : children}</text>;
 const Mot = ({ t }) => <Riche t={t} svg/>;
 const Fleche = ({ x1, y1, x2, y2, c = ORANGE }) => {
   const a = Math.atan2(y2 - y1, x2 - x1), p = d => `${x2 - 10 * Math.cos(a + d)},${y2 - 10 * Math.sin(a + d)}`;
@@ -85,15 +85,20 @@ const DESSINS = {
     <Fleche x1={40} y1={86} x2={120} y2={86} c="#0b4f94"/><Fleche x1={158} y1={34} x2={238} y2={34}/>
     <Txt x={12} y={108}>mélange</Txt><Txt x={12} y={126} s={13}>{s.F}</Txt><Txt x={174} y={58}>distillat</Txt><Txt x={174} y={76} s={13}>{s.D}</Txt>
     <Txt x={160} y={156} a="middle" c={su('calcul') ? VERT : ORANGE}>éthanol récupéré : {su('calcul') ? s.resultat : '?'}</Txt></Cadre>,
-  // courbe en dents de scie entre les deux seuils ; A : un point sur une montée ou une descente
+  // température entre les deux seuils : arcs d’exponentielle (chauffage vers une asymptote haute, refroidissement vers la température ambiante). A : un point sur une montée ou une descente
   courbe: ({ s }) => {
-    const Y = v => 150 - ((v - s.niveaux[0]) / (s.niveaux[3] - s.niveaux[0])) * 128, b = Y(s.bas), h = Y(s.haut);
-    const A = s.A === 'monte' ? [157, (b + h) / 2] : [195, (h + b) / 2];
+    const [t0, , , t1] = s.niveaux, Y = v => 150 - ((v - t0) / (t1 - t0)) * 128;
+    const e = s.haut - s.bas, chaud = s.haut + e, ambiant = Math.min(t0, s.bas) - 2 * e;
+    const arc = (de, vers, limite, f) => limite - (limite - de) * ((limite - vers) / (limite - de)) ** f;
+    const bouts = [[52, 100, t0, s.haut, chaud], [100, 138, s.haut, s.bas, ambiant], [138, 176, s.bas, s.haut, chaud], [176, 214, s.haut, s.bas, ambiant], [214, 252, s.bas, s.haut, chaud], [252, 290, s.haut, s.bas, ambiant]];
+    const point = (i, f) => { const [x1, x2, de, vers, limite] = bouts[i]; return [x1 + (x2 - x1) * f, Y(arc(de, vers, limite, f))]; };
+    const d = bouts.map((_, i) => Array.from({ length: 21 }, (__, k) => point(i, k / 20).map(n => n.toFixed(1)).join(' ')).join('L')).join('L');
+    const A = point(s.A === 'monte' ? 2 : 3, 0.5);
     return <Cadre h={182} label={`Température en fonction du temps : elle oscille entre deux valeurs. Le point A est sur une ${s.A === 'monte' ? 'montée' : 'descente'}.`}>
       {s.niveaux.map(v => <g key={v}><path d={`M52 ${Y(v)}H306`} stroke="#cbd5e1" strokeDasharray="4 4"/><Txt x={46} y={Y(v) + 5} a="end" s={12}>{v}</Txt></g>)}
       <Fleche x1={52} y1={164} x2={52} y2={6} c={GRIS}/><Fleche x1={52} y1={164} x2={314} y2={164} c={GRIS}/>
       <Txt x={60} y={14} s={12}>T (°C)</Txt><Txt x={312} y={180} a="end" s={12}>temps</Txt>
-      <path d={`M52 ${Y(s.niveaux[0])}L100 ${h}L138 ${b}L176 ${h}L214 ${b}L252 ${h}L290 ${b}`} fill="none" stroke="#0b4f94" strokeWidth="3" strokeLinejoin="round"/>
+      <path d={`M${d}`} fill="none" stroke="#0b4f94" strokeWidth="3" strokeLinejoin="round"/>
       <circle cx={A[0]} cy={A[1]} r="6" fill={ORANGE}/><Txt x={A[0] + 10} y={A[1] + 5} c={ORANGE}>A</Txt>
     </Cadre>;
   },
@@ -113,7 +118,7 @@ const DESSINS = {
       {zone && <rect x={zone[0]} y="30" width={zone[1] - zone[0]} height="142" fill="#fef9c3"/>}
       {[B, H].map(x => <path key={x} d={`M${x} 30V172`} stroke={GRIS} strokeWidth="1.5" strokeDasharray="5 4"/>)}
       <Fleche x1={56} y1={172} x2={56} y2={20} c={GRIS}/><Fleche x1={56} y1={172} x2={316} y2={172} c={GRIS}/>
-      <Txt x={40} y={24}>P</Txt><Txt x={48} y={Y.max + 5} a="end" s={12}>Pmax</Txt><Txt x={48} y={Y[0] + 5} a="end" s={12}>0</Txt>
+      <Txt x={40} y={24}>P</Txt><Txt x={48} y={Y.max + 5} a="end" s={12}>P_max</Txt><Txt x={48} y={Y[0] + 5} a="end" s={12}>0</Txt>
       <Txt x={B} y={188} a="middle" s={12}>{s.bas}</Txt><Txt x={H} y={188} a="middle" s={12}>{s.haut}</Txt><Txt x={316} y={188} a="end" s={11} c={GRIS}>{s.axe}</Txt>
       {nom && <Txt x={(B + H) / 2} y={18} a="middle" s={12} c={COUL[actif]}>{nom}</Txt>}
       {su('aller') && su('droite') && saut(H, COUL.aller)}{su('retour') && su('gauche') && saut(B, COUL.retour)}

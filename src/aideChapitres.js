@@ -26,7 +26,7 @@ export const AIDE_FAMILLES = {
   'tstl-fluides': ['vitesse', 'pression', 'pompe'],
   'tstl-distillation': ['fraction', 'rendement'],
   'tstl-solubilite': ['ks', 'qr', 'solubilite', 'ph', 'separer', 'recristallisation'],
-  'tstl-acides-bases': ['ph', 'ka', 'predominance', 'reaction', 'tampon', 'titrage'],
+  'tstl-acides-bases': ['ph', 'ka', 'predominance', 'reaction', 'tampon', 'titrage', 'demi'],
   'tstl-conductivite': ['precipitation', 'allure', 'kohlrausch', 'acide', 'dilution', 'acidebase', 'etalonnage'],
   'tstl-oxydoreduction': ['pile', 'nernst', 'concentration', 'demi', 'titrage'],
   'tstl-electrolyse': ['electrodes', 'tension', 'masse', 'rendement'],

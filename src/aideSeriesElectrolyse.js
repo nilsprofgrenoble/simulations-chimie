@@ -40,12 +40,12 @@ const tension = {
   faire({ c, Ec, a, Ea, U, k }) {
     const Us = Ea - Ec, marche = U > Us, e = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2).replace('.', ',');
     return {
-      enonce: `À la cathode, le couple ${c} (E = ${e(Ec)}${NB}V). À l’anode, le couple ${a} (E = ${e(Ea)}${NB}V). Trouvez la tension seuil en V, puis dites si ${v(U.toFixed(2))}${NB}V suffisent.`,
+      enonce: `À la cathode, le couple ${c} (E = ${e(Ec)}${NB}V). À l’anode, le couple ${a} (E = ${e(Ea)}${NB}V). On néglige les surtensions. Trouvez la tension seuil en V, puis dites si ${v(U.toFixed(2))}${NB}V suffisent.`,
       schema: { type: 'potentiels', marques: [[c, Ec, null], [a, Ea, null]] },
       lignes: [
         choix('nature', 'Spontanée ?', 'Une électrolyse est une réaction :', tourner(['forcée par un générateur', 'spontanée', 'sans échange d’électrons'], k), 'forcée par un générateur', 'Sans générateur, rien ne se passe dans ce sens.'),
         choix('relation', 'La relation', 'La tension seuil vaut :', tourner(['U = E(anode) − E(cathode)', 'U = E(cathode) − E(anode)', 'U = E(anode) + E(cathode)'], k + 1), 'U = E(anode) − E(cathode)', 'U est positive : le potentiel de l’anode est plus grand ici.'),
-        nombre('seuil', 'La tension seuil', { avant: `U seuil = ${e(Ea)} − (${e(Ec)}) =`, vrai: Us, texte: e(Us), unite: 'V', aide: 'Attention au signe quand le potentiel de la cathode est négatif.', pieges: [[Ea + Ec, 'On soustrait le potentiel de la cathode.']] }),
+        nombre('seuil', 'La tension seuil', { avant: `U_seuil = ${e(Ea)} − (${e(Ec)}) =`, vrai: Us, texte: e(Us), unite: 'V', aide: 'Attention au signe quand le potentiel de la cathode est négatif.', pieges: [[Ea + Ec, 'On soustrait le potentiel de la cathode.']] }),
         choix('suffit', 'Le générateur', `Avec ${v(U.toFixed(2))}${NB}V, l’électrolyse :`, ['se produit', 'ne se produit pas'], marche ? 'se produit' : 'ne se produit pas', 'Il faut dépasser la tension seuil.'),
       ],
     };
