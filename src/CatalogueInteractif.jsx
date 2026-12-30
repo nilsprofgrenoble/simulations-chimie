@@ -6,7 +6,8 @@ import { useSansDefilement } from './useSansDefilement';
 import { SceneSelon } from './VignettesSelon';
 import { ACCROCHES } from './accrochesSelon';
 import { PariDessine } from './PariDessine';
-import { SchemaDoigt, DoigtClasse } from './DoigtDirect';
+import { SchemaDoigt, DoigtClasse, DoigtEleve } from './DoigtDirect';
+import TelephoneDessine from './TelephoneDessine';
 import { situer } from './doigtModele';
 import { useDimensions } from './useDimensions';
 import { CHAPITRES } from './chapitres';
@@ -52,7 +53,33 @@ function EssaiPari({ cle }) {
   </>);
 }
 
-export function Essai({ liste, i, setI, onFermer, prof = true }) {
+// Les deux écrans d'une question : ce qui est projeté, et le téléphone d'un élève dans lequel l'enseignant répond.
+// Sa réponse s'ajoute au tableau, et la correction arrive sur le téléphone quand elle est montrée au tableau, comme en classe.
+function DeuxEcrans({ a, large, vue, onFermer }) {
+  const [moi, setMoi] = useState(null), [zone, setZone] = useState(false);
+  const envoyer = useCallback(async point => { setMoi(point); }, []), ecrire = useCallback(async () => {}, []);
+  const titreEcran = (pic, titre, note) => <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '8px 12px', background: '#0b4f94', color: '#fff', borderRadius: 14, marginBottom: 8 }}>
+    <Pic n={pic} t={22}/><b style={{ fontSize: 16 }}>{titre}</b><span style={{ fontSize: 13.5, opacity: .85 }}>{note}</span></div>;
+  const commun = { exemple: true, integre: true, onFermer, reponseEssai: moi, onZone: setZone };
+  return <div style={{ display: 'grid', gap: 16, marginTop: 10, gridTemplateColumns: large ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)', alignItems: 'start' }}>
+    <section data-ecran="tableau" hidden={!large && vue !== 'tableau'} style={{ minWidth: 0 }}>
+      {titreEcran('projector', 'Votre écran, projeté au tableau', 'ici avec des élèves fictifs')}
+      <div style={{ border: '6px solid #1e293b', borderRadius: 14, overflow: 'hidden', background: '#fff' }}>
+        {a.q ? <DoigtClasse q={a.q} {...commun}/> : <SimClasse a={a.sim} {...commun}/>}
+      </div>
+    </section>
+    <section data-ecran="eleve" hidden={!large && vue !== 'eleve'} style={{ minWidth: 0, ...(large ? { position: 'sticky', top: 0 } : null) }}>
+      {titreEcran('phone', 'Téléphone de l’élève', 'c’est vous : répondez')}
+      <TelephoneDessine>
+        {a.q ? <DoigtEleve q={a.q} integre revele={zone} envoye={!!moi} envoyer={envoyer}/>
+          : <SimEleve a={a.sim} revele={zone} envoye={!!moi} envoyer={envoyer} ecrire={ecrire}/>}
+      </TelephoneDessine>
+    </section>
+  </div>;
+}
+
+// enTete, onTerminer : répétition d'une séance préparée (mêmes écrans, avec un bouton de fin)
+export function Essai({ liste, i, setI, onFermer, prof = true, enTete, onTerminer }) {
   const a = liste[i];
   useEffect(() => {
     const f = e => { if (e.key === 'Escape') onFermer(); };
@@ -64,17 +91,15 @@ export function Essai({ liste, i, setI, onFermer, prof = true }) {
   const [vue, setVue] = useState('tableau');   // écran étroit : un des deux écrans à la fois
   const double = prof && (a.type === 'doigt' || !!a.sim);
   const nav = (d, texte, petit) => <button type="button" onClick={() => setI(i + d)} disabled={!liste[i + d]} style={{ ...(petit ? stylePetitBouton(false) : styleBouton(false)), minHeight: petit ? 44 : 48, flex: petit ? 'none' : 1, opacity: liste[i + d] ? 1 : .45 }}>{texte}</button>;
-  const eleve = a.type === 'doigt' ? <EssaiDoigt key={a.id} q={a.q}/> : a.sim ? <SimEleve key={a.id} a={a.sim}/> : <EssaiPari key={a.id} cle={a.cle}/>;
-  const titreEcran = (pic, titre, note) => <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '8px 12px', background: '#0b4f94', color: '#fff', borderRadius: '14px 14px 0 0' }}>
-    <Pic n={pic} t={22}/><b style={{ fontSize: 16 }}>{titre}</b><span style={{ fontSize: 13.5, opacity: .85 }}>{note}</span></div>;
+  const eleve = double ? null : a.type === 'doigt' ? <EssaiDoigt key={a.id} q={a.q}/> : a.sim ? <SimEleve key={a.id} a={a.sim}/> : <EssaiPari key={a.id} cle={a.cle}/>;
   return createPortal(
     <div data-essai-interactif role="dialog" aria-modal="true" aria-label="Essayer une question interactive" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 100001, background: double ? '#eef2f7' : '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px 24px', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: double ? 1360 : 560, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <b style={{ fontSize: 15, color: '#0b4f94', minWidth: 0 }}>{TYPES[a.type]} · {a.niveaux.join(', ')} · {i + 1} sur {liste.length}</b>
+          <b style={{ fontSize: 15, color: '#0b4f94', minWidth: 0 }}>{enTete || `${TYPES[a.type]} · ${a.niveaux.join(', ')}`} · {i + 1} sur {liste.length}</b>
           <span style={{ display: 'flex', gap: 8, flex: 'none' }}>
             {double && large && <>{nav(-1, '← Précédente', true)}{nav(1, 'Suivante →', true)}</>}
-            <button type="button" onClick={onFermer} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Fermer</button>
+            <button type="button" onClick={onFermer} style={{ ...stylePetitBouton(false), minHeight: 44 }}>{enTete ? 'Quitter' : 'Fermer'}</button>
           </span>
         </div>
         {double ? <>
@@ -82,20 +107,10 @@ export function Essai({ liste, i, setI, onFermer, prof = true }) {
             {[['tableau', 'Votre écran'], ['eleve', 'Téléphone élève']].map(([k, lib]) => <button key={k} type="button" role="tab" data-vue={k} aria-selected={vue === k} onClick={() => setVue(k)}
               style={{ minHeight: 44, border: 0, borderRadius: 11, font: 'inherit', fontWeight: 800, cursor: 'pointer', background: vue === k ? '#0b4f94' : 'transparent', color: vue === k ? '#fff' : '#334155' }}>{lib}</button>)}
           </div>}
-          <div style={{ display: 'grid', gap: 16, marginTop: 10, gridTemplateColumns: large ? 'minmax(0, 1fr) 390px' : 'minmax(0, 1fr)', alignItems: 'start' }}>
-            <section data-ecran="tableau" hidden={!large && vue !== 'tableau'} style={{ minWidth: 0 }}>
-              {titreEcran('projector', 'Votre écran, projeté au tableau', 'ici avec des élèves fictifs')}
-              <div style={{ border: '2px solid #0b4f94', borderTop: 0, borderRadius: '0 0 14px 14px', overflow: 'hidden', background: '#fff' }}>
-                {a.q ? <DoigtClasse key={a.id} q={a.q} exemple integre onFermer={onFermer}/> : <SimClasse key={a.id} a={a.sim} exemple integre onFermer={onFermer}/>}
-              </div>
-            </section>
-            <section data-ecran="eleve" hidden={!large && vue !== 'eleve'} style={{ minWidth: 0 }}>
-              {titreEcran('phone', 'Téléphone de l’élève', 'à toucher pour essayer')}
-              <div style={{ border: '2px solid #0b4f94', borderTop: 0, borderRadius: '0 0 28px 28px', background: '#fff', padding: '4px 14px 20px', zoom: large ? .82 : 1 }}>{eleve}</div>
-            </section>
-          </div>
+          <DeuxEcrans key={a.id} a={a} large={large} vue={vue} onFermer={onFermer}/>
         </> : <div style={{ marginTop: 10 }}>{eleve}</div>}
         {!(double && large) && <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>{nav(-1, '← Précédente')}{nav(1, 'Suivante →')}</div>}
+        {onTerminer && !liste[i + 1] && <button type="button" data-terminer-repetition onClick={onTerminer} style={{ ...styleBouton(true, '#15803d'), width: '100%', minHeight: 52, marginTop: 14 }}>Terminer la répétition</button>}
       </div>
     </div>, document.body);
 }

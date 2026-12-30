@@ -51,10 +51,10 @@ export function SchemaDoigt({ q, moi, points = [], zones = false, onPoint, large
 
 // ---------- professeur : écran à projeter (cadre commun : CadreClasse.jsx) ----------
 // lire() → { recus, traces, etat } ; exemple : élèves fictifs, rien n'est lu ni envoyé
-export function DoigtClasse({ q, lire, reveler, exemple = false, onFermer, suite, passe, integre }) {
+export function DoigtClasse({ q, lire, reveler, exemple = false, onFermer, suite, passe, integre, reponseEssai, onZone }) {
   const [dim, boite] = useDimensions();
   const fictifs = useMemo(() => (exemple && dim ? pointsExemple(q, ...dim) : []), [exemple, dim, q]);
-  return <CadreClasse titre={q.question} nomVoir="Montrer les points de la classe" lire={lire} reveler={reveler} exemple={exemple} fictifs={fictifs} onFermer={onFermer} suite={suite} passe={passe} integre={integre}
+  return <CadreClasse titre={q.question} nomVoir="Montrer les points de la classe" lire={lire} reveler={reveler} exemple={exemple} fictifs={fictifs} onFermer={onFermer} suite={suite} passe={passe} integre={integre} reponseEssai={reponseEssai} onZone={onZone}
     visuel={({ tous, points, zone }) => <div ref={boite} style={{ minWidth: 0 }}><SchemaDoigt q={q} points={points ? tous : []} zones={zone} hauteurMax="calc(100vh - 170px)"/></div>}>
     {({ tous, zone }) => {
       const bilan = zone && dim && tous.length ? bilanDoigt(q, lisibles(tous).map(([x, y]) => [x * dim[0], y * dim[1]])) : null;
@@ -72,7 +72,7 @@ export function DoigtClasse({ q, lire, reveler, exemple = false, onFermer, suite
 
 // ---------- élève ----------
 // envoyer(point) : promesse ; envoye : le serveur a déjà une réponse de cet élève
-export function DoigtEleve({ q, revele, envoye, envoyer, onMasquer }) {
+export function DoigtEleve({ q, revele, envoye, envoyer, onMasquer, integre = false }) {
   const [moi, setMoi] = useState(null), [parti, setParti] = useState(null), [envoi, setEnvoi] = useState(false), [msg, setMsg] = useState('');
   const [dim, boite] = useDimensions();
   const change = moi && moi !== parti, retenu = revele ? parti : moi;
@@ -83,12 +83,12 @@ export function DoigtEleve({ q, revele, envoye, envoyer, onMasquer }) {
     catch (e) { setMsg(e?.message || 'Réponse non envoyée, réessaie.'); }
     setEnvoi(false);
   };
-  return createPortal(
-    <section data-doigt-direct role="dialog" aria-modal="true" aria-label="Montre du doigt" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+  const ecran = (
+    <section data-doigt-direct role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Montre du doigt" style={integre ? { color: KIT.txt, textAlign: 'left', paddingTop: 6 } : { position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <b style={{ fontSize: 15, color: '#b91c1c' }}>● Montre du doigt</b>
-          <button type="button" onClick={onMasquer} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Revenir au site</button>
+          {!integre && <button type="button" onClick={onMasquer} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Revenir au site</button>}
         </div>
         <p style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.45, margin: '10px 0' }}>{q.question}</p>
         <div ref={boite}><SchemaDoigt q={q} moi={retenu} zones={revele} onPoint={revele || envoi ? undefined : setMoi} largeurMax={560}/></div>
@@ -103,5 +103,6 @@ export function DoigtEleve({ q, revele, envoye, envoyer, onMasquer }) {
             : (parti || envoye) && !change ? <span style={{ color: VERT, fontWeight: 700 }}>Réponse envoyée. Regarde le tableau.{parti ? ' Tu peux encore changer d’avis.' : ''}</span> : null}
         </div>
       </div>
-    </section>, document.body);
+    </section>);
+  return integre ? ecran : createPortal(ecran, document.body);
 }

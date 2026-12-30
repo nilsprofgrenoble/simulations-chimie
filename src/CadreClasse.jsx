@@ -40,7 +40,7 @@ export function BarreSuite({ suite, revele, reveler, etape = !revele && { lib: '
 }
 
 const lirePremier = cle => { try { return JSON.parse(sessionStorage.getItem(cle)); } catch { return null; } };
-export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false, sansReponse = false, integre = false }) {
+export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fictifs, fictifsApres, onFermer, visuel, children, suite, debat = false, memo, passe = false, sansReponse = false, integre = false, reponseEssai, onZone }) {
   const cleMemo = !exemple && memo ? `vote1|${memo}` : null;
   const [premier, setPremier] = useState(() => (cleMemo ? lirePremier(cleMemo) : null)), [second, setSecond] = useState(false);
   const [recu, setRecu] = useState(null), [erreur, setErreur] = useState(null);
@@ -69,7 +69,9 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
   }, [onFermer, integre]);
   useSansDefilement(!integre);
 
-  const fictifsVus = premier && fictifsApres ? fictifsApres : fictifs;
+  // essai à deux écrans : la réponse donnée sur le téléphone dessiné s'ajoute à celles des élèves fictifs
+  const fictifsSeuls = premier && fictifsApres ? fictifsApres : fictifs, fictifsVus = reponseEssai ? [...(fictifsSeuls || []), reponseEssai] : fictifsSeuls;
+  useEffect(() => { onZone?.(zone); }, [zone, onZone]);
   const tous = exemple ? fictifsVus : recu?.traces ?? [], n = exemple ? fictifsVus.length : recu?.recus ?? 0;
   const enDiscussion = !!premier && !second && !points && !zone;
   const vue = { tous, points, zone, premier, enDiscussion };
@@ -113,7 +115,7 @@ export function CadreClasse({ titre, nomVoir, lire, reveler, exemple = false, fi
         <div style={{ display: 'grid', gap: 12, minWidth: 0, alignContent: 'start' }}>
           <div role="status" style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 14, padding: '10px 14px' }}>
             {exemple || recu ? <><div style={{ fontSize: 'clamp(24px, 2.6vw, 38px)', fontWeight: 800, color: '#9a3412', fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>{n} réponse{n > 1 ? 's' : ''}</div>
-              <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.' : n < MIN ? `Les réponses s’affichent à partir de ${MIN}, pour que personne ne soit reconnaissable.` : passe ? 'Gardées de la séance, sans aucun nom.' : 'Reçues en direct, sans aucun nom.'}</div></>
+              <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? (reponseEssai ? 'Élèves fictifs, et votre réponse au téléphone.' : 'Exemple avec des élèves fictifs.') : n < MIN ? `Les réponses s’affichent à partir de ${MIN}, pour que personne ne soit reconnaissable.` : passe ? 'Gardées de la séance, sans aucun nom.' : 'Reçues en direct, sans aucun nom.'}</div></>
               : <div style={{ fontSize: 15, color: KIT.txt2 }}>{erreur ? 'Les réponses sont momentanément indisponibles.' : 'Lecture des réponses…'}</div>}
           </div>
           {!suite && etape && <button type="button" {...{ [etape.attr]: true }} onClick={etape.fn} style={{ ...styleBouton(true, etape.attr === 'data-reveler' ? VERT : BLEU), minHeight: 50, fontSize: 17 }}>{etape.lib}</button>}

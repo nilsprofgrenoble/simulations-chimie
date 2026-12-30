@@ -50,7 +50,7 @@ function Segments({ valeur, onChange }) {
 const estAvant = id => { const a = PAR_ID.get(id)?.a; return a?.type === 'bilan' && a.sim?.moment === 'avant'; };
 const avantEnTete = l => [...l.filter(estAvant), ...l.filter(x => !estAvant(x))];
 
-export default function ComposerQuiz({ interactivesInitiales = [], chapitreInitial, occupe, erreur, onLancer, onPreparer, entete, onChapitre, points, onPoints, histo, ratees = [], dejaClasse, optionLancement }) {
+export default function ComposerQuiz({ interactivesInitiales = [], chapitreInitial, occupe, erreur, onLancer, onPreparer, entete, onChapitre, points, onPoints, histo, ratees = [], dejaClasse, optionLancement, onRepeter }) {
   const depart = TOUS_CHAPITRES.includes(chapitreInitial) ? chapitreInitial : '';
   const [niveau, setNiveau] = useState(() => (depart ? niveauDe(depart) || '' : '')), [chap, setChap] = useState(depart), [genre, setGenre] = useState(''), [sorte, setSorte] = useState(''), [mot, setMot] = useState(''), [n, setN] = useState(PAS), [voirListe, setVoirListe] = useState(false);
   const [choisies, setChoisies] = useState(() => avantEnTete(interactivesInitiales.map(cle => `i:${cle}`).filter(id => PAR_ID.has(id))));
@@ -155,6 +155,7 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
           <b style={{ flex: 1, minWidth: 0 }}>{choisies.length} choisie{choisies.length > 1 ? 's' : ''}</b>
           {choisies.length > 0 && <button type="button" data-quiz-vider onClick={() => { setChoisies([]); setVoirListe(false); ecrireSeanceInteractive({ cles: [], faites: [] }); }} style={{ ...stylePetitBouton(false), minHeight: 44 }}>✕ Tout retirer</button>}
           <button type="button" data-quiz-voir onClick={() => setVoirListe(v => !v)} disabled={!voirListe && !choisies.length} style={{ ...stylePetitBouton(false), minHeight: 44 }}>{voirListe ? 'Retour' : 'Ma liste'}</button>
+          {onRepeter && <button type="button" data-quiz-repeter onClick={() => onRepeter(envoi())} disabled={!choisies.length} style={{ ...stylePetitBouton(false, BLEU), minHeight: 48 }}>Répéter (élèves fictifs)</button>}
           <button type="button" data-quiz-lancer onClick={() => onLancer(envoi())} disabled={occupe || !choisies.length} style={{ ...styleBouton(!!choisies.length, VERT), minHeight: 48, fontSize: 17 }}>Lancer</button>
         </div>
       </div>}

@@ -3,6 +3,7 @@ import { PariDirectProf } from '../PariDirect';
 import { ACTIVITES } from '../interactifListe';
 import { lireSeanceInteractive, ecrireSeanceInteractive, oublierSeanceInteractive, lireLancees } from '../seanceInteractive';
 import { Essai } from '../CatalogueInteractif';
+import { useSansDefilement } from '../useSansDefilement';
 import { TYPES as TYPES_INTERACTIFS, activitesDuChapitre } from '../interactifListe';
 import { createPortal } from "react-dom";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
@@ -528,12 +529,26 @@ function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
     </section>);
 }
 
-function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, dejaLanceServeur, classes, essaiPartage }) {
+function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, dejaLanceServeur, classes, essaiPartage, repetition }) {
   const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false), [diapoCode, setDiapoCode] = useState(false);
   const [essaiFini, setEssaiFini] = useState(false);   // essai mené jusqu'au bout : message de félicitations à la place du lancement
+  // Répétition d'une séance préparée (élèves fictifs, rien d'enregistré) : repetitionOuverte côté séance réelle ; repInter = rang de la question interactive répétée
+  const [repetitionOuverte, repeter] = useState(null), fermerRepetition = useCallback(() => repeter(null), []);
+  const repInteractives = useMemo(() => (repetition?.cles || []).map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean), [repetition]);
+  const [repInter, setRepInter] = useState(() => (repetition && !repetition.questions.length ? 0 : null));
+  const repLancee = useRef(false);
+  useEffect(() => {
+    if (!repetition || repLancee.current || !repetition.questions.length) return;
+    repLancee.current = true;
+    (async () => {
+      const s = await A.creerSeance(null, repetition.titre || 'Répétition', false, false), rows = [];
+      for (const [i, q] of repetition.questions.entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 }));
+      setSeance(s); setQuestions(rows); setFocusId(rows[0].id);
+    })();
+  }, [A, repetition]);
   const [onglet, setOnglet] = useState('preparer'), [nbPassees, setNbPassees] = useState(0);
   const [final, setFinal] = useState(null);   // écran de fin : classement projeté une fois la séance terminée
   const [brouillons, setBrouillons] = useState([]), [apercus, setApercus] = useState(() => new Set());
@@ -745,18 +760,18 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     if (!chap) return null;
     return phraseClasse(pctClasse(parChap[chap]), histo && histo.chap === chap ? pctClasse(histo.stats) : null);
   };
-  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { garderReussites(await statsSeance()); await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } else oublierSiLancees(); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { garderReussites(await statsSeance()); await A.terminerSeance(seance.id); if (repetition) { repetition.onFin(); return; } if (essai) { marquerEssaiFait(); setEssaiFini(true); } else oublierSiLancees(); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const terminerEtClasser = () => {
     if (!essai && !window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
       const parChap = await statsSeance(); garderReussites(parChap);
       await A.terminerSeance(seance.id);
-      if (essai) marquerEssaiFait(); else { noterEvenement('direct_classement'); oublierSiLancees(); }
+      if (essai) { if (!repetition) marquerEssaiFait(); } else { noterEvenement('direct_classement'); oublierSiLancees(); }
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
       setFinal({ lignes: lignes || [], cles: essai ? [] : lireLancees(seance.id), seanceId: seance.id, classe: phraseDeLaClasse(parChap) }); setProjection(false);
     });
   };
-  const fermerFinal = () => { if (essai) setEssaiFini(true); setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
+  const fermerFinal = () => { if (repetition) { repetition.onFin(); return; } if (essai) setEssaiFini(true); setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
   const ajouter = q => agir(async () => { const row = await A.ajouterQuestion(seance.id, { ...q, ordre: Math.max(0, ...questions.map(x => x.ordre)) + 1 }); setQuestions(qs => [...qs, row]); return true; });
   const ajouterBanque = liste => agir(async () => {
     let ordre = Math.max(0, ...questions.map(x => x.ordre)); const rows = [];
@@ -771,6 +786,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   });
   const supprimer = q => { if (!window.confirm('Supprimer cette question ?')) return; agir(async () => { await A.supprimerQuestion(q.id); setQuestions(qs => qs.filter(x => x.id !== q.id)); }); };
 
+  const couche = repetitionOuverte && createPortal(<Repetition seance={repetitionOuverte} classe={classe} onFin={fermerRepetition} />, document.body);
+  if (repetition && repInter !== null) return <Essai liste={repInteractives} i={repInter} setI={setRepInter} onFermer={repetition.onFin} onTerminer={repetition.onFin} enTete="Répétition" />;
+  if (repetition && !seance) return <p style={{ color: GRIS }}>Préparation de la répétition…</p>;
   if (seance === undefined) return <p style={{ color: GRIS }}>Chargement…</p>;
   if (!seance && essai) {
     // Essai : un accueil (ce qui va se passer, un bouton), puis à la fin le bravo et le chemin vers une vraie séance
@@ -785,6 +803,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   if (!seance) {
     return (
       <>
+      {couche}
       {!sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} dejaServeur={dejaLanceServeur} />}
       {!sansClasse && nbPassees > 0 && <div role="tablist" aria-label="Questions en direct" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, maxWidth: 520, padding: 4, borderRadius: 14, background: '#e2e8f0', margin: '10px 0' }}>
         {[['preparer', 'Nouvelle séance'], ['passees', `Séances passées (${nbPassees})`]].map(([k, lib]) => <button key={k} type="button" role="tab" data-onglet={k} aria-selected={onglet === k} onClick={() => setOnglet(k)}
@@ -795,6 +814,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
       <ComposerQuiz interactivesInitiales={interactives.map(a => a.cle)} chapitreInitial={chapitre} occupe={occupe} erreur={erreur}
         onLancer={choix => creerDepuisChoix(choix, false)} onPreparer={choix => creerDepuisChoix(choix, true)}
+        onRepeter={({ questions: deBanque, cles, titre }) => repeter({ titre, cles, questions: deBanque.map(q => versQuestion(q)) })}
         onChapitre={choisirChapitre} points={points} onPoints={changerPoints} histo={histo} ratees={ratees} dejaClasse={dejaClasse}
         entete={sansClasse && <span style={{ fontSize: 14, color: GRIS }}>Vos élèves rejoignent avec un code à 6 chiffres, sans compte : projetez-le, ils le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
         optionLancement={!essai && <>
@@ -812,6 +832,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     : focus.etat === 'ouverte' ? { lib: 'Fermer les réponses', couleur: '#c2410c', fn: () => changer(focus, 'fermee') }
     : focus.etat === 'fermee' ? { lib: 'Afficher la correction', couleur: VERT, fn: () => changer(focus, 'corrigee') }
     : suivante ? { lib: 'Question suivante', couleur: ACCENT, fn: () => setFocusId(suivante.id) }
+    : repInteractives.length ? { lib: 'Question suivante (interactive)', couleur: ACCENT, fn: () => setRepInter(0) }
     : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaire = focus?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(focus, 'ouverte') } : null;
   // Barre d'action : la prochaine étape, une seule, calculée sur la question en cours
@@ -838,7 +859,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     return (
       <div data-direct>
         <style>{STYLE_ESSAI}</style>
-        <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />
+        <BandeauEssai nbEleves={nbFictifs} onQuitter={() => (repetition ? repetition.onFin() : onEssai(false))} libQuitter={repetition ? 'Quitter la répétition' : publicEssai?.libQuitter} />
         <ConseilEssai etat={final ? 'fin' : qs?.etat} derniere={!suivante} large />
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
         <SceneEssai titre={seance.titre} q={qs} occupe={occupe} reponses={reponses} final={final}
@@ -851,6 +872,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   }
   return (
     <div data-direct>
+      {couche}
       {essai && <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />}
       {!brouillon && <style>{'[data-signaler],[data-calculatrice-bouton]{display:none!important}'}</style>}
       {/* Séance lancée, rien d'ouvert encore : une seule chose à faire, passer au tableau (le code d'abord, puis la question 1) */}
@@ -868,6 +890,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           {brouillon
             ? <>
                 <button type="button" onClick={quitterBrouillon} disabled={occupe} style={styleBouton(false, GRIS)}>Enregistrer et fermer</button>
+                <button type="button" data-repeter onClick={() => repeter({ titre: seance.titre, cles: seance.interactives || [], questions: questions.map(q => { const r = { ...q }; for (const k of ['id', 'seance_id', 'etat', 'maj', 'ouverte_a', 'donnee_visible']) delete r[k]; return r; }) })} disabled={occupe || (!questions.length && !duBrouillon.length)} style={styleBouton(false, ACCENT)}>Répéter avec des élèves fictifs</button>
                 <button type="button" data-lancer-brouillon onClick={() => lancerBrouillon(seance)} disabled={occupe || (!questions.length && !duBrouillon.length)} style={styleBouton(true, VERT)}>Lancer la séance</button>
               </>
             : null}
@@ -964,6 +987,19 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
       {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={total(focus)} code={codeActif ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : finDesQcm(avancer)} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeActif ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
+    </div>);
+}
+
+// Répétition en plein écran, par-dessus la préparation : mêmes écrans que l'essai (projection + téléphone de l'élève), avec les questions choisies.
+function Repetition({ seance, classe, onFin }) {
+  useSansDefilement();
+  const eleves = useMemo(() => elevesFictifs(NB_ELEVES_ESSAI), []);
+  const repetition = useMemo(() => ({ ...seance, onFin }), [seance, onFin]);
+  return (
+    <div data-repetition role="dialog" aria-modal="true" aria-label="Répétition de la séance avec des élèves fictifs" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 100000, background: '#eef2f7', overflowY: 'auto', overflowX: 'hidden', padding: 12, boxSizing: 'border-box', textAlign: 'left' }}>
+      <div style={{ maxWidth: 1160, margin: '0 auto' }}>
+        <QuestionsDirectInterne classe={classe} eleves={eleves} essai onEssai={onFin} nbFictifs={NB_ELEVES_ESSAI} repetition={repetition} />
+      </div>
     </div>);
 }
 
