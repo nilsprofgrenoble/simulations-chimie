@@ -18,6 +18,8 @@ export const CHAPITRES_AIDE = {
   'tstl-ondes-rayonnement': 'Wien, Stefan, photon, indice, éclairage',
   'tstl-ondes-telescope': 'miroir concave, grossissement, diffraction, séparation',
   'tstl-ondes-transmission': 'décibels, débit, retard, sélectivité, fibre optique',
+  'tstl-ondes-observer': 'échographie, œil, loupe, microscope, lunette',
+  'tstl-ondes-stockage': 'polarisation, cristaux liquides, disques optiques',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -38,5 +40,7 @@ export const AIDE_FAMILLES = {
   'tstl-ondes-refraction': ['snell', 'limite', 'mesure', 'refractometre'],
   'tstl-ondes-rayonnement': ['wien', 'stefan', 'photon', 'milieu', 'eclairage'],
   'tstl-ondes-telescope': ['miroir', 'newton', 'diffraction', 'separation'],
+  'tstl-ondes-observer': ['echographie', 'oeil', 'loupe', 'microscope', 'lunette', 'resolution'],
+  'tstl-ondes-stockage': ['polarisation', 'afficheur', 'lecture', 'capacite', 'reseau'],
   'tstl-ondes-transmission': ['attenuation', 'debit', 'retard', 'selectivite', 'fibre', 'elargissement'],
 };
