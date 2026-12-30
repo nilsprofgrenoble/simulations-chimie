@@ -48,7 +48,8 @@ const FicheDevoirTP = lazy(() => import("./MaClasse").then(m => ({ default: m.Fi
 const ProjetsProf = lazy(() => import("./CahierProjet").then(m => ({ default: m.ProjetsProf })));
 
 const ROSE = ACCENT;   // une seule couleur d'action sur tout le site (voir ../theme.js)
-const DETAILS = ['exos', 'defis', 'sims', 'aide'];
+const IdeesProf = lazy(() => import('./IdeesProf'));
+const DETAILS = ['idees', 'exos', 'defis', 'sims', 'aide'];
 // « TSTL 1 » → « tstl1 » (2 à 12 lettres minuscules ou chiffres, sans accent ni espace)
 const prefixeDe = nom => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 // Purge annuelle des comptes élèves (supabase/52-classes-conservees.sql) : chaque 1er septembre, à partir de 2027.
@@ -416,6 +417,7 @@ export function SimulationSuiviProf({ naviguer }) {
   // « Donner en TP » depuis un tableur / texte / grapheur : nouveau TP avec ce document proposé
   const [tpInit] = useState(() => { try { const v = window.sessionStorage.getItem('tp-nouveau-v1'); window.sessionStorage.removeItem('tp-nouveau-v1'); return v ? JSON.parse(v) : null; } catch { return null; } });
   const [onglet, setOnglet] = useState(presetInit || retourInit || tpInit ? 'devoirs' : directInit || new URLSearchParams(window.location.search).has('quiz') ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
+  const [preparee, setPreparee] = useState(null);   // séance préparée depuis « Idées des élèves » : ouverte à l'arrivée
   const [groupes] = useGroupes(DETAILS.includes(onglet) ? classeId : null);   // demi-groupes : filtre des résultats
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : tpInit ? { id: null, doc: tpInit.id ? tpInit : null } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const classeFiche = ficheTP && ficheTP.id ? classeId : '';
@@ -649,7 +651,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const lignesStats = groupeChoisi ? lignes.filter(l => new Set(groupeChoisi.membres).has(l.user_id)) : lignes;
   const ouvrirDirect = code => { setDirectCode(!!code); setFicheTP(null); ouvrir('direct'); };
   const dejaLanceServeur = !!(defisProf && defisProf.faits.includes('direct_lance'));
-  const choisirOnglet = id => ouvrir(id === 'stats' ? (DETAILS.includes(onglet) ? onglet : 'exos') : id);
+  const choisirOnglet = id => (setPreparee(null), ouvrir(id === 'stats' ? (DETAILS.includes(onglet) ? onglet : 'idees') : id));
   const clavier = e => {
     const k = ongletsListe.findIndex(o => o.id === actif), pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!pas) return;
@@ -790,19 +792,21 @@ export function SimulationSuiviProf({ naviguer }) {
               </div>
               {directCode
                 ? <QuestionsDirectProf key="code" classe={{ id: null, nom: 'Séance avec code', chapitres: classe.chapitres || [] }} eleves={[]} />
-                : <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} classes={classes} chapitre={directInit || undefined} dejaLanceServeur={dejaLanceServeur} />}
+                : <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} classes={classes} chapitre={directInit || undefined} dejaLanceServeur={dejaLanceServeur} ouvrirId={preparee} />}
             </div>)}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
-          {actif === 'stats' && <p data-resultats-aide style={{ margin: '0 2px 10px', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Les résultats de toute la classe, exercice par exercice. Pour suivre un élève en particulier : onglet <button type="button" className="sp-lien" onClick={() => ouvrir('eleves')}>Élèves</button>.</p>}
+          {actif === 'stats' && onglet !== 'idees' && <p data-resultats-aide style={{ margin: '0 2px 10px', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Les résultats de toute la classe, exercice par exercice. Pour suivre un élève en particulier : onglet <button type="button" className="sp-lien" onClick={() => ouvrir('eleves')}>Élèves</button>.</p>}
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>
               Afficher :
+              <button data-voir-idees onClick={() => ouvrir('idees')} style={stylePetitBouton(onglet === 'idees', '#475569')}>Idées des élèves</button>
               <button onClick={() => ouvrir('exos')} style={stylePetitBouton(onglet === 'exos', '#475569')}>Exercices par chapitre</button>
               <button onClick={() => ouvrir('defis')} style={stylePetitBouton(onglet === 'defis', '#475569')}>Défis des simulations</button>
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps sur les simulations</button>
               <button data-voir-aide onClick={() => ouvrir('aide')} style={stylePetitBouton(onglet === 'aide', '#475569')}>Pas à pas</button>
             </div>)}
-          {actif === 'stats' && groupes?.length > 0 && <div style={{ margin: '0 0 12px' }}><ChoixGroupe groupes={groupes} eleves={eleves} valeur={groupeChoisi?.id} onChoisir={g => setGroupeStats(g?.id || '')} tous="Toute la classe" libelle="Élèves :"/></div>}
+          {onglet === 'idees' && <Suspense fallback={null}><IdeesProf key={classe.id} classeId={classe.id} onPrepare={s => { setPreparee(s.id); ouvrirDirect(false); }}/></Suspense>}
+          {actif === 'stats' && onglet !== 'idees' && groupes?.length > 0 && <div style={{ margin: '0 0 12px' }}><ChoixGroupe groupes={groupes} eleves={eleves} valeur={groupeChoisi?.id} onChoisir={g => setGroupeStats(g?.id || '')} tous="Toute la classe" libelle="Élèves :"/></div>}
 
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}

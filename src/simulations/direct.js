@@ -88,3 +88,14 @@ export const codeLisible = c => (c ? `${String(c).slice(0, 3)} ${String(c).slice
 
 // Les réponses de la classe aux activités d'une séance terminée, sans aucun nom (supabase/93) ; [] tant que le script n'est pas installé.
 export const activitesDeSeance = async id => { try { return (await rest('rpc/direct_seance_activites', { method: 'POST', corps: { p_seance: id } })) || []; } catch { return []; } };
+
+// Toutes les réponses gardées sans nom (supabase/93) des séances terminées d'une classe : [{ seance, date, cle, traces }].
+export async function historiqueClasse(classeId) {
+  const seances = await seancesTerminees(classeId), liste = [];
+  for (let i = 0; i < seances.length; i += 8) {
+    const lot = await Promise.all(seances.slice(i, i + 8).map(async s =>
+      ((await rest('rpc/direct_seance_activites', { method: 'POST', corps: { p_seance: s.id } })) || []).map(a => ({ seance: s.id, date: s.cree_le, cle: a.cle, traces: a.traces || [] }))));
+    liste.push(...lot.flat());
+  }
+  return liste;
+}

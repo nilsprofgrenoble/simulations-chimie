@@ -62,7 +62,7 @@ function Juge({ id, cle, onEchec }) {
   return null;
 }
 
-function Ecran({ seanceId, id, cle, onFermer, suite, classeNom }) {
+function Ecran({ seanceId, id, cle, onFermer, suite, classeNom, classeId }) {
   const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
   const lire = useCallback(async () => {
     const r = await post('direct_pari_traces', { p_seance: seanceId });
@@ -73,7 +73,7 @@ function Ecran({ seanceId, id, cle, onFermer, suite, classeNom }) {
     const r = await post('direct_phrases_lire', { p_seance: seanceId });
     return r && r.id === id ? r : { recues: 0, phrases: [] };
   }, [seanceId, id]);
-  if (sim) return <SimClasse a={sim} lirePhrases={sim.type === 'selon' ? lirePhrases : undefined} {...(sim.type === 'bilan' ? { classeNom } : {})} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
+  if (sim) return <SimClasse a={sim} lirePhrases={sim.type === 'selon' ? lirePhrases : undefined} {...(sim.type === 'bilan' ? { classeNom, classeId } : {})} memo={id} seance={seanceId} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer} suite={suite}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
@@ -82,11 +82,11 @@ function Ecran({ seanceId, id, cle, onFermer, suite, classeNom }) {
 }
 
 // Une activité d'une séance terminée (supabase/93) : le même écran qu'en classe, avec les réponses gardées sans nom, tout de suite montrées.
-export function RevoirActivite({ cle, recus, traces, classeNom, onFermer }) {
+export function RevoirActivite({ cle, recus, traces, classeNom, classeId, seanceId, onFermer }) {
   const pari = useChargement(cle), doigt = doigtDe(cle), sim = activiteDe(cle);
   const lire = useCallback(async () => ({ eleves: null, recus, traces: traces || [], etat: 'revele' }), [recus, traces]);
   const rien = useCallback(async () => {}, []);
-  if (sim) return <SimClasse a={sim} passe {...(sim.type === 'bilan' ? { classeNom } : {})} lire={lire} reveler={rien} onFermer={onFermer}/>;
+  if (sim) return <SimClasse a={sim} passe {...(sim.type === 'bilan' ? { classeNom, classeId, seance: seanceId } : {})} lire={lire} reveler={rien} onFermer={onFermer}/>;
   if (doigt) return <DoigtClasse passe q={doigt} lire={lire} reveler={rien} onFermer={onFermer}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
@@ -108,7 +108,7 @@ function Corrige({ id, cle, onEchec }) {
 
 // code, nb : séance avec code (montré en grand avant la première question) ; seul : aucune question classique dans la séance
 // depart(ouvrir) : la carte « passez au tableau » ; onClassement : terminer la séance ; onReste : nombre de questions choisies pas encore lancées
-export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, onClassement, onReste, classeNom }) {
+export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, onClassement, onReste, classeNom, classeId }) {
   const [diapo, setDiapo] = useState(false);
   const [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   // les questions choisies sur la page « Questions interactives », à lancer une par une
@@ -191,7 +191,7 @@ export function PariDirectProf({ seanceId, lanceurRef, seul, code, nb, depart, o
         <CatalogueInteractif onLancer={lancer} occupe={occupe}/>
       </details>
       {msg && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{msg}</div>}
-      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer} suite={suite} classeNom={classeNom}/>}
+      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer} suite={suite} classeNom={classeNom} classeId={classeId}/>}
     </div></>);
 }
 

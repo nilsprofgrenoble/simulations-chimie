@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { KIT, styleBouton } from './commun';
 import { CadreClasse, Barre } from './CadreClasse';
 import * as E from './encoreModele';
+import { historiqueClasse } from './simulations/direct';
 
 // ====================================================
 //  « ÇA MARCHE ENCORE ? » et « AVANT / APRÈS LE CHAPITRE » : écran de l'élève et écran à projeter. Textes et codage : encoreModele.js.
@@ -118,13 +119,25 @@ export function ClasseEncore({ a, ...p }) {
 
 // ---------- professeur : avant / après ----------
 const n = (k, total) => `${k} élève${k > 1 ? 's' : ''} sur ${total}`;
-function Phrases({ a, b, memo, classeNom, exemple, passe }) {
+function Phrases({ a, b, memo, classeNom, classeId, seance, exemple, passe }) {
   const avant = a.moment === 'avant';
   const idees = b.sujets.map(s => s.idee).join(',');
   useEffect(() => {
     if (avant && !exemple && !passe && b.total > 0) E.garderBilan({ memo, chap: a.chap, classe: classeNom, total: b.total, idees: idees.split(',').map(Number), date: Date.now() });
   }, [avant, exemple, passe, memo, a.chap, classeNom, b.total, idees]);
-  const anciens = useMemo(() => (avant || exemple ? [] : E.avantsDe(a.chap, classeNom)), [avant, exemple, a.chap, classeNom]);
+  // Avec une classe, le « avant » vient des séances gardées par le site (n'importe quel ordinateur) ; sinon, de celui-ci.
+  const [duSite, setDuSite] = useState([]);
+  useEffect(() => {
+    if (avant || exemple || !classeId) return;
+    let vivant = true;
+    historiqueClasse(classeId).then(h => {
+      const cle = `bilan-${a.chap}-avant-doigt`, x = E.BILANS.find(y => y.cle === cle);
+      if (vivant) setDuSite(h.filter(y => y.cle === cle && y.seance !== seance && y.traces.length).map(y => ({ date: new Date(y.date).getTime(), total: y.traces.length, idees: E.bilanBilan(x, y.traces).sujets.map(s => s.idee) })).sort((u, v) => u.date - v.date));
+    }).catch(() => {});   // sans réseau : ce que garde cet ordinateur
+    return () => { vivant = false; };
+  }, [avant, exemple, classeId, seance, a.chap]);
+  const locaux = useMemo(() => (avant || exemple ? [] : E.avantsDe(a.chap, classeNom)), [avant, exemple, a.chap, classeNom]);
+  const anciens = duSite.length ? duSite : locaux;
   const [choisi, setChoisi] = useState(null);   // demi-groupes : on choisit à quel « avant » se comparer
   const ancien = anciens.find(x => x.date === choisi) || anciens[anciens.length - 1] || null;
   return <div data-bilan-sim style={{ display: 'grid', gap: 8, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>
@@ -136,15 +149,15 @@ function Phrases({ a, b, memo, classeNom, exemple, passe }) {
       <b>« {s.nom} »</b><br/>{ancien ? <>{n(ancien.idees[i], ancien.total)} avant, <b style={{ color: BLEU }}>{n(s.idee, b.total)} après</b>.</> : <>{n(s.idee, b.total)}{avant ? ' avant le chapitre.' : ' après le chapitre.'}</>}
     </p>)}
     <p style={{ margin: 0, fontSize: 14, color: KIT.txt2, lineHeight: 1.45 }}>{exemple ? 'Exemple avec des élèves fictifs.'
-      : passe && avant ? '' : avant ? 'Ces totaux, sans aucun nom, sont gardés sur cet ordinateur. Ils seront comparés au « après » lancé depuis ce même ordinateur.'
-        : ancien ? `« Avant » relevé le ${new Date(ancien.date).toLocaleDateString('fr-FR')} sur cet ordinateur.` : 'Aucun « avant » de cette classe sur cet ordinateur : seuls les chiffres d’aujourd’hui sont affichés.'}</p>
+      : passe && avant ? '' : avant ? (classeId ? 'Ces totaux, sans aucun nom, restent avec votre classe quand vous terminez la séance. Retrouvez-les dans Résultats, « Idées des élèves ».' : 'Ces totaux, sans aucun nom, sont gardés sur cet ordinateur. Ils seront comparés au « après » lancé depuis ce même ordinateur.')
+        : ancien ? `« Avant » relevé le ${new Date(ancien.date).toLocaleDateString('fr-FR')}.` : 'Aucun « avant » gardé pour cette classe : seuls les chiffres d’aujourd’hui sont affichés.'}</p>
   </div>;
 }
-export function ClasseBilan({ a, memo, classeNom, ...p }) {
+export function ClasseBilan({ a, memo, classeNom, classeId, ...p }) {
   const fictifs = useMemo(() => E.exemplesBilan(a), [a]), avant = a.moment === 'avant';
   return <CadreClasse {...p} memo={memo} titre={a.nom} nomVoir="Montrer les idées de la classe" fictifs={fictifs} sansReponse={avant}
     visuel={({ tous, points, zone }) => <div style={{ minWidth: 0 }}>
-      {points ? <Phrases a={a} b={E.bilanBilan(a, tous)} memo={memo} classeNom={classeNom} exemple={p.exemple} passe={p.passe}/>
+      {points ? <Phrases a={a} b={E.bilanBilan(a, tous)} memo={memo} classeNom={classeNom} classeId={classeId} seance={p.seance} exemple={p.exemple} passe={p.passe}/>
         : <ol style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 10, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>{a.sujets.map((s, i) => <li key={i}>{s[a.moment].q}</li>)}</ol>}
       {zone && !avant && <ol data-reponses style={{ paddingLeft: 24, fontSize: 16, lineHeight: 1.5 }}>{a.sujets.map((s, i) => <li key={i}>{s.apres.q} <b style={{ color: VERT }}>{s.apres.ok}</b></li>)}</ol>}
     </div>}>
