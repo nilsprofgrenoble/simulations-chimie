@@ -50,9 +50,10 @@
 .obj .obj-tete>button{flex:none}
 .obj-plein{position:fixed;inset:0;height:100dvh;z-index:100001;overflow-y:auto;background:#a9dfe5}
 .obj-plein .obj{border-radius:0;min-height:100%}
-.obj-encart{margin:0 0 16px;padding:14px 16px;border-radius:20px;border:2px solid #0b6a78;background:#e6f6f8;color:#122036;text-align:left;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.obj-encart>div{flex:1 1 240px;min-width:0;line-height:1.45}
-.obj-encart b{display:block;font:800 17px/1.3 Outfit,sans-serif}
-.obj-encart span{font-size:15px}
-.obj-encart button{font:700 16px/1.25 Nunito,sans-serif;min-height:48px;padding:9px 16px;border-radius:14px;border:0;background:#0b6a78;color:#fff;cursor:pointer}
-.obj-encart button:focus-visible{outline:3px solid #122036;outline-offset:2px}
+.obj-titre{font:800 15px/1.3 Outfit,sans-serif;color:#0c1a2e;margin:0 0 8px;text-align:left}
+.obj-carte.en-simcarte{flex-direction:row;align-items:stretch;width:100%;max-width:560px}
+.obj-carte .en-simcarte-img{flex:0 0 46%;aspect-ratio:16/10;border-bottom:0;border-right:1px solid #d6dfec;background:#d6eef2}
+.obj-carte-txt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 14px;font:500 14.5px/1.4 Nunito,sans-serif;color:#334155}
+.obj-carte-txt b{font:800 17px/1.25 Outfit,sans-serif;color:#0b4f94}
+.obj-carte-txt i{font:800 14.5px/1.3 Outfit,sans-serif;color:#0b4f94;margin-top:2px}
+@media(max-width:520px){.obj-carte.en-simcarte{flex-direction:column}.obj-carte .en-simcarte-img{flex:none;border-right:0;border-bottom:1px solid #d6dfec}}
