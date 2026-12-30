@@ -32,4 +32,5 @@ E.garderBilan({ memo: 'b', chap: 'forces', classe: '2de 4', total: 20, idees: [9
 assert.equal(E.lireBilans(st).length, 2);
 assert.equal(E.avantDe('forces', '2de 3', st).total, 31);
 assert.equal(E.avantDe('circuits', '2de 3', st), null);
+assert.ok(E.avantsDe('forces', '2de 3', st).length >= 1);
 console.log('encoreModele : OK');

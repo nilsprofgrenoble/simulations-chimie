@@ -122,8 +122,10 @@ export function garderBilan({ memo, chap, classe, total, idees, date }, st = glo
   const liste = [...lireBilans(st).filter(x => x.memo !== memo), { memo, chap, classe: classe || null, total, idees, date }].slice(-60);
   try { st.setItem(CLE_BILANS, JSON.stringify(liste)); return true; } catch { return false; }
 }
-/** Le « avant » le plus récent du même chapitre et de la même classe. */
-export const avantDe = (chap, classe, st) => lireBilans(st).filter(x => x.chap === chap && x.classe === (classe || null)).pop() || null;
+/** Les « avant » du même chapitre et de la même classe (un par séance : deux demi-groupes en laissent deux), du plus ancien au plus récent. */
+export const avantsDe = (chap, classe, st) => lireBilans(st).filter(x => x.chap === chap && x.classe === (classe || null)).sort((a, b) => a.date - b.date);
+/** Le plus récent. */
+export const avantDe = (chap, classe, st) => avantsDe(chap, classe, st).pop() || null;
 
 // ---------- exemples d'élèves fictifs ----------
 const hasard = n => (Math.sin(n * 12.9898) * 43758.5453 % 1 + 1) % 1;
