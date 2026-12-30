@@ -149,6 +149,33 @@ export function refusOperation(k, op) {
   return 'Ce serait l’ajouter une deuxième fois : il faut faire l’opération inverse.';
 }
 
+/** La ligne « sur la copie » : l'égalité d'avant, avec l'opération écrite en rouge des deux côtés et ce qui se simplifie barré. */
+export function ecriture(etat, cible, op) {
+  const { cote } = etat, autre = cote === 'g' ? 'd' : 'g';
+  const S = etat[cote], O = etat[autre];
+  let nS = S, nO = O;
+  if (op.k === 'diviser' || op.k === 'multiplier') {
+    const lieu = op.k === 'diviser' ? 'num' : 'den', face = op.k === 'diviser' ? 'den' : 'num';
+    const f = { ...op.quoi, rouge: true };
+    const barrer = l => l.map((a, i) => (i === op.i ? { ...a, barre: true } : a));
+    nS = [{ ...S[0], [lieu]: barrer(S[0][lieu]), [face]: [...S[0][face], { ...f, barre: true }] }];
+    nO = op.k === 'diviser' ? diviser(O, f) : multiplier(O, f);
+  } else if (op.k === 'soustraire' || op.k === 'ajouter') {
+    const t = { ...op.quoi[0], s: op.k === 'soustraire' ? -1 : 1, rouge: true };
+    nS = [...S.map((u, i) => (i === op.rang ? { ...u, barre: true } : u)), { ...t, barre: true }];
+    nO = [...O, t];
+  } else if (op.k === 'racine') {
+    const racine = e => [{ s: 1, num: [{ r: e, rouge: true }], den: [] }];
+    nS = racine(S);
+    nO = racine(O);
+  } else {
+    const marquer = e => signes(e, -1).map(t => ({ ...t, rouge: true }));
+    nS = marquer(S);
+    nO = marquer(O);
+  }
+  return { ...etat, [cote]: nS, [autre]: nO };
+}
+
 // ---------- les relations proposées ----------
 // En plus de isolerChapitres.js (produits et quotients) : les sommes, les parenthèses et les chapitres qui n'y sont pas.
 // Relations reprises de relationsChapitre.js (au programme du chapitre) ; rien avec sinus, logarithme ou racine déjà écrite.

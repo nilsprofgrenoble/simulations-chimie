@@ -24,6 +24,9 @@ function Expression({ e, x, agir, dans, neuf, rang }) {
     const facteur = (f, lieu, i, seulDansSonEtage) => {
       const toucher = l => ev => agir({ t: it, lieu: l, i, dans }, ev.currentTarget);
       const nouveau = neuf && (f === neuf.f || t.num === neuf.num);
+      if (f.g && agir && !dans && !M.contient(f.g, x)) {          // une parenthèse sans la grandeur cherchée se touche d'un bloc
+        return <button type="button" className={classes('fp-puce', 'fp-bloc', marques(f))} data-cible={`${lieu}-${it}-${i}`} data-neuf={nouveau || undefined} onClick={toucher(lieu)}><span className="fp-par">(</span><Expression e={f.g} x={x} rang={it}/><span className="fp-par">)</span></button>;
+      }
       if (f.g) {
         const par = !seulDansSonEtage || f.rouge;
         return <span className={classes('fp-groupe', marques(f))} data-neuf={nouveau || undefined}>{par && <span className="fp-par">(</span>}<Expression e={f.g} x={x} agir={agir} dans rang={it} neuf={neuf}/>{par && <span className="fp-par">)</span>}</span>;

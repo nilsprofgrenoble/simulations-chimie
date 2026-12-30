@@ -51,3 +51,4 @@
 @media (max-width: 420px) { .fp-scene > .fp-egalite { font-size: 21px; column-gap: 6px; } .fp-op, .fp-par { padding: 0 2px; } }
 .fp-fin > b svg { width: 20px; height: 20px; flex: none; }
 .fp-carte > svg { width: 30px; height: 30px; flex: none; }
+.fp-bloc { border-radius: 16px; }
