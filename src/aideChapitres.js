@@ -8,6 +8,7 @@ export const CHAPITRES_AIDE = {
   'tstl-solubilite': 'Ks, précipitation, solubilité, pH, recristallisation',
   'tstl-acides-bases': 'pH, Ka, prédominance, réactions, tampon, titrage',
   'tstl-conductivite': 'précipitation, Kohlrausch, acide faible, titrages, étalonnage',
+  'tstl-oxydoreduction': 'sens spontané, Nernst, concentration, demi-équations, titrage',
 };
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
@@ -19,4 +20,5 @@ export const AIDE_FAMILLES = {
   'tstl-solubilite': ['ks', 'qr', 'solubilite', 'ph', 'separer', 'recristallisation'],
   'tstl-acides-bases': ['ph', 'ka', 'predominance', 'reaction', 'tampon', 'titrage'],
   'tstl-conductivite': ['precipitation', 'allure', 'kohlrausch', 'acide', 'dilution', 'acidebase', 'etalonnage'],
+  'tstl-oxydoreduction': ['pile', 'nernst', 'concentration', 'demi', 'titrage'],
 };

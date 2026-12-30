@@ -4,5 +4,6 @@ import { THERMIQUE_TSTL, REGULATION_TSTL, FLUIDES_TSTL, DISTILLATION_TSTL } from
 import { SOLUBILITE_TSTL } from './aideSeriesSolubilite.js';
 import { ACIDES_TSTL } from './aideSeriesAcides.js';
 import { CONDUCTIVITE_TSTL } from './aideSeriesConductivite.js';
+import { REDOX_TSTL } from './aideSeriesRedox.js';
 
-export const SERIES_AIDE = Object.fromEntries([SOLUTIONS_2GT, THERMIQUE_TSTL, REGULATION_TSTL, FLUIDES_TSTL, DISTILLATION_TSTL, SOLUBILITE_TSTL, ACIDES_TSTL, CONDUCTIVITE_TSTL].map(s => [s.id, s]));
+export const SERIES_AIDE = Object.fromEntries([SOLUTIONS_2GT, THERMIQUE_TSTL, REGULATION_TSTL, FLUIDES_TSTL, DISTILLATION_TSTL, SOLUBILITE_TSTL, ACIDES_TSTL, CONDUCTIVITE_TSTL, REDOX_TSTL].map(s => [s.id, s]));
