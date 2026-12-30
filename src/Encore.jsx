@@ -136,12 +136,12 @@ function Phrases({ a, b, memo, classeNom, exemple, passe }) {
 }
 export function ClasseBilan({ a, memo, classeNom, ...p }) {
   const fictifs = useMemo(() => E.exemplesBilan(a), [a]), avant = a.moment === 'avant';
-  return <CadreClasse {...p} memo={memo} titre={a.nom} nomVoir="Montrer les idées de la classe" fictifs={fictifs}
+  return <CadreClasse {...p} memo={memo} titre={a.nom} nomVoir="Montrer les idées de la classe" fictifs={fictifs} sansReponse={avant}
     visuel={({ tous, points, zone }) => <div style={{ minWidth: 0 }}>
       {points ? <Phrases a={a} b={E.bilanBilan(a, tous)} memo={memo} classeNom={classeNom} exemple={p.exemple} passe={p.passe}/>
         : <ol style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 10, fontSize: 'clamp(16px, 1.4vw, 21px)', lineHeight: 1.45 }}>{a.sujets.map((s, i) => <li key={i}>{s[a.moment].q}</li>)}</ol>}
       {zone && !avant && <ol data-reponses style={{ paddingLeft: 24, fontSize: 16, lineHeight: 1.5 }}>{a.sujets.map((s, i) => <li key={i}>{s.apres.q} <b style={{ color: VERT }}>{s.apres.ok}</b></li>)}</ol>}
     </div>}>
-    {() => <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45 }}>{avant ? 'Ne donnez pas les réponses aujourd’hui : « Montrer la réponse » n’en affiche aucune, ni au tableau ni sur les téléphones.' : 'Chaque phrase compte les élèves qui suivent encore l’idée.'}</p>}
+    {() => <p style={{ margin: 0, fontSize: 16, lineHeight: 1.45 }}>{avant ? 'Pas de correction aujourd’hui : ne donnez pas les réponses.' : 'Chaque phrase compte les élèves qui suivent encore l’idée.'}</p>}
   </CadreClasse>;
 }

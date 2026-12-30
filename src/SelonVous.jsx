@@ -124,7 +124,7 @@ function Voir({ a, depart, onVu }) {
     <p role="status" style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.45, margin: '8px 0', minHeight: '4.4em' }}>{fini ? o.vu : ''}</p>
     <label style={{ display: 'grid', gap: 4, fontSize: 14.5, color: KIT.txt2 }}>Essayer autre chose :
       <select data-essais value={essais.indexOf(o)} onChange={e => jouer(essais[+e.target.value])} style={{ minHeight: 46, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px', width: '100%' }}>
-        {essais.map((q, i) => <option key={i} value={i}>{q.nom[0].toUpperCase() + q.nom.slice(1)}</option>)}</select></label>
+        {essais.map((q, i) => <option key={i} value={i}>{i < a.options.length ? `${D?.titre ? 'Choix' : 'Schéma'} ${'ABC'[i]} : ${q.nom}` : q.nom[0].toUpperCase() + q.nom.slice(1)}</option>)}</select></label>
   </div>;
 }
 
@@ -188,7 +188,7 @@ export function EleveSelon({ a, revele, envoye, envoyer, ecrire }) {
         <div role="radiogroup" aria-label="Tu hésites ?" style={{ display: 'flex', gap: 8 }}>{[[1, 'Non, c’est sûr'], [0, 'Oui, j’hésite']].map(([v, txt]) => <button key={v} type="button" role="radio" aria-checked={s === v} data-sur={v} onClick={() => setS(v)} style={{ ...ligne(s === v), flex: 1, textAlign: 'center', justifyContent: 'center' }}>{txt}</button>)}</div></>}
       {(o === null || passe || env.deja) && (essai ? <button type="button" data-voir-suite onClick={() => avancer(1)} disabled={!pret} style={{ ...styleBouton(true, pret ? VERT : '#64748b'), width: '100%', minHeight: 52, fontSize: 17, marginTop: 12 }}>{pret ? 'Voir ce qui se passe' : manque.replace('Es-tu sûr de toi', 'Tu hésites')}</button>
         : <><BoutonEnvoi env={env} pret={pret} vide={manque.replace('Es-tu sûr de toi', 'Tu hésites')} point={() => coderSelon(a, { o, r, s })}/>
-          {env.deja && <p data-voisin style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: '#eff6ff', fontSize: 15, lineHeight: 1.45 }}>Quand ton professeur le demande, convaincs un voisin. Tu peux changer ta réponse jusqu’à la correction.</p>}</>)}
+          {env.deja && <p data-voisin style={{ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: '#eff6ff', fontSize: 15, lineHeight: 1.45 }}>Quand ton professeur le demande, convaincs ton voisin ou ta voisine. Tu peux changer ta réponse jusqu’à la correction.</p>}</>)}
     </>}
     {montre && <>
       <Titre>Ce qui se passe{rep ? ', et ce que donnerait ton schéma' : ''}</Titre>
@@ -259,7 +259,7 @@ export function ClasseSelon({ a, seance, lirePhrases, ...p }) {
       return <div data-bilan-sim style={{ display: 'grid', gap: 10, fontSize: 16, lineHeight: 1.45 }}>
         {!p.exemple && <Garder seance={seance} cle={a.cle} total={b.total} suivi={b.suivi}/>}
         {!points && !zone && !enDiscussion && <p style={{ margin: 0 }}>Chacun choisit un schéma, puis dit pourquoi.</p>}
-        {enDiscussion && <div data-discussion style={{ background: '#eff6ff', border: `2px solid ${BLEU}`, borderRadius: 14, padding: '12px 14px', fontSize: 'clamp(18px, 1.8vw, 26px)', fontWeight: 800, lineHeight: 1.4 }}>Trouve un voisin qui n’a pas choisi comme toi, et convaincs-le.<div style={{ fontSize: '.75em', fontWeight: 600, marginTop: 6 }}>Si tu changes d’avis, change ta réponse sur ton téléphone.</div></div>}
+        {enDiscussion && <div data-discussion style={{ background: '#eff6ff', border: `2px solid ${BLEU}`, borderRadius: 14, padding: '12px 14px', fontSize: 'clamp(18px, 1.8vw, 26px)', fontWeight: 800, lineHeight: 1.4 }}>Trouve un voisin ou une voisine qui n’a pas choisi comme toi, et défends ton choix.<div style={{ fontSize: '.75em', fontWeight: 600, marginTop: 6 }}>Si tu changes d’avis, change ta réponse sur ton téléphone.</div></div>}
         {v1 && points && b.total > 0 && <div data-avant-apres style={{ background: '#eff6ff', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8 }}><p style={petit}>{zone ? 'Bon schéma : avant et après la discussion' : 'Après la discussion'}</p>
           {zone ? <><Barre titre="Avant" nb={v1.juste + v1.fragile} total={v1.total}/><Barre titre="Après" nb={b.juste + b.fragile} total={b.total}/></>
             : <p style={{ margin: 0 }}>Les nombres sous chaque schéma montrent l’avant et l’après.</p>}</div>}
