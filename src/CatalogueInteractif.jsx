@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KIT, styleBouton, stylePetitBouton } from './commun';
 import { Pic } from './Pictos';
+import { useSansDefilement } from './useSansDefilement';
 import { SceneSelon } from './VignettesSelon';
 import { ACCROCHES } from './accrochesSelon';
 import { PariDessine } from './PariDessine';
@@ -56,10 +57,10 @@ export function Essai({ liste, i, setI, onFermer, prof = true }) {
   const fermerFictifs = () => setFictifs(false);
   useEffect(() => {
     const f = e => { if (e.key === 'Escape' && !fictifs) onFermer(); };
-    const avant = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', f);
-    return () => { window.removeEventListener('keydown', f); document.documentElement.style.overflow = avant; };
+    return () => window.removeEventListener('keydown', f);
   }, [onFermer, fictifs]);
+  useSansDefilement();
   const nav = (d, texte) => <button type="button" onClick={() => setI(i + d)} disabled={!liste[i + d]} style={{ ...styleBouton(false), minHeight: 48, flex: 1, opacity: liste[i + d] ? 1 : .45 }}>{texte}</button>;
   return createPortal(
     <div data-essai-interactif role="dialog" aria-modal="true" aria-label="Essayer une question interactive" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 100001, background: '#fff', color: KIT.txt, overflowY: 'auto', textAlign: 'left', padding: '12px 12px 24px', boxSizing: 'border-box' }}>

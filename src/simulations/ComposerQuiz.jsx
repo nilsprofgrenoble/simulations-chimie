@@ -1,3 +1,4 @@
+import { ecrireSeanceInteractive } from '../seanceInteractive';
 import { useState, useCallback } from 'react';
 import { KIT, styleBouton, stylePetitBouton } from '../commun';
 import { ACTIVITES, TYPES } from '../interactifListe';
@@ -150,8 +151,9 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
       {(choisies.length > 0 || voirListe || erreur) && <div data-quiz-barre style={{ position: 'sticky', bottom: 64, zIndex: 20, display: 'grid', gap: 6, padding: 10, borderRadius: 14, background: '#f0fdf4', border: `2px solid ${VERT}` }}>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         {optionLancement}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <b style={{ flex: 1, minWidth: 0 }}>{choisies.length} choisie{choisies.length > 1 ? 's' : ''}</b>
+          {choisies.length > 0 && <button type="button" data-quiz-vider onClick={() => { setChoisies([]); setVoirListe(false); ecrireSeanceInteractive({ cles: [], faites: [] }); }} style={{ ...stylePetitBouton(false), minHeight: 44 }}>✕ Tout retirer</button>}
           <button type="button" data-quiz-voir onClick={() => setVoirListe(v => !v)} disabled={!voirListe && !choisies.length} style={{ ...stylePetitBouton(false), minHeight: 44 }}>{voirListe ? 'Retour' : 'Ma liste'}</button>
           <button type="button" data-quiz-lancer onClick={() => onLancer(envoi())} disabled={occupe || !choisies.length} style={{ ...styleBouton(!!choisies.length, VERT), minHeight: 48, fontSize: 17 }}>Lancer</button>
         </div>
