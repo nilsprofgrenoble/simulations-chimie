@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { KIT, styleBouton, stylePetitBouton } from '../commun';
 import { TYPES } from '../interactifListe';
+import CarteSerie from './CarteSerie';
 
 // ====================================================
 //  « Questions interactives » par type d'activité : une carte dessinée par type, puis la liste du type choisi.
@@ -47,7 +48,7 @@ const DESSINS = {
 };
 const Vignette = ({ type, l = 100 }) => <svg aria-hidden="true" viewBox="0 0 100 64" width={l} height={l * 0.64} style={{ maxWidth: '100%' }}>{DESSINS[type]}</svg>;
 
-export default function InteractivesParType({ type, setType, liste, niveau, prof, choisies, basculer, essayer }) {
+export default function InteractivesParType({ type, setType, liste, niveau, prof, choisies, basculer, basculerGroupe, essayer }) {
   const [tout, setTout] = useState(false), haut = useRef(null);
   const ouvrir = k => { setType(k); setTout(false); setTimeout(() => haut.current && haut.current.scrollIntoView({ block: 'nearest' }), 30); };
   if (!type) return (
@@ -64,6 +65,8 @@ export default function InteractivesParType({ type, setType, liste, niveau, prof
       })}
     </div>);
   const l = liste.filter(a => a.type === type);
+  // « Selon vous » : une carte par série, pas une ligne par situation
+  const series = type === 'selon' ? [...new Set(l.map(a => a.sim.serie))].map(k => ({ k, liste: l.filter(a => a.sim.serie === k) })) : [];
   return (
     <section ref={haut} data-groupe={type} aria-label={TYPES[type]} style={{ display: 'grid', gap: 8, scrollMarginTop: 84 }}>
       <button type="button" data-retour-types onClick={() => ouvrir('')} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start' }}>‹ Tous les types</button>
@@ -71,9 +74,10 @@ export default function InteractivesParType({ type, setType, liste, niveau, prof
         <span style={{ flex: 'none' }}><Vignette type={type} l={92}/></span>
         <div style={{ minWidth: 0, lineHeight: 1.35 }}><h3 style={{ margin: 0, fontSize: 18, color: BLEU }}>{TYPES[type]}</h3><span style={{ fontSize: 14, color: KIT.txt2 }}>{GESTES[type]}</span></div>
       </div>
-      {l.length > 1 && <button type="button" data-essayer-suite onClick={() => essayer(l, 0)} style={{ ...styleBouton(true, BLEU), minHeight: 48 }}>Essayer à la suite ({l.length})</button>}
+      {!series.length && l.length > 1 && <button type="button" data-essayer-suite onClick={() => essayer(l, 0)} style={{ ...styleBouton(true, BLEU), minHeight: 48 }}>Essayer à la suite ({l.length})</button>}
       {!l.length && <p style={{ margin: 0, color: KIT.txt2 }}>Aucune activité de ce type à ce niveau pour l’instant.</p>}
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+      {series.map(x => <CarteSerie key={x.k} serie={x.k} liste={x.liste} prof={prof} choisies={choisies} basculer={basculerGroupe} essayer={q => essayer(q, 0)}/>)}
+      {!series.length && <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {(tout ? l : l.slice(0, COURTS)).map((a, i) => {
           const choisie = choisies.includes(a.cle);
           return <li key={a.id} data-activite={a.type} style={{ display: 'flex', gap: 6, alignItems: 'center', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '4px 4px 4px 0' }}>
@@ -84,7 +88,7 @@ export default function InteractivesParType({ type, setType, liste, niveau, prof
               : <span aria-hidden="true" style={{ padding: '0 10px', color: KIT.txt2 }}>›</span>}
           </li>;
         })}
-      </ul>
-      {l.length > COURTS && <button type="button" data-tout onClick={() => setTout(v => !v)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>{tout ? 'Réduire' : `Voir les ${l.length - COURTS} autres`}</button>}
+      </ul>}
+      {!series.length && l.length > COURTS && <button type="button" data-tout onClick={() => setTout(v => !v)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>{tout ? 'Réduire' : `Voir les ${l.length - COURTS} autres`}</button>}
     </section>);
 }

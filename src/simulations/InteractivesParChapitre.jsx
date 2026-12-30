@@ -5,6 +5,7 @@ import { CHAPITRES } from '../chapitres';
 import { TYPES, ACTIVITES, activitesDuChapitre } from '../interactifListe';
 import { PRESENTATION } from '../selonModele';
 import { cheminChapitre } from '../slugs';
+import CarteSerie from './CarteSerie';
 
 // ====================================================
 //  « Questions interactives » rangées comme un professeur prépare : sa classe, son chapitre, puis le moment du cours.
@@ -30,7 +31,7 @@ function lignes(activites) {
     if (vues.has(k)) return [];
     vues.add(k);
     const liste = ACTIVITES.filter(b => b.type === 'selon' && b.sim.serie === k);
-    return [{ id: k, nom: PRESENTATION[k].titre, detail: `${liste.length} situations à prédire`, idee: PRESENTATION[k].idee, liste }];
+    return [{ id: k, nom: PRESENTATION[k].titre, detail: `${liste.length} situations à prédire`, liste }];
   });
 }
 
@@ -41,10 +42,11 @@ function Moment({ m, activites, prof, choisies, basculer, essayer }) {
     <section data-moment={m.k} aria-label={m.nom} style={{ borderLeft: `5px solid ${m.couleur}`, borderRadius: 10, background: m.fond, padding: '8px 8px 8px 10px', display: 'grid', gap: 6 }}>
       <div><b style={{ fontSize: 15.5, color: m.couleur }}>{m.nom}</b><div style={{ fontSize: 13.5, color: KIT.txt2 }}>{m.but}</div></div>
       {(tout ? l : l.slice(0, COURTS)).map(x => {
-        const prise = x.liste.slice(0, x.liste[0].type === 'selon' ? 2 : 1).map(a => a.cle), choisie = prise.every(c => choisies.includes(c));
+        const prise = x.liste.slice(0, 1).map(a => a.cle), choisie = prise.every(c => choisies.includes(c));
+        if (x.liste[0].type === 'selon') return <CarteSerie key={x.id} serie={x.id} liste={x.liste} prof={prof} choisies={choisies} basculer={basculer} essayer={essayer}/>;
         return <div key={x.id} data-ligne={x.id} style={{ display: 'flex', gap: 6, alignItems: 'center', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '4px 4px 4px 0' }}>
           <button type="button" data-essayer onClick={() => essayer(x.liste)} style={{ flex: 1, minWidth: 0, minHeight: 48, textAlign: 'left', background: 'none', border: 'none', font: 'inherit', color: KIT.txt, cursor: 'pointer', padding: '4px 4px 4px 12px', lineHeight: 1.35 }}>
-            <b style={{ fontSize: 15 }}>{x.nom}</b><span style={{ display: 'block', fontSize: 13.5, color: KIT.txt2 }}>{x.detail}{prof && x.idee ? ` · idée testée : « ${x.idee} »` : ''}</span>
+            <b style={{ fontSize: 15 }}>{x.nom}</b><span style={{ display: 'block', fontSize: 13.5, color: KIT.txt2 }}>{x.detail}</span>
           </button>
           {prof ? <button type="button" data-choisir aria-pressed={choisie} aria-label={`${choisie ? 'Retirer de' : 'Ajouter à'} ma séance : ${x.nom}`} onClick={() => basculer(prise, choisie)} style={{ ...stylePetitBouton(choisie, VERT), minHeight: 48, minWidth: 48, flex: 'none', fontSize: choisie ? 14 : 22 }}>{choisie ? '✓' : '+'}</button>
             : <span aria-hidden="true" style={{ padding: '0 10px', color: KIT.txt2 }}>›</span>}
