@@ -3,7 +3,7 @@
 import { Riche } from './AideTexte';
 
 const GRIS = '#475569', ENCRE = '#0f172a', ORANGE = '#c2410c', BLEU = '#0b4f94';
-const Txt = ({ x, y, a = 'middle', c = ENCRE, s = 13, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{typeof children === 'string' ? <Riche t={children} svg/> : children}</text>;
+const Txt = ({ x, y, a = 'middle', c = ENCRE, s = 13, children }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="700" fill={c}>{[].concat(children).every(c => typeof c !== 'object') ? <Riche t={[].concat(children).join('')} svg/> : children}</text>;
 const Cadre = ({ h, label, children }) => <svg viewBox={`0 0 320 ${h}`} className="ae-schema" role="img" aria-label={label}>{children}</svg>;
 
 // tableau de données : colonnes (titres) et rangées

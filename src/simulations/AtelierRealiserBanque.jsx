@@ -12273,7 +12273,7 @@ const FAMILLES_BRUTES = [
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
   { id: 'temps-reponse', groupe: 'Graphiques et capteurs', titre: 'Temps de réponse à 5 % d’un capteur', gen: genTemps, domaine: 'Transmission de signaux numériques' },
-  { id: 'isoler', groupe: 'Formules', titre: 'Isoler une grandeur', chapitres: Object.keys(SPECS_ISOLER), gen: genIsoler },
+  { id: 'isoler', groupe: 'Formules', titre: 'Isoler une grandeur - QCM', chapitres: Object.keys(SPECS_ISOLER), gen: genIsoler },
   { id: 'appliquer', groupe: 'Formules', titre: 'Appliquer une relation du chapitre : convertir puis calculer', chapitres: Object.keys(SPECS_ISOLER), gen: genAppliquer },
   { id: 'cs', groupe: 'Résultat numérique', titre: 'Chiffres significatifs et arrondi', gen: genCS },
   { id: 'fonctions', groupe: 'Résultat numérique', titre: 'Fonctions usuelles : log, exp, racine', gen: genFonctions },
