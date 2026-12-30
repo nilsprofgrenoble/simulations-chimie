@@ -1,0 +1,58 @@
+/* Objets du quotidien à démonter (« À quoi ça sert ? ») : tout est limité à .obj */
+.obj{color-scheme:light;--n:#122036;--a:#0b6a78;--f:#a9dfe5;--p:#e6f6f8}
+.obj *{box-sizing:border-box}
+.obj{margin:0;background:var(--f);color:var(--n);font:17px/1.45 Nunito,sans-serif}
+.obj main{max-width:1080px;margin:0 auto;padding:14px 14px 30px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.obj h1,.obj h3{font-family:Outfit,sans-serif;font-weight:800;margin:0;line-height:1.18;text-wrap:balance}
+.obj h1{letter-spacing:normal;font-size:clamp(24px,4vw,34px)}
+.obj h3{font-size:20px}
+.obj p{margin:0;max-width:62ch}
+.obj .sur{font-weight:700;color:#08515c;font-size:15px}
+.obj button{font:700 16px/1.25 Nunito,sans-serif;color:var(--a);background:#fff;border:2px solid var(--a);border-radius:14px;min-height:48px;padding:9px 14px;cursor:pointer;text-align:left}
+.obj button.plein,.obj button[aria-pressed=true]{background:var(--a);color:#fff}
+.obj button.plein{text-align:center}
+.obj button:focus-visible,.obj input:focus-visible{outline:3px solid var(--n);outline-offset:2px}
+.obj .obj-nav{display:flex;gap:4px;background:#ffffff8c;border-radius:16px;padding:4px;max-width:560px}
+.obj .obj-nav button{flex:1 1 auto;border:0;background:none;color:var(--n);min-height:44px;padding:6px 7px;font-size:15px;text-align:center}
+.obj .obj-nav button[aria-pressed=true]{background:var(--n);color:#fff}
+.obj .obj-vue{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.obj .obj-vue>*{min-width:0}
+.obj .scene{border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff,#dff1f4 55%,#b3d5dc);box-shadow:inset 0 0 0 1px #ffffff88,0 12px 28px -14px #12203677}
+.obj svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.obj svg text{font-family:Outfit,sans-serif;font-weight:700}
+.obj .panneau{background:#fff;border-radius:24px;padding:16px;display:grid;gap:12px;align-content:start;box-shadow:0 12px 28px -16px #12203677}
+.obj .lien{border-left:4px solid #e39a1b;padding-left:12px}
+.obj .choix{display:grid;gap:8px}
+.obj .rang{display:flex;gap:8px;flex-wrap:wrap}
+.obj .rang>button{flex:1 1 130px;text-align:center}
+.obj .oui,.obj .non{border-radius:14px;padding:10px 13px}
+.obj .oui{background:#d6f2dd}
+.obj .non{background:#ffe7b5}
+.obj input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--a);cursor:pointer}
+.obj input[type=text]{font:700 18px Nunito,sans-serif;width:100%;min-height:48px;padding:9px 12px;border:2px solid var(--a);border-radius:12px;color:var(--n);background:#fff}
+.obj .bornes{display:flex;justify-content:space-between;margin-top:-6px}
+.obj .petit{font-size:15px;color:#4a5a6e}
+.obj table{width:100%;border-collapse:collapse}
+.obj td,.obj th{border:1px solid #bcd9de;padding:7px;text-align:center;font-size:15.5px}
+.obj td{font-weight:700;font-variant-numeric:tabular-nums}
+.obj .pc{cursor:pointer}
+.obj .pc.flou{opacity:.16}
+.obj .q{display:grid;gap:8px}
+.obj label{font-weight:700}
+.obj .nom{text-align:center;min-height:1.6em;font-size:15px;margin:0 auto}
+.obj .clef{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
+.obj .clef span::before{content:"";display:inline-block;width:22px;height:5px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:middle}
+.obj .pile{display:grid;gap:12px}
+@media(min-width:860px){.obj .obj-vue.deux{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+}
+.obj{border-radius:20px;text-align:left}
+.obj .obj-tete{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.obj .obj-tete>button{flex:none}
+.obj-plein{position:fixed;inset:0;height:100dvh;z-index:100001;overflow-y:auto;background:#a9dfe5}
+.obj-plein .obj{border-radius:0;min-height:100%}
+.obj-encart{margin:0 0 16px;padding:14px 16px;border-radius:20px;border:2px solid #0b6a78;background:#e6f6f8;color:#122036;text-align:left;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.obj-encart>div{flex:1 1 240px;min-width:0;line-height:1.45}
+.obj-encart b{display:block;font:800 17px/1.3 Outfit,sans-serif}
+.obj-encart span{font-size:15px}
+.obj-encart button{font:700 16px/1.25 Nunito,sans-serif;min-height:48px;padding:9px 16px;border-radius:14px;border:0;background:#0b6a78;color:#fff;cursor:pointer}
+.obj-encart button:focus-visible{outline:3px solid #122036;outline-offset:2px}

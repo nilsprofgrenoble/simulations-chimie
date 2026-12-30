@@ -23,6 +23,8 @@ const CarteFormulePliee = lazy(() => import("../FormulePliee").then(m => ({ defa
 const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
 const EncartAide = lazy(() => import('../EncartAide'));
 const EncartDemonter = lazy(() => import('../Demonter').then(m => ({ default: m.EncartDemonter })));
+const EncartObjet = lazy(() => import('../Objets').then(m => ({ default: m.EncartObjet })));
+const CHAPITRES_OBJETS = ['tstl-spectroscopies']; // les mêmes que `chap` dans OBJETS (src/Objets.jsx)
 // Chapitres de lycée reliés à un produit à déformuler (mêmes clés que LIENS dans demonter/produits.js)
 const CHAPITRES_LYCEE_DEMONTER = ['2gt-solutions', '1g-cohesion', '1g-couleurs', 'tstl-acides-bases', 'tstl-oxydoreduction', 'tstl-solubilite'];
 const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif"), EncartSelon = interactif("EncartSelon");
@@ -378,6 +380,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         </div>)}
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
       {((c.niveau === 'BTS' && c.rubrique === 'Formulation') || CHAPITRES_LYCEE_DEMONTER.includes(c.id)) && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
+      {CHAPITRES_OBJETS.includes(c.id) && <Suspense fallback={null}><EncartObjet key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
