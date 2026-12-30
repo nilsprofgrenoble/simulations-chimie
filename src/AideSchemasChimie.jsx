@@ -121,11 +121,11 @@ function Rmn({ s, su }) {
 
 // bande du visible et position de la radiation
 function Spectre({ s }) {
-  const X = l => 24 + (Math.log10(l) - Math.log10(100)) / (Math.log10(10000) - Math.log10(100)) * 272;
-  return <Cadre h={90} label={`Position de la radiation de ${s.l} nanomètres.`}>
+  const X = l => 24 + (Math.log10(Math.min(10000, Math.max(100, l))) - 2) / 2 * 272;
+  return <Cadre h={90} label="Position de la radiation sur le spectre.">
     <rect x={X(100)} y="28" width={X(400) - X(100)} height="22" fill="#8b5cf6" opacity=".35"/><rect x={X(400)} y="28" width={X(800) - X(400)} height="22" fill={VERT} opacity=".35"/><rect x={X(800)} y="28" width={X(10000) - X(800)} height="22" fill={ORANGE} opacity=".35"/>
     <Txt x={(X(100) + X(400)) / 2} y={20} a="middle" s={12}>UV</Txt><Txt x={(X(400) + X(800)) / 2} y={20} a="middle" s={12}>visible</Txt><Txt x={(X(800) + X(10000)) / 2} y={20} a="middle" s={12}>IR</Txt>
-    <path d={`M${X(s.l)} 24V58`} stroke={ENCRE} strokeWidth="3"/><Txt x={X(s.l)} y={76} a="middle" s={13}>{s.l} nm</Txt>
+    <path d={`M${X(s.l)} 24V58`} stroke={ENCRE} strokeWidth="3"/><Txt x={Math.min(230, Math.max(90, X(s.l)))} y={76} a="middle" s={13}>{s.texte || `${s.l} nm`}</Txt>
   </Cadre>;
 }
 
