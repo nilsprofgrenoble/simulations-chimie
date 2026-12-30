@@ -52,6 +52,10 @@ export function iso(ox, oy, k) {
   return { P, s, k, bord, rond, roue, prisme, boite, cyl, plat, disque, ligne, mur, tube, boule, texte, chemin };
 }
 
+// Au-dessus de chaque animation : ce que l'on regarde, puis ce qu'il faut faire. Règle : un élève qui ouvre cet onglet en premier doit comprendre sans aide.
+export const guider = (el, g) => { el.hidden = !g; el.innerHTML = g ? nb(`<p><b>Ce que vous voyez.</b> ${g.voir}</p><p><b>À vous.</b> ${g.faire}</p>`) : ''; };
+const zoneGuide = nav => { let g = nav.parentElement.querySelector(':scope > .obj-guide'); if (!g) { g = document.createElement('section'); g.className = 'panneau obj-guide'; nav.after(g); } return g; };
+// (un onglet = [nom, vue] ou [nom, vue, { voir, faire }])
 export function monterObjet(racine, vues) {
   const $ = s => racine.querySelector(s), nav = $('.obj-nav'), zone = $('.obj-vue');
   let boucle = 0, vu = false, fins = [];
@@ -60,6 +64,12 @@ export function monterObjet(racine, vues) {
     $,
     quandFini: f => fins.push(f), // à faire en quittant l'onglet (couper un son…)
     animer: f => { cancelAnimationFrame(boucle); const pas = n => { f(n); boucle = requestAnimationFrame(pas); }; boucle = requestAnimationFrame(pas); },
+    // animation découpée en étapes : [[titre, vue(el), { voir, faire }], …], une seule idée par étape
+    etapes(v, L) {
+      v.className = 'obj-vue'; v.innerHTML = `<div class="obj-etapes">${L.map((x, i) => `<button type="button" data-et="${i}"><i>${i + 1}</i>${x[0]}</button>`).join('')}</div><section class="panneau obj-guide" data-etg></section><div class="obj-vue" data-ete></div><button type="button" class="plein" data-ets></button>`;
+      const va = i => { cancelAnimationFrame(boucle); v.querySelectorAll('[data-et]').forEach((b, j) => b.setAttribute('aria-pressed', i === j)); guider($('[data-etg]'), L[i][2]); const s = $('[data-ets]'), n = L[i + 1]; s.hidden = !n; s.textContent = n ? `Étape suivante : ${n[0].toLowerCase()}` : ''; s.onclick = () => { va(i + 1); $('.obj-etapes').scrollIntoView({ block: 'start' }); }; const e = $('[data-ete]'); e.innerHTML = ''; L[i][1](e); };
+      v.querySelectorAll('[data-et]').forEach((b, i) => { b.onclick = () => va(i); }); va(0);
+    },
     // petite question à trois réponses : { q, bon, faux, pq } ; fin(juste) après la réponse
     question(el, x, fin = () => {}, rang = 0) {
       const L = [x.bon, ...x.faux], r = rang % 3, m = [...L.slice(r), ...L.slice(0, r)];
@@ -108,7 +118,7 @@ export function monterObjet(racine, vues) {
       v.innerHTML = nb(`<section class="panneau"><h3>${titre}</h3>${texte}<p class="lien"><b>Dans le cours.</b> ${cours}</p><p class="petit">${apres}</p></section><section class="panneau"><h3>Une scientifique à connaître : ${femme}</h3>${fTexte}</section>${plus}<section class="panneau petit" style="grid-column:1/-1"><b>Limites du modèle</b><p>${limites}</p></section>`);
     },
   };
-  const aller = i => { arreter(); nav.innerHTML = vues.map((x, j) => `<button type="button" aria-pressed="${i === j}">${x[0]}</button>`).join(''); [...nav.children].forEach((b, j) => { b.onclick = () => aller(j); }); zone.innerHTML = ''; vues[i][1](zone, o); };
+  const aller = i => { arreter(); nav.innerHTML = vues.map((x, j) => `<button type="button" aria-pressed="${i === j}">${x[0]}</button>`).join(''); [...nav.children].forEach((b, j) => { b.onclick = () => aller(j); }); zone.innerHTML = ''; guider(zoneGuide(nav), vues[i][2]); vues[i][1](zone, o); };
   aller(0);
   return arreter;
 }

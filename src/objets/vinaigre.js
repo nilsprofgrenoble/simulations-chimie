@@ -74,4 +74,4 @@ const metier = (v, o) => o.metier(v, {
   limites: 'On suppose que l’acide éthanoïque est le seul acide du vinaigre : c’est vrai pour un vinaigre blanc d’alcool, moins pour un vinaigre de vin. Le pH est calculé avec les concentrations, à 25 °C. En pratique on dilue le vinaigre pour économiser la soude et bien voir le virage. Dans la vue éclatée, l’acide est représenté à part ; dans la bouteille, tout est mélangé.' });
 export const monterVinaigre = racine => monterObjet(racine, [
   ['Éclater', (v, o) => o.eclater(v, { pieces: PIECES, dessin, titre: 'Vinaigre à 8 degrés', intro: 'Que veut dire ce 8° ? Ouvrons la bouteille et séparons ce qu’elle contient.' })],
-  ['Titrer', titrer], ['Calculer', calculer], ['Métier', metier]]);
+  ['Titrer', titrer, { voir: 'Dans l’erlenmeyer, du vinaigre dilué dix fois. Au-dessus, une burette de soude, qui réagit avec l’acide du vinaigre. Dessous, le pH au fur et à mesure.', faire: 'Versez la soude jusqu’au changement de couleur. À ce moment, tout l’acide a réagi : le volume versé permet de le compter. Puis essayez un autre indicateur.' }], ['Calculer', calculer], ['Métier', metier]]);
