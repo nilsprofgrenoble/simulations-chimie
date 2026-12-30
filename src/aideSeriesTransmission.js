@@ -35,7 +35,7 @@ const debit = {
       schema: lien('numériseur', 'fichier'),
       lignes: [
         choix('niveaux', 'Les niveaux', `Avec ${n} bits, on distingue :`, tourner([`2${exp(n)} niveaux`, `${2 * n} niveaux`, `${n}² niveaux`], k), `2${exp(n)} niveaux`, 'Chaque bit double le nombre de valeurs.'),
-        nombre('debit', 'Le débit', { avant: `D = n × f_e = ${n} × ${milliers(fe)} / 1000 =`, vrai: D, texte: ecrire(D, 3, 3), unite: 'kbit/s', aide: 'Bits par échantillon × échantillons par seconde.' }),
+        nombre('debit', 'Le débit', { avant: `D = n × f_e = ${n} × ${milliers(fe)} / 1000 =`, vrai: D, texte: ecrire(D, 3, 4), unite: 'kbit/s', aide: 'Bits par échantillon × échantillons par seconde.' }),
         nombre('taille', 'La taille', { avant: `taille = D × t / 8 = ${ecrire(D, 3, 4)} × ${t} / 8 =`, vrai: N, texte: ecrire(N, 3, 3), unite: 'ko', aide: 'Des kbit divisés par 8 donnent des ko.', pieges: [[N * 8, 'On a des bits : divisez par 8 pour des octets.']] }),
         choix('numerique', 'Le signal numérique', 'Un signal numérique a l’avantage :', tourner(['de pouvoir être régénéré malgré le bruit', 'de ne jamais s’atténuer', 'de se propager plus vite'], k + 1), 'de pouvoir être régénéré malgré le bruit', 'Avec un seuil, on retrouve les 0 et les 1 tant que le bruit reste assez faible.'),
       ],

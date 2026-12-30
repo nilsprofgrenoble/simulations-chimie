@@ -8,6 +8,7 @@ export const exposant = e => (e < 0 ? '⁻' : '') + String(Math.abs(e)).split(''
 export const sci = x => {
   let e = Math.floor(Math.log10(x) + 1e-9), m = x / 10 ** e;
   if (Number(m.toFixed(2)) >= 10) { m /= 10; e += 1; }
-  return `${m.toFixed(2).replace(/0$/, '').replace('.', ',')}×10${exposant(e)}`;
+  const t = m.toFixed(2).replace(/0$/, '').replace('.', ',');
+  return e ? `${t}×10${exposant(e)}` : t; // pas de « ×10⁰ »
 };
 export const molL = x => `${sci(x)}${NB}mol/L`;

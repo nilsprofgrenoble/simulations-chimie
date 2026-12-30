@@ -12,7 +12,7 @@ const wien = {
     const T = 2.9e-3 / (l * 1e-9), t = ecrire(T, 3, 3);
     const dom = l < 400 ? 'ultraviolet' : l <= 800 ? 'visible' : 'infrarouge';
     return {
-      enonce: `Le spectre ${obj.startsWith('le ') ? 'du ' + obj.slice(3) : 'd’' + obj} est maximal à λ_max = ${l}${NB}nm (λ_max × T = 2,9×10⁻³${NB}m·K). Trouvez sa température en K.`,
+      enonce: `Le spectre ${obj.startsWith('le ') ? 'du ' + obj.slice(3) : obj.startsWith('des ') ? 'de ' + obj.slice(4) : 'd’' + obj} est maximal à λ_max = ${l >= 2000 || l === 9350 ? `${Math.floor(l / 1000)}${NB}${String(l % 1000).padStart(3, '0')}` : l}${NB}nm (λ_max × T = 2,9×10⁻³${NB}m·K). Trouvez sa température en K.`,
       schema: spectre(l),
       lignes: [
         choix('domaine', 'Le domaine', 'Ce maximum se situe dans le domaine :', tourner(['ultraviolet', 'visible', 'infrarouge'], k), dom, 'Le visible va d’environ 400 à 800 nm.'),
@@ -52,7 +52,7 @@ const photon = {
       schema: spectre(l * 1e9, `${nom} : ${sci(f)} Hz`),
       lignes: [
         choix('relation', 'La relation', 'La longueur d’onde vaut :', tourner(['λ = c / f', 'λ = c × f', 'λ = f / c'], k), 'λ = c / f', 'Plus la fréquence est grande, plus λ est petite.'),
-        nombre('lambda', 'La longueur d’onde', { avant: `λ = 3,0×10⁸ / ${sci(f)}${{ 1: '', 100: ' × 100', 1000000: ' × 10⁶', 1000000000: ' × 10⁹', 1000000000000: ' × 10¹²' }[m]} =`, vrai: x, texte: ecrire(x, 3, 3), unite: u, aide: `Divisez la célérité par la fréquence, puis convertissez les mètres en ${u}.` }),
+        nombre('lambda', 'La longueur d’onde', { avant: `λ = 3,0×10⁸ / ${sci(f)}${{ 1: '', 100: ' × 100', 1000000: ' × 10⁶', 1000000000: ' × 10⁹', 1000000000000: ' × 10¹²' }[m]} =`, vrai: x, texte: ecrire(x, 3, 3), unite: u, aide: m === 1 ? 'Divisez la célérité par la fréquence.' : `Divisez la célérité par la fréquence, puis convertissez les mètres en ${u}.` }),
         choix('energie', 'Le photon', 'L’énergie d’un photon, E = h × f, augmente quand :', tourner(['la fréquence augmente', 'la longueur d’onde augmente', 'la puissance de la source augmente'], k + 1), 'la fréquence augmente', 'E ne dépend que de la fréquence.'),
         choix('ionisant', 'Ionisant ?', `Ce rayonnement (${nom}) est :`, ['ionisant', 'non ionisant'], ion ? 'ionisant' : 'non ionisant', 'Les rayonnements très énergétiques (X, gamma, ultraviolet extrême) arrachent des électrons.'),
       ],
@@ -80,7 +80,7 @@ const milieu = {
 
 const eclairage = {
   id: 'eclairage', court: 'Éclairage', titre: 'Efficacité d’une lampe',
-  cas: [['LED', 9, 806, 3000], ['halogène', 53, 850, 2800], ['fluocompacte', 20, 1200, 4000], ['LED', 6, 470, 2700], ['incandescence', 60, 710, 2700], ['LED', 12, 1100, 6500], ['halogène', 35, 500, 3000]].map(([nom, P, F, Tc], k) => ({ nom, P, F, Tc, k })),
+  cas: [['LED', 9, 806, 3000], ['halogène', 53, 850, 2800], ['fluocompacte', 20, 1200, 2700], ['LED', 6, 470, 2700], ['à incandescence', 60, 710, 2700], ['LED', 12, 1100, 6500], ['halogène', 35, 500, 3000]].map(([nom, P, F, Tc], k) => ({ nom, P, F, Tc, k })),
   faire({ nom, P, F, Tc, k }) {
     const e = F / P;
     return {

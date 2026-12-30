@@ -7,7 +7,7 @@ const onde = (A, T, amorti = 0) => ({ type: 'oscillation', A, T, amorti });
 
 const harmonique = {
   id: 'harmonique', court: 'Amplitude, période', titre: 'Lire une oscillation',
-  cas: [[2.0, 0.80, 'un ressort', 'cm', 'l’écart x à l’équilibre'], [5.0, 2.0, 'un pendule', '°', 'l’angle avec la verticale'], [3.0, 0.50, 'un diapason modèle', 'mm', 'l’écart d’une branche'], [4.0, 1.2, 'un ressort', 'cm', 'l’écart x à l’équilibre'], [6.0, 4.0, 'un circuit LC', 'V', 'la tension aux bornes du condensateur'], [1.5, 0.25, 'un ressort', 'cm', 'l’écart x à l’équilibre'], [10, 2.5, 'une balançoire', '°', 'l’angle avec la verticale']]
+  cas: [[2.0, 0.80, 'un ressort', 'cm', 'l’écart x à l’équilibre'], [5.0, 2.0, 'un pendule', '°', 'l’angle avec la verticale'], [3.0, 0.50, 'une lame vibrante', 'mm', 'l’écart de l’extrémité de la lame'], [4.0, 1.2, 'un ressort', 'cm', 'l’écart x à l’équilibre'], [30, 4.0, 'une bouée sur la houle', 'cm', 'la hauteur de la bouée'], [1.5, 0.25, 'un ressort', 'cm', 'l’écart x à l’équilibre'], [10, 2.5, 'une balançoire', '°', 'l’angle avec la verticale']]
     .map(([A, T, obj, u, g], k) => ({ A, T, obj, u, g, k })),
   faire({ A, T, obj, u, g, k }) {
     const f = 1 / T;
@@ -26,12 +26,12 @@ const harmonique = {
 
 const regimes = {
   id: 'regimes', court: 'Amortissement', titre: 'Les trois régimes libres',
-  cas: [['faible', 'pseudopériodique'], ['fort', 'apériodique'], ['juste', 'critique'], ['faible', 'pseudopériodique'], ['fort', 'apériodique'], ['juste', 'critique'], ['faible', 'pseudopériodique']].map(([amorti, r], k) => ({ amorti, r, k, sys: k % 2 ? 'un circuit RLC' : 'un oscillateur à ressort dans un liquide' })),
+  cas: [['faible', 'pseudopériodique'], ['fort', 'apériodique'], ['juste', 'critique'], ['faible', 'pseudopériodique'], ['fort', 'apériodique'], ['juste', 'critique'], ['faible', 'pseudopériodique']].map(([amorti, r], k) => ({ amorti, r, k, sys: k % 2 ? 'un circuit RLC' : 'un oscillateur à ressort plongé dans un liquide' })),
   faire({ amorti, r, sys, k }) {
     const desc = { faible: 'oscille en s’amortissant lentement', juste: 'revient à l’équilibre le plus vite possible, sans osciller', fort: 'revient lentement à l’équilibre, sans osciller' }[amorti];
     const cause = k % 2 ? 'la résistance' : 'les frottements du liquide';
     return {
-      enonce: `On écarte ${sys} de son équilibre. Il ${desc}. De quel régime s’agit-il ?`,
+      enonce: `On écarte de son équilibre ${sys}. Il ${desc}. De quel régime s’agit-il ?`,
       schema: onde(3, 1, { faible: 0.1, juste: 1, fort: 3 }[amorti]),
       lignes: [
         choix('oscille', 'Y a-t-il des oscillations ?', 'La courbe présente :', tourner(['des oscillations qui diminuent', 'aucune oscillation', 'des oscillations constantes'], k), amorti === 'faible' ? 'des oscillations qui diminuent' : 'aucune oscillation', 'On regarde si la grandeur repasse de l’autre côté de l’équilibre.'),
