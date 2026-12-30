@@ -19,7 +19,26 @@ const L = 360, H = 225;   // taille finale (16/10)
 // bouton : texte du bouton à presser (expression régulière) ; curseur : étiquette du curseur à balayer (ou false pour n'en balayer aucun) ;
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
+// pendant : (page, i) => action avant la i-ième image ; params : ajout à l'adresse (niveau en préparation : 'relecture=svt-stl&')
 const CONFIG = {
+  9: { svg: 'Résultats des essais', curseur: 'Décalage de sa moyenne (justesse)', n: 16, fps: 6, attente: 400 },
+  11: { avant: async p => { await p.getByRole('button', { name: /Préparer et mesurer \(même/ }).click(); await p.waitForTimeout(1500); }, bouton: /__aucun__/, curseur: false, sansCommande: true, n: 16, fps: 5, attente: 300 },
+  41: { svg: 'Montage de distillation', bouton: /Chauffer/, curseur: false, n: 30, fps: 6, attente: 1500 },
+  78: { svg: 'Poste de dosage', bouton: /Tous à la suite/, curseur: false, n: 32, fps: 7, attente: 100 },
+  316: { svg: 'Oscilloscope : voie 1', bouton: /Balayer de/, curseur: false, n: 30, fps: 6, attente: 200 },
+  317: { svg: 'Spectre du signal', bouton: /__aucun__/, curseur: false, sansCommande: true, n: 24, fps: 6, attente: 300, pendant: async (p, i) => { const s = p.locator('[data-apercu] [role=slider]').first(); for (let k = 0; k < 2; k++) await s.press(i < 12 ? 'ArrowRight' : 'ArrowLeft', { timeout: 1000 }).catch(() => {}); } },
+  258: { svg: 'Montage', bouton: /__aucun__/, curseur: false, sansCommande: true, n: 24, fps: 6, attente: 300, pendant: async (p, i) => { if (i % 6 === 0) await p.locator('select').last().selectOption({ index: [0, 2, 4, 2][i / 6] }).catch(() => {}); } },
+  43: { avant: async p => { await p.getByRole('button', { name: 'vin', exact: true }).click(); }, bouton: /__aucun__/, svg: 'Champ de l’oculaire', curseur: false, sansCommande: true, n: 20, fps: 6, attente: 400, pendant: (p, i) => reglerCurseur(p.locator('input[type=range][aria-label="Molette : indice sous le repère"]'), 0.2 + 0.2 * (1 - Math.abs(i / 10 - 1))) },
+  371: { svg: 'Histogramme', bouton: /Tirer une nouvelle série/, curseur: false, n: 24, fps: 5, attente: 100 },
+  374: { svg: 'Réservoir de carburant', curseur: 'Niveau de carburant', n: 24, fps: 8, attente: 500 },
+  384: { svg: 'Bain d’eau', bouton: /Lancer l’essai/, curseur: false, n: 24, fps: 5, attente: 200 },
+  436: { sansExploration: true, avant: async p => { await p.getByRole('button', { name: /Partir d’un titrage/ }).click(); await p.getByRole('button', { name: /^Acide éthanoïque par la soude/ }).click(); await p.waitForTimeout(1200); }, svg: '__aucun__', region: { x: 45, y: 330, w: 1005, h: 440 }, bouton: /__aucun__/, curseur: false, n: 32, fps: 5, attente: 100, pendant: async (p, i) => { if (!i) { await p.mouse.move(497, 540); await p.mouse.down(); } await p.mouse.move(497 + 536 * Math.min(1, i / 27), 540); if (i === 31) await p.mouse.up(); } },
+  463: { svg: 'Ordinateur et carte Arduino', avant: async p => { for (const [e, v] of [['Carte', 1], ['Port', 1]]) await p.locator('select').filter({ hasText: e === 'Carte' ? 'choisir une carte' : 'choisir un port' }).first().selectOption({ index: v }); }, bouton: /Téléverser/, curseur: false, n: 24, fps: 6, attente: 300 },
+  464: { svg: 'Coupe d’un mur', curseur: false, sansCommande: true, bouton: /__aucun__/, n: 24, fps: 6, attente: 300, pendant: async (p, i) => { if (i % 6 === 0) { const s = p.locator('select').nth(1); const n = await s.locator('option').count(); await s.selectOption({ index: [0, Math.floor(n / 2), n - 1, Math.floor(n / 2)][i / 6] }); } } },
+  467: { svg: 'Verre', bouton: /Lancer le mélange/, curseur: false, n: 30, fps: 6, attente: 200 },
+  492: { svg: 'Température mesurée', sansExploration: true, curseur: false, sansCommande: true, bouton: /__aucun__/, n: 24, fps: 6, attente: 300, pendant: async (p, i) => { if (i === 7) await p.getByRole('button', { name: 'Ajuster automatiquement' }).evaluate(b => b.click()); } },
+  503: { params: 'relecture=svt-stl&', svg: 'Paillasse', bouton: /Voir l’essai se dérouler/, curseur: false, n: 34, fps: 5, attente: 200 },
+  511: { params: 'relecture=svt-stl&', svg: 'Le glucose du sang', bouton: /Lancer le temps/, curseur: false, n: 30, fps: 6, attente: 200 },
   471: { svg: 'Schéma électrique', curseur: false, n: 20, fps: 8, attente: 600 },
   474: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   114: { svg: 'Une ambulance', curseur: false, n: 12, fps: 6, attente: 2500 },
@@ -164,7 +183,6 @@ const CONFIG = {
   424: { svg: 'Bécher contenant', curseur: false, sansCommande: true, fps: 4, n: 28, attente: 100, avant: p => p.getByRole('button', { name: /Lancer la réaction/ }).click() },
   425: { svg: 'Piste rectiligne', curseur: false, sansCommande: true, fps: 8, n: 32, attente: 100, avant: async p => { await p.getByRole('button', { name: /Lancer/ }).first().click(); await p.evaluate(() => document.activeElement.blur()); } },
   426: { svg: 'Chariot de', curseur: false, sansCommande: true, fps: 8, n: 32, attente: 100, avant: async p => { await p.getByRole('button', { name: /Pousser le chariot/ }).first().click(); await p.evaluate(() => document.activeElement.blur()); } },
-  78: { svg: 'Poste de dosage', curseur: false, sansCommande: true, fps: 8, n: 32, attente: 100, avant: async p => { await p.getByRole('button', { name: /Tous à la suite/ }).click(); await p.evaluate(() => document.activeElement.blur()); } },
   138: { svg: 'Zoom dans la solution', curseur: false, sansCommande: true, fps: 8, n: 32, attente: 1500 },
   139: { svg: 'Solution :', curseur: false, sansCommande: true, fps: 6, n: 30, attente: 400 },
   89: { svg: 'Schéma de la', curseur: false, sansCommande: true, fps: 8, n: 32, attente: 400 },
@@ -174,8 +192,6 @@ const CONFIG = {
   210: { region: { x: 60, y: 300, w: 600, h: 330 } },
   241: { region: { x: 60, y: 300, w: 560, h: 330 } },
   247: { region: { x: 55, y: 280, w: 580, h: 490 }, curseurN: 1, attente: 2500, garderSticky: true },
-  11: { region: { x: 55, y: 250, w: 660, h: 410 } },
-  9: { region: { x: 50, y: 230, w: 800, h: 480 }, bouton: /Générer aléatoirement/, attente: 1500 },
   294: { region: { x: 60, y: 320, w: 580, h: 400 } },
   172: { zone: { x: -30, y: -5, w: 330, h: 200 }, zoneLibre: true },
   26: { svg: "Éprouvette d'eau", fps: 10, n: 30, curseur: "Profondeur de l'embout", balayage: 'montee' },
@@ -187,7 +203,6 @@ const CONFIG = {
   137: { svg: 'Représentation de Cram', attenteScene: 1500, sansCommande: true, curseur: false },
   154: { svg: 'Schéma de Lewis' },
   197: { svg: 'Plaque de CCM' },
-  78: { zone: { x: 0, y: 0, w: 966, h: 560 } },
   314: { svg: 'Polychromateur', curseur: false, sansCommande: true },
   383: { svg: 'Corde', sansCommande: true, curseur: false },
   17: { svg: 'Circuit hydraulique', fps: 8, n: 24, zone: { x: 150, y: 90, w: 700, h: 246 }, curseur: false },
@@ -238,7 +253,7 @@ async function fabriquer(b, id) {
   const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1.5 }); const p = await ctx.newPage();
   const compte = { id, source: '', curseur: false, bouton: false };
   try {
-    await p.goto(BASE + '?sim=' + id, { timeout: 30000 }); await p.waitForTimeout(1300);
+    await p.goto(BASE + '?' + (c.params || '') + 'sim=' + id, { timeout: 30000 }); await p.waitForTimeout(1300);
     const expl = p.getByRole('button', { name: /Exploration libre/ });
     if (!c.sansExploration) { await expl.first().waitFor({ timeout: 20000 }).catch(() => {}); if (await expl.count()) { await expl.first().click(); await p.waitForTimeout(1100); } }
     if (c.avant) { await c.avant(p); await p.waitForTimeout(600); }
@@ -313,6 +328,7 @@ async function fabriquer(b, id) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'apercu-'));
     const n = c.n || 20, fps = c.fps || 8, debut = Date.now();
     for (let i = 0; i < n; i++) {
+      if (c.pendant) await c.pendant(p, i);
       if (curseur) {
         const t = i / n, ratio = c.balayage === 'montee' ? Math.min(1, Math.max(0, (i - 3) / (n - 9))) : 0.2 + 0.6 * (1 - Math.abs(2 * t - 1));   // aller-retour : la boucle est continue
         await reglerCurseur(curseur, ratio).catch(() => {});

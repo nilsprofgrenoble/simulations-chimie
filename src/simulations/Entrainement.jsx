@@ -31,6 +31,8 @@ import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
 import { JEUX_CATALOGUE } from "./jeuxCatalogue";
 import { apercuSim } from "../apercusSims";
+import { symboles } from "../symboles";
+import Rail from "../Rail";
 
 const ROSE = '#0b4f94';   // bleu Blocs (ancien rose)
 const ORANGE_B = '#f5a31a', TEAL_B = '#2cc4ae', BORD_B = '#d5dfeb', TITRE_B = "'Outfit', 'Inter', sans-serif";
@@ -126,14 +128,28 @@ const CSS_EN = `
   .en-sim { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:none; border-radius:999px; background:var(--bleu); color:#fff; font:700 14px Inter,system-ui,sans-serif; text-align:left; cursor:pointer; }
   .en-sims { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
   @media (max-width:640px) { .en-sims { grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); } }
+  /* Les simulations du chapitre défilent sur une lame : grande vignette, titre lisible, pas de case vide */
+  .en-sims.en-lame { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x proximity; padding:2px 2px 10px; margin:0 -2px; }
+  .en-lame > .en-simcarte { flex:1 0 212px; max-width:380px; scroll-snap-align:start; }
+  .en-lame > .en-simcarte:only-child { max-width:560px; }
+  .en sub { line-height:0; font-size:.72em; }
+  @media (max-width:640px) {
+    .en-lame > .en-simcarte { flex:0 0 min(82%,300px); }
+    .en-lame > .en-simcarte:only-child { flex:1 1 100%; }
+    .en section[data-chapitre] { border:none !important; padding:0 !important; margin-top:8px !important; }
+  }
   .en-simcarte { text-decoration:none; box-sizing:border-box; display:flex; flex-direction:column; padding:0; overflow:hidden; text-align:left; border:1px solid var(--bord); border-radius:12px; background:#fff; color:var(--txt); font:inherit; cursor:pointer; transition:border-color .12s, box-shadow .12s; }
+  .en-sims > .en-simcarte:only-child { grid-column:1/-1; max-width:560px; }
+  .en-sims > .en-simcarte:only-child .en-simcarte-nom { font-size:16px; }
+  @media (min-width:641px) { .en-sims > .en-simcarte:only-child { flex-direction:row; } .en-sims > .en-simcarte:only-child .en-simcarte-img { flex:0 0 46%; border-bottom:0; border-right:1px solid var(--bord); } .en-sims > .en-simcarte:only-child .en-simcarte-nom { flex:1; } }
   .en-simcarte:hover { border-color:#9db8d6; box-shadow:0 4px 14px rgba(11,79,148,.12); }
   .en-simcarte:focus-visible { outline:3px solid var(--bleu); outline-offset:2px; }
   .en-simcarte-img { display:flex; align-items:center; justify-content:center; aspect-ratio:16/10; background:#eef3f9; border-bottom:1px solid var(--bord); color:#7a93b3; }
   .en-simcarte-img img { width:100%; height:100%; object-fit:cover; display:block; }
   .en-simcarte-img .fixe { display:none; }
   @media (prefers-reduced-motion:reduce) { .en-simcarte-img .anim { display:none; } .en-simcarte-img .fixe { display:block; } }
-  .en-simcarte-nom { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; font:800 14.5px/1.3 Outfit,Inter,sans-serif; color:var(--bleu); }
+  .en-simcarte-nom { flex:1; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:10px 12px; font:800 14.5px/1.3 Outfit,Inter,sans-serif; color:var(--bleu); }
+  .en-simcarte-nom > :last-child:not(:first-child) { flex:none; line-height:19px; }
   .en-chips { display:flex; gap:8px; overflow-x:auto; padding:2px 4px 8px; margin:0 -4px; }
   .en-chip { flex:none; min-height:40px; padding:0 14px; border-radius:999px; border:2px solid var(--bord); background:#fff; color:var(--txt); font:700 13.5px Inter,system-ui,sans-serif; white-space:nowrap; cursor:pointer; }
   .en-chip[aria-pressed="true"] { background:var(--bleu); border-color:var(--bleu); color:#fff; }
@@ -143,7 +159,8 @@ const CSS_EN = `
   .en-matiere > summary { cursor:pointer; min-height:52px; padding:14px 4px 8px; font:800 16.5px Outfit,Inter,sans-serif; color:var(--bleu); }
   .en-matiere > summary small { display:block; font:600 12.5px Inter,system-ui,sans-serif; color:var(--txt2); margin-left:18px; }
   .en-matiere[open] { padding-bottom:10px; }
-  .en-themes { display:flex; flex-direction:column; gap:8px; max-width:760px; margin:0 0 8px; }
+  .en-themes { display:flex; flex-direction:column; gap:8px; margin:0 0 8px; }
+  @media (min-width:900px) { .en-themes { display:grid; grid-template-columns:1fr 1fr; } .en-theme { display:flex; flex-direction:column; } .en-theme[data-ouvert], .en-theme:only-child { grid-column:1/-1; } .en-themes .en-theme-tete { flex:1 0 auto; align-items:flex-start; } .en-theme-fleche { align-self:center; } .en-theme > [data-pied-interactif] { align-self:flex-start; } .en-lame > .en-simcarte:only-child .en-simcarte-nom { align-items:center; } }
   .en-theme { border:1px solid var(--bord); border-left:5px solid #9db8d6; border-radius:12px; background:#fff; scroll-margin-top:84px; }
   .en-theme[data-ouvert] { border-left-color:var(--bleu); }
   .en-theme-tete { display:flex; align-items:center; gap:10px; width:100%; min-height:64px; padding:12px 14px; text-align:left; border:none; border-radius:12px; background:transparent; color:var(--txt); font:inherit; cursor:pointer; }
@@ -152,11 +169,14 @@ const CSS_EN = `
   .en-theme-corps { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
   .en-theme-nom { font:800 16px/1.3 Outfit,Inter,sans-serif; color:var(--bleu); }
   .en-theme-cap { font-size:13px; line-height:1.4; color:var(--txt2); }
+  .en-theme:not([data-ouvert]) .en-theme-cap { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .en-theme-pied { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:12.5px; color:var(--txt2); }
   .en-theme-fleche { flex:none; color:var(--txt2); font-size:24px; line-height:1; transition:transform .2s; }
   .en-theme[data-ouvert] .en-theme-fleche { transform:rotate(90deg); }
   .en-theme-liste { display:flex; flex-direction:column; gap:4px; padding:0 10px 10px; }
   @media (max-width:600px) { .en-theme-liste { padding:0 6px 8px; } }
+  .en-repli { cursor:pointer; min-height:44px; box-sizing:border-box; padding:11px 0; font-size:13.5px; line-height:1.5; font-weight:700; color:var(--txt); }
+  .en-repli > span { font-weight:600; color:var(--txt2); }
   .en-pied { margin:18px 0 0; font-size:12px; line-height:1.5; color:var(--txt2); }
   .en-pied button { background:none; border:none; padding:6px 0; color:var(--txt2); text-decoration:underline; cursor:pointer; font-size:12px; }
 `;
@@ -289,8 +309,8 @@ function BlocTheme({ id, titre, capacite, exos, tous, ouvert, basculer, prog, et
     <div data-theme-id={id} className="en-theme" data-ouvert={ouvert || undefined}>
       <button type="button" className="en-theme-tete" aria-expanded={ouvert} onClick={basculer}>
         <span className="en-theme-corps">
-          <span className="en-theme-nom">{titre}{fini && <span style={{ marginLeft: 6 }}><PastilleFaite taille={18} /></span>}</span>
-          {capacite && <span className="en-theme-cap">{capacite}</span>}
+          <span className="en-theme-nom">{symboles(titre)}{fini && <span style={{ marginLeft: 6 }}><PastilleFaite taille={18} /></span>}</span>
+          {capacite && <span className="en-theme-cap">{symboles(capacite)}</span>}
           <span className="en-theme-pied">
             {comps.map(code => <span key={code} className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === code).couleur }}>{code}</span>)}
             <span>{exos.length} exercice{exos.length > 1 ? 's' : ''} · {av.reussis} réussi{av.reussis > 1 ? 's' : ''}{exos.length !== tous.length ? ` (sur ${tous.length} au total)` : ''}</span>
@@ -348,7 +368,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         <span className="en-simcarte-img">
           {ap ? <><img className="anim" src={ap.gif} alt="" loading="lazy" /><img className="fixe" src={ap.jpg} alt="" loading="lazy" /></> : <Pic n="testtube" t={40} style={{ margin: 0 }} />}
         </span>
-        <span className="en-simcarte-nom"><span>{nom.replace(/ ([:;?!»])/g, '\u00a0$1')}</span>{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true" style={{ fontSize: 12 }}><Pic n="play"/></span>}</span>
+        <span className="en-simcarte-nom"><span>{symboles(nom)}</span>{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true" style={{ fontSize: 12 }}><Pic n="play"/></span>}</span>
       </a>);
   };
   const listesCompetences = L0 => ['S\'APP', 'ANA', 'VAL'].map(code => {
@@ -382,13 +402,11 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
       {CHAPITRES_OBJETS.includes(c.id) && <Suspense fallback={null}><EncartObjet key={c.id} chap={c.id} /></Suspense>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
-          <div className="en-sims">
-            {c.sims.filter(id => !(c.simsAudela || []).includes(id)).map(boutonSim)}
-          </div>
+          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre{c.sims.length > 1 && <span style={{ fontWeight: 600, color: KIT.txt2 }}> · {c.sims.length - (c.simsAudela || []).length}</span>}</div>
+          <Rail className="en-sims en-lame" nom="Simulations">{c.sims.filter(id => !(c.simsAudela || []).includes(id)).map(boutonSim)}</Rail>
           {(c.simsAudela || []).length > 0 && <details data-sims-plus-loin style={{ marginTop: 8 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, minHeight: 44, display: 'flex', alignItems: 'center' }}>▸ <Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
-            <div className="en-sims" style={{ marginTop: 6 }}>{c.simsAudela.map(boutonSim)}</div>
+            <summary className="en-repli"><Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
+            <Rail className="en-sims en-lame" nom="Simulations d’application">{c.simsAudela.map(boutonSim)}</Rail>
           </details>}
         </div>)}
       {c.sims.length === 0 && exosChap.some(e => e.montage) && (
@@ -406,7 +424,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           </div>
           <button onClick={() => naviguer(id)} style={{ background: ORANGE_B, color: '#1b2b3a', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Jouer <Pic n="play"/></button>
         </div>); })}
-      {exosPage.length > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
+      {av.etoiles > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
         <div style={{ height: 10, borderRadius: 5, background: TEAL_B, width: `${av.max ? (100 * av.etoiles) / av.max : 0}%` }} />
       </div>}
       {exosPage.length > 0 && !conseil && (
@@ -438,12 +456,12 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
       </details>}
       {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
-        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({parFiltre(auDela).length})</summary>
+        <summary className="en-repli"><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({parFiltre(auDela).length})</summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>Ces exercices dépassent le programme de ton niveau. Ils ne comptent pas dans l’avancement du chapitre : ils sont là si tu veux aller plus loin.</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{parFiltre(auDela).map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
       </details>}
       {exosPage.length > 0 && aidesCalcul.length > 0 && (filtre === 'toutes' || filtre === 'REA') && <details data-aide-calcul style={{ marginTop: 6 }} onToggle={ev => setAideOuverte(ev.currentTarget.open)}>
-        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="abacus"/>Pour t’aider à calculer : conversions, chiffres significatifs, calculatrice <span style={{ fontWeight: 600, color: KIT.txt2, marginLeft: 4 }}>({aidesCalcul.length}, valables pour tous les chapitres)</span></summary>
+        <summary className="en-repli"><Pic n="abacus"/>Pour t’aider à calculer : conversions, chiffres significatifs, calculatrice <span>({aidesCalcul.length}, valables pour tous les chapitres)</span></summary>
         {aideOuverte && <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>{aidesCalcul.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>}
       </details>}
     </section>);
