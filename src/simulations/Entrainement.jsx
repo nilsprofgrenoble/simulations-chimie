@@ -349,7 +349,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         <span className="en-simcarte-img">
           {ap ? <><img className="anim" src={ap.gif} alt="" loading="lazy" /><img className="fixe" src={ap.jpg} alt="" loading="lazy" /></> : <Pic n="testtube" t={40} style={{ margin: 0 }} />}
         </span>
-        <span className="en-simcarte-nom"><span>{nom}</span>{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true" style={{ fontSize: 12 }}><Pic n="play"/></span>}</span>
+        <span className="en-simcarte-nom"><span>{nom.replace(/ ([:;?!»])/g, '\u00a0$1')}</span>{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true" style={{ fontSize: 12 }}><Pic n="play"/></span>}</span>
       </a>);
   };
   const listesCompetences = L0 => ['S\'APP', 'ANA', 'VAL'].map(code => {

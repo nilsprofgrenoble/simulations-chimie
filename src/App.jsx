@@ -1500,7 +1500,7 @@ export default function App() {
             <div className="barre-titre-bloc" style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
             <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
-                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(chapDeLUrl()) || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label}
+                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(chapDeLUrl())?.replace(/ ([:;?!»])/g, '\u00a0$1') || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label.replace(/ ([:;?!»])/g, '\u00a0$1')}
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
