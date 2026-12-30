@@ -5,6 +5,7 @@ import { tourner } from './aideOutils.js';
 const v = (x, d) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');
 const chaine = (...blocs) => ({ type: 'chaine', blocs });
 
+const milliers = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
 const capteur = {
   id: 'capteur', court: 'Capteur', titre: 'Lire un capteur de température',
   // [sensibilité en mV/°C, tension à 0 °C en mV, tension lue en mV]
@@ -55,7 +56,7 @@ const can = {
       lignes: [
         choix('valeurs', 'Le nombre de valeurs', `Avec ${n} bits, 2ⁿ vaut :`, tourner([ms, String(2 * n), String(M * 2)], k), ms, 'Chaque bit double le nombre de valeurs.'),
         nombre('quantum', 'Le quantum', { avant: `q = ${Ps} / ${ms} × 1000 =`, vrai: q, texte: qs, unite: 'mV', aide: 'En volts, puis × 1000 pour des millivolts.' }),
-        nombre('nombre', 'Le nombre N', { avant: `N = partie entière de ${Us} × ${ms} / ${Ps} =`, vrai: N, texte: String(N), unite: 'sans unité', aide: 'On garde seulement la partie entière.' }),
+        nombre('nombre', 'Le nombre N', { avant: `N = partie entière de ${Us} × ${ms} / ${Ps} =`, vrai: N, texte: milliers(N), unite: 'sans unité', aide: 'On garde seulement la partie entière.' }),
         choix('bits', 'Avec plus de bits', 'Avec davantage de bits et la même plage, le quantum :', tourner(['diminue', 'augmente', 'ne change pas'], k + 1), 'diminue', 'La plage est découpée en davantage de pas.'),
       ],
     };
@@ -69,12 +70,12 @@ const shannon = {
   faire({ f, n, k }) {
     const fe = 2.5 * f, D = fe * n / 1000;
     return {
-      enonce: `Un signal dont la fréquence la plus haute est f_max = ${f}${NB}Hz est numérisé sur ${n} bits, avec une fréquence d’échantillonnage f_e = ${ecrire(fe, 2, 6)}${NB}Hz. Trouvez la fréquence minimale exigée par le critère de Shannon en Hz, puis le débit en kbit/s.`,
+      enonce: `Un signal dont la fréquence la plus haute est f_max = ${milliers(f)}${NB}Hz est numérisé sur ${n} bits, avec une fréquence d’échantillonnage f_e = ${ecrire(fe, 2, 6)}${NB}Hz. Trouvez la fréquence minimale exigée par le critère de Shannon en Hz, puis le débit en kbit/s.`,
       schema: chaine('signal', 'f_e', 'fichier'),
       lignes: [
-        nombre('minimum', 'Le critère de Shannon', { avant: `2 × f_max = 2 × ${f} =`, vrai: 2 * f, texte: String(2 * f), unite: 'Hz', aide: 'Au moins deux échantillons par période de la fréquence la plus haute.' }),
+        nombre('minimum', 'Le critère de Shannon', { avant: `2 × f_max = 2 × ${milliers(f)} =`, vrai: 2 * f, texte: milliers(2 * f), unite: 'Hz', aide: 'Au moins deux échantillons par période de la fréquence la plus haute.' }),
         choix('respect', 'Le critère', `Avec f_e = ${ecrire(fe, 2, 6)} Hz, le critère est :`, tourner(['respecté', 'non respecté'], k), 'respecté', 'f_e dépasse 2 f_max.'),
-        nombre('debit', 'Le débit', { avant: `D = ${n} × ${fe} / 1000 =`, vrai: D, texte: ecrire(D, 3, 4), unite: 'kbit/s', aide: 'Bits par échantillon × échantillons par seconde.' }),
+        nombre('debit', 'Le débit', { avant: `D = ${n} × ${milliers(fe)} / 1000 =`, vrai: D, texte: ecrire(D, 3, 4), unite: 'kbit/s', aide: 'Bits par échantillon × échantillons par seconde.' }),
         choix('sinon', 'Si f_e était trop basse', 'Avec une fréquence d’échantillonnage trop basse, on obtient :', tourner(['un signal de fréquence fausse (repliement)', 'un signal plus précis', 'un débit plus grand'], k + 1), 'un signal de fréquence fausse (repliement)', 'Les points ne suffisent plus à reconstituer le signal.'),
       ],
     };
@@ -113,7 +114,9 @@ const ampli = {
         choix('relation', 'La relation', 'Tant que le montage ne sature pas :', tourner(['U_s = A × U_e', 'U_s = U_e / A', 'U_s = U_e + A'], k), 'U_s = A × U_e', 'A est un facteur multiplicatif.'),
         nombre('theorie', 'Le produit', { avant: `A × U_e = ${as} × ${ue} =`, vrai: Us, texte: (Us < 0 ? '−' : '') + ecrire(Math.abs(Us), 2, 3), unite: 'V', aide: 'Attention au signe de A.' }),
         choix('saturation', 'Saturation ?', 'Le montage :', ['ne sature pas', 'sature'], sature ? 'sature' : 'ne sature pas', 'On compare le produit à la limite de 12 V.'),
-        nombre('sortie', 'La tension de sortie', { avant: sature ? 'U_s = limite (±12 V) =' : `U_s = ${as} × ${ue} =`, vrai: res, texte: rs, unite: 'V', aide: 'Si le montage sature, la sortie reste à la limite, du même signe que le produit.' }),
+        sature
+          ? nombre('sortie', 'La tension de sortie', { avant: `U_s = limite (${A < 0 ? '−' : '+'}12 V) =`, vrai: res, texte: rs, unite: 'V', aide: 'Si le montage sature, la sortie reste à la limite, du même signe que le produit.' })
+          : choix('double', 'Et si U_e doublait ?', 'La tension de sortie :', tourner(['doublerait', 'serait limitée par la saturation', 'ne changerait pas'], k + 1), Math.abs(2 * Us) > 12 ? 'serait limitée par la saturation' : 'doublerait', `On compare ${ecrire(Math.abs(2 * Us), 2, 3)} V à la limite de 12 V.`),
       ],
     };
   },

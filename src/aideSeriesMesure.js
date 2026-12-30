@@ -95,7 +95,7 @@ const justesse = {
         choix('dispersion', 'La dispersion', 'Les quatre résultats sont :', ['très proches les uns des autres', 'dispersés'], fidele ? 'très proches les uns des autres' : 'dispersés', 'La fidélité se juge sur la dispersion.'),
         choix('fidele', 'La fidélité', 'Le protocole est :', ['fidèle', 'peu fidèle'], fidele ? 'fidèle' : 'peu fidèle', 'Fidèle : des résultats voisins d’une mesure à l’autre.'),
         choix('justesse', 'La justesse', 'La moyenne comparée à la référence montre que le protocole est :', ['juste', 'non juste'], juste ? 'juste' : 'non juste', 'Juste : la moyenne est proche de la valeur de référence.'),
-        choix('erreur', 'La cause probable', 'Pour ce protocole, on surveille surtout :', tourner(['une erreur systématique (étalonnage, réglage)', 'les erreurs aléatoires (lecture, geste)', 'ni l’une ni l’autre en particulier'], k), !juste ? 'une erreur systématique (étalonnage, réglage)' : !fidele ? 'les erreurs aléatoires (lecture, geste)' : 'ni l’une ni l’autre en particulier', 'Décalage constant : erreur systématique. Dispersion : erreurs aléatoires.'),
+        choix('erreur', 'La cause probable', 'Pour ce protocole, on surveille surtout :', tourner(['une erreur systématique (étalonnage, réglage)', 'les erreurs aléatoires (lecture, geste)', !juste && !fidele ? 'les deux à la fois' : 'ni l’une ni l’autre en particulier'], k), !juste && !fidele ? 'les deux à la fois' : !juste ? 'une erreur systématique (étalonnage, réglage)' : !fidele ? 'les erreurs aléatoires (lecture, geste)' : 'ni l’une ni l’autre en particulier', 'Décalage constant : erreur systématique. Dispersion : erreurs aléatoires.'),
       ],
     };
   },
