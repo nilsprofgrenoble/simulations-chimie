@@ -362,6 +362,8 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   });
   const compsPage = ORDRE_BADGES.map(code => ({ code, n: exosPage.filter(e => e.comp === code).length })).filter(x => x.n > 0);
   const voirRea = (filtre === 'toutes' || filtre === 'REA') && exosRea.length > 0;
+  const prochainRea = [...exosRea].sort((a, b) => (ETAPES_REA[a.ex]?.etape || 9) - (ETAPES_REA[b.ex]?.etape || 9) || rangParcours(a.ex) - rangParcours(b.ex)).find(e => !prog[e.cle]) || exosRea[0];
+  const VERT_REA = COMPETENCES.find(x => x.code === 'REA').couleur;
   const nomSim = depuis ? (nomsSim[depuis] || `la simulation ${depuis}`) : '';
   const themeSimNoms = themes.filter(t => themesSim.includes(t.st.id)).map(t => `« ${t.st.nom} »`);
   return (
@@ -422,6 +424,17 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         </div>}
       </>}
       {(interactives || !exosPage.length) && <Suspense fallback={null}><InteractifChapitre chap={c.id} prof={prof} /></Suspense>}
+      {voirRea && !interactives && <div data-bloc-rea style={{ margin: '4px 0 14px', padding: '8px 12px 10px', borderRadius: 20, border: `2px solid ${VERT_REA}`, background: '#f1f9f4' }}>
+        {!reaOuvert && <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, padding: '4px 0 2px', lineHeight: 1.5, fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: VERT_REA, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre</div>}
+        {!reaOuvert && prochainRea && <div style={{ margin: '6px 0 2px' }}><LigneExo e={{ ...prochainRea, titre: <Indices t={ETAPES_REA[prochainRea.ex]?.phrase || prochainRea.titre} /> }} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} /></div>}
+        <details data-realiser-chapitre open={reaOuvert} onToggle={ev => setReaOuvert(ev.currentTarget.open)} style={{ scrollMarginTop: 84 }}>
+          <summary style={{ cursor: 'pointer', fontSize: reaOuvert ? 15 : 14, fontWeight: 800, color: reaOuvert ? KIT.txt : VERT_REA, minHeight: 44, padding: '10px 0 4px', lineHeight: 1.5, fontFamily: TITRE_B }}>{reaOuvert
+            ? <><span className="en-pastille" style={{ background: VERT_REA, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre</>
+            : <>Voir les {exosRea.length} calculs</>} <span style={{ fontWeight: 600, fontSize: 13.5, color: KIT.txt2, marginLeft: 4, whiteSpace: 'nowrap' }}>{nbFaits(exosRea)} / {exosRea.length} réussis</span></summary>
+          <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>On isole la grandeur avec des lettres, on convertit les unités, puis on calcule.</div>
+          <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
+        </details>
+      </div>}
       {interactives ? null : themes.length > 0 ? (
         <div data-sous-themes className="en-themes">
           {themes.map(t => { const L = parFiltre(t.exos); return L.length > 0 && (
@@ -432,11 +445,6 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
               prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, 'autres')} />}
         </div>)
         : <div data-liste-chapitre>{listesCompetences(parFiltre(exosChap))}</div>}
-      {voirRea && <details data-realiser-chapitre open={reaOuvert} onToggle={ev => setReaOuvert(ev.currentTarget.open)} style={{ margin: '10px 0 6px', scrollMarginTop: 84 }}>
-        <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 800, color: KIT.txt, minHeight: 44, padding: '8px 0', lineHeight: 1.5, fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === 'REA').couleur, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre <span style={{ fontWeight: 600, fontSize: 13.5, color: KIT.txt2, marginLeft: 4, whiteSpace: 'nowrap' }}>{nbFaits(exosRea)} / {exosRea.length} réussis</span></summary>
-        <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>On isole la grandeur avec des lettres, on convertit les unités, puis on calcule.</div>
-        <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
-      </details>}
       {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
         <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({parFiltre(auDela).length})</summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>Ces exercices dépassent le programme de ton niveau. Ils ne comptent pas dans l’avancement du chapitre : ils sont là si tu veux aller plus loin.</div>
