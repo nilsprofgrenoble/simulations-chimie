@@ -44,10 +44,40 @@ function Limite({ s }) {
 function Reseau({ s }) {
   const D = 100, x = D * Math.tan(rad(s.t)), k = Math.min(1, 140 / x), H = D * k;
   return <Cadre h={150} label="Le laser arrive sur le disque et la tache d’ordre 1 s’écarte de l’angle thêta de la tache centrale.">
-    <path d="M20 16H300" stroke={GRIS} strokeWidth="3"/><path d={`M110 ${16 + H}H210`} stroke={ENCRE} strokeWidth="5"/><Txt x={214} y={20 + H}>disque</Txt>
+    <path d="M20 16H300" stroke={GRIS} strokeWidth="3"/><path d={`M110 ${16 + H}H210`} stroke={ENCRE} strokeWidth="5"/><Txt x={214} y={20 + H}>{s.support || 'disque'}</Txt>
     <path d={`M160 ${16 + H}V16`} stroke={ORANGE} strokeWidth="2.5"/><path d={`M160 ${16 + H}L${160 + x * k} 16`} stroke={ORANGE} strokeWidth="2.5"/>
     <circle cx="160" cy="16" r="5" fill={ORANGE}/><circle cx={160 + x * k} cy="16" r="5" fill={ORANGE}/>
     <Txt x={166} y={16 + H * 0.45}>θ</Txt><Txt x={24} y={34} c={GRIS}>écran</Txt></Cadre>;
+}
+
+// diffraction par une fente : éclairement en sinus cardinal au carré
+function Fente() {
+  const I = u => u === 0 ? 1 : (Math.sin(Math.PI * u) / (Math.PI * u)) ** 2;
+  const d = Array.from({ length: 401 }, (_, i) => { const u = -3 + (i / 400) * 6; return `${i ? 'L' : 'M'}${(160 + u * 46).toFixed(1)} ${(92 - 78 * I(u)).toFixed(1)}`; }).join('');
+  return <Cadre h={128} label="Éclairement sur l’écran : une tache centrale deux fois plus large que les taches voisines.">
+    <path d="M16 92H304" stroke={GRIS}/><path d={d} fill="none" stroke={ORANGE} strokeWidth="2.5"/><path d="M114 100H206M114 95V105M206 95V105" stroke={ENCRE} strokeWidth="2"/><Txt x={160} y={120} a="middle">L</Txt></Cadre>;
+}
+
+const Franges = () => {
+  const d = Array.from({ length: 401 }, (_, i) => { const u = -3 + (i / 400) * 6; return `${i ? 'L' : 'M'}${(160 + u * 46).toFixed(1)} ${(92 - 70 * Math.cos(Math.PI * u) ** 2).toFixed(1)}`; }).join('');
+  return <Cadre h={128} label="Franges : éclairement qui varie périodiquement ; l’interfrange sépare deux franges brillantes.">
+    <path d="M16 92H304" stroke={GRIS}/><path d={d} fill="none" stroke={ORANGE} strokeWidth="2.5"/><path d="M160 100H206M160 95V105M206 95V105" stroke={ENCRE} strokeWidth="2"/><Txt x={183} y={120} a="middle">i</Txt></Cadre>;
+};
+
+// fronts d’onde émis à intervalles réguliers par une source qui avance (vitesse dessinée : 0,3 fois celle du son)
+const Doppler = () => <Cadre h={140} label="La source avance vers la droite : les fronts d’onde sont resserrés devant elle et écartés derrière.">
+  {[1, 2, 3, 4].map(n => <circle key={n} cx={170 - 0.3 * 16 * n} cy="62" r={16 * n} fill="none" stroke={BLEU} strokeWidth="1.5"/>)}
+  <circle cx="170" cy="62" r="5" fill={ORANGE}/><path d="M178 62H204" stroke={ORANGE} strokeWidth="2.5"/><path d="M197 57L206 62L197 67Z" fill={ORANGE}/>
+  <Txt x={60} y={136} a="middle">derrière</Txt><Txt x={244} y={136} a="middle">devant</Txt></Cadre>;
+
+const Sources = () => <Cadre h={110} label="Une source sonore et les sphères sur lesquelles sa puissance se répartit.">
+  <circle cx="60" cy="55" r="7" fill={ORANGE}/>{[34, 68].map(r => <path key={r} d={`M${60 + r * 0.7} ${55 - r * 0.7}A${r} ${r} 0 0 1 ${60 + r * 0.7} ${55 + r * 0.7}`} fill="none" stroke={BLEU} strokeWidth="2"/>)}
+  <Txt x={60} y={82} a="middle">source</Txt><Txt x={94} y={30}>d</Txt><Txt x={120} y={16}>2 d</Txt></Cadre>;
+
+function Periode() {
+  const d = Array.from({ length: 241 }, (_, i) => { const x = i / 240 * 2.5; return `${i ? 'L' : 'M'}${(30 + x * 110).toFixed(1)} ${(55 - 36 * Math.sin(2 * Math.PI * x)).toFixed(1)}`; }).join('');
+  return <Cadre h={120} label="Photographie de l’onde : la longueur d’onde sépare deux crêtes voisines.">
+    <path d="M30 55H308" stroke={GRIS}/><path d={d} fill="none" stroke={BLEU} strokeWidth="2.5"/><path d="M57.5 12H167.5M57.5 7V17M167.5 7V17" stroke={ORANGE} strokeWidth="2"/><Txt x={112} y={10} a="middle" c={ORANGE}>λ</Txt><Txt x={308} y={112} a="end" c={GRIS}>distance</Txt></Cadre>;
 }
 
 const Echo = () => <Cadre h={110} label="La sonde émet une onde qui se réfléchit sur une paroi située à la profondeur d.">
@@ -97,4 +127,4 @@ function Lunette({ s }) {
     <Txt x={o1 + f1 - 4} y={14} a="end" c={GRIS} s={11}>F₁′ = F₂</Txt></Cadre>;
 }
 
-export const DESSINS_ONDES = { polariseurs: Polariseurs, pixel: Pixel, creux: Creux, tache: Tache, limite: Limite, reseau: Reseau, echo: Echo, angle: Angle, loupe: Loupe, microscope: Microscope, lunette: Lunette };
+export const DESSINS_ONDES = { polariseurs: Polariseurs, pixel: Pixel, creux: Creux, tache: Tache, fente: Fente, franges: Franges, doppler: Doppler, sources: Sources, periode: Periode, limite: Limite, reseau: Reseau, echo: Echo, angle: Angle, loupe: Loupe, microscope: Microscope, lunette: Lunette };
