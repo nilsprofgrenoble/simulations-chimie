@@ -77,6 +77,21 @@ function Etalonnage({ s, su }) {
   </Cadre>;
 }
 
-const DESSINS = { becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
+// échelle de potentiels : chaque couple à sa hauteur
+function Potentiels({ s, su }) {
+  const vals = s.marques.map(m => m[1]), min = Math.min(...vals) - 0.25, max = Math.max(...vals) + 0.25;
+  const Y = E => 158 - ((E - min) / (max - min)) * 138;
+  const ordre = s.marques.map((m, i) => ({ m, i, y: Y(m[1]) })).sort((a, b) => a.y - b.y);
+  ordre.forEach((o, k) => { o.t = k ? Math.max(o.y, ordre[k - 1].t + 20) : o.y; });
+  return <Cadre h={186} label="Échelle des potentiels en volts.">
+    <path d="M60 172V10M54 18l6-10 6 10" fill="none" stroke={GRIS} strokeWidth="2.5"/><Txt x={48} y={16} a="end" s={12} c={GRIS}>E (V)</Txt>
+    {ordre.map(({ m: [nom, E, l], i, y, t }) => <g key={i}>
+      <circle cx={60} cy={y} r="5" fill={!l || su(l) ? BLEU : ORANGE}/><path d={`M66 ${y}L92 ${t}`} stroke={GRIS} strokeWidth="1.5"/>
+      <Txt x={96} y={t + 4} s={13} c={!l ? ENCRE : su(l) ? VERT : ORANGE}>{!l || su(l) ? `${nom} : ${E < 0 ? '−' : ''}${Math.abs(E).toFixed(2).replace('.', ',')}` : `${nom} : ?`}</Txt>
+    </g>)}
+  </Cadre>;
+}
+
+const DESSINS = { potentiels: Potentiels, becher: Becher, axe: Axe, recrist: Recrist, titrage: Titrage, sigma: Sigma, etalonnage: Etalonnage };
 export const estChimie = type => type in DESSINS;   // eslint-disable-line react-refresh/only-export-components
 export function SchemaChimie({ s, su }) { const D = DESSINS[s.type]; return <D s={s} su={su}/>; }
