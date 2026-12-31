@@ -10,4 +10,19 @@ export function fmt(v, d) {
   if (s.includes('.')) s = s.replace(/\.?0+$/, '');
   return (s === '-0' ? '0' : s).replace('.', ',').replace('-', '−');
 }
-export const signe = v => (v > 0 ? '+' : '') + fmt(v);
+export const signe = v => (v > 0 && fmt(v) !== '0' ? '+' : '') + fmt(v);
+export const court = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+// graduations « rondes »
+export function graduations(min, max, n = 4) {
+  const e = (max - min) || Math.abs(max) || 1, brut = e / n, p = 10 ** Math.floor(Math.log10(brut));
+  const pas = [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= brut) || 10 * p;
+  const L = [];
+  for (let v = Math.ceil(min / pas) * pas; v <= max + pas * 1e-6; v += pas) L.push(Math.abs(v) < pas * 1e-6 ? 0 : v);
+  return L;
+}
+// échelle de couleur d'une réponse, de la plus faible (0, clair) à la plus forte (1, foncé) ; distincte du bleu/orange des niveaux
+const PALIERS = [[240, 249, 232], [168, 221, 181], [78, 179, 211], [34, 110, 172]];
+export function teinte(t) {
+  const p = Math.max(0, Math.min(1, t)) * (PALIERS.length - 1), n = Math.min(PALIERS.length - 2, Math.floor(p)), r = p - n;
+  return `rgb(${PALIERS[n].map((c, i) => Math.round(c + (PALIERS[n + 1][i] - c) * r)).join(',')})`;
+}

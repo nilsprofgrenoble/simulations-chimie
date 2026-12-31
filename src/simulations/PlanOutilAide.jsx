@@ -39,8 +39,8 @@ export function Guide({ etape, titre, voir, faire, children }) {
         <h2>{titre}</h2>
         <p>{voir}</p>
         <ul>{faire.map((f, i) => (
-          <li key={i} className={f.fait ? 'fait' : ''}>
-            <span className="po-puce" aria-hidden="true">{f.fait ? <Pic n="ok" t={14} /> : f.fait === false ? '' : '›'}</span>
+          <li key={i} className={f.fait ? 'fait' : f.fait === false ? '' : 'libre'}>
+            <span className="po-puce" aria-hidden="true">{f.fait && <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3 8.5L6.5 12L13 4.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span>
             <span>{f.texte}{f.fait ? <span className="po-cache"> (fait)</span> : ''}</span>
           </li>))}</ul>
         {children}

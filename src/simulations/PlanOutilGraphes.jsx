@@ -1,31 +1,28 @@
 // Graphiques de l'outil « Plan factoriel » (SVG, sans dépendance) : cube, Pareto, effets principaux, interactions, isoréponses,
 // prévu/mesuré, profils de prévision.
-import { LETTRES, predit } from './planOutilModele.js';
+import { useId } from 'react';
+import { LETTRES, moyenne, predit } from './planOutilModele.js';
 import { segmentsIso2 } from './planFactorielModele.js';
-import { BLEU, ORANGE, ENCRE, GRIS, TRAIT, fmt, signe } from './planOutilFormat.js';
+import { BLEU, ORANGE, ENCRE, GRIS, TRAIT, fmt, signe, teinte, graduations, court } from './planOutilFormat.js';
 
-// graduations « rondes »
-function graduations(min, max, n = 4) {
-  const e = (max - min) || Math.abs(max) || 1, brut = e / n, p = 10 ** Math.floor(Math.log10(brut));
-  const pas = [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= brut) || 10 * p;
-  const L = [];
-  for (let v = Math.ceil(min / pas) * pas; v <= max + pas * 1e-6; v += pas) L.push(Math.abs(v) < pas * 1e-6 ? 0 : v);
-  return L;
-}
 const marge = (min, max, f = 0.12) => { const d = (max - min) || Math.abs(max) || 1; return [min - d * f, max + d * f]; };
 
 // ---------- carré / cube(s) : les réponses aux sommets ; l'effet choisi colore les sommets (+) et (−) ----------
-const court = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
-export function Cube({ X, y, colonneEffet, facteurs, numeros }) {
-  const axe = (j, n = 34) => court(`${LETTRES[j]} : ${facteurs[j].nom} (${facteurs[j].bas} → ${facteurs[j].haut})`, n);
-  const k = X[0].length, blocs = k <= 3 ? 1 : 2 ** (k - 3);
-  const W = 340, H = k === 2 ? 270 : 300;
-  const pos = x => {
-    const u = (x[0] + 1) / 2, v = (x[1] + 1) / 2, w = k > 2 ? (x[2] + 1) / 2 : 0;
-    if (k === 2) return [70 + u * 200, 215 - v * 170];
-    return [62 + u * 165 + w * 66, 238 - v * 150 - w * 58];   // A vers la droite, B vers le haut, C en profondeur
-  };
+// nom d'un facteur coupé en lignes courtes
+function lignes(t, n = 14, max = 3) {
+  const L = [''];
+  t.split(' ').forEach(m => { if (L[L.length - 1] && (L[L.length - 1] + ' ' + m).length > n) L.push(m); else L[L.length - 1] = `${L[L.length - 1]} ${m}`.trim(); });
+  return L.length > max ? [...L.slice(0, max - 1), court(L.slice(max - 1).join(' '), n)] : L.map(l => court(l, n + 3));
+}
+// facteurs : [{ nom, bas, haut }] ; terme : l'effet montré (indices), pour teinter les deux faces ou les deux plans comparés
+export function Cube({ X, y, colonneEffet, terme, facteurs, numeros }) {
+  const id = useId();
+  const k = X[0].length, blocs = k <= 3 ? 1 : 2 ** (k - 3), plat = k === 2;
+  const xg = 96, xd = plat ? 290 : 262, yb = plat ? 236 : 262, yh = plat ? 62 : 106, dx = 78, dy = -64;
+  const pos = x => { const w = k > 2 ? (x[2] + 1) / 2 : 0; return [xg + (x[0] + 1) / 2 * (xd - xg) + w * dx, yb + (x[1] + 1) / 2 * (yh - yb) + w * dy]; };   // A vers la droite, B vers le haut, C en profondeur
   const bloc = x => x.slice(3).reduce((s, v, i) => s + (v > 0 ? 2 ** i : 0), 0);
+  const faces = !plat && terme && terme.length <= 2 && terme.every(j => j < 3);
+  const pastille = (cx, cy, j) => <g><rect x={cx - 11} y={cy - 11} width="22" height="22" rx="7" fill="#0b4f94" /><text x={cx} y={cy + 4.8} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#fff">{LETTRES[j]}</text></g>;
   return (
     <>
     {blocs > 1 && <p className="po-cube-regle">Dans un cube, seuls A, B et C changent. <b>D’un cube à l’autre, {k === 4 ? 'un seul facteur change' : 'ce sont D ou E qui changent'} : {[3, 4].slice(0, k - 3).map(j => `${LETTRES[j]}, ${facteurs[j].nom}`).join(' ; ')}.</b></p>}
@@ -38,25 +35,38 @@ export function Cube({ X, y, colonneEffet, facteurs, numeros }) {
           const diff = [0, 1, 2].filter(j => j < k && a.x[j] !== c.x[j]);
           if (diff.length === 1) aretes.push({ a, c, cache: k > 2 && [a, c].some(e => e.x[0] < 0 && e.x[1] < 0 && e.x[2] > 0) });
         }));
+        const face = s => {
+          const P = ess.filter(e => colonneEffet[e.i] === s).map(e => pos(e.x)), c = [0, 1].map(q => moyenne(P.map(p => p[q])));
+          return P.sort((u, v) => Math.atan2(u[1] - c[1], u[0] - c[0]) - Math.atan2(v[1] - c[1], v[0] - c[0])).map(p => p.join(',')).join(' ');
+        };
         return (
           <figure key={b}>
             {blocs > 1 && <figcaption>{[3, 4].slice(0, k - 3).map(j => { const h = !!(b & (2 ** (j - 3))); return <span key={j} className={h ? 'haut' : 'bas'}>{LETTRES[j]} · {facteurs[j].nom} = <b>{h ? facteurs[j].haut : facteurs[j].bas}</b></span>; })}</figcaption>}
-            <svg viewBox={`0 -10 ${W} ${H + 10}`} role="img" aria-label="Réponses aux sommets du plan">
-              {aretes.map((e, i) => { const [x1, y1] = pos(e.a.x), [x2, y2] = pos(e.c.x); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth="1.6" strokeDasharray={e.cache ? '5 5' : undefined} />; })}
-              {ess.map(({ x, i }) => {
+            <svg viewBox={plat ? '0 20 440 288' : '0 0 480 332'} role="img" aria-label="Réponses aux sommets du plan">
+              <defs>{[['b', '#7da2f8', BLEU], ['o', '#f59a62', ORANGE], ['n', '#fff', '#e8eef6']].map(([n, c1, c2]) => <radialGradient key={n} id={`${id}${n}`} cx=".34" cy=".28" r=".85"><stop offset="0" stopColor={c1} /><stop offset=".62" stopColor={c2} /></radialGradient>)}</defs>
+              {faces && <><polygon className="po-face" points={face(-1)} fill={BLEU} /><polygon className="po-face" points={face(1)} fill={ORANGE} /></>}
+              {aretes.map((e, i) => { const [x1, y1] = pos(e.a.x), [x2, y2] = pos(e.c.x); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth="2" strokeDasharray={e.cache ? '5 5' : undefined} />; })}
+              {[...ess].sort((u, v) => (v.x[2] || 0) - (u.x[2] || 0)).map(({ x, i }) => {
                 const [px, py] = pos(x), s = colonneEffet ? colonneEffet[i] : 0;
-                const fond = s > 0 ? ORANGE : s < 0 ? BLEU : '#fff';
                 return (
                   <g key={i}>
-                    <circle cx={px} cy={py} r="21" fill={fond} stroke={s ? fond : ENCRE} strokeWidth="1.6" />
-                    <text x={px} y={py + 4.5} textAnchor="middle" fontSize={fmt(y[i]).length > 4 ? 11.5 : 13.5} fontWeight="800" fill={s ? '#fff' : ENCRE}>{fmt(y[i])}</text>
-                    {!numeros && <text x={px} y={py - 25} textAnchor="middle" fontSize="10.5" fill={GRIS} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">n°{i + 1}</text>}
+                    <circle cx={px} cy={py} r="23" fill={`url(#${id}${s > 0 ? 'o' : s < 0 ? 'b' : 'n'})`} stroke={s ? '#fff' : ENCRE} strokeWidth={s ? 2.5 : 1.6} />
+                    <text x={px} y={py + 5} textAnchor="middle" fontSize={fmt(y[i]).length > 4 ? 12.5 : 15} fontWeight="800" fill={s ? '#fff' : ENCRE}>{fmt(y[i])}</text>
+                    {!numeros && <text x={px - 19} y={py - 21} textAnchor="end" fontSize="12" fill={GRIS} stroke="#fff" strokeWidth="4" paintOrder="stroke">n°{i + 1}</text>}
                   </g>);
               })}
-              <g fontSize="12" fontWeight="700" fill={ENCRE}>
-                <text x={k === 2 ? 170 : 144} y={k === 2 ? 258 : 281} textAnchor="middle">{axe(0, 44)}</text>
-                <text x="12" y={k === 2 ? 130 : 163} textAnchor="middle" transform={`rotate(-90 12 ${k === 2 ? 130 : 163})`}>{axe(1, 40)}</text>
-                {k > 2 && <text x="284" y="232" textAnchor="middle" transform="rotate(-41 284 232)">{axe(2, 22)}</text>}
+              <g fontSize="15" fontWeight="700" fill={ENCRE}>
+                <text x={xg} y={yb + 41} textAnchor="middle" fill={BLEU}>{court(facteurs[0].bas, 13)}</text><text x={xd} y={yb + 41} textAnchor="middle" fill={ORANGE}>{court(facteurs[0].haut, 13)}</text>
+                {pastille(Math.max(36, 179 - facteurs[0].nom.length * 3.6), yb + 56, 0)}
+                <text x={Math.max(36, 179 - facteurs[0].nom.length * 3.6) + 17} y={yb + 61}>{court(facteurs[0].nom, 48)}</text>
+                <text x={xg - 30} y={yb + 5} textAnchor="end" fill={BLEU}>{court(facteurs[1].bas, 9)}</text><text x={xg - 30} y={yh + 5} textAnchor="end" fill={ORANGE}>{court(facteurs[1].haut, 9)}</text>
+                {pastille(16, (yb + yh) / 2 - 27, 1)}
+                {lignes(facteurs[1].nom, 10).map((l, n) => <text key={n} x="5" y={(yb + yh) / 2 + 1 + n * 15}>{l}</text>)}
+                {k > 2 && <>
+                  <text x={xd + 27} y={yb + 22} fill={BLEU}>{court(facteurs[2].bas, 14)}</text><text x={xd + dx + 28} y={yb + dy + 5} fill={ORANGE}>{court(facteurs[2].haut, 9)}</text>
+                  {pastille(xd + dx / 2 + 31, yb + dy / 2 + 11, 2)}
+                  {lignes(facteurs[2].nom, 12, 2).map((l, n, T) => <text key={n} x={xd + dx / 2 + 47} y={yb + dy / 2 + 16 + (n - (T.length - 1) / 2) * 15}>{l}</text>)}
+                </>}
               </g>
             </svg>
           </figure>);
@@ -69,21 +79,21 @@ export function Cube({ X, y, colonneEffet, facteurs, numeros }) {
 export function Pareto({ effets, seuil, choisi, choisir, noms }) {
   const tri = [...effets].sort((a, b) => Math.abs(b.a) - Math.abs(a.a));
   const max = Math.max(...tri.map(e => Math.abs(e.a)), seuil?.demi || 0) || 1;
-  const W = 420, g = 138, l = W - g - 62, h = 24, H = tri.length * h + 30;
+  const W = 390, g = 138, l = W - g - 66, h = 26, H = tri.length * h + 30;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="po-graphe" role="group" aria-label="Effets classés du plus grand au plus petit">
       {seuil && seuil.demi > 0 && <g>
         <line x1={g + seuil.demi / max * l} x2={g + seuil.demi / max * l} y1="2" y2={H - 22} stroke={ENCRE} strokeWidth="1.6" strokeDasharray="6 4" />
-        <text x={Math.min(Math.max(g + seuil.demi / max * l, 60), W - 60)} y={H - 7} textAnchor="middle" fontSize="12" fontWeight="700" fill={ENCRE}>seuil {fmt(seuil.demi)}</text>
+        <text x={Math.min(Math.max(g + seuil.demi / max * l, 60), W - 60)} y={H - 7} textAnchor="middle" fontSize="13.5" fontWeight="700" fill={ENCRE}>seuil {fmt(seuil.demi)}</text>
       </g>}
       {tri.map((e, i) => {
         const w = Math.abs(e.a) / max * l, yy = 6 + i * h;
         return (
           <g key={e.cle} role="button" tabIndex="0" aria-label={`Effet ${e.nom} : ${signe(e.a)}`} aria-pressed={choisi === e.cle} style={{ cursor: 'pointer' }} onClick={() => choisir(e.cle)} onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choisir(e.cle); } }}>
             <rect x="0" y={yy - 1} width={W} height={h - 2} rx="6" fill={choisi === e.cle ? '#dce9f7' : 'transparent'} />
-            <text x={g - 8} y={yy + 15} textAnchor="end" fontSize="12.5" fill={ENCRE}><tspan fontWeight="800">{e.t.map(i => LETTRES[i]).join('×')}</tspan>{e.t.length === 1 ? ` ${court(noms[e.t[0]], 17)}` : ''}</text>
+            <text x={g - 8} y={yy + 15} textAnchor="end" fontSize="13.8" fill={ENCRE}><tspan fontWeight="800">{e.t.map(i => LETTRES[i]).join('×')}</tspan>{e.t.length === 1 ? ` ${court(noms[e.t[0]], 16)}` : ''}</text>
             <rect x={g} y={yy + 3} width={Math.max(w, 1.5)} height={h - 10} rx="3" fill={e.a >= 0 ? ORANGE : BLEU} opacity={e.significatif === false ? 0.35 : 1} />
-            <text x={g + w + 6} y={yy + 15} fontSize="12" fill={ENCRE} stroke="#fff" strokeWidth="4" paintOrder="stroke">{signe(e.a)}</text>
+            <text x={g + w + 6} y={yy + 16} fontSize="13.5" fill={ENCRE} stroke="#fff" strokeWidth="4" paintOrder="stroke">{signe(e.a)}</text>
           </g>);
       })}
     </svg>);
@@ -95,7 +105,7 @@ export function Droites({ series, yMin, yMax, gauche, droite, titre, repere, alt
   const [a, b] = marge(yMin, yMax);
   const px = x => x0 + 10 + (x + 1) / 2 * (x1 - x0 - 20), py = v => y1 - (v - a) / (b - a) * (y1 - y0);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="po-mini" role="img" aria-label={alt}>
+    <svg viewBox={titre ? `0 0 ${W} ${H}` : `0 16 ${W} ${H - 16}`} className="po-mini" role="img" aria-label={alt}>
       <text x={(x0 + x1) / 2} y="15" textAnchor="middle" fontSize="12.5" fontWeight="800" fill={ENCRE}>{titre}</text>
       {graduations(a, b, 4).map(v => <g key={v}><line x1={x0} x2={x1} y1={py(v)} y2={py(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={py(v) + 3.5} textAnchor="end" fontSize="10" fill={GRIS}>{fmt(v)}</text></g>)}
       <line x1={x0} x2={x1} y1={y1} y2={y1} stroke={TRAIT} strokeWidth="1.5" />
@@ -112,9 +122,16 @@ export function Droites({ series, yMin, yMax, gauche, droite, titre, repere, alt
 
 // ---------- prévu en fonction du mesuré ----------
 export function PrevuMesure({ y, pred }) {
-  const W = 320, H = 290, g = 52, d = 12, h = 12, bas = 40;
+  const W = 320, H = 290, g = 52, d = 40, h = 12, bas = 40;
   const [a, b] = marge(Math.min(...y, ...pred), Math.max(...y, ...pred), 0.08);
   const px = v => g + (v - a) / (b - a) * (W - g - d), py = v => H - bas - (v - a) / (b - a) * (H - bas - h);
+  // essais voisins : un seul repère « 6, 14 » au lieu de numéros superposés
+  const groupes = [];
+  y.map((v, i) => ({ x: px(v), y: py(pred[i]), i })).sort((u, w) => u.x - w.x).forEach(p => {
+    const g = groupes.find(q => Math.abs(q.x - p.x) < 22 && Math.abs(q.y - p.y) < 13);
+    if (g) { g.n.push(p.i + 1); g.x = p.x; g.y = Math.max(g.y, p.y); } else groupes.push({ x: p.x, y: p.y, n: [p.i + 1] });
+  });
+  groupes.forEach(g => g.n.sort((u, w) => u - w));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="po-graphe po-carre" role="img" aria-label="Réponse prévue par le modèle en fonction de la réponse mesurée">
       {graduations(a, b).map(v => <g key={v}>
@@ -122,7 +139,8 @@ export function PrevuMesure({ y, pred }) {
         <text x={px(v)} y={H - bas + 15} textAnchor="middle" fontSize="10" fill={GRIS}>{fmt(v)}</text>
       </g>)}
       <line x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} stroke={GRIS} strokeDasharray="6 4" />
-      {y.map((v, i) => <g key={i}><circle cx={px(v)} cy={py(pred[i])} r="5" fill={BLEU} /><text x={px(v) + 7} y={py(pred[i]) + 11} fontSize="10.5" fill={ENCRE}>{i + 1}</text></g>)}
+      {y.map((v, i) => <g key={i}><circle cx={px(v)} cy={py(pred[i])} r="5" fill={BLEU} opacity=".85" /></g>)}
+      {groupes.map(g => <text key={g.n[0]} x={g.x + 8} y={g.y + 12} fontSize="11" fill={ENCRE} stroke="#fff" strokeWidth="3" paintOrder="stroke">{g.n.join(', ')}</text>)}
       <text x={(g + W) / 2} y={H - 6} textAnchor="middle" fontSize="12" fontWeight="700" fill={ENCRE}>mesuré</text>
       <text x="12" y={(H - bas) / 2} textAnchor="middle" fontSize="12" fontWeight="700" fill={ENCRE} transform={`rotate(-90 12 ${(H - bas) / 2})`}>prévu</text>
     </svg>);
@@ -136,10 +154,10 @@ export function Isoreponses({ coefs, termes, x, i, j, etiquettes }) {
   const min = Math.min(...coins), max = Math.max(...coins);
   const niveaux = max - min > 1e-12 ? graduations(min, max, 7).filter(v => v > min && v < max) : [];
   const px = u => g + (u + 1) / 2 * c, py = v => h + c - (v + 1) / 2 * c;
-  const N = 24, teinte = v => { const t = max > min ? (v - min) / (max - min) : 0.5; return `rgb(${Math.round(219 + t * 35)},${Math.round(234 - t * 20)},${Math.round(254 - t * 84)})`; };
+  const N = 24;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="po-graphe po-carre" role="img" aria-label="Courbes d’isoréponse">
-      {Array.from({ length: N * N }, (_, n) => { const a = n % N, b = Math.floor(n / N), u = -1 + (a + 0.5) * 2 / N, v = -1 + (b + 0.5) * 2 / N; return <rect key={n} x={px(u) - c / N / 2} y={py(v) - c / N / 2} width={c / N + 0.6} height={c / N + 0.6} fill={teinte(f(u, v))} />; })}
+      {Array.from({ length: N * N }, (_, n) => { const a = n % N, b = Math.floor(n / N), u = -1 + (a + 0.5) * 2 / N, v = -1 + (b + 0.5) * 2 / N; return <rect key={n} x={px(u) - c / N / 2} y={py(v) - c / N / 2} width={c / N + 0.6} height={c / N + 0.6} fill={teinte(max > min ? (f(u, v) - min) / (max - min) : 0.5)} />; })}
       {niveaux.map((nv, n) => {
         const segs = segmentsIso2(f, nv, 40), m = segs[Math.floor(segs.length * (n % 2 ? 0.3 : 0.7))];
         return (
