@@ -187,5 +187,8 @@ export const CODES_PAS = [
   'tstl-pcm-energie-ondes.distance',
   'tstl-pcm-energie-ondes.laser',
   'tstl-pcm-energie-ondes.exposition',
+  'tstl-regulation.etalonnage',
+  'tstl-regulation.debit',
+  'tstl-regulation.utilisation',
 ];
 export const codePas = (chap, famille) => { const i = CODES_PAS.indexOf(`${chap}.${famille}`); return i < 0 ? null : `PAS${i + 1}`; };

@@ -102,6 +102,31 @@ const DESSINS = {
       <circle cx={A[0]} cy={A[1]} r="6" fill={ORANGE}/><Txt x={A[0] + 10} y={A[1] + 5} c={ORANGE}>A</Txt>
     </Cadre>;
   },
+  // droite d’étalonnage h = f(V), tracée à l’échelle : les deux points relevés, puis la lecture à la tension mesurée
+  tension: ({ s, su }) => {
+    const X = V => 46 + (V / 1.7) * 258, Y = h => 150 - (h / 35) * 130, a = (s.h2 - s.h1) / (s.V2 - s.V1), b = s.h1 - a * s.V1, hm = a * s.Vm + b;
+    return <Cadre h={186} label="Droite d’étalonnage : profondeur d’eau en fonction de la tension du capteur.">
+      <Fleche x1={46} y1={150} x2={46} y2={8} c={GRIS}/><Fleche x1={46} y1={150} x2={316} y2={150} c={GRIS}/>
+      <Txt x={54} y={14} s={12}>h (cm)</Txt><Txt x={316} y={182} a="end" s={12}>V (V)</Txt>
+      {[10, 20, 30].map(h => <g key={h}><path d={`M42 ${Y(h)}h4`} stroke={GRIS} strokeWidth="2"/><Txt x={38} y={Y(h) + 4} a="end" s={11}>{h}</Txt></g>)}
+      {[0.5, 1, 1.5].map(V => <g key={V}><path d={`M${X(V)} 150v4`} stroke={GRIS} strokeWidth="2"/><Txt x={X(V)} y={166} a="middle" s={11}>{V.toFixed(1).replace('.', ',')}</Txt></g>)}
+      <path d={`M${X(-b / a)} ${Y(0)}L${X((33 - b) / a)} ${Y(33)}`} stroke="#0b4f94" strokeWidth="2.5"/>
+      <circle cx={X(s.V1)} cy={Y(s.h1)} r="5" fill="#0b4f94"/><circle cx={X(s.V2)} cy={Y(s.h2)} r="5" fill="#0b4f94"/>
+      <path d={su('h') ? `M${X(s.Vm)} 150V${Y(hm)}H46` : `M${X(s.Vm)} 150V${Y(hm)}`} fill="none" stroke={su('h') ? VERT : ORANGE} strokeWidth="2" strokeDasharray="4 4"/>
+      <Txt x={232} y={136} s={13} c={su('h') ? VERT : ORANGE}>h = {su('h') ? s.resultat : '?'}</Txt>
+    </Cadre>;
+  },
+  // chronogramme de la pompe (en marche ou à l’arrêt), à l’échelle du temps
+  marche: ({ s, su }) => {
+    const fin = s.t3 + 3, X = t => 62 + (t / fin) * 240, haut = 34, bas = 92;
+    return <Cadre h={150} label="État de la pompe au cours du temps : en marche, puis arrêtée, puis de nouveau en marche.">
+      <Fleche x1={62} y1={bas} x2={62} y2={10} c={GRIS}/><Fleche x1={62} y1={bas} x2={316} y2={bas} c={GRIS}/>
+      <Txt x={56} y={haut + 4} a="end" s={11}>marche</Txt><Txt x={56} y={bas + 4} a="end" s={11}>arrêt</Txt><Txt x={316} y={bas - 8} a="end" s={11}>t (s)</Txt>
+      <path d={`M62 ${bas}H${X(s.t1)}V${haut}H${X(s.t2)}V${bas}H${X(s.t3)}V${haut}H${X(fin)}`} fill="none" stroke="#0b4f94" strokeWidth="3"/>
+      {[[s.t1, s.u1], [s.t2, s.u2], [s.t3, s.u3]].map(([t, u]) => <g key={u}><path d={`M${X(t)} ${bas}v5`} stroke={GRIS} strokeWidth="2"/><Txt x={X(t)} y={bas + 19} a="middle" s={11}>{u}</Txt></g>)}
+      <Txt x={160} y={140} a="middle" s={13} c={su('calcul') ? VERT : ORANGE}>utilisation : {su('calcul') ? s.resultat : '?'}</Txt>
+    </Cadre>;
+  },
   // commande P = f(grandeur) : quatre paliers qui se tracent un à un (cycle d'hystérésis). actif : la zone à toucher.
   cycle: ({ s, su, actif, toucher }) => {
     const Y = { max: 56, 0: 158 }, B = 134, H = 224, ZONES = { gauche: [56, B], droite: [H, 308], aller: [B, H], retour: [B, H] };
