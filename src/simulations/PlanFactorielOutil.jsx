@@ -216,6 +216,7 @@ export function SimulationPlanFactorielOutil() {
                 <input inputMode="decimal" value={plan.sigma[rep.id] ?? ''} maxLength={20} onChange={ev => majDico('sigma', rep.id, ev.target.value)} />
               </label>)}
             {plan.methode[rep.id] === 'sigma' && !A.possibles.sigma && <p className="po-alerte">Indiquez l’écart-type ci-dessus : en attendant, le seuil affiché est celui de {METHODES[A.methode]}.</p>}
+            {res.ddlPur > 0 && !A.possibles.repetitions && <p className="po-alerte">Vos répétitions sont toutes identiques : elles ne mesurent aucune dispersion (résolution de l’appareil, par exemple). Elles ne servent donc pas au seuil.</p>}
             {s ? <div className="po-calcul">
               <div><b>Seuil = {fmt(s.demi)}{unite(rep)}</b> (risque 5 %)</div>
               <div>{s.ddl === Infinity ? '1,96' : `t (${fmt(s.ddl)} degrés de liberté) = ${fmt(s.t)}`}{s.ddl === Infinity ? '' : ''} × erreur-type d’un coefficient {fmt(s.se)}</div>
@@ -224,7 +225,7 @@ export function SimulationPlanFactorielOutil() {
                 {A.methode === 'lenth' && 'Les essais ne sont pas répétés : la dispersion est estimée à partir des petits effets, en supposant que la plupart des effets sont négligeables. Ce seuil est approximatif.'}
                 {A.methode === 'residus' && 'La dispersion vient des écarts au modèle réduit. Ce seuil est trop optimiste si les termes ont été retirés après avoir vu les résultats.'}</div>
               <div>Une barre qui dépasse le trait est <b>significative</b>. Une barre plus courte ne prouve pas l’absence d’effet : on ne peut pas le distinguer de la dispersion.</div>
-            </div> : <div className="po-alerte">Pas de seuil pour l’instant : avec {X.length} essais sans répétition, rien ne mesure la dispersion. Répétez des essais, indiquez un écart-type de mesure, ou retirez un terme négligeable à l’étape « Le modèle ».</div>}
+            </div> : <div className="po-alerte">Pas de seuil pour l’instant : rien ne mesure ici la dispersion. Répétez des essais, indiquez un écart-type de mesure, ou retirez un terme négligeable à l’étape « Le modèle ».</div>}
           </div>
           <div className="po-carte">
             <h3>{principal ? `Effet de ${nomF(f, e.t[0])} (${e.nom})` : `Interaction ${e.nom}`}</h3>
@@ -275,12 +276,11 @@ export function SimulationPlanFactorielOutil() {
     const orphelins = M.hierarchie(k, garde).filter(c => !garde.includes(c));
     const yx = A.predire(xx);
     const sigmaOk = A.seuil && A.methode !== 'lenth';
-    const carres = A.gardes.reduce((s, t) => s + t.reduce((p, i) => p * xx[i], 1) ** 2, 1);
-    const ic = sigmaOk ? A.seuil.t * A.seuil.se * Math.sqrt(carres) : null;
+    const poids = A.methode === 'residus' ? X.map(() => 1) : res.r;   // écarts au modèle : s est déjà l'écart-type d'une moyenne
+    const ic = sigmaOk ? A.seuil.t * A.seuil.s * Math.sqrt(M.variancePred(X, A.gardes, poids, xx)) : null;
     const v = plan.verif[rep.id], vy = v ? M.nombre(v.y) : NaN, vx = v?.x || xx;
     const vPred = A.predire(vx);
-    const vCarres = A.gardes.reduce((s, t) => s + t.reduce((p, i) => p * vx[i], 1) ** 2, 1);
-    const vTol = sigmaOk && A.seuil.s != null ? A.seuil.t * Math.sqrt(A.seuil.s ** 2 + A.seuil.se ** 2 * vCarres) : null;
+    const vTol = sigmaOk ? A.seuil.t * A.seuil.s * Math.sqrt(1 + M.variancePred(X, A.gardes, poids, vx)) : null;
     const [i, j] = paire.every(p => p < k) ? paire : [0, 1];
     const isoOk = M.estQuanti(plan.facteurs[i]) && M.estQuanti(plan.facteurs[j]);
     const et = f => [f.bas, f.haut];
@@ -305,7 +305,7 @@ export function SimulationPlanFactorielOutil() {
             <h3>Le modèle colle-t-il aux mesures ?</h3>
             {A.ddlRes === 0
               ? <p className="po-alerte">Avec tous les termes, le modèle a autant de coefficients que d’essais : il repasse exactement par les mesures. Cela ne prouve rien. Retirez des termes, ou vérifiez avec un essai supplémentaire.</p>
-              : <p>R² = <b>{fmt(A.r2, 3)}</b> ; R² ajusté = <b>{fmt(A.r2aj, 3)}</b> ; écart-type des écarts = <b>{fmt(A.sRes)}{unite(rep)}</b>.</p>}
+              : <p>{res.ddlPur > 0 ? 'Sur les moyennes des essais : ' : ''}R² = <b>{fmt(A.r2, 3)}</b> ; R² ajusté = <b>{fmt(A.r2aj, 3)}</b> ; écart-type des écarts = <b>{fmt(A.sRes)}{unite(rep)}</b>.</p>}
             <PrevuMesure y={res.y} pred={A.pred} />
             <p className="po-aide">Plus les points sont proches de la diagonale, mieux le modèle reproduit les essais.</p>
           </div>
