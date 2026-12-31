@@ -100,7 +100,7 @@ function securite(env) {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
         adresses.map(u => `  <url><loc>${esc(u)}</loc><lastmod>${jour}</lastmod></url>`).join('\n') + '\n</urlset>\n'
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: xml })
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nSitemap: ${ADRESSE_SITE}sitemap.xml\n` })
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n# Le catalogue des exercices (pour Trajectoire) n'est pas une page : Google y ramassait des liens mal découpés (« …?sim=34&ex=…;1STL;R »)\nDisallow: /catalogue.csv\nSitemap: ${ADRESSE_SITE}sitemap.xml\n` })
     },
     // Une vraie page statique par simulation : dist/sim/<n>-<titre>/index.html (GitHub Pages ne réécrit pas les adresses : il faut de vrais fichiers)
     closeBundle() {
