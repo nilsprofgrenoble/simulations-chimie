@@ -210,7 +210,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
             </div>
           </details>
           : <><button type="button" data-nouveau-parcours onClick={() => { setEnParcours(true); setOuvert(true); }} style={{ ...styleBouton(false, '#0b4f94'), marginLeft: 'auto' }}>Préparer un contrôle (3 parcours)</button><button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => { setEnParcours(false); setOuvert(o => !o); }} data-nouveau-sim="1" style={styleBouton(true, '#0b4f94')}><Pic n="plus"/>Paramétrer un nouveau devoir</button></>}
-        {admin && <button type="button" data-ouvrir-mode-emploi onClick={() => setModeEmploi(true)} title="Mode d’emploi : préparer un contrôle en 3 parcours" style={{ ...styleBouton(false, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Pic n="book"/>Mode d’emploi contrôle</button>}
+        {admin && <button type="button" data-ouvrir-mode-emploi onClick={() => setModeEmploi(true)} title="Mode d’emploi : préparer un contrôle en 3 parcours" style={{ ...styleBouton(false, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Pic n="book"/>Comment préparer un contrôle ?</button>}
       </div>}
       {modeEmploi && <ModeEmploiDS fermer={fermerModeEmploi} />}
       {ouvert && <form id="form-devoir" onSubmit={creer} style={{ ...styleBoite, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
