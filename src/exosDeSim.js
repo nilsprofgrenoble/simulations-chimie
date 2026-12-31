@@ -413,6 +413,7 @@ export const EXOS_DE_SIM = {
   31: [/paroi|epaisseur|^prevoir\.surface|vitrage|therm-lambda|therm-prev-serie/],
   32: [/probleme\.chauffeeau|relation\.vaporiser|^prevoir\.masse|bouilloire|paroi\.0|therm-pertes|chauffer-eau|chauffage|resistance|therm-cuve|energie-chauffage|c-eau/],
   30: [/therm-prev-glace|therm-fusion-glace|echangeur|therm-cocourant|^plausible\.melange/],
+  605: [/chaudiere|chaufferie|therm-val-debit-gaz|relation\.vaporiser/],
   89: [/pac-|frigo|thermo-limite|chambrefroide/],
   46: [/champB|boussole|dipole|champ-aimant|champ-terre|deviation|deux-mesures-champ/],
   44: [/dsr-ana-pap|dsr-sapp-reducteur|moteurPas|vitesse-moteur|frequence-pas|pas-complet|delai-double|charge-pas-perdus|vitesse-limite|angle-pas|rotation-16|ctl-driver|bobine-chaude/],

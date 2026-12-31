@@ -67,6 +67,7 @@ const SimulationStatiqueFluides = paresseux(() => import("./simulations/Statique
 const SimulationDebits = paresseux(() => import("./simulations/DebitsFluides"), "SimulationDebits");
 const SimulationVitesseDebit = paresseux(() => import("./simulations/VitesseDebit"), "SimulationVitesseDebit");
 const SimulationEchangeur = paresseux(() => import("./simulations/Echangeur"), "SimulationEchangeur");
+const SimulationChaudiere = paresseux(() => import("./simulations/Chaudiere"), "SimulationChaudiere");
 const SimulationParoi = paresseux(() => import("./simulations/Paroi"), "SimulationParoi");
 const SimulationBouilloire = paresseux(() => import("./simulations/Bouilloire"), "SimulationBouilloire");
 const SimulationMouvementSti1 = paresseux(() => import("./simulations/Sti1Mouvement"), "SimulationMouvementSti1");
@@ -547,6 +548,8 @@ const SIMULATIONS = [
     component: SimulationIEpH },
   { id:30, label:"Échangeur thermique : co-courant et contre-courant", niveau:"TSTL", icon:"🔥", color:"#dc2626",
     component: SimulationEchangeur },
+  { id:605, label:"Chaudière : puissance et débit de combustible", niveau:"TSTL", icon:"🔥", color:"#c2410c",
+    component: SimulationChaudiere },
   { id:31, label:"Paroi multicouche : résistance thermique", niveau:"TSTL", icon:"🧱", color:"#b45309",
     component: SimulationParoi },
   { id:32, label:"Bouilloire : conductivité thermique de sa paroi", niveau:"TSTL", icon:"🫖", color:"#be123c",
