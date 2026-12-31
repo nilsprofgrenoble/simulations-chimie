@@ -63,4 +63,16 @@ const inegal = [2, 1, 3, 1, 2, 1, 1, 4];
 X.forEach((x, i) => pres(M.variancePred(X, M.termes(3, 3), inegal, x), 1 / inegal[i], 1e-12));
 pres(M.variancePred(X, M.termes(3, 3), inegal, [0, 0, 0]), inegal.reduce((s, r) => s + 1 / r, 0) / 64, 1e-12);
 assert.deepEqual(M.lireMesures('1/2'), undefined);
+// R² prévisionnel : identique au calcul « un essai retiré à la fois »
+const sans = M.analyse(X, res, ['0', '1', '2']);
+const yy = res.y, ym = yy.reduce((s, v) => s + v, 0) / 8;
+let press = 0;
+for (let i = 0; i < 8; i++) {
+  const Z = X.map(x => [1, ...x]), garde = Z.filter((_, j) => j !== i), yg = yy.filter((_, j) => j !== i);
+  const G = [0, 1, 2, 3].map(a => [...[0, 1, 2, 3].map(b => garde.reduce((s, l) => s + l[a] * l[b], 0)), garde.reduce((s, l, j) => s + l[a] * yg[j], 0)]);
+  for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) if (l !== c) { const f = G[l][c] / G[c][c]; G[l] = G[l].map((v, j) => v - f * G[c][j]); }
+  press += (yy[i] - Z[i].reduce((s, v, a) => s + v * G[a][4] / G[a][a], 0)) ** 2;
+}
+pres(sans.press, press, 1e-9); pres(sans.r2pred, 1 - press / yy.reduce((s, v) => s + (v - ym) ** 2, 0), 1e-9);
+assert.equal(f.r2pred, null);
 console.log('planOutilModele : OK');
