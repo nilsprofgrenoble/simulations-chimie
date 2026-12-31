@@ -48,6 +48,10 @@ export default {
     { id: 'pas-vitesse', nom: 'Moteur pas à pas : fréquence des pas et vitesse', capacite: 'Contrôler une position et une vitesse avec un moteur pas à pas : relier la fréquence des pas, l’angle d’un pas et la vitesse de rotation.',
       refs: ['34:moteurPas.1', '34:moteurPas.3', '37:probleme:vitesse-moteur', '37:relation:frequence-pas', '37:hypothese:pas-complet', '37:prevoir:delai-double', '77:plausible:vitesse-moteur-pas', '77:plausible:vitesse-limite', '77:plausible:ctl-driver-courant-ok', '77:compat:ctl-resistance-bobine-chaude'] },
   ],
+  'tstl-machines': [
+    { id: 'pac', nom: 'Pompe à chaleur et machine frigorifique', capacite: 'Décrire une pompe à chaleur ou une machine frigorifique ; appliquer la conservation de l’énergie ; définir et exploiter le coefficient de performance ; en voir les limites.',
+      refs: ['34:pac-bassin-situer', '34:pac-bilan', '34:frigo-chambre', '34:thermo-limite', '34:pac-catalogue', '77:plausible:therm-val-cop', '37:prevoir:therm-prev-cop-temperature'] },
+  ],
   'tstl-thermique': [
     { id: 'modes', nom: 'Conduction, convection, rayonnement', capacite: 'Décrire qualitativement les trois modes de transfert thermique ; classer des matériaux selon leur conductivité thermique.',
       refs: ['37:prevoir:therm-prev-modes', '77:plausible:therm-val-isolant'] },
@@ -61,8 +65,6 @@ export default {
       refs: ['34:echangeur', '34:ech-legende-contre-courant', '37:hypothese:therm-hyp-echangeur', '77:plausible:therm-cocourant-faux', '37:prevoir:therm-prev-contre-courant', '37:relation:therm-rel-dimensionner', '77:plausible:therm-val-echangeur-surface', '37:prevoir:aud-ana-condenseur', '37:prevoir:aud-ana-echangeur-k'] },
     { id: 'chaudiere', nom: 'Chaudière : puissance et débit de combustible', capacite: 'Évaluer la puissance thermique nécessaire à une chaudière avec ou sans changement d’état, puis le débit de combustible à partir de son pouvoir calorifique.',
       refs: ['36:chaudiere-guide', '37:relation:vaporiser', '37:relation:therm-rel-chaudiere', '77:plausible:therm-val-chaudiere-debit'] },
-    { id: 'pac', nom: 'Pompe à chaleur et machine frigorifique', capacite: 'Décrire une pompe à chaleur ou une machine frigorifique ; appliquer la conservation de l’énergie ; définir et exploiter le coefficient de performance ; en voir les limites.',
-      refs: ['34:pac-bassin-situer', '34:pac-bilan', '34:frigo-chambre', '34:thermo-limite', '34:pac-catalogue', '77:plausible:therm-val-cop', '37:prevoir:therm-prev-cop-temperature'] },
   ],
   'tstl-cristallisation': [
     { id: 'evaporation', nom: 'Concentrer une solution par évaporation', capacite: 'Expliquer le principe de la concentration d’une solution par évaporation ; réaliser un bilan de matière sur une opération d’évaporation.',

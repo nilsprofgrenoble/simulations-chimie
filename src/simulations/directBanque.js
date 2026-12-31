@@ -182,7 +182,7 @@ const QUESTIONS_CONTROLE = [
 ];
 
 // ── TSTL SPCL · Systèmes et procédés · Transferts thermiques (programme_SPCL_TSTL : « Conversions et transferts des flux d’énergie ») ──
-export const THEMES_THERMIQUE = [['modes', 'Modes de transfert et isolants'], ['paroi', 'Résistance thermique d’une paroi'], ['echangeur', 'Échangeurs et chaudières'], ['pac', 'Pompe à chaleur et principes de la thermodynamique']];
+export const THEMES_THERMIQUE = [['modes', 'Modes de transfert et isolants'], ['paroi', 'Résistance thermique d’une paroi'], ['echangeur', 'Échangeurs et chaudières']];
 export const CAPACITES_THERMIQUE = [
   ['modes', 'Décrire qualitativement les trois modes de transfert thermique : conduction, convection, rayonnement.', 'modes', 'modes'],
   ['isolant', 'Classer des matériaux selon leurs propriétés isolantes à partir de la valeur de leur conductivité thermique.', 'modes', 'modes'],
@@ -197,12 +197,6 @@ export const CAPACITES_THERMIQUE = [
   ['coef-K', 'Estimer à partir de données expérimentales un coefficient global d’échange.', 'echangeur', 'echangeur'],
   ['chaudiere-p', 'Évaluer la puissance thermique nécessaire au fonctionnement d’une chaudière avec ou sans changement d’état.', 'echangeur', 'chaudiere'],
   ['chaudiere-debit', 'Évaluer à partir du pouvoir calorifique du combustible, le débit de combustible nécessaire au fonctionnement d’une chaudière.', 'echangeur', 'chaudiere'],
-  ['pac-principe', 'Décrire le principe de fonctionnement d’une pompe à chaleur ou d’une machine frigorifique à partir de documents ; identifier les transferts d’énergie mis en jeu.', 'pac', 'pac'],
-  ['conservation', 'Appliquer le principe de conservation de l’énergie à une machine thermique.', 'pac', 'pac'],
-  ['second-principe', 'Énoncer le second principe de la thermodynamique comme l’impossibilité d’un transfert thermique spontané d’une source froide vers une source chaude.', 'pac', 'pac'],
-  ['adiabatique', 'Expliquer comment une compression ou une détente, modélisée par une transformation adiabatique, permet d’augmenter ou d’abaisser la température d’un gaz.', 'pac', 'pac'],
-  ['cop', 'Définir le coefficient de performance.', 'pac', 'pac'],
-  ['limites-pac', 'Exploiter une documentation pour mettre en évidence les limites d’utilisation d’une pompe à chaleur.', 'pac', 'pac'],
 ];
 const QUESTIONS_THERMIQUE = [
   qcm('th-modes-soleil', 'modes', 1, 'Soleil → Terre : quel mode de transfert ?',
@@ -246,22 +240,6 @@ const QUESTIONS_THERMIQUE = [
     'q_m = \\frac{100}{3 600} = 0,0278 kg·s⁻¹\nP = 0,0278 × 2,26×10⁶ ≈ 62 800 W = 62,8 kW\nErreur : garder les kg par heure.', 2, { figure: 'th-chaudiere-vapeur' }),
   num('th-combustible', 'chaudiere-debit', 3, 'Sans pertes, quel débit de gaz en kg par heure ?\nOn donne : q = \\frac{P}{PC}.', 'kg·h⁻¹', () => (60e3 / 50e6) * 3600, 4.32,
     'q = \\frac{60 000}{50×10⁶} = 1,2×10⁻³ kg·s⁻¹\n× 3 600 = 4,32 kg·h⁻¹\nErreurs : oublier kW → W ou s → h.', 2, { figure: 'th-chaudiere-gaz' }),
-  qcm('th-pac-principe', 'pac-principe', 1, 'La maison reçoit de l’énergie venant…',
-    ['de dehors + électricité', 'de l’électricité seule', 'de dehors seul', 'de la maison elle-même'], 0,
-    'La PAC prend de la chaleur dehors, avec un compresseur électrique.\nMaison = chaleur prise dehors + électricité.', { figure: 'th-pac-maison' }),
-  qcm('th-second-principe', 'second-principe', 2, 'Sans aucune aide, la chaleur va…',
-    ['du chaud vers le froid', 'du froid vers le chaud', 'dans les deux sens pareil', 'du plus lourd au plus léger'], 0,
-    'Second principe : spontanément, du chaud vers le froid.\nL’inverse (frigo, PAC) demande du travail.', { figure: 'th-chaud-froid' }),
-  qcm('th-adiabatique', 'adiabatique', 3, 'On comprime très vite (sans échange de chaleur). θ₂…',
-    ['↗ augmente', '↘ diminue', '→ reste égale', 'devient nulle'], 0,
-    'Le travail reçu reste dans le gaz : son énergie interne augmente.\nUne détente rapide fait l’inverse : elle refroidit.', { figure: 'th-piston' }),
-  num('th-cop', 'cop', 2, 'P_{chaud} = 6,0 kW et P_{élec} = 2,0 kW. Quel est le COP ?\nOn donne : COP = \\frac{P_{chaud}}{P_{élec}}.', '', () => 6.0 / 2.0, 3.0,
-    'COP = \\frac{6,0}{2,0} = 3,0 (sans unité)\n1 kWh électrique donne 3 kWh de chaleur.', 2, { figure: 'pac-schema', sansUnite: true }),
-  num('th-bilan-pac', 'conservation', 2, 'P_{chaud} = 6,0 kW et P_{élec} = 2,0 kW. Que vaut P_{froid} ?\nOn donne : P_{chaud} = P_{froid} + P_{élec}.', 'kW', () => 6.0 - 2.0, 4.0,
-    'P_{froid} = 6,0 − 2,0 = 4,0 kW\nErreur : additionner (8,0 kW).', 2, { figure: 'pac-schema' }),
-  qcm('th-limite-pac', 'limites-pac', 3, 'Plus il fait froid dehors, le COP…',
-    ['↘ diminue', '↗ augmente', '→ ne change pas', 'devient nul à 0 °C'], 0,
-    'L’écart de température à franchir est plus grand : le compresseur travaille plus.\nIl reste de l’énergie à prélever sous 0 °C.', { figure: 'th-grand-froid' }),
   qcm('ql-th-rth', 'rth-plane', 1, 'Pour mieux isoler un mur, on peut…',
     ['l’épaissir', 'l’amincir', 'prendre λ plus grand', 'agrandir sa surface'], 0,
     'R = \\frac{e}{λ·S} : on augmente e ou on diminue λ.\nUne grande surface augmente les pertes.', { figure: 'th-mur-beton' }),
@@ -283,6 +261,35 @@ const QUESTIONS_THERMIQUE = [
   qcm('ql-th-pci', 'chaudiere-debit', 2, 'Même puissance, meilleur combustible (PC ↗). Le débit…',
     ['↘ diminue', '↗ augmente', '→ ne change pas', 'devient nul'], 0,
     'P = q × PC : à P fixée, un PC plus grand demande moins de combustible.', { figure: 'th-chaudiere-gaz' }),
+];
+
+// ── TSTL SPCL · Systèmes et procédés · Machines thermiques ──
+export const THEMES_MACHINES = [['pac', 'Pompe à chaleur et principes de la thermodynamique']];
+export const CAPACITES_MACHINES = [
+  ['pac-principe', 'Décrire le principe de fonctionnement d’une pompe à chaleur ou d’une machine frigorifique à partir de documents ; identifier les transferts d’énergie mis en jeu.', 'pac', 'pac'],
+  ['conservation', 'Appliquer le principe de conservation de l’énergie à une machine thermique.', 'pac', 'pac'],
+  ['second-principe', 'Énoncer le second principe de la thermodynamique comme l’impossibilité d’un transfert thermique spontané d’une source froide vers une source chaude.', 'pac', 'pac'],
+  ['adiabatique', 'Expliquer comment une compression ou une détente, modélisée par une transformation adiabatique, permet d’augmenter ou d’abaisser la température d’un gaz.', 'pac', 'pac'],
+  ['cop', 'Définir le coefficient de performance.', 'pac', 'pac'],
+  ['limites-pac', 'Exploiter une documentation pour mettre en évidence les limites d’utilisation d’une pompe à chaleur.', 'pac', 'pac'],
+];
+const QUESTIONS_MACHINES = [
+  qcm('th-pac-principe', 'pac-principe', 1, 'La maison reçoit de l’énergie venant…',
+    ['de dehors + électricité', 'de l’électricité seule', 'de dehors seul', 'de la maison elle-même'], 0,
+    'La PAC prend de la chaleur dehors, avec un compresseur électrique.\nMaison = chaleur prise dehors + électricité.', { figure: 'th-pac-maison' }),
+  qcm('th-second-principe', 'second-principe', 2, 'Sans aucune aide, la chaleur va…',
+    ['du chaud vers le froid', 'du froid vers le chaud', 'dans les deux sens pareil', 'du plus lourd au plus léger'], 0,
+    'Second principe : spontanément, du chaud vers le froid.\nL’inverse (frigo, PAC) demande du travail.', { figure: 'th-chaud-froid' }),
+  qcm('th-adiabatique', 'adiabatique', 3, 'On comprime très vite (sans échange de chaleur). θ₂…',
+    ['↗ augmente', '↘ diminue', '→ reste égale', 'devient nulle'], 0,
+    'Le travail reçu reste dans le gaz : son énergie interne augmente.\nUne détente rapide fait l’inverse : elle refroidit.', { figure: 'th-piston' }),
+  num('th-cop', 'cop', 2, 'P_{chaud} = 6,0 kW et P_{élec} = 2,0 kW. Quel est le COP ?\nOn donne : COP = \\frac{P_{chaud}}{P_{élec}}.', '', () => 6.0 / 2.0, 3.0,
+    'COP = \\frac{6,0}{2,0} = 3,0 (sans unité)\n1 kWh électrique donne 3 kWh de chaleur.', 2, { figure: 'pac-schema', sansUnite: true }),
+  num('th-bilan-pac', 'conservation', 2, 'P_{chaud} = 6,0 kW et P_{élec} = 2,0 kW. Que vaut P_{froid} ?\nOn donne : P_{chaud} = P_{froid} + P_{élec}.', 'kW', () => 6.0 - 2.0, 4.0,
+    'P_{froid} = 6,0 − 2,0 = 4,0 kW\nErreur : additionner (8,0 kW).', 2, { figure: 'pac-schema' }),
+  qcm('th-limite-pac', 'limites-pac', 3, 'Plus il fait froid dehors, le COP…',
+    ['↘ diminue', '↗ augmente', '→ ne change pas', 'devient nul à 0 °C'], 0,
+    'L’écart de température à franchir est plus grand : le compresseur travaille plus.\nIl reste de l’énergie à prélever sous 0 °C.', { figure: 'th-grand-froid' }),
   qcm('ql-th-pac', 'conservation', 2, 'Chaleur reçue par la maison : elle est…',
     ['plus grande que l’électricité', 'égale à l’électricité', 'plus petite que l’électricité', 'sans lien avec elle'], 0,
     'Chaleur reçue = électricité + chaleur prise dehors.', { figure: 'th-pac-maison' }),
@@ -5325,6 +5332,7 @@ export const BANQUE_DIRECT = {
   '1g-synthese': { niveau: '1G', rubrique: MATG, titre: 'Synthèse organique : protocole, rendement, analyse', themes: THEMES_1G_SYNTH, capacites: CAPACITES_1G_SYNTH, questions: QUESTIONS_1G_SYNTH },
   'tstl-controle': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Contrôle des systèmes', themes: THEMES_CONTROLE, capacites: CAPACITES_CONTROLE, questions: QUESTIONS_CONTROLE },
   'tstl-thermique': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Transferts thermiques', themes: THEMES_THERMIQUE, capacites: CAPACITES_THERMIQUE, questions: QUESTIONS_THERMIQUE },
+  'tstl-machines': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Machines thermiques', themes: THEMES_MACHINES, capacites: CAPACITES_MACHINES, questions: QUESTIONS_MACHINES },
 };
 
 // Chaque question porte le chapitre et le sous-thème du site (pour les conseils « à retravailler » de la fin de séance)

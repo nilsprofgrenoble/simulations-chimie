@@ -141,7 +141,7 @@ export const COUVERTURE = [
     { th: 'Systèmes et procédés', t: 'Contrôle d’un système : champ magnétique, moteur pas à pas', e: 'ok', chap: 'tstl-controle' },
     { th: 'Systèmes et procédés', t: 'Régulation : TOR, proportionnelle, PI', e: 'ok', chap: 'tstl-regulation' },
     { th: 'Systèmes et procédés', t: 'Échangeurs, transferts thermiques et chaudières', e: 'ok', chap: 'tstl-thermique' },
-    { th: 'Systèmes et procédés', t: 'Pompes à chaleur, machines frigorifiques, principes de la thermodynamique', e: 'ok', chap: 'tstl-thermique' },
+    { th: 'Systèmes et procédés', t: 'Pompes à chaleur, machines frigorifiques, principes de la thermodynamique', e: 'ok', chap: 'tstl-machines' },
     { th: 'Systèmes et procédés', t: 'Débit, pression et statique des fluides', e: 'ok', chap: 'tstl-fluides' },
     { th: 'Systèmes et procédés', t: 'Circuits hydrauliques, relation de Bernoulli, pompe', e: 'ok', chap: 'tstl-fluides' },
     { th: 'Systèmes et procédés', t: 'Distillation et diagrammes binaires', e: 'ok', chap: 'tstl-distillation' },
