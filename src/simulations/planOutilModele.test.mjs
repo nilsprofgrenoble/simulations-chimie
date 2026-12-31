@@ -49,4 +49,18 @@ assert.deepEqual(M.hierarchie(3, ['12']), ['1', '2', '12']);
 // Compromis
 pres(M.note(5, 'max', 0, 10), 50); pres(M.note(5, 'min', 0, 10), 50); pres(M.note(4, 'cible', 0, 10, 4), 100); pres(M.note(10, 'cible', 0, 10, 4), 0);
 assert.equal(M.grille([true, false]).length, 10);
+// Exemple publié (plan 2⁴ non répété, filtration, Montgomery) : PSE = 2,625 et marge 6,75 sur les effets (= 2a)
+const F = M.analyse(M.matrice(4, 'CA'), M.resumeReponse('45 71 48 65 68 60 80 65 43 100 45 104 75 86 70 96'.split(' ')));
+pres(2 * F.seuil.se, 2.625); pres(2 * F.seuil.demi, 6.75, 0.01);
+assert.deepEqual(F.effets.filter(e => e.significatif).map(e => e.nom), ['A', 'C', 'D', 'AC', 'AD']);
+// Dispersion nulle : jamais de seuil nul
+for (const c of [X.map((_, i) => `${i} ; ${i}`), X.map(() => '5'), X.map(x => String(10 + 2 * x[0]))]) {
+  const z = M.analyse(X, M.resumeReponse(c));
+  assert.ok(!z.seuil || z.seuil.demi > 0);
+}
+// Variance de prévision : au sommet d'un modèle complet, c'est celle de la moyenne de l'essai ; au centre, celle de la constante
+const inegal = [2, 1, 3, 1, 2, 1, 1, 4];
+X.forEach((x, i) => pres(M.variancePred(X, M.termes(3, 3), inegal, x), 1 / inegal[i], 1e-12));
+pres(M.variancePred(X, M.termes(3, 3), inegal, [0, 0, 0]), inegal.reduce((s, r) => s + 1 / r, 0) / 64, 1e-12);
+assert.deepEqual(M.lireMesures('1/2'), undefined);
 console.log('planOutilModele : OK');

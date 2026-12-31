@@ -25,7 +25,7 @@ export function nombre(s) {
 export function lireMesures(s) {
   const t = String(s ?? '').trim();
   if (!t) return null;
-  const v = t.split(/[;\s/]+/).filter(Boolean).map(nombre);
+  const v = t.split(/[;\s]+/).filter(Boolean).map(nombre);
   return v.every(Number.isFinite) && v.length ? v : undefined;
 }
 export const moyenne = a => a.reduce((s, v) => s + v, 0) / a.length;
@@ -109,11 +109,14 @@ export function analyse(X, res, cles = null, { methode = 'auto', sigma = null } 
 
   const invR = Math.sqrt(res.r.reduce((s, v) => s + 1 / v, 0)) / n;   // erreur-type d'un coefficient pour σ = 1
   const sig = nombre(sigma);
+  // Une dispersion nulle (répétitions toutes identiques, modèle exact, effets presque tous nuls) n'est pas une mesure de la
+  // dispersion : un seuil nul déclarerait « significatif » le moindre écart. La méthode est alors écartée.
+  const nul = 1e-9 * Math.max(1e-300, ...res.y.map(Math.abs));
   const possibles = {
-    repetitions: res.ddlPur > 0,
+    repetitions: res.ddlPur > 0 && res.sPur > nul,
     sigma: sig > 0,
-    lenth: tous.length >= 7,
-    residus: ddlRes > 0,
+    lenth: tous.length >= 7 && lenth(effets.map(e => e.a)).pse > nul,
+    residus: ddlRes > 0 && sRes > nul,
     aucun: true,
   };
   const choix = methode !== 'auto' && possibles[methode] ? methode
@@ -128,6 +131,16 @@ export function analyse(X, res, cles = null, { methode = 'auto', sigma = null } 
 
   return { k, n, a0, effets, gardes, coefs, pred, residus, sce, sct, ddlRes, r2, r2aj, sRes, methode: choix, possibles, seuil,
     predire: x => predit(coefs, gardes, x) };
+}
+
+// Variance de la réponse moyenne prévue en x, pour un écart-type de mesure égal à 1 : Ŷ(x) = Σ hᵢ ȳᵢ avec
+// hᵢ = (1 + Σ signe_t(i)·x_t)/n, et ȳᵢ moyenne de rᵢ mesures. Exact aussi quand les répétitions sont inégales.
+export function variancePred(X, gardes, r, x) {
+  const xt = t => t.reduce((p, i) => p * x[i], 1);
+  return X.reduce((s, ligne, n) => {
+    const h = (1 + gardes.reduce((a, t) => a + t.reduce((p, i) => p * ligne[i], 1) * xt(t), 0)) / X.length;
+    return s + h * h / r[n];
+  }, 0);
 }
 
 // Modèle proposé : termes significatifs, complétés par les effets principaux et interactions qu'ils contiennent (hiérarchie).
