@@ -94,7 +94,7 @@ export const NOTIONS = {
   'conductivite':    { label: 'Conductivité, conductance et loi de Kohlrausch', sims: [135], prog: 'TSTL SPCL : « Définir la conductivité d’une solution aqueuse. » ; « Relier la conductance et la conductivité. » ; « Calculer la conductivité d’une solution à partir des conductivités ioniques molaires. »' },
   'identifier-espece':{ label: 'Identifier une espèce : tests chimiques, températures de changement d’état, masse volumique', sims: [198, 413], prog: '2GT : « Identifier, à partir de valeurs de référence, une espèce chimique par ses températures de changement d’état, sa masse volumique ou par des tests chimiques. » ; 1STL SPCL : « évaluer la température d’un changement d’état et la masse volumique d’une espèce chimique. »' },
   'plan-pourquoi':   { label: 'Pourquoi un plan d’expériences : facteurs, réponse, additivité et interactions', sims: [128], prog: 'BTS : « Plans d’expériences : plan factoriel complet, plan de mélanges ternaires. » ; « Mettre en œuvre un plan d’expériences pour développer ou optimiser une formule. »' },
-  'plan-factoriel':  { label: 'Plan factoriel : coder les niveaux, calculer les effets, lire les interactions', sims: [127], prog: 'BTS : « Exploiter les résultats. » ; « Évaluer la validité d’un plan d’expériences. »' },
+  'plan-factoriel':  { label: 'Plan factoriel : coder les niveaux, calculer les effets, lire les interactions', sims: [127, 604], prog: 'BTS : « Exploiter les résultats. » ; « Évaluer la validité d’un plan d’expériences. »' },
   // Lot (b) : équation de réaction, constante d'acidité
   'equation-reaction':{ label: 'Écrire et ajuster l’équation d’une réaction', sims: [179], prog: '2GT : « Modéliser, à partir de données expérimentales, une transformation par une réaction, établir l’équation de réaction associée et l’ajuster. »' },
   'ka':              { label: 'Constante d’acidité Ka et pKa : comparer la force des acides', sims: [129], prog: 'TG : « Associer KA et Ke aux équations de réactions correspondantes. » ; « Estimer la valeur de la constante d’acidité d’un couple acide-base à l’aide d’une mesure de pH. »' },
@@ -208,7 +208,7 @@ export const AU_DELA = new Set([25]);
 // ─── Thème principal de chaque simulation visible (brouillon claude/themes_brouillon.csv relu avec les 8 règles de la fiche) ───
 // Pas de thème pour : pages de compte, jeux, simulation hors menu (435), simulations des pages COMPTE.
 const PAR_THEME = {
-  MES: [486, 487, 193, 194, 161, 373, 371, 78, 185, 460, 9, 16, 126, 127, 128, 398, 401, 430, 432, 433, 456, 442],
+  MES: [486, 487, 193, 194, 161, 373, 371, 78, 185, 460, 9, 16, 126, 127, 128, 398, 401, 430, 432, 433, 456, 442, 604],
   ANA: [198, 2, 25, 10, 411, 413, 119, 135, 255, 256, 257, 258, 295, 297, 298, 136, 85, 3, 11, 13, 399, 431, 452, 436],
   SPE: [111, 412, 169, 170, 306, 307, 308, 12, 54, 55, 75, 76, 300, 301, 302, 303, 313, 314, 304],
   QTE: [180, 178, 179, 61, 62, 196, 1, 152, 153, 157, 420, 457],
@@ -272,6 +272,7 @@ const PRE = {
   // Lot (a) : Mesure et incertitudes (plans d'expériences, BTS)
   128: ['dispersion'],
   127: ['plan-pourquoi', 'dispersion'],
+  604: [],
   126: ['plan-pourquoi', 'plan-factoriel'],
   // Lot (a) : Doser et identifier
   198: [],   // porte d'entrée en 2de : rien à revoir avant
