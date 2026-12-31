@@ -4,6 +4,8 @@ import * as M from './planOutilModele.js';
 import * as D from './planOutilDonnees.js';
 import { Cube, Pareto, Droites, PrevuMesure, Isoreponses } from './PlanOutilGraphes';
 import { BLEU, ORANGE, fmt, signe } from './planOutilFormat.js';
+import { Info, Guide, Decouverte, Accueil } from './PlanOutilAide';
+import { lecture } from './planOutilTextes.js';
 import './PlanFactorielOutil.css';
 
 // ============================================================
@@ -27,12 +29,11 @@ const nomR = (r, i) => r.nom || `Réponse ${i + 1}`;
 const unite = r => (r.unite ? ` ${r.unite}` : '');
 const xT = t => t.map(i => <span key={i}>·<em>x</em><sub>{L[i]}</sub></span>);
 
-function lire() {
-  try { return D.valide(JSON.parse(window.localStorage.getItem(D.CLE))) || D.planLasure(); } catch { return D.planLasure(); }
-}
-
 export function SimulationPlanFactorielOutil() {
-  const [plan, setPlan] = useState(lire);
+  const [plan, setPlan] = useState(D.planVide);
+  const [vue, setVue] = useState('accueil');   // 'accueil' | 'decouverte' | 'travail' : la page s'ouvre toujours vierge
+  const [garde, setGarde] = useState(D.planGarde);
+  const [aide, setAide] = useState(false);
   const [etape, setEtape] = useState(0);
   const [idRep, setIdRep] = useState(null);
   const [choisi, setChoisi] = useState('0');
@@ -41,16 +42,20 @@ export function SimulationPlanFactorielOutil() {
   const [message, setMessage] = useState('');
   const lienLu = useRef(false);
 
-  useEffect(() => { try { window.localStorage.setItem(D.CLE, JSON.stringify(plan)); } catch { /* stockage indisponible : on continue sans */ } }, [plan]);
+  // seul le travail de l'élève est gardé : ni les exemples, ni un plan vierge
+  useEffect(() => {
+    if (plan.exemple || !D.aDuContenu(plan)) return;
+    try { window.localStorage.setItem(D.CLE, JSON.stringify(plan)); } catch { /* stockage indisponible : on continue sans */ }
+  }, [plan]);
   useEffect(() => {   // plan reçu par lien : #plan=…
     if (lienLu.current || !window.location.hash.startsWith('#plan=')) return;
     lienLu.current = true;
     const hash = window.location.hash.slice(6);
     setTimeout(() => {
-      const recu = D.depuisLien(hash), ici = lire();
+      const recu = D.depuisLien(hash), ici = D.planGarde();
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       if (!recu) { setMessage('Le lien est incomplet ou abîmé : le plan n’a pas pu être lu.'); return; }
-      if (!D.aDesMesures(ici) || JSON.stringify(recu) === JSON.stringify(ici) || window.confirm('Ouvrir le plan reçu par le lien ? Il remplacera les mesures gardées sur cet appareil.')) { setPlan(recu); setEtape(1); }
+      if (!ici || !D.aDesMesures(ici) || JSON.stringify(recu) === JSON.stringify(ici) || window.confirm('Ouvrir le plan reçu par le lien ? Il remplacera les mesures gardées sur cet appareil.')) { setPlan({ ...recu, exemple: false }); setVue('travail'); setEtape(1); }
     }, 0);
   }, []);
 
@@ -76,10 +81,19 @@ export function SimulationPlanFactorielOutil() {
     maj(p => ({ facteurs: Array.from({ length: n }, (_, i) => p.facteurs[i] || { nom: '', unite: '', bas: '', haut: '' }), cases: {}, gardes: {}, verif: {} }));
     setPaire([0, 1]); setChoisi('0');
   }
-  function charger(nouveau) {
-    if (D.aDesMesures(plan) && !window.confirm('Remplacer le plan affiché ? Les mesures saisies seront effacées de cet appareil.')) return;
-    setPlan(nouveau); setIdRep(null); setChoisi('0'); setPaire([0, 1]); setX([0, 0, 0, 0, 0]); setEtape(0); setMessage('');
+  function ouvrir(nouveau, aLEtape = 0) {
+    setPlan(nouveau); setIdRep(null); setChoisi('0'); setPaire([0, 1]); setX([0, 0, 0, 0, 0]); setAide(false); setMessage('');
+    setEtape(aLEtape); setVue('travail'); window.scrollTo({ top: 0 });
   }
+  // Un nouveau plan remplace le travail gardé sur l'appareil : on prévient s'il contient des mesures
+  function creer(modele = D.planVide) {
+    const g = D.planGarde();
+    if (g && D.aDesMesures(g) && !window.confirm('Commencer un nouveau plan ? Les mesures de votre travail gardé sur cet appareil seront remplacées.')) return;
+    try { window.localStorage.removeItem(D.CLE); window.localStorage.removeItem('plan-factoriel-outil-v1'); } catch { /* sans stockage */ }
+    ouvrir(modele());
+  }
+  function accueil() { setGarde(D.planGarde()); setVue('accueil'); window.scrollTo({ top: 0 }); }
+  const aller = i => { setEtape(i); setAide(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   async function partager() {
     const url = `${window.location.origin}${window.location.pathname}${window.location.search}#plan=${D.versLien(plan)}`;
     try { await navigator.clipboard.writeText(url); setMessage('Lien copié : il contient le plan et les mesures. Envoyez-le à votre groupe ou à votre enseignant·e.'); }
@@ -118,14 +132,42 @@ export function SimulationPlanFactorielOutil() {
       {res.manquants?.length > 0 && <p>Il manque : essai{res.manquants.length > 1 ? 's' : ''} n°{res.manquants.join(', n°')}.</p>}
       {res.illisibles?.length > 0 && <p>Valeur illisible : essai{res.illisibles.length > 1 ? 's' : ''} n°{res.illisibles.join(', n°')} (écrire seulement des nombres, sans unité).</p>}
       <p className="po-aide">Un plan complet se calcule avec tous ses essais : chaque effet compare deux moitiés du tableau.</p>
-      <button type="button" className="po-btn plein" onClick={() => setEtape(1)}>Saisir les mesures</button>
+      <button type="button" className="po-btn plein" onClick={() => aller(1)}>Saisir les mesures</button>
     </div>);
+
+  // ---------- guide de l'étape ----------
+  const decrit = plan.facteurs.every(f => f.nom.trim() && f.bas.trim() && f.haut.trim() && f.bas.trim() !== f.haut.trim());
+  const nomme = plan.reponses.every(r => r.nom.trim());
+  const remplies = plan.reponses.reduce((s, r) => s + casesDe(r.id).filter(v => M.lireMesures(v)).length, 0);
+  const attendues = plan.reponses.length * X.length;
+  const complets = plan.reponses.filter(r => resumes[r.id].complet).length;
+  const significatifs = A?.seuil ? A.effets.filter(e => e.significatif).length : null;
+  const GUIDES = [
+    { titre: 'Décrivez votre expérience', voir: 'Que faites-vous varier, et que mesurez-vous ? Le reste se construit tout seul.',
+      faire: [{ fait: decrit, texte: <>Pour chaque <b>facteur</b> <Info t="facteur" /> : un nom et deux <b>niveaux</b> <Info t="niveau" /> différents.</> },
+        { fait: nomme, texte: <>Nommez chaque <b>réponse</b> <Info t="reponse" /> mesurée.</> },
+        { texte: <>En bas de page, la liste des <b>essais</b> <Info t="essai" /> à réaliser s’écrit : imprimez-la pour la paillasse.</> }] },
+    { titre: 'Saisissez vos mesures', voir: `Une ligne par essai, une colonne par réponse : ${remplies} case${remplies > 1 ? 's' : ''} remplie${remplies > 1 ? 's' : ''} sur ${attendues}.`,
+      faire: [{ fait: complets > 0, texte: <>Remplissez tous les essais d’au moins une réponse ({complets} réponse{complets > 1 ? 's' : ''} complète{complets > 1 ? 's' : ''}).</> },
+        { texte: <>Vous avez mesuré plusieurs fois ? Écrivez <b>45,5 ; 47</b> : ce sont des <b>répétitions</b> <Info t="repetition" />.</> }] },
+    { titre: 'Qu’est-ce qui agit ?', voir: 'En haut à gauche, les effets du plus grand au plus petit. À droite, les essais comparés pour calculer l’effet choisi.',
+      faire: [{ texte: <>Touchez la barre la plus longue : c’est le plus grand <b>effet</b> <Info t="effet" />.</> },
+        { texte: <>Regardez quelles barres dépassent le <b>seuil</b> <Info t="seuil" />{significatifs != null ? ` (${significatifs} ici)` : ''}.</> },
+        { texte: <>Plus bas, cherchez des droites non parallèles : une <b>interaction</b> <Info t="interaction" />.</> }] },
+    { titre: 'Construisez le modèle, puis testez-le', voir: 'Le modèle est une formule qui prévoit la réponse pour n’importe quel réglage entre vos niveaux.',
+      faire: [{ fait: A ? A.gardes.length < A.effets.length : false, texte: <>Gardez les termes utiles au <b>modèle</b> <Info t="modele" />.</> },
+        { texte: <>Vérifiez que les points restent près de la diagonale <Info t="r2" />.</> },
+        { texte: <>Déplacez les curseurs, puis contrôlez la prévision par un essai en plus.</> }] },
+    { titre: 'Choisissez la meilleure formule', voir: 'Dites ce que vous attendez de chaque réponse : les essais sont alors classés.',
+      faire: [{ fait: plan.reponses.some(r => r.but !== 'aucun' && resumes[r.id].complet), texte: <>Choisissez au moins un objectif pour un <b>compromis</b> <Info t="compromis" />.</> },
+        { texte: <>Regardez le détail des notes avant de conclure.</> }] },
+  ];
 
   // ---------- 1. le plan ----------
   const vuePlan = (
     <>
       <div className="po-carte">
-        <h2>Les facteurs : ce que vous faites varier</h2>
+        <h2>Les facteurs : ce que vous faites varier <Info t="facteur" /></h2>
         <p className="po-aide">Chaque facteur prend deux niveaux, codés <span className="po-moins">−1</span> et <span className="po-plus">+1</span>.</p>
         <div className="po-barre">
           <label className="champ">Nombre de facteurs
@@ -138,17 +180,17 @@ export function SimulationPlanFactorielOutil() {
         {plan.facteurs.map((f, i) => (
           <div className="po-fact" key={i}>
             <span className="po-lettre">{L[i]}</span>
-            <label className="champ">Nom<input value={f.nom} maxLength={80} placeholder={`facteur ${L[i]}`} onChange={e => majFacteur(i, 'nom', e.target.value)} /></label>
-            <label className="champ">Unité<input value={f.unite} maxLength={20} onChange={e => majFacteur(i, 'unite', e.target.value)} /></label>
-            <label className="champ"><span className="po-moins">Niveau −1</span><input value={f.bas} maxLength={40} onChange={e => majFacteur(i, 'bas', e.target.value)} /></label>
-            <label className="champ"><span className="po-plus">Niveau +1</span><input value={f.haut} maxLength={40} onChange={e => majFacteur(i, 'haut', e.target.value)} /></label>
+            <label className="champ">Nom<input value={f.nom} maxLength={80} placeholder={['ex. Température de l’eau', 'ex. Agitation', 'ex. Type d’épaississant', 'ex. Durée de mélange', 'ex. Masse de sel'][i]} onChange={e => majFacteur(i, 'nom', e.target.value)} /></label>
+            <label className="champ">Unité<input value={f.unite} maxLength={20} placeholder={i === 0 ? 'ex. °C' : ''} onChange={e => majFacteur(i, 'unite', e.target.value)} /></label>
+            <label className="champ"><span className="po-moins">Niveau −1</span><input value={f.bas} maxLength={40} placeholder={['ex. 20', 'ex. sans'][i] || ''} onChange={e => majFacteur(i, 'bas', e.target.value)} /></label>
+            <label className="champ"><span className="po-plus">Niveau +1</span><input value={f.haut} maxLength={40} placeholder={['ex. 40', 'ex. avec'][i] || ''} onChange={e => majFacteur(i, 'haut', e.target.value)} /></label>
           </div>))}
       </div>
       <div className="po-carte">
-        <h2>Les réponses : ce que vous mesurez</h2>
+        <h2>Les réponses : ce que vous mesurez <Info t="reponse" /></h2>
         {plan.reponses.map((r, i) => (
           <div className="po-rep" key={r.id}>
-            <label className="champ">Grandeur<input value={r.nom} maxLength={80} placeholder={`Réponse ${i + 1}`} onChange={e => majRep(r.id, 'nom', e.target.value)} /></label>
+            <label className="champ">Grandeur<input value={r.nom} maxLength={80} placeholder={i === 0 ? 'ex. Temps de dissolution' : `Réponse ${i + 1}`} onChange={e => majRep(r.id, 'nom', e.target.value)} /></label>
             <label className="champ">Unité<input value={r.unite} maxLength={20} onChange={e => majRep(r.id, 'unite', e.target.value)} /></label>
             <button type="button" className="po-btn" style={{ padding: 0, justifyContent: 'center' }} aria-label={`Retirer ${nomR(r, i)}`} disabled={plan.reponses.length < 2}
               onClick={() => { if (!casesDe(r.id).some(v => v.trim()) || window.confirm('Retirer cette réponse et ses mesures ?')) maj(p => ({ reponses: p.reponses.filter(q => q.id !== r.id) })); }}><Pic n="x" t={18} /></button>
@@ -164,6 +206,7 @@ export function SimulationPlanFactorielOutil() {
             <option value="CA">A change à chaque essai (ordre de Yates)</option>
           </select>
         </label>
+        {k <= 3 && <div className="po-apercu"><Cube X={X} y={X.map((_, n) => n + 1)} noms={plan.facteurs.map(nomF)} numeros /><p className="po-aide">Chaque sommet est un essai : le chiffre est son numéro.</p></div>}
         <div className="po-defile"><table>
           <thead><tr><th>essai</th>{plan.facteurs.map((f, i) => <th key={i}>{L[i]}</th>)}{plan.facteurs.map((f, i) => <th key={i}>{nomF(f, i)}{f.unite ? ` (${f.unite})` : ''}</th>)}</tr></thead>
           <tbody>{X.map((r, n) => <tr key={n}><td><b>{n + 1}</b></td>{r.map((v, i) => <td key={i} className={v > 0 ? 'po-plus' : 'po-moins'}>{v > 0 ? '+1' : '−1'}</td>)}{r.map((v, i) => <td key={i}>{(v > 0 ? plan.facteurs[i].haut : plan.facteurs[i].bas) || '…'}</td>)}</tr>)}</tbody>
@@ -200,9 +243,13 @@ export function SimulationPlanFactorielOutil() {
     for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) paires.push([i, j]);
     return (
       <>
+        <div className="po-lecture">
+          <button type="button" className="po-btn" aria-expanded={aide} onClick={() => setAide(!aide)}><Pic n="bulb" />{aide ? 'Masquer l’aide à la lecture' : 'Je suis perdu·e : m’aider à lire'}</button>
+          {aide && <div><p><b>Essayez d’abord de le dire avec vos mots, puis comparez :</b></p><ul>{lecture(A, plan.facteurs.map(nomF), plan.facteurs.map(q => [niveau(q, -1), niveau(q, 1)]), fmt, unite(rep)).map(t => <li key={t}>{t}</li>)}</ul></div>}
+        </div>
         <div className="po-grille2">
           <div className="po-carte">
-            <h3>Quels effets sont les plus grands ?</h3>
+            <h3>Quels effets sont les plus grands ? <Info t="effet" /></h3>
             <p className="po-aide">Touchez une barre pour voir d’où elle vient. <span style={{ color: ORANGE, fontWeight: 800 }}>Orange</span> : la réponse monte quand on passe à +1. <span style={{ color: BLEU, fontWeight: 800 }}>Bleu</span> : elle baisse.</p>
             <Pareto effets={A.effets} seuil={s} choisi={e.cle} choisir={setChoisi} />
             <label className="champ" style={{ marginTop: 10 }}>Seuil de décision : un effet se compare à
@@ -250,7 +297,7 @@ export function SimulationPlanFactorielOutil() {
               series={[{ couleur: '#0f172a', bouts: true, pts: [[-1, moy(r => r[i] < 0)], [1, moy(r => r[i] > 0)]] }]} />))}</div>
         </div>
         <div className="po-carte">
-          <h3>Interactions entre deux facteurs</h3>
+          <h3>Interactions entre deux facteurs <Info t="interaction" /></h3>
           <p className="po-aide">Des droites parallèles : pas d’interaction. Des droites d’inclinaisons différentes : l’effet du premier facteur dépend du second. Trait tireté bleu : second facteur à −1 ; trait plein orange : à +1.</p>
           <div className="po-minis">{paires.map(([i, j]) => (
             <Droites key={`${i}${j}`} titre={`${L[i]}${L[j]} : ${signe(A.effets.find(q => q.cle === `${i}${j}`).a)}`} alt={`Interaction entre ${nomF(plan.facteurs[i], i)} et ${nomF(plan.facteurs[j], j)}`}
@@ -332,7 +379,7 @@ export function SimulationPlanFactorielOutil() {
         </div>
         <div className="po-grille2">
           <div className="po-carte">
-            <h3>Courbes d’isoréponse</h3>
+            <h3>Courbes d’isoréponse <Info t="isoreponse" /></h3>
             <div className="po-barre">
               {[0, 1].map(n => <label className="champ" key={n}>{n ? 'en ordonnée' : 'en abscisse'}
                 <select value={[i, j][n]} onChange={e => { const val = Number(e.target.value); setPaire(n ? [val === i ? j : i, val] : [val, val === j ? i : j]); }}>{plan.facteurs.map((f, m) => <option key={m} value={m}>{L[m]} : {nomF(f, m)}</option>)}</select>
@@ -401,27 +448,44 @@ export function SimulationPlanFactorielOutil() {
             <p><b>{plan.facteurs.map((f, i) => `${nomF(f, i)} : ${M.estQuanti(f) ? `${fmt(M.reel(f, meilleur.x[i]))} ${f.unite}` : niveau(f, meilleur.x[i])}`).join(' ; ')}</b></p>
             <p>Note prévue : <b>{fmt(meilleur.total, 0)}</b> sur 100. {objectifs.map((o, m) => `${nomR(o.r, o.i)} : ${fmt(meilleur.notes[m].v)}${unite(o.r)}`).join(' ; ')}.</p>
             <p className="po-aide">{meilleur.x.every(v => Math.abs(v) === 1) ? 'C’est un sommet du plan : comparez à l’essai correspondant.' : 'C’est une formule non réalisée : préparez-la pour confirmer la prévision.'} La recherche porte sur les niveaux et les valeurs intermédiaires (pas de 0,5 en variable codée), sans sortir du domaine étudié.</p>
-            <button type="button" className="po-btn" onClick={() => { setX([0, 1, 2, 3, 4].map(i => meilleur.x[i] ?? 0)); setEtape(3); }}>Voir cette formule dans le modèle</button>
+            <button type="button" className="po-btn" onClick={() => { setX([0, 1, 2, 3, 4].map(i => meilleur.x[i] ?? 0)); aller(3); }}>Voir cette formule dans le modèle</button>
           </div>
         </>}
       </>);
   }
 
+  if (vue !== 'travail') {
+    const exemple = (p, et) => () => ouvrir(p(), et);
+    return (
+      <div className="po">
+        {message && <p className="po-alerte" role="status">{message}</p>}
+        {vue === 'decouverte'
+          ? <Decouverte fermer={accueil} voirExemple={exemple(D.planComprime, 2)} creer={() => creer()} />
+          : <Accueil reprise={garde} reprendre={() => ouvrir(D.planGarde() || D.planVide(), D.planGarde() && D.aDesMesures(D.planGarde()) ? 1 : 0)} decouvrir={() => setVue('decouverte')} creer={() => creer()}
+            exemples={[
+              { k: 2, niveau: 'Pour débuter · 4 essais', titre: 'Le comprimé effervescent', texte: 'Deux facteurs, des répétitions, une interaction. Valeurs inventées.', ouvrir: exemple(D.planComprime, 0) },
+              { k: 3, niveau: 'Niveau BTS · 8 essais', titre: 'Le flan au chocolat', texte: 'Trois facteurs, deux réponses. Données d’un TP.', ouvrir: exemple(D.planFlan, 0) },
+              { k: 3, niveau: 'Aller plus loin · 16 essais', titre: 'La vinaigrette allégée', texte: 'Quatre facteurs : quels épaississants comptent ?', ouvrir: exemple(D.planVinaigrette, 0) },
+              { k: 3, niveau: 'Modèle à remplir · 8 essais', titre: 'TP lasure alkyde', texte: 'Facteurs et réponses prêts, sans aucune mesure.', ouvrir: () => creer(D.planLasure) },
+            ]} />}
+      </div>);
+  }
+
   return (
     <div className="po">
       <div className="po-barre">
-        <button type="button" className="po-btn" onClick={() => charger(D.planVide())}><Pic n="file" />Plan vide</button>
-        <button type="button" className="po-btn" onClick={() => charger(D.planLasure())}><Pic n="drop" />Lasure (2³)</button>
-        <button type="button" className="po-btn" onClick={() => charger(D.planFlan())}><Pic n="bulb" />Exemple rempli</button>
+        <button type="button" className="po-btn" onClick={accueil}><Pic n="home" />Accueil</button>
         <span style={{ flex: 1 }} />
         <button type="button" className="po-btn" onClick={partager}><Pic n="link" />Copier le lien</button>
         <button type="button" className="po-btn" onClick={exporter}><Pic n="download" />Tableur (CSV)</button>
         <button type="button" className="po-btn" onClick={() => window.print()}><Pic n="printer" />Imprimer</button>
       </div>
+      {plan.exemple && <div className="po-bandeau"><span><b>Exemple : {plan.titre}.</b> Vous pouvez tout essayer, votre travail n’est pas touché.</span><button type="button" className="po-btn" onClick={() => creer()}>Créer mon plan</button></div>}
       {message && <p className="po-alerte" role="status">{message}</p>}
       <nav className="po-etapes" aria-label="Étapes">
-        {ETAPES.map((t, i) => <button key={t} type="button" aria-current={etape === i ? 'step' : undefined} onClick={() => setEtape(i)}><span>{i + 1}</span><em>{t}</em></button>)}
+        {ETAPES.map((t, i) => <button key={t} type="button" aria-current={etape === i ? 'step' : undefined} onClick={() => aller(i)}><span>{i + 1}</span><em>{t}</em></button>)}
       </nav>
+      <Guide etape={etape + 1} {...GUIDES[etape]} />
       {etape === 0 && vuePlan}
       {etape === 1 && vueMesures}
       {etape >= 2 && etape <= 3 && choixReponse}
@@ -429,10 +493,10 @@ export function SimulationPlanFactorielOutil() {
       {etape === 2 && (A ? vueEffets() : manque)}
       {etape === 3 && (A ? vueModele() : manque)}
       {etape === 4 && vueCompromis()}
-      {etape < 4 && <div className="po-barre" style={{ justifyContent: 'space-between' }}>
-        <button type="button" className="po-btn" disabled={etape === 0} onClick={() => setEtape(etape - 1)}>Étape précédente</button>
-        <button type="button" className="po-btn plein" onClick={() => { setEtape(etape + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Étape suivante : {ETAPES[etape + 1].toLowerCase()}</button>
-      </div>}
+      <div className="po-barre" style={{ justifyContent: 'space-between' }}>
+        <button type="button" className="po-btn" onClick={() => (etape ? aller(etape - 1) : accueil())}>{etape ? 'Étape précédente' : 'Retour à l’accueil'}</button>
+        {etape < 4 && <button type="button" className="po-btn plein" onClick={() => aller(etape + 1)}>Étape suivante : {ETAPES[etape + 1].toLowerCase()}</button>}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,34 @@
+// Vocabulaire (infobulles) et lecture en clair des résultats de l'outil « Plan factoriel »
+export const GLOSSAIRE = {
+  facteur: ['Facteur', 'Un réglage que vous choisissez et faites varier : une température, une quantité d’additif, un type de produit.'],
+  niveau: ['Niveau', 'Chacune des deux valeurs essayées pour un facteur. On les note −1 (bas, ou premier choix) et +1 (haut, ou second choix).'],
+  reponse: ['Réponse', 'Ce que vous mesurez sur chaque essai : une durée, une viscosité, une note.'],
+  essai: ['Essai', 'Une combinaison précise des niveaux, réalisée puis mesurée. Un plan complet à k facteurs en compte 2ᵏ.'],
+  repetition: ['Répétition', 'Le même essai mesuré plusieurs fois. L’écart entre les valeurs montre la dispersion : on sait alors si un effet est plus grand que le hasard.'],
+  effet: ['Effet (coefficient)', 'La moitié de l’écart entre la réponse moyenne à +1 et la réponse moyenne à −1. Son signe donne le sens : positif, la réponse monte.'],
+  interaction: ['Interaction', 'L’effet d’un facteur change selon le niveau d’un autre. Sur le graphique, les deux droites ne sont pas parallèles.'],
+  seuil: ['Seuil de décision', 'Un effet plus petit que ce seuil peut venir de la seule dispersion des mesures. Au-delà, on le dit significatif (risque de 5 % de se tromper).'],
+  modele: ['Modèle', 'Une formule qui prévoit la réponse à partir des niveaux : la moyenne, plus chaque effet multiplié par sa variable codée.'],
+  r2: ['R²', 'La part des variations mesurées que le modèle reproduit (1 : toutes). R² ajusté tient compte du nombre de termes. Un bon R² ne garantit pas de bonnes prévisions.'],
+  isoreponse: ['Courbe d’isoréponse', 'Une ligne qui relie les réglages donnant la même réponse prévue, comme une courbe de niveau sur une carte.'],
+  compromis: ['Compromis', 'La formule qui satisfait le mieux plusieurs objectifs à la fois, parfois contradictoires.'],
+};
+
+// Lecture en phrases d'une analyse (aide donnée à la demande)
+export function lecture(A, noms, niveaux, fmt, unite) {
+  const phrases = [];
+  const tri = [...A.effets].sort((a, b) => Math.abs(b.a) - Math.abs(a.a));
+  const net = tri.filter(e => (A.seuil ? e.significatif : true));
+  if (A.seuil && !net.length) return ['Aucun effet ne dépasse le seuil : avec ces mesures, on ne peut distinguer aucun effet de la dispersion. Cela ne prouve pas que les facteurs n’agissent pas.'];
+  if (!A.seuil) phrases.push('Il n’y a pas de seuil pour l’instant : on peut classer les effets par taille, sans dire lesquels sont réels.');
+  const principaux = net.filter(e => e.t.length === 1).slice(0, A.seuil ? 5 : 2);
+  principaux.forEach(e => {
+    const i = e.t[0];
+    const depend = net.some(q => q.t.length > 1 && q.t.includes(i) && A.seuil);
+    phrases.push(`${noms[i]} : passer de « ${niveaux[i][0]} » à « ${niveaux[i][1]} » fait ${e.a >= 0 ? 'monter' : 'baisser'} la réponse de ${fmt(Math.abs(2 * e.a))}${unite} en moyenne${depend ? ', mais cet effet dépend d’un autre facteur (voir ci-dessous)' : ''}.`);
+  });
+  net.filter(e => e.t.length > 1).slice(0, A.seuil ? 4 : 1).forEach(e => phrases.push(`Interaction entre ${e.t.map(i => noms[i]).join(' et ')} : l’effet de l’un change selon le niveau ${e.t.length > 2 ? 'des autres' : 'de l’autre'}. Lisez les deux ensemble.`));
+  const reste = A.seuil ? A.effets.filter(e => e.t.length === 1 && !e.significatif).map(e => noms[e.t[0]]) : [];
+  if (reste.length) phrases.push(`Sous le seuil pour ${reste.join(', ')} : on ne peut pas distinguer son effet moyen de la dispersion.`);
+  return phrases;
+}
