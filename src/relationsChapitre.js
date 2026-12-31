@@ -1054,6 +1054,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
   ],
   'tstl-thermique': [
     "θ_i = θ_e + Φ·R_th",
+    "Φ = Δθ/R_th",
     "Φ = q_m·c·ΔT",
     "R_th = frac(e|λ·S)",
     "R_totale = R₁ + R₂",
