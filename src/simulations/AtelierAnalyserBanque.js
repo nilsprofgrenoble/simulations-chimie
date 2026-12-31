@@ -556,7 +556,7 @@ export const PROBLEMES = [
       V('Δt = frac(Q|P)', 'Une puissance est une énergie par unité de temps.'),
       F('Q = m × L_v', 'Elle concerne la vaporisation : l’eau ne bout pas.'),
       F('P = U × I', 'L’intensité n’est pas utile pour conclure.'),
-      F('Φ = Δθ / R_th', 'Elle sert aux pertes à travers la paroi du ballon, négligées ici.'),
+      F('P = Δθ / R_th', 'Elle sert aux pertes à travers la paroi du ballon, négligées ici.'),
     ] },
     hypotheses: { options: [
       V('Les pertes thermiques sont négligées : toute l’énergie électrique chauffe l’eau', 'En réalité le ballon perd un peu de chaleur : la durée réelle sera un peu plus longue.'),
@@ -588,7 +588,7 @@ export const PROBLEMES = [
     id: 'chambrefroide', domaine: 'Transferts thermiques', titre: 'Une chambre froide bien dimensionnée ?',
     ...presenter({ schema: { type: 'chambreFroide' }, contexte: 'Une chambre froide est maintenue à basse température alors qu’il fait chaud dehors. Ses parois sont en mousse de polyuréthane.', liste: [['Température intérieure', '−18 °C'], ['Température extérieure', '25 °C'], ['Surface totale des parois', '20 m²'], ['Épaisseur des parois', '10 cm'], ['Conductivité thermique de la mousse', 'λ = 0,025 W·m⁻¹·K⁻¹'], ['Denrées déjà congelées', '300 kg'], ['Puissance que le groupe frigorifique peut extraire', '500 W']], question: 'Le groupe frigorifique suffit-il à compenser la chaleur qui entre par les parois ?' }),
     cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
-      V('Le flux thermique Φ qui traverse les parois, pour le comparer à 500 W', 'En régime permanent, le groupe doit extraire autant de chaleur qu’il en entre.'),
+      V('Le flux thermique P (noté aussi Φ) qui traverse les parois, pour le comparer à 500 W', 'En régime permanent, le groupe doit extraire autant de chaleur qu’il en entre.'),
       F('L’énergie nécessaire pour congeler les denrées', 'Elles sont déjà congelées : à température constante, elles n’échangent plus d’énergie.'),
       F('La température de la face extérieure de la paroi', 'Elle n’est pas nécessaire : seul l’écart entre l’intérieur et l’extérieur compte.'),
     ] },
@@ -602,13 +602,13 @@ export const PROBLEMES = [
     ],
     relations: { options: [
       V('R_th = frac(e|λ × S)', 'Résistance thermique d’une paroi plane.'),
-      V('Φ = frac(θ_ext − θ_int|R_th)', 'Le flux est l’écart de température divisé par la résistance thermique.'),
+      V('P = frac(θ_ext − θ_int|R_th)', 'Le flux est l’écart de température divisé par la résistance thermique.'),
       F('Q = m × c × Δθ', 'Les denrées ne changent pas de température : aucune énergie à leur retirer.'),
-      F('Φ = h × S × Δθ (convection)', 'Les échanges par convection aux surfaces sont négligés devant la résistance de l’isolant.'),
+      F('P = h × S × Δθ (convection)', 'Les échanges par convection aux surfaces sont négligés devant la résistance de l’isolant.'),
       F('P = U × I', 'Aucune grandeur électrique n’est donnée ni demandée.'),
     ] },
     hypotheses: { options: [
-      V('Régime permanent : les températures ne varient pas', 'C’est ce qui permet d’écrire Φ = Δθ / R_th.'),
+      V('Régime permanent : les températures ne varient pas', 'C’est ce qui permet d’écrire P = Δθ / R_th.'),
       V('Seule la conduction dans l’isolant compte (résistances superficielles négligées)', 'Les couches d’air au contact des parois ajoutent une petite résistance : le flux réel est un peu plus faible.'),
       V('Le flux traverse les parois perpendiculairement (coins et arêtes négligés)', 'C’est le modèle de la paroi plane.'),
       V('La porte reste fermée', 'Chaque ouverture fait entrer de l’air chaud : apport supplémentaire non compté ici.'),
@@ -620,8 +620,8 @@ export const PROBLEMES = [
         { id: 'e', t: 'Convertir l’épaisseur en mètres : e = 0,10 m', dep: [], e: '10 cm = 0,10 m.' },
         { id: 'R', t: 'Calculer la résistance thermique R_th = frac(e|λ × S)', dep: ['e'], e: 'R_th = frac(0,10|0,025 × 20) = 0,20 K·W⁻¹.' },
         { id: 'd', t: 'Calculer l’écart de température : Δθ = 25 − (−18)', dep: [], e: 'Δθ = 43 K.' },
-        { id: 'p', t: 'Calculer le flux Φ = Δθ / R_th', dep: ['R', 'd'], e: 'Φ = frac(43|0,20) = 215 W.' },
-        { id: 'c', t: 'Comparer Φ à 500 W et conclure', dep: ['p'], e: '215 W < 500 W.' },
+        { id: 'p', t: 'Calculer le flux P = Δθ / R_th', dep: ['R', 'd'], e: 'P = frac(43|0,20) = 215 W.' },
+        { id: 'c', t: 'Comparer P à 500 W et conclure', dep: ['p'], e: '215 W < 500 W.' },
       ],
       pieges: [
         ['Calculer l’énergie à extraire des denrées', 'Elles sont déjà congelées : rien à leur extraire en régime permanent.'],
@@ -629,11 +629,11 @@ export const PROBLEMES = [
       ],
     },
     conclusion: { q: 'Quelle conclusion obtient-on ?', options: [
-      V('Oui : Φ ≈ 215 W, moins que 500 W', 'R_th = 0,20 K·W⁻¹ et Φ = frac(43|0,20) = 215 W.'),
-      F('Oui : Φ ≈ 2 W', 'Résultat obtenu avec e = 10 : l’épaisseur doit être en mètres (0,10 m).'),
-      F('Oui : Φ ≈ 35 W', 'Écart de température mal calculé : 25 − (−18) = 43 K, pas 7 K.'),
+      V('Oui : P ≈ 215 W, moins que 500 W', 'R_th = 0,20 K·W⁻¹ et P = frac(43|0,20) = 215 W.'),
+      F('Oui : P ≈ 2 W', 'Résultat obtenu avec e = 10 : l’épaisseur doit être en mètres (0,10 m).'),
+      F('Oui : P ≈ 35 W', 'Écart de température mal calculé : 25 − (−18) = 43 K, pas 7 K.'),
     ] },
-    retenir: ['Paroi plane : R_th = frac(e|λ·S) ; Φ = Δθ / R_th.'],
+    retenir: ['Paroi plane : R_th = frac(e|λ·S) ; P = Δθ / R_th.'],
   },
   {
     id: 'chaufferie', domaine: 'Transferts thermiques', titre: 'La chaudière à vapeur peut-elle être alimentée ?',
@@ -1749,7 +1749,7 @@ export const HYPOTHESES = [
       F('La puissance de la bouilloire est constante pendant tout le chauffage', 'Inutile pour calculer l’énergie (elle servirait pour calculer la durée).'),
     ] },
   { id: 'paroi', domaine: 'Transferts thermiques', titre: 'Flux à travers une paroi',
-    enonce: 'On calcule le flux à travers un mur par Φ = Δθ / R_th, avec R_th = frac(e|λ·S).', options: [
+    enonce: 'On calcule le flux à travers un mur par P = Δθ / R_th, avec R_th = frac(e|λ·S).', options: [
       V('Régime permanent : températures constantes dans le temps', 'En régime variable, une partie de l’énergie sert à chauffer ou refroidir le mur.'),
       V('Transfert perpendiculaire à la paroi (paroi plane, bords négligés)', 'C’est le modèle de la paroi plane.'),
       V('Conductivité λ constante dans la paroi', 'Sinon R_th ne s’écrit pas simplement frac(e|λ·S).'),
@@ -2170,24 +2170,24 @@ export const PREVOIR = [
   { id: 'epaisseur', domaine: 'Transferts thermiques', titre: 'Isolant deux fois plus épais',
     enonce: 'On double l’épaisseur de l’isolant d’une paroi (même matériau, mêmes températures). L’isolant est la seule résistance thermique notable.', q: 'Le flux thermique est…', options: [
       F('divisé par 4', 'La résistance thermique d’une paroi plane est proportionnelle à e, pas à e² : R_th = frac(e|λ·S).'),
-      V('divisé par 2', 'R_th = frac(e|λ·S) double avec e ; Φ = frac(Δθ|R_th), donc le flux est divisé par 2.'),
+      V('divisé par 2', 'R_th = frac(e|λ·S) double avec e ; P = frac(Δθ|R_th), donc le flux est divisé par 2.'),
       F('multiplié par 2', 'Plus d’isolant augmente la résistance thermique et réduit le flux, il ne l’augmente pas.'),
-      F('inchangé', 'Δθ est identique mais R_th double : Φ = frac(Δθ|R_th) change.'),
+      F('inchangé', 'Δθ est identique mais R_th double : P = frac(Δθ|R_th) change.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('R_th = frac(e|λ·S) est proportionnelle à e : e double donc R_th double, et Φ = frac(Δθ|R_th) est divisé par 2', 'Le flux est inversement proportionnel à la résistance, elle-même proportionnelle à l’épaisseur.'),
+      V('R_th = frac(e|λ·S) est proportionnelle à e : e double donc R_th double, et P = frac(Δθ|R_th) est divisé par 2', 'Le flux est inversement proportionnel à la résistance, elle-même proportionnelle à l’épaisseur.'),
       F('la résistance thermique dépend de e², donc le flux est divisé par 4', 'Erreur classique : R_th est proportionnelle à e, pas à e² ; le facteur est 2.'),
-      F('les températures ne changent pas, donc le flux ne change pas', 'Δθ est constant, mais R_th double : le flux Φ = frac(Δθ|R_th) change.'),
+      F('les températures ne changent pas, donc le flux ne change pas', 'Δθ est constant, mais R_th double : le flux P = frac(Δθ|R_th) change.'),
     ] } },
   { id: 'surface', domaine: 'Transferts thermiques', titre: 'Surface doublée',
     enonce: 'On construit la même paroi sur une surface deux fois plus grande (mêmes matériaux, mêmes températures).', q: 'Le flux thermique total est…', options: [
-      V('doublé', 'R_th = frac(e|λ·S) est divisée par 2 : Φ double.'),
+      V('doublé', 'R_th = frac(e|λ·S) est divisée par 2 : P double.'),
       F('divisé par 2', 'Sens inversé : plus de surface, plus de flux.'),
       F('inchangé', 'Le flux total dépend de la surface traversée.'),
       F('multiplié par 4', 'Le flux est proportionnel à S, pas à S².'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('R_th = frac(e|λ·S) est divisée par 2 quand S double : à Δθ constant, Φ = frac(Δθ|R_th) double', 'Plus de surface laisse passer proportionnellement plus de chaleur.'),
+      V('R_th = frac(e|λ·S) est divisée par 2 quand S double : à Δθ constant, P = frac(Δθ|R_th) double', 'Plus de surface laisse passer proportionnellement plus de chaleur.'),
       F('plus de surface demande plus de matière, donc la résistance augmente et le flux diminue', 'Plus de surface, c’est plus de chemins pour la chaleur : la résistance diminue.'),
       F('le flux est proportionnel à S², comme une aire', 'Le flux est proportionnel à S (R_th ∝ frac(1|S)), pas à S².'),
     ] } },
@@ -7332,15 +7332,15 @@ export const PREVOIR = [
     ] } },
   { id: 'therm-prev-serie', domaine: 'Transferts thermiques', titre: 'Ajouter un isolant sur un mur',
     ...presenter({ contexte: 'Un mur de brique est recouvert sur toute sa surface d’une couche de laine minérale. Les températures intérieure et extérieure ne changent pas, le régime est permanent, et on néglige les résistances d’échange avec l’air.', liste: [['Résistance thermique du mur de brique', '0,020 K·W⁻¹'], ['Résistance thermique de la couche de laine minérale ajoutée', '0,060 K·W⁻¹']] }), q: 'Le flux thermique à travers le mur est…', options: [
-      V('divisé par 4', 'Les couches sont en série : R_tot = 0,020 + 0,060 = 0,080 K·W⁻¹, soit 4 fois la valeur initiale. Φ = frac(Δθ|R_tot) est donc divisé par 4 (par exemple de 1 000 W à 250 W pour 20 K d’écart).'),
+      V('divisé par 4', 'Les couches sont en série : R_tot = 0,020 + 0,060 = 0,080 K·W⁻¹, soit 4 fois la valeur initiale. P = frac(Δθ|R_tot) est donc divisé par 4 (par exemple de 1 000 W à 250 W pour 20 K d’écart).'),
       F('divisé par 3', 'La résistance de l’isolant vaut 3 fois celle de la brique, mais elle s’ajoute à celle de la brique : la résistance totale est multipliée par 4, pas par 3.'),
       F('divisé par 2', 'Ce serait le cas pour un isolant de même résistance que la brique (R_tot = 2 × 0,020). Ici l’isolant est 3 fois plus résistant.'),
-      F('inchangé', 'Δθ est identique, mais R_tot augmente : Φ = frac(Δθ|R_tot) diminue.'),
+      F('inchangé', 'Δθ est identique, mais R_tot augmente : P = frac(Δθ|R_tot) diminue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('les deux couches sont en série : les résistances thermiques s’additionnent, R_tot est multipliée par 4', 'R_tot = 0,020 + 0,060 = 0,080 K·W⁻¹, soit 4 fois la résistance du mur seul.'),
       F('seule la couche de laine compte : elle est 3 fois plus résistante, donc le flux est divisé par 3', 'La brique garde sa résistance : elle s’ajoute à celle de la laine, la résistance totale est multipliée par 4.'),
-      F('Δθ ne change pas, donc ajouter une couche ne change rien au flux', 'Φ = frac(Δθ|R_tot) : Δθ est constant, mais R_tot augmente.'),
+      F('Δθ ne change pas, donc ajouter une couche ne change rien au flux', 'P = frac(Δθ|R_tot) : Δθ est constant, mais R_tot augmente.'),
     ] } },
   { id: 'sig-prev-rampe-retard', domaine: 'Transmission de signaux numériques', titre: 'Une sonde plus rapide sur une montée en température',
     ...presenter({ contexte: 'Un réacteur est chauffé régulièrement. Une sonde du premier ordre y est plongée depuis plus de 100 s : l’écran affiche une température un peu différente de la réalité.', liste: [['Chauffe', '3 °C par minute'], ['Sonde actuelle', 'τ = 20 s']], suite: 'On la remplace par une sonde plus rapide, τ = 10 s (même réacteur, même chauffe).' }), q: 'L’écart entre la température affichée et la température réelle, une fois le régime établi, est…', options: [

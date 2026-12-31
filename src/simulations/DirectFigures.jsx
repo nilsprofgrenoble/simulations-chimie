@@ -148,14 +148,14 @@ function Vanne() {
 // Mur à deux couches : données du texte (e, λ, S) ; la résistance cherchée n'est pas indiquée
 function ParoiCouches() {
   return (
-    <Cadre hauteur={250} titre="Mur plan à deux couches de même surface S = 12 mètres carrés : du béton d’épaisseur e1 = 0,20 m et de conductivité λ1 = 1,4, puis de la laine de verre d’épaisseur e2 = 0,10 m et de conductivité λ2 = 0,040. Le flux thermique Φ traverse le mur de la face intérieure vers la face extérieure.">
+    <Cadre hauteur={250} titre="Mur plan à deux couches de même surface S = 12 mètres carrés : du béton d’épaisseur e1 = 0,20 m et de conductivité λ1 = 1,4, puis de la laine de verre d’épaisseur e2 = 0,10 m et de conductivité λ2 = 0,040. Le flux thermique P traverse le mur de la face intérieure vers la face extérieure.">
       <rect x="110" y="60" width="140" height="110" fill="#d6d3d1" stroke={MUR} strokeWidth="3" />
       <rect x="250" y="60" width="70" height="110" fill="#fde68a" stroke={MUR} strokeWidth="3" />
       <Texte x={180} y={108} gras>béton</Texte><Texte x={180} y={130} taille={14}>λ₁ = 1,4</Texte>
       <Texte x={285} y={108} gras taille={14}>laine</Texte><Texte x={285} y={130} taille={13}>λ₂=0,040</Texte>
       <Texte x={110} y={48} gras>intérieur</Texte><Texte x={320} y={48} gras>extérieur</Texte>
-      <Fleche x1={30} y1={115} x2={100} y2={115} c={COTE} /><Texte x={65} y={100} c={COTE} gras>Φ</Texte>
-      <Fleche x1={330} y1={115} x2={400} y2={115} c={COTE} /><Texte x={365} y={100} c={COTE} gras>Φ</Texte>
+      <Fleche x1={30} y1={115} x2={100} y2={115} c={COTE} /><Texte x={65} y={100} c={COTE} gras>P</Texte>
+      <Fleche x1={330} y1={115} x2={400} y2={115} c={COTE} /><Texte x={365} y={100} c={COTE} gras>P</Texte>
       <Fleche x1={110} y1={190} x2={250} y2={190} double /><Texte x={180} y={212} c={COTE} gras>e₁ = 0,20 m</Texte>
       <Fleche x1={250} y1={190} x2={320} y2={190} double /><Texte x={285} y={212} c={COTE} gras>e₂ = 0,10 m</Texte>
       <Texte x={215} y={238} c={GRIS} taille={14}>surface de chaque couche : S = 12 m²</Texte>

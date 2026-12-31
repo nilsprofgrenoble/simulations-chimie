@@ -331,7 +331,8 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   const ouvrir = (e, ou) => {
     try { if (ou) window.sessionStorage.setItem('chapitre-focus', JSON.stringify({ chap: c.id, ...(ou === 'rea' ? { rea: true } : { st: ou }) })); } catch { /* sans mémorisation */ }
     naviguer(e.atelier, e.ex);
-    if (e.chapitres) { try { const u = new URL(window.location.href); u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
+    // Toujours dire de quel chapitre on vient : « exercice suivant » doit rester dans ce chapitre, donc dans le programme du niveau
+    if (e.ex) { try { const u = new URL(window.location.href); if (e.chapitres) u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
   };
   const exosChap = exosDuChapitre(exos, c), exosRea = exosReaDuChapitre(exos, c);
   const exosPage = exosPageChapitre(exos, c), av = avecAide(c.id, avancementChapitre(exosPage, etoilesDe), eleve, etoilesSrv), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;

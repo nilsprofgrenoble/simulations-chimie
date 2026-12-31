@@ -46,7 +46,7 @@ function DeuxResistances() {
   return (
     <Cadre hauteur={175} titre="Deux parois soumises au même écart de température : la première a une résistance thermique R, la seconde une résistance thermique 2 R. Les flux thermiques sont inconnus.">
       {mur(70, 36, 'R')}{mur(280, 72, '2R')}
-      <Texte x={88} y={32} taille={20} gras c={COTE}>Φ₁</Texte><Texte x={316} y={32} taille={20} gras c={COTE}>Φ₂ = ?</Texte>
+      <Texte x={88} y={32} taille={20} gras c={COTE}>P₁</Texte><Texte x={316} y={32} taille={20} gras c={COTE}>P₂ = ?</Texte>
       <Texte x={220} y={164} taille={18} c={GRIS}>même écart de température ΔT</Texte>
     </Cadre>);
 }

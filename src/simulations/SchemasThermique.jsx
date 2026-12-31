@@ -94,7 +94,7 @@ function Mur({ a = 'couche 1', b = 'couche 2' }) {
       <rect x="140" y="30" width="60" height="130" fill="#fde68a" stroke={ENCRE} strokeWidth="2"/>
       <rect x="200" y="30" width="90" height="130" fill="#fdba74" stroke={ENCRE} strokeWidth="2"/>
       <T x="170" y="22" g>{a}</T><T x="250" y="22" g>{b}</T>
-      <Fl x1="80" y1="95" x2="345" y2="95" c={ROUGE}/><T x="375" y="100" c={ROUGE} g>Φ</T>
+      <Fl x1="80" y1="95" x2="345" y2="95" c={ROUGE}/><T x="375" y="100" c={ROUGE} g>P</T>
       <T x="70" y="60">face chaude</T><T x="360" y="60">face froide</T>
       <path d="M140 172 H200 M140 166 V178 M200 166 V178 M200 172 H290 M290 166 V178" stroke={ENCRE} strokeWidth="1.5"/>
       <T x="170" y="196">e₁</T><T x="245" y="196">e₂</T>

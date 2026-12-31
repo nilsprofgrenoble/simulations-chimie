@@ -39,14 +39,14 @@ const flux = {
     const Ti = n(c.Ti), Te = n(c.Te), R = n(c.R), dT = Math.abs(Ti - Te), phi = dT / R;
     const t = v => v.replace('-', '−'), moins = v => (n(v) < 0 ? `(${t(v)})` : v), chaud = Math.max(Ti, Te) === Ti ? [c.Ti, c.Te] : [c.Te, c.Ti];
     return {
-      enonce: `On étudie ${c.paroi}. La température est de ${t(c.Ti)}${NB}°C à l’intérieur et de ${t(c.Te)}${NB}°C à l’extérieur. Sa résistance thermique vaut ${c.R}${NB}K·W⁻¹. Calculez le flux thermique qui la traverse, en W.`,
-      schema: { type: 'paroi', valeurs: [['T_int', `${t(c.Ti)} °C`, 'donnees'], ['T_ext', `${t(c.Te)} °C`, 'donnees'], ['R_th', `${c.R} ${K_W}`, 'donnees'], ['Φ', `${ecrire(phi)} W`, 'calcul']] },
+      enonce: `On étudie ${c.paroi}. La température est de ${t(c.Ti)}${NB}°C à l’intérieur et de ${t(c.Te)}${NB}°C à l’extérieur. Sa résistance thermique vaut ${c.R}${NB}K·W⁻¹. Calculez le flux thermique qui la traverse, c’est-à-dire la puissance P (notée aussi Φ), en W.`,
+      schema: { type: 'paroi', valeurs: [['T_int', `${t(c.Ti)} °C`, 'donnees'], ['T_ext', `${t(c.Te)} °C`, 'donnees'], ['R_th', `${c.R} ${K_W}`, 'donnees'], ['P', `${ecrire(phi)} W`, 'calcul']] },
       lignes: [
         donnees([['T_int', `${t(c.Ti)} °C`], ['T_ext', `${t(c.Te)} °C`], ['R_th', `${c.R} ${K_W}`]]),
         nombre('conv', 'L’écart de température', { avant: `ΔT = ${chaud[0].replace('-', '−')} − ${moins(chaud[1])} =`, vrai: dT, texte: ecrire(dT), unite: 'K', aide: 'Retirez la température froide de la température chaude. Attention au signe moins.',
           pieges: [[Math.abs(Ti + Te), 'Un écart est une différence. Retirer un nombre négatif revient à l’ajouter.']] }),
-        formule('Φ', ['ΔT'], ['R_th'], ['ΔT', 'R_th'], 'Plus la paroi résiste, plus le flux est petit.'),
-        nombre('calcul', 'Le calcul', { fraction: [`${ecrire(dT)}`, `${c.R}`], avant: 'Φ =', vrai: phi, texte: ecrire(phi), unite: 'W', aide: 'Divisez l’écart de température par la résistance thermique.', pieges: [[dT * R, 'Ici on divise : la résistance freine le transfert.']] }),
+        formule('P', ['ΔT'], ['R_th'], ['ΔT', 'R_th'], 'Plus la paroi résiste, plus le flux est petit.'),
+        nombre('calcul', 'Le calcul', { fraction: [`${ecrire(dT)}`, `${c.R}`], avant: 'P =', vrai: phi, texte: ecrire(phi), unite: 'W', aide: 'Divisez l’écart de température par la résistance thermique.', pieges: [[dT * R, 'Ici on divise : la résistance freine le transfert.']] }),
       ],
     };
   },
@@ -61,13 +61,13 @@ const puissance = {
   faire(c) {
     const qm = n(c.q) / 3600, dT = n(c.Ts) - n(c.Te), phi = qm * 4180 * dT, qms = ecrire(qm);
     return {
-      enonce: `Dans un échangeur, ${c.q}${NB}L d’eau par heure entrent à ${c.Te}${NB}°C et ressortent à ${c.Ts}${NB}°C. Un litre d’eau a une masse de 1${NB}kg et sa capacité thermique massique vaut 4180${NB}J·kg⁻¹·K⁻¹. Calculez la puissance reçue par l’eau, en W.`,
-      schema: { type: 'echangeur', valeurs: [['q', `${c.q} L/h`, 'donnees'], ['T_e', `${c.Te} °C`, 'donnees'], ['T_s', `${c.Ts} °C`, 'donnees'], ['Φ', `${ecrire(phi)} W`, 'calcul']] },
+      enonce: `Dans un échangeur, ${c.q}${NB}L d’eau par heure entrent à ${c.Te}${NB}°C et ressortent à ${c.Ts}${NB}°C. Un litre d’eau a une masse de 1${NB}kg et sa capacité thermique massique vaut 4180${NB}J·kg⁻¹·K⁻¹. Calculez la puissance P reçue par l’eau (notée aussi Φ), en W.`,
+      schema: { type: 'echangeur', valeurs: [['q', `${c.q} L/h`, 'donnees'], ['T_e', `${c.Te} °C`, 'donnees'], ['T_s', `${c.Ts} °C`, 'donnees'], ['P', `${ecrire(phi)} W`, 'calcul']] },
       lignes: [
         donnees([['q', `${c.q} L/h`], ['T_e', `${c.Te} °C`], ['T_s', `${c.Ts} °C`]]),
         nombre('conv', 'Le débit en kg/s', { fraction: [c.q, '3600'], avant: 'q_m =', vrai: qm, texte: qms, unite: 'kg/s', aide: `1${NB}L d’eau pèse 1${NB}kg, et il y a 3600${NB}s dans une heure.`, pieges: [[n(c.q) / 60, 'Une heure compte 3600 s, pas 60.'], [n(c.q), 'Ce débit est encore par heure.']] }),
-        formule('Φ', ['q_m', 'c', 'ΔT'], [], ['q_m', 'c', 'ΔT'], 'La puissance augmente avec le débit, avec la capacité thermique et avec l’échauffement.'),
-        nombre('calcul', 'Le calcul', { avant: `Φ = ${qms} × 4180 × (${c.Ts} − ${c.Te}) =`, vrai: phi, texte: ecrire(phi), unite: 'W', aide: 'Calculez d’abord l’écart entre les parenthèses, puis multipliez les trois nombres.',
+        formule('P', ['q_m', 'c', 'ΔT'], [], ['q_m', 'c', 'ΔT'], 'La puissance augmente avec le débit, avec la capacité thermique et avec l’échauffement.'),
+        nombre('calcul', 'Le calcul', { avant: `P = ${qms} × 4180 × (${c.Ts} − ${c.Te}) =`, vrai: phi, texte: ecrire(phi), unite: 'W', aide: 'Calculez d’abord l’écart entre les parenthèses, puis multipliez les trois nombres.',
           pieges: [[n(c.q) * 4180 * dT, 'Vous avez gardé le débit en L/h. Prenez celui en kg/s.']] }),
       ],
     };
@@ -83,12 +83,12 @@ const surface = {
   faire(c) {
     const P = n(c.P) * 1000, S = P / (n(c.U) * n(c.dT)), Ps = ecrire(P);
     return {
-      enonce: `Un échangeur doit transférer une puissance de ${c.P}${NB}kW. Son coefficient global d’échange vaut ${c.U}${NB}W·m⁻²·K⁻¹ et l’écart de température moyen vaut ${c.dT}${NB}K. Quelle surface d’échange faut-il, en m² ?`,
-      schema: { type: 'echangeur', valeurs: [['Φ', `${c.P} kW`, 'donnees'], ['U', `${c.U} W·m⁻²·K⁻¹`, 'donnees'], ['ΔT_m', `${c.dT} K`, 'donnees'], ['S', `${ecrire(S)} m²`, 'calcul']] },
+      enonce: `Un échangeur doit transférer une puissance P (notée aussi Φ) de ${c.P}${NB}kW. Son coefficient global d’échange vaut ${c.U}${NB}W·m⁻²·K⁻¹ et l’écart de température moyen vaut ${c.dT}${NB}K. Quelle surface d’échange faut-il, en m² ?`,
+      schema: { type: 'echangeur', valeurs: [['P', `${c.P} kW`, 'donnees'], ['U', `${c.U} W·m⁻²·K⁻¹`, 'donnees'], ['ΔT_m', `${c.dT} K`, 'donnees'], ['S', `${ecrire(S)} m²`, 'calcul']] },
       lignes: [
-        donnees([['Φ', `${c.P} kW`], ['U', `${c.U} W·m⁻²·K⁻¹`], ['ΔT_m', `${c.dT} K`]]),
-        nombre('conv', 'La puissance en watts', { avant: `Φ = ${c.P}${NB}kW =`, vrai: P, texte: Ps, unite: 'W', aide: `1${NB}kW vaut 1000${NB}W.` }),
-        formule('S', ['Φ'], ['U', 'ΔT_m'], ['Φ', 'U', 'ΔT_m'], 'Partez de Φ = U × S × ΔT_m et isolez la surface.'),
+        donnees([['P', `${c.P} kW`], ['U', `${c.U} W·m⁻²·K⁻¹`], ['ΔT_m', `${c.dT} K`]]),
+        nombre('conv', 'La puissance en watts', { avant: `P = ${c.P}${NB}kW =`, vrai: P, texte: Ps, unite: 'W', aide: `1${NB}kW vaut 1000${NB}W.` }),
+        formule('S', ['P'], ['U', 'ΔT_m'], ['P', 'U', 'ΔT_m'], 'Partez de P = U × S × ΔT_m et isolez la surface.'),
         nombre('calcul', 'Le calcul', { fraction: [Ps, `${c.U} × ${c.dT}`], avant: 'S =', vrai: S, texte: ecrire(S), unite: 'm²', aide: 'Calculez d’abord le bas (U × ΔT_m), puis divisez la puissance en watts par ce résultat.',
           pieges: [[S / 1000, 'La puissance est restée en kW : prenez la valeur en watts.']] }),
       ],

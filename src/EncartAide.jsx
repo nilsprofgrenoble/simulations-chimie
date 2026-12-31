@@ -7,6 +7,8 @@ import { SERIES_AIDE } from './aideSeries';
 import { exercice } from './aideModele';
 import { Schema } from './AideSchemas';
 import AideEfface from './AideEfface';
+import { codePas } from './codesPas';
+import { chapDeLUrl } from './slugs';
 import { cleAide, etoilesAide, lireAide, garderAide } from './aideEtoiles';
 import { enregistrerAide } from './aideEnvoi';
 
@@ -31,6 +33,18 @@ export default function EncartAide({ chap, eleve, etoilesSrv, noterEtoiles }) {
     return () => { window.removeEventListener('keydown', f); document.documentElement.style.overflow = avant; };
   }, [ouvert]);
   const serie = SERIES_AIDE[chap];
+  // Arrivée par un code PASn : « pas=famille » dans l'adresse, lu puis retiré ; l'événement couvre le cas où la page du chapitre est déjà affichée
+  useEffect(() => {
+    const lire = () => {
+      const u = new URL(window.location.href), famille = u.searchParams.get('pas');
+      if (!famille || !serie || chapDeLUrl() !== chap || !serie.familles.some(f => f.id === famille)) return;
+      u.searchParams.delete('pas'); window.history.replaceState(null, '', u.toString());
+      garderAide(serie.id, { ...lireAide(serie.id), famille }); setOuvert(true);
+    };
+    const t = setTimeout(lire, 0);
+    window.addEventListener('ouvrir-pas', lire);
+    return () => { clearTimeout(t); window.removeEventListener('ouvrir-pas', lire); };
+  }, [chap, serie]);
   if (!serie) return null;
   const notes = etoilesAide(serie.id, eleve, etoilesSrv);
   const ouvrir = famille => { garderAide(serie.id, { ...lireAide(serie.id), famille }); setOuvert(true); };
@@ -52,6 +66,7 @@ export default function EncartAide({ chap, eleve, etoilesSrv, noterEtoiles }) {
             </span>
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, padding: '8px 10px', width: '100%', boxSizing: 'border-box' }}>
               <span style={{ fontWeight: 800, fontSize: 14.5, color: '#0b4f94', fontFamily: TITRE_B }}><Riche t={f.court}/></span>
+              <span style={{ fontSize: 12, color: KIT.txt2, fontWeight: 700 }}>code {codePas(chap, f.id)}</span>
               <span data-etoiles={cleAide(serie.id, f.id)}><Etoiles n={notes[i]} taille={13}/></span>
             </span>
           </button>))}
