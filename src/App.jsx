@@ -413,6 +413,7 @@ const SimulationStructPoly = paresseux(() => import("./simulations/StructPoly"),
 const SimulationPolymerisation = paresseux(() => import("./simulations/Polymerisation"), "SimulationPolymerisation");
 const SimulationChateauLabo = paresseux(() => import("./simulations/ChateauLabo"), "SimulationChateauLabo");
 const SimulationRegulTempLabo = paresseux(() => import("./simulations/RegulTempLabo"), "SimulationRegulTempLabo");
+const SimulationPlanFactorielOutil = paresseux(() => import("./simulations/PlanFactorielOutil"), "SimulationPlanFactorielOutil");   // outil 604 : exploiter un plan factoriel avec ses mesures
 const SimulationSimulateurTitrage = paresseux(() => import("./simulations/SimulateurTitrage"), "SimulateurTitrage");   // outil 436 : simulateur de titrages (logiciel paramétrable, sans parcours)
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
@@ -1114,6 +1115,7 @@ const SIMULATIONS = [
   { id:438, label:"De la structure aux propriétés : thermoplastique, élastomère, thermodurcissable", niveau:"BTS", icon:"🕸️", color:"#7c3aed", component: SimulationStructPoly },
   { id:437, label:"Thermogramme DSC : transition vitreuse, cristallisation et fusion", niveau:"BTS", icon:"🌡️", color:"#0369a1", component: SimulationDsc },
   { id:436, label:"Simulateur de titrages", niveau:"OUTIL", icon:"🧪", color:"#0369a1", component: SimulationSimulateurTitrage },
+  { id:604, label:"Plan factoriel : effets, modèle et compromis", niveau:"OUTIL", icon:"🔺", color:"#0b4f94", component: SimulationPlanFactorielOutil },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
 
@@ -1159,7 +1161,7 @@ function construireMenus() {
     if (m.key === "THEMES") return { ...m, groupes: [{ sims: [], contenu: ({ aller }) => <EnChargement><MenuThemes aller={aller} /></EnChargement> }] };
     // « Mesures Arduino en direct » : page autonome (public/arduino-direct.html), ouverte dans un nouvel onglet pour ne pas interrompre une acquisition en cours
     if (m.key === "OUTILS") return { ...m, groupes: [{ sims: OUTILS_ADMIN_IDS.map(id => SIMULATIONS.find(x => x.id === id)).filter(Boolean).map(fiche),
-      liens: [{ href: import.meta.env.BASE_URL + "?sim=40&quiz=1", icone: "direct", label: "Composer un quiz en direct", interne: true, desc: "Enseignants : choisir des questions de tous les niveaux et les lancer à la classe" }, { href: import.meta.env.BASE_URL + "?sim=601", icone: "hand", label: "Toutes les questions interactives", interne: true, desc: "Montrer du doigt, dessiner une courbe, composer un bécher, trouver l’erreur d’un TP : toutes les questions, rangées par classe et par chapitre" }, { href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }, { href: import.meta.env.BASE_URL + "?sim=462&parcours=enseignant", icone: "circuit", label: "Apprendre Arduino sans carte", interne: true, desc: "Jamais utilisé Arduino ? 4 courtes simulations pour câbler, téléverser et piloter une carte avant le TP" }, { href: import.meta.env.BASE_URL + "?sim=436", icone: "flask", label: "Simulateur de titrages", desc: "Composer le bécher et la burette, voir la courbe de titrage pH-métrique et la répartition des espèces, puis comparer à ses mesures dans le tableur" }] }] };
+      liens: [{ href: import.meta.env.BASE_URL + "?sim=40&quiz=1", icone: "direct", label: "Composer un quiz en direct", interne: true, desc: "Enseignants : choisir des questions de tous les niveaux et les lancer à la classe" }, { href: import.meta.env.BASE_URL + "?sim=601", icone: "hand", label: "Toutes les questions interactives", interne: true, desc: "Montrer du doigt, dessiner une courbe, composer un bécher, trouver l’erreur d’un TP : toutes les questions, rangées par classe et par chapitre" }, { href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }, { href: import.meta.env.BASE_URL + "?sim=462&parcours=enseignant", icone: "circuit", label: "Apprendre Arduino sans carte", interne: true, desc: "Jamais utilisé Arduino ? 4 courtes simulations pour câbler, téléverser et piloter une carte avant le TP" }, { href: import.meta.env.BASE_URL + "?sim=436", icone: "flask", label: "Simulateur de titrages", desc: "Composer le bécher et la burette, voir la courbe de titrage pH-métrique et la répartition des espèces, puis comparer à ses mesures dans le tableur" }, { href: import.meta.env.BASE_URL + "?sim=604", icone: "cube", label: "Plan factoriel", desc: "Saisir ses essais : effets, interactions, modèle, isoréponses et choix de la meilleure formule" }] }] };
     if (m.key === "COMP") {
       const sims = SIMULATIONS.filter(s => s.niveau === "COMP" && s.id !== 35).sort(   // 35 (lire un graphique) est un type de la porte S'APP (34) : on garde l'adresse ?sim=35 sans doublon dans le menu
         (a, b) => ORDRE_COMP.indexOf(a.id) - ORDRE_COMP.indexOf(b.id)).map(fiche);
@@ -1294,7 +1296,7 @@ export default function App() {
   useEffect(() => {
     const racine = document.getElementById('root');
     if (!racine) return;
-    racine.classList.toggle('page-large', [324, 325].includes(idAffiche));
+    racine.classList.toggle('page-large', [324, 325, 604].includes(idAffiche));
     return () => racine.classList.remove('page-large');
   }, [idAffiche]);
   useEffect(() => {
@@ -1511,7 +1513,7 @@ export default function App() {
             {/* pas de ligne sur les pages (COMPTE) ni sur les outils (OUTIL : simulateur de titrages…), qui n'ont pas de prérequis à vérifier (Nils, 21 déc. 2026) */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && active.niveau !== 'OUTIL' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
             </div>
-            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 601 && activeId !== 602 && activeId !== 603 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
+            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 601 && activeId !== 602 && activeId !== 603 && activeId !== 604 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}

@@ -1,0 +1,70 @@
+/* Outil « Plan factoriel » (sim 604) */
+.po { text-align: left; color: #0f172a; font-family: 'Nunito', 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5; }
+.po * { box-sizing: border-box; }
+.po h2 { font-family: inherit; font-size: 19px; font-weight: 800; margin: 0 0 4px; color: #0f172a; letter-spacing: 0; }
+.po h3 { font-family: inherit; font-size: 16px; font-weight: 800; margin: 0 0 6px; color: #0f172a; }
+.po p { margin: 0 0 8px; }
+.po-carte { background: #fff; border: 1px solid #d5dfeb; border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; min-width: 0; }
+.po-aide { color: #334155; font-size: 14px; }
+.po-barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.po-btn { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 7px 14px; border-radius: 999px; border: 2px solid #cbd5e1; background: #fff; color: #0f172a; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.po-btn:hover { border-color: #0b4f94; }
+.po-btn.plein { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+.po-btn:disabled { opacity: .4; cursor: default; }
+.po-etapes { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 2px; }
+.po-etapes button { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 14px; border: 2px solid #d5dfeb; border-radius: 14px; background: #fff; font: inherit; font-weight: 800; color: #334155; cursor: pointer; }
+.po-etapes button span { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; background: #e3ebf6; font-size: 13px; }
+.po-etapes button em { font-style: normal; white-space: nowrap; }
+.po-etapes button[aria-current] { border-color: #0b4f94; background: #dce9f7; color: #0f172a; }
+.po-etapes button[aria-current] span { background: #0b4f94; color: #fff; }
+.po input, .po select { font: inherit; font-size: 15px; color: #0f172a; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 6px 8px; min-height: 38px; max-width: 100%; }
+.po input:focus, .po select:focus { outline: 2px solid #0b4f94; outline-offset: 1px; }
+.po input.faux { border-color: #b91c1c; background: #fef2f2; }
+.po input[type=range] { width: 100%; min-height: 32px; padding: 0; border: 0; accent-color: #0b4f94; }
+.po label.champ { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 800; color: #334155; min-width: 0; }
+.po-fact { display: grid; grid-template-columns: 34px minmax(0, 2.2fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; margin-bottom: 8px; }
+.po-rep { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, .8fr) 40px; gap: 8px; align-items: end; margin-bottom: 8px; }
+.po-lettre { display: inline-flex; width: 34px; height: 38px; border-radius: 9px; align-items: center; justify-content: center; font-weight: 800; background: #0b4f94; color: #fff; }
+.po-moins { color: #1d4ed8; font-weight: 800; }
+.po-plus { color: #c2410c; font-weight: 800; }
+.po-defile { overflow-x: auto; max-width: 100%; }
+.po table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.po th, .po td { padding: 5px 7px; text-align: center; border-bottom: 1px solid #e2e8f0; font-size: 14px; white-space: nowrap; }
+.po th { font-size: 12.5px; color: #334155; border-bottom: 1.5px solid #cbd5e1; white-space: normal; vertical-align: bottom; }
+.po td input { width: 100%; min-width: 86px; text-align: center; }
+.po tr.mieux td { background: #fef3c7; }
+.po-reps-choix { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.po-grille2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.po-grille2 > .po-carte { margin-bottom: 0; }
+.po-grille2 { margin-bottom: 14px; }
+.po-cubes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+.po-cubes figure { margin: 0; }
+.po-cubes figcaption { text-align: center; font-weight: 800; font-size: 13px; }
+.po-cubes svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.po-graphe { display: block; width: 100%; max-width: 560px; margin: 0 auto; }
+.po-carre { max-width: 420px; }
+.po-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.po-mini { display: block; width: 100%; max-width: 300px; margin: 0 auto; }
+.po-calcul { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; margin-top: 8px; }
+.po-calcul div { margin: 3px 0; overflow-wrap: anywhere; }
+.po-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 3px; }
+.po-frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
+.po-grand { font-size: 30px; font-weight: 800; line-height: 1.2; }
+.po-curseurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.po-note { display: inline-block; height: 8px; border-radius: 4px; background: #0b4f94; }
+.po-alerte { border-left: 4px solid #d97706; background: #fffbeb; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 8px 0; }
+.po-impression { display: none; }
+@media (max-width: 620px) {
+  .po-carte { padding: 12px; }
+  .po-etapes button { flex: 0 0 auto; min-width: 46px; padding: 6px 9px; }
+  .po-etapes button[aria-current] { flex: 1 0 auto; }
+  .po-etapes button:not([aria-current]) em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .po-fact { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); }
+  .po-fact label:first-of-type { grid-column: 2 / -1; }
+  .po-fact label:nth-of-type(2) { grid-column: 1 / 2; }
+}
+@media print {
+  .po-barre, .po-etapes, .po-pas-imprimer { display: none !important; }
+  .po-carte { break-inside: avoid; border-color: #999; }
+  .po-impression { display: block; }
+}
