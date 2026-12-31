@@ -11333,6 +11333,42 @@ const genChaudiereGuide = () => {
       { id: 'g2', type: 'num', q: <>Avec q<sub>m</sub> = <b>{avecU(qm, 'kg/s', 3)}</b> et ΔT = <b>{nb(dT)}{NB}K</b>, calculez Φ = q<sub>m</sub>·c·ΔT, en kW.</>, unite: 'kW', vrai: Phi, csMin: 3, pieges: [[Phi * 1000, 'C’est la valeur en watts : on demande des kilowatts (divisez par 1 000).'], [qL * c * dT / 1000, 'Le débit est resté en L/min : il faut des kg/s.'], [qm * dT / 1000, 'Vous avez oublié c.']], aide: 'Multipliez q_m, c et ΔT, puis divisez par 1 000 pour les kW.', expl: <>Φ = {nb(qm, 3)} × 4 180 × {nb(dT)} = {nb(Phi * 1000, 3)}{NB}W = <b>{avecU(Phi, 'kW', 3)}</b>.</> },
     ] };
 };
+// Chaudière et échangeurs (TSTL) : puissance avec vaporisation, débit de gaz, condensation, coefficient global U à partir de mesures.
+const genChaudiereVapeurGuide = () => {
+  const qh = tire([0.5, 1.0, 1.5, 2.0, 3.0]), te = tire([15, 20, 40, 60]), c = 4180, Lv = 2.26e6, qm = qh * 1000 / 3600, dT = 100 - te, P1 = qm * c * dT / 1000, P2 = qm * Lv / 1000, P = P1 + P2;
+  return { formulaire: ['P = q_m·c·Δθ', 'P = q_m·L_v', 'c(eau) = 4 180 J·kg⁻¹·K⁻¹', 'L_v(eau, 100 °C) = 2,26×10⁶ J·kg⁻¹'], intro: <>Une chaudière produit <b>{nb(qh)}{NB}t/h</b> de vapeur à <b>100{NB}°C</b> (pression atmosphérique) à partir d’eau liquide à <b>{nb(te)}{NB}°C</b>. Pertes négligées. On cherche la puissance thermique reçue par l’eau, en kW.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez le débit {nb(qh)}{NB}t/h en kg/s.</>, unite: 'kg/s', vrai: qm, csMin: 2, pieges: [[qh / 3600, 'La tonne n’est pas convertie : 1 t = 1 000 kg.'], [qh * 1000, 'Il reste à passer de l’heure à la seconde : divisez par 3 600.']], aide: '1 t = 1 000 kg et 1 h = 3 600 s.', expl: <>{nb(qh * 1000)} / 3 600 = <b>{avecU(qm, 'kg/s', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Puissance pour <b>chauffer</b> l’eau liquide jusqu’à 100{NB}°C : P₁ = q<sub>m</sub>·c·Δθ, en kW.</>, unite: 'kW', vrai: P1, csMin: 2, pieges: [[P1 * 1000, 'C’est la valeur en watts : divisez par 1 000.'], [qm * c * 100 / 1000, 'L’écart de température part de la température d’entrée, pas de 0 °C.']], aide: 'Δθ = 100 °C − température d’entrée.', expl: <>P₁ = {nb(qm)} × 4 180 × {nb(dT)} = <b>{avecU(P1, 'kW', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Puissance pour <b>vaporiser</b> ce débit d’eau à 100{NB}°C : P₂ = q<sub>m</sub>·L<sub>v</sub>, en kW.</>, unite: 'kW', vrai: P2, csMin: 2, pieges: [[P2 * 1000, 'C’est la valeur en watts : divisez par 1 000.'], [P2 * dT, 'Pendant la vaporisation la température ne change pas : il n’y a pas de Δθ.']], aide: 'Pas de Δθ : la température reste à 100 °C.', expl: <>P₂ = {nb(qm)} × 2,26×10⁶ = <b>{avecU(P2, 'kW', 3)}</b>.</> },
+      { id: 'g3', type: 'num', q: <>Puissance totale P = P₁ + P₂, en kW.</>, unite: 'kW', vrai: P, csMin: 2, pieges: [[P2 - P1, 'Les deux puissances s’ajoutent.'], [P2, 'Le chauffage de l’eau liquide est oublié.']], aide: 'Additionnez les deux puissances.', expl: <>P = {nb(P1)} + {nb(P2)} = <b>{avecU(P, 'kW', 3)}</b>.</> },
+    ] };
+};
+const genChaudiereGazGuide = () => {
+  const Pu = tire([24, 35, 60, 120, 250]), eta = tire([85, 90, 92, 95]), pci = tire([35, 36, 37]), Pc = Pu / (eta / 100), q = Pc * 1000 / (pci * 1e6), qh = q * 3600;
+  return { formulaire: ['η = frac(P_utile|P_comb)', 'P_comb = q_v·PCI', '1 MJ = 10⁶ J'], intro: <>Une chaudière à gaz transmet à l’eau une puissance utile de <b>{nb(Pu)}{NB}kW</b>, avec un rendement de <b>{nb(eta)}{NB}%</b>. Pouvoir calorifique inférieur du gaz : <b>PCI = {nb(pci)}{NB}MJ·m⁻³</b>. On cherche le débit de gaz.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Quelle puissance la combustion du gaz doit-elle libérer, P<sub>comb</sub>, en kW ?</>, unite: 'kW', vrai: Pc, csMin: 2, pieges: [[Pu * eta / 100, 'Avec des pertes, il faut plus que la puissance utile : on divise par le rendement.'], [Pu / eta, 'Le rendement s’écrit comme un nombre : 90 % = 0,90.']], aide: 'P_comb = P_utile / η.', expl: <>P<sub>comb</sub> = {nb(Pu)} / {nb(eta / 100)} = <b>{avecU(Pc, 'kW', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Débit volumique de gaz q<sub>v</sub> = <Frac haut="P_comb" bas="PCI" />, en m³/s.</>, unite: 'm³/s', vrai: q, csMin: 2, pieges: [[Pc / (pci * 1e6), 'La puissance est restée en kW : il faut des watts.'], [Pc * 1000 / pci, 'Le PCI est en MJ : il faut des joules.'], [pci * 1e6 / (Pc * 1000), 'La division est à l’envers.']], aide: 'Puissance en W et PCI en J·m⁻³.', expl: <>q<sub>v</sub> = <Frac haut={nb(Pc * 1000)} bas={nb(pci * 1e6)} /> = <b>{avecU(q, 'm³/s', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Exprimez ce débit en m³/h.</>, unite: 'm³/h', vrai: qh, csMin: 2, pieges: [[q / 3600, 'En une heure on brûle plus qu’en une seconde : multipliez par 3 600.'], [q * 60, '1 h = 3 600 s.']], aide: 'Multipliez par 3 600.', expl: <>{nb(q)} × 3 600 = <b>{avecU(qh, 'm³/h', 3)}</b>.</> },
+    ] };
+};
+const genCondenseurGuide = () => {
+  const qv = tire([0.010, 0.015, 0.020, 0.030]), te = 15, ts = tire([45, 55, 60]), c = 4180, Lv = 2.26e6, P = qv * Lv / 1000, qe = P * 1000 / (c * (ts - te));
+  return { formulaire: ['P = q_m·L_v', 'P = q_m·c·Δθ', 'c(eau) = 4 180 J·kg⁻¹·K⁻¹', 'L_v(eau, 100 °C) = 2,26×10⁶ J·kg⁻¹'], intro: <>Dans un échangeur, <b>{nb(qv)}{NB}kg/s</b> de vapeur d’eau à 100{NB}°C se condensent entièrement. La chaleur cédée chauffe de l’eau de <b>{nb(te)}{NB}°C</b> à <b>{nb(ts)}{NB}°C</b>. Pertes négligées.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Puissance cédée par la vapeur en se condensant, en kW.</>, unite: 'kW', vrai: P, csMin: 2, pieges: [[P * 1000, 'C’est la valeur en watts : divisez par 1 000.']], aide: 'Changement d’état : P = q_m·L_v.', expl: <>P = {nb(qv)} × 2,26×10⁶ = <b>{avecU(P, 'kW', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Débit d’eau froide q<sub>eau</sub> = <Frac haut="P" bas="c·Δθ" />, en kg/s.</>, unite: 'kg/s', vrai: qe, csMin: 2, pieges: [[qe / 1000, 'La puissance est restée en kW : il faut des watts.'], [P * 1000 / (c * ts), 'Δθ est l’écart entre la sortie et l’entrée de l’eau.'], [P * 1000 * (ts - te) / c, 'Δθ divise aussi : q = P / (c × Δθ).']], aide: 'L’eau froide reçoit toute la puissance cédée par la vapeur.', expl: <>q<sub>eau</sub> = <Frac haut={nb(P * 1000)} bas={`4 180 × ${nb(ts - te)}`} /> = <b>{avecU(qe, 'kg/s', 3)}</b>.</> },
+    ] };
+};
+const genCoefUGuide = () => {
+  const qm = tire([0.10, 0.15, 0.20, 0.25, 0.30]), te = tire([14, 15, 17, 18]), dT = tire([8, 10, 12, 15]), ts = te + dT, S = tire([0.50, 0.80, 1.0]), ml = tire([22, 25, 28, 30]), P = qm * 4180 * dT, U = P / (S * ml);
+  return { formulaire: ['P = q_m·c·Δθ', 'P = U·S·ΔT_ml', 'c(eau) = 4 180 J·kg⁻¹·K⁻¹'], intro: <>Essai sur un échangeur : l’eau froide, de débit <b>{nb(qm)}{NB}kg/s</b>, entre à <b>{nb(te)}{NB}°C</b> et sort à <b>{nb(ts)}{NB}°C</b>. Surface d’échange <b>S = {nb(S)}{NB}m²</b> ; écart de température moyen calculé à partir des quatre températures : <b>ΔT<sub>ml</sub> = {nb(ml)}{NB}K</b>. On cherche le coefficient global d’échange U.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Puissance reçue par l’eau froide, en W.</>, unite: 'W', vrai: P, csMin: 2, pieges: [[qm * 4180 * ts, 'Δθ est l’écart entre la sortie et l’entrée.']], aide: 'P = q_m·c·Δθ.', expl: <>P = {nb(qm)} × 4 180 × {nb(dT)} = <b>{avecU(P, 'W', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Coefficient global d’échange U = <Frac haut="P" bas="S·ΔT_ml" />, en W·m⁻²·K⁻¹.</>, unite: 'W·m⁻²·K⁻¹', vrai: U, csMin: 2, pieges: [[P / (S * dT), 'Utilisez l’écart moyen ΔT_ml entre les deux fluides, pas l’échauffement de l’eau froide.'], [P * S / ml, 'S est au dénominateur.']], aide: 'Isolez U dans P = U·S·ΔT_ml.', expl: <>U = <Frac haut={nb(P)} bas={`${nb(S)} × ${nb(ml)}`} /> = <b>{avecU(U, 'W·m⁻²·K⁻¹', 3)}</b>.</> },
+    ] };
+};
 const MATERIAUX = [{ n: 'brique', l: 0.84, e: [15, 20, 25] }, { n: 'béton', l: 1.7, e: [15, 20] }, { n: 'laine de verre', l: 0.04, e: [8, 10, 12] }, { n: 'plâtre', l: 0.35, e: [1, 1.3, 2] }];
 const genParoiBase = () => {
   const [a, b] = [...MATERIAUX].sort(() => Math.random() - 0.5).slice(0, 2), e1 = tire(a.e), e2 = tire(b.e), S = tire([8, 10, 12, 15]), dth = tire([15, 18, 20, 22]);
@@ -12241,6 +12277,10 @@ const FAMILLES_BRUTES = [
   { id: 'electro-guide', groupe: 'Formules', domaine: 'Électrodéposition : électricité et rendement', titre: 'Niveau 3 : masse déposée, de la durée en minutes à la masse, formule d’abord', gen: sansAmbiguite(genElectroGuide) },
   { id: 'batterie-guide', groupe: 'Unités', domaine: 'Batterie : énergie disponible et durée de fonctionnement', titre: 'Niveau 3 : batterie, de mA·h à la durée de fonctionnement, formule d’abord', gen: sansAmbiguite(genBatterieGuide) },
   { id: 'chaudiere-guide', groupe: 'Unités', domaine: 'Transferts thermiques', titre: 'Niveau 3 : puissance d’une chaudière Φ = q_m·c·ΔT, du débit en L/min aux kW', gen: sansAmbiguite(genChaudiereGuide) },
+  { id: 'chaudiere-vapeur-guide', groupe: 'Unités', domaine: 'Transferts thermiques', titre: 'Niveau 3 : chaudière à vapeur, chauffer puis vaporiser l’eau', gen: sansAmbiguite(genChaudiereVapeurGuide) },
+  { id: 'chaudiere-gaz-guide', groupe: 'Unités', domaine: 'Transferts thermiques', titre: 'Niveau 3 : débit de gaz d’une chaudière à partir du pouvoir calorifique', gen: sansAmbiguite(genChaudiereGazGuide) },
+  { id: 'condenseur-guide', groupe: 'Unités', domaine: 'Transferts thermiques', titre: 'Niveau 3 : échangeur avec condensation, puissance et débit d’eau froide', gen: sansAmbiguite(genCondenseurGuide) },
+  { id: 'coef-u-guide', groupe: 'Unités', domaine: 'Transferts thermiques', titre: 'Niveau 3 : coefficient global d’échange U à partir d’un essai', gen: sansAmbiguite(genCoefUGuide) },
   { id: 'paroi-guide', groupe: 'Formules', domaine: 'Transferts thermiques', titre: 'Niveau 3 : flux à travers une paroi à deux couches, formule d’abord', gen: sansAmbiguite(genParoiGuide) },
   { id: 'corde-guide', groupe: 'Formules', domaine: 'Corde vibrante', titre: 'Niveau 3 : fréquence d’un mode propre de corde, formule d’abord', gen: sansAmbiguite(genCordeGuide) },
   { id: 'photo-guide', groupe: 'Unités', domaine: 'Panneau photovoltaïque : rendement et bilan énergétique', titre: 'Niveau 3 : rendement d’un panneau, de cm² au pourcentage, formule d’abord', gen: sansAmbiguite(genPhotoGuide) },

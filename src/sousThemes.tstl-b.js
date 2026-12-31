@@ -62,9 +62,9 @@ export default {
     { id: 'melange', nom: 'Mélanges, changements d’état et pertes', capacite: 'Faire le bilan thermique d’un système avec mélange, changement d’état ou pertes (principe de conservation de l’énergie).',
       refs: ['35:bouilloire', '77:plausible:melange', '77:plausible:melange-3', '37:prevoir:therm-prev-glace', '77:compat:therm-fusion-glace', '77:plausible:therm-pertes-ok'] },
     { id: 'echangeur', nom: 'Échangeurs thermiques', capacite: 'Évaluer la puissance échangée entre deux fluides ; reconnaître un montage à co-courant ou à contre-courant ; dimensionner un échangeur avec la relation P = U·S·ΔT_ml.',
-      refs: ['34:echangeur', '34:ech-legende-contre-courant', '37:hypothese:therm-hyp-echangeur', '77:plausible:therm-cocourant-faux', '37:prevoir:therm-prev-contre-courant', '37:relation:therm-rel-dimensionner', '77:plausible:therm-val-echangeur-surface', '37:prevoir:aud-ana-condenseur', '37:prevoir:aud-ana-echangeur-k'] },
+      refs: ['34:echangeur', '34:ech-legende-contre-courant', '37:hypothese:therm-hyp-echangeur', '77:plausible:therm-cocourant-faux', '37:prevoir:therm-prev-contre-courant', '37:relation:therm-rel-dimensionner', '77:plausible:therm-val-echangeur-surface', '37:prevoir:aud-ana-condenseur', '37:prevoir:aud-ana-echangeur-k', '36:condenseur-guide', '36:coef-u-guide', '37:relation:therm-ech-mesures', '77:plausible:therm-val-coef-u'] },
     { id: 'chaudiere', nom: 'Chaudière : puissance et débit de combustible', capacite: 'Évaluer la puissance thermique nécessaire à une chaudière avec ou sans changement d’état, puis le débit de combustible à partir de son pouvoir calorifique.',
-      refs: ['36:chaudiere-guide', '37:relation:vaporiser', '37:relation:therm-rel-chaudiere', '77:plausible:therm-val-chaudiere-debit'] },
+      refs: ['36:chaudiere-guide', '37:relation:vaporiser', '37:relation:therm-rel-chaudiere', '77:plausible:therm-val-chaudiere-debit', '36:chaudiere-vapeur-guide', '36:chaudiere-gaz-guide', '37:probleme:chaufferie', '77:plausible:therm-val-debit-gaz'] },
   ],
   'tstl-cristallisation': [
     { id: 'evaporation', nom: 'Concentrer une solution par évaporation', capacite: 'Expliquer le principe de la concentration d’une solution par évaporation ; réaliser un bilan de matière sur une opération d’évaporation.',
