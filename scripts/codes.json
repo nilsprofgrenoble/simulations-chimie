@@ -5378,5 +5378,13 @@
  "36:plie-sti2-onde": "REA674",
  "36:plie-sti2-son": "REA675",
  "36:plie-sti2-em": "REA676",
- "36:plie-tstl-machines": "REA677"
+ "36:plie-tstl-machines": "REA677",
+ "37:probleme:chaufferie": "ANA2168",
+ "37:relation:therm-ech-mesures": "ANA2169",
+ "77:plausible:therm-val-debit-gaz": "VAL1319",
+ "77:plausible:therm-val-coef-u": "VAL1320",
+ "36:chaudiere-vapeur-guide": "REA678",
+ "36:chaudiere-gaz-guide": "REA679",
+ "36:condenseur-guide": "REA680",
+ "36:coef-u-guide": "REA681"
 }

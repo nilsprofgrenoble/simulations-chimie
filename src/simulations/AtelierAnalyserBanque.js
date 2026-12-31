@@ -636,6 +636,57 @@ export const PROBLEMES = [
     retenir: ['Paroi plane : R_th = frac(e|λ·S) ; Φ = Δθ / R_th.'],
   },
   {
+    id: 'chaufferie', domaine: 'Transferts thermiques', titre: 'La chaudière à vapeur peut-elle être alimentée ?',
+    ...presenter({ contexte: 'Un atelier a besoin de vapeur d’eau à 100 °C. On installe une chaudière à gaz ; la conduite de gaz existante fournit au maximum 45 m³·h⁻¹.', liste: [['Production de vapeur', '500 kg par heure'], ['Eau d’alimentation', '20 °C'], ['Rendement de la chaudière', '90 %'], ['PCI du gaz', '36 MJ·m⁻³'], ['c (eau liquide)', '4 180 J·kg⁻¹·K⁻¹'], ['L_v à 100 °C', '2,26×10⁶ J·kg⁻¹'], ['Coût du gaz', '1,20 € par m³']], question: 'La conduite de gaz suffit-elle ?' }),
+    cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
+      V('Le débit volumique de gaz nécessaire, pour le comparer à 45 m³·h⁻¹', 'La conduite limite le débit de gaz : c’est lui qu’il faut calculer.'),
+      F('La température de la flamme, pour la comparer à 100 °C', 'La température de la flamme ne dit rien du débit de gaz.'),
+      F('Le coût horaire du gaz, pour le comparer au débit maximal', 'Un coût en euros ne se compare pas à un débit.'),
+    ] },
+    donnees: [
+      ['500 kg de vapeur par heure', true, 'Débit massique d’eau.'],
+      ['eau à 20 °C', true, 'Point de départ du chauffage.'],
+      ['rendement 90 %', true, 'Il relie la puissance utile à la puissance de combustion.'],
+      ['PCI 36 MJ·m⁻³', true, 'Énergie libérée par mètre cube de gaz.'],
+      ['c et L_v de l’eau', true, 'Pour chauffer puis vaporiser.'],
+      ['conduite : 45 m³·h⁻¹', true, 'C’est le critère.'],
+      ['1,20 € par m³', false, 'Le prix n’intervient pas dans la question posée.'],
+    ],
+    relations: { options: [
+      V('P₁ = q_m × c × Δθ', 'Chauffage de l’eau liquide jusqu’à 100 °C.'),
+      V('P₂ = q_m × L_v', 'Vaporisation à 100 °C.'),
+      V('q_gaz = frac(P₁ + P₂|η × PCI)', 'La combustion doit libérer plus que la puissance utile.'),
+      F('P = U × S × ΔT_ml', 'On ne cherche pas à dimensionner la surface d’échange.'),
+      F('q_gaz = frac(η × (P₁ + P₂)|PCI)', 'Avec des pertes, on divise par le rendement.'),
+    ] },
+    hypotheses: { options: [
+      V('Régime stationnaire : les débits et les températures sont constants', 'C’est ce qui permet de raisonner en puissances et en débits.'),
+      V('La vaporisation a lieu à 100 °C, sous la pression atmosphérique', 'La valeur de L_v donnée correspond à cette température.'),
+      V('La vapeur sort à 100 °C, sans être surchauffée', 'Une surchauffe demanderait une puissance supplémentaire.'),
+      F('Toute l’énergie de la combustion est reçue par l’eau', 'Faux : le rendement vaut 90 %.'),
+      F('La température de l’eau augmente pendant qu’elle se vaporise', 'La température reste constante pendant le changement d’état.'),
+    ] },
+    demarche: {
+      etapes: [
+        { id: 'q', t: 'Convertir le débit d’eau : q_m = frac(500|3 600)', dep: [], e: 'q_m ≈ 0,139 kg·s⁻¹.' },
+        { id: 'a', t: 'Calculer la puissance de chauffage P₁ = q_m × c × Δθ', dep: ['q'], e: 'P₁ = 0,139 × 4 180 × 80 ≈ 46 kW.' },
+        { id: 'b', t: 'Calculer la puissance de vaporisation P₂ = q_m × L_v', dep: ['q'], e: 'P₂ = 0,139 × 2,26×10⁶ ≈ 314 kW.' },
+        { id: 'g', t: 'Calculer le débit de gaz q_gaz = frac(P₁ + P₂|η × PCI)', dep: ['a', 'b'], e: 'q_gaz = frac(360×10³|0,90 × 36×10⁶) ≈ 1,11×10⁻² m³·s⁻¹, soit 40 m³·h⁻¹.' },
+        { id: 'c', t: 'Comparer à 45 m³·h⁻¹ et conclure', dep: ['g'], e: '40 m³·h⁻¹ < 45 m³·h⁻¹.' },
+      ],
+      pieges: [
+        ['Calculer P₂ avec un écart de température de 80 K', 'La vaporisation se fait à température constante : P₂ = q_m × L_v.'],
+        ['Multiplier la puissance utile par le rendement', 'Cela donnerait un débit de gaz trop faible.'],
+      ],
+    },
+    conclusion: { q: 'Quelle conclusion obtient-on ?', options: [
+      V('Oui : il faut environ 40 m³·h⁻¹, moins que 45 m³·h⁻¹', 'P ≈ 360 kW, dont près de neuf dixièmes pour la vaporisation.'),
+      F('Oui : il faut environ 5 m³·h⁻¹ seulement, très en dessous', 'La vaporisation a été oubliée.'),
+      F('Non : il faut environ 49 m³·h⁻¹, plus que ce que la conduite fournit', 'Le rendement a été compté deux fois : on ne divise qu’une fois par 0,90.'),
+    ] },
+    retenir: ['Chaudière : P = q_m·c·Δθ (+ q_m·L_v si vaporisation) ; débit de combustible q = P / (η·PCI).'],
+  },
+  {
     id: 'vinaigre', domaine: 'Chimie', titre: 'Le vinaigre est-il bien à 6 % ?',
     ...presenter({ contexte: 'Un vinaigre est vendu comme titrant « 6 % d’acidité » : 6 g d’acide éthanoïque pour 100 g de vinaigre. On le dilue 10 fois, puis on titre 10,0 mL de la solution diluée par une solution d’hydroxyde de sodium, en présence de phénolphtaléine.', liste: [['Dilution du vinaigre', '10 fois'], ['Prise d’essai de la solution diluée', '10,0 mL'], ['Concentration de la solution d’hydroxyde de sodium', '0,100 mol·L⁻¹'], ['Volume à l’équivalence', '10,2 mL'], ['Masse molaire de l’acide éthanoïque', 'M = 60,0 g·mol⁻¹'], ['Densité du vinaigre', 'd = 1,01'], ['Température du titrage', '20 °C'], ['Critère', 'écart relatif avec 6 % d’au plus 5 % (incertitude du dosage)']], question: 'L’indication de l’étiquette est-elle vérifiée ?' }),
     cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
