@@ -241,7 +241,8 @@ const courbe = {
   },
 };
 
-export const THERMIQUE_TSTL = { id: 'tstl-thermique', sur: 'TSTL · Transferts thermiques', familles: [resistance, flux, puissance, surface, cop] };
+export const THERMIQUE_TSTL = { id: 'tstl-thermique', sur: 'TSTL · Transferts thermiques', familles: [resistance, flux, puissance, surface] };
+export const MACHINES_TSTL = { id: 'tstl-machines', sur: 'TSTL · Machines thermiques', familles: [cop] };
 export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [commande, programme, trace, boucle, courbe] };
 
 // ═══════════ Transport des fluides ═══════════

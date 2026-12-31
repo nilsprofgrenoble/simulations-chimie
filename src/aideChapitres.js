@@ -1,7 +1,8 @@
 // Chapitres qui ont des exercices « L'aide qui s'efface » (liste légère : les exercices ne sont chargés qu'à l'ouverture).
 export const CHAPITRES_AIDE = {
   '2gt-solutions': 'Concentration en masse, masse à peser, dilution',
-  'tstl-thermique': 'Résistance, flux, échangeurs, pompe à chaleur',
+  'tstl-thermique': 'Résistance, flux, échangeurs',
+  'tstl-machines': 'Coefficient de performance d’une pompe à chaleur',
   'tstl-regulation': 'Commande, programme, tracé, boucle, courbe',
   'tstl-fluides': 'Vitesse, pression dans une cuve, pompe',
   'tstl-distillation': 'Fraction molaire, rendement',
@@ -40,7 +41,8 @@ export const CHAPITRES_AIDE = {
 // Les types d'exercices de chaque chapitre (mêmes identifiants que les séries : vérifié par test).
 export const AIDE_FAMILLES = {
   '2gt-solutions': ['cm', 'masse', 'dilution'],
-  'tstl-thermique': ['rth', 'flux', 'eau', 'surface', 'cop'],
+  'tstl-thermique': ['rth', 'flux', 'eau', 'surface'],
+  'tstl-machines': ['cop'],
   'tstl-regulation': ['commande', 'programme', 'trace', 'boucle', 'courbe'],
   'tstl-fluides': ['vitesse', 'pression', 'pompe'],
   'tstl-distillation': ['fraction', 'rendement'],

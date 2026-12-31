@@ -1052,13 +1052,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "Φ = P = U·I",
     "P = U·I",
   ],
-  'tstl-thermique': [
-    "θ_i = θ_e + Φ·R_th",
-    "Φ = Δθ/R_th",
-    "Φ = q_m·c·ΔT",
-    "R_th = frac(e|λ·S)",
-    "R_totale = R₁ + R₂",
-    "P = λ·S·ΔT / e",
+  'tstl-machines': [
     "ΔU = W + Q_c + Q_f = 0",
     "Q_c = Q_f + W",
     "COP = Q_c / W",
@@ -1066,6 +1060,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "COP = Q_f / W",
     "T_c = -247,15 K",
     "T_f = -271,15 K",
+  ],
+  'tstl-thermique': [
+    "θ_i = θ_e + Φ·R_th",
+    "Φ = Δθ/R_th",
+    "Φ = q_m·c·ΔT",
+    "R_th = frac(e|λ·S)",
+    "R_totale = R₁ + R₂",
+    "P = λ·S·ΔT / e",
   ],
   'bts-tensioactifs': [
     "HLB = x_1·HLB_1 + (1 − x_1)·HLB_2",
