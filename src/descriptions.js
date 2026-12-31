@@ -153,6 +153,7 @@ export const DESCRIPTIONS = {
   "Piloter le moteur avec le code": "Construire la séquence des bobines et le délai d'un programme Arduino : oscillations du rotor, pas perdus si le délai est trop court ou la charge trop forte, force maximale, ordre incohérent, boucle ouverte.",
   "Paroi multicouche : résistance thermique": "Conduction à travers une paroi : R = e/(λS), résistances en série, P = ΔT/R, profil de température et part de chaque couche, dimensionnement d'un isolant, simple et double vitrage.",
   "Bouilloire : conductivité thermique de sa paroi": "Le TP de la bouilloire en virtuel : énergie perdue par l'eau (Q = m·C·ΔT), puissance, écart eau–air, λ de la paroi. Puis une bouilloire réaliste pour critiquer chaque hypothèse du modèle.",
+  "Chaudière : puissance et débit de combustible": "La puissance reçue par l'eau, avec ou sans vaporisation, puis le débit de gaz ou de fioul à partir du pouvoir calorifique et du rendement.",
   "Échangeur thermique : co-courant et contre-courant": "Échangeur coaxial : profils de température, bilan P_C = −P_F, écart moyen logarithmique ΔTm, surface d'échange et coefficient global U. Co-courant, contre-courant, et côté chaud à température constante (bain, vapeur).",
   "Titrages électrochimiques": "Potentiométrie, ampérométrie — courbes i=f(E) et suivi du titrage.",
   "Plan de mélange ternaire : lire un diagramme ternaire, concevoir un plan, exploiter le modèle": "Lire un diagramme ternaire, placer une composition à trois constituants, concevoir un plan de mélange et exploiter le modèle obtenu.",
