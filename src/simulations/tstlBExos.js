@@ -146,7 +146,7 @@ export const TSTLB_ANA = [
     ] } },
   // ── Transferts thermiques et machines thermiques ──
   { id: 'therm-prev-modes', domaine: 'Transferts thermiques', titre: 'Un thermos : quels transferts reste-t-il ?',
-    ...presenter({ contexte: 'Un thermos est formé de deux parois de verre séparées par du vide. Les faces des parois tournées vers le vide sont recouvertes d’une couche d’argent qui réfléchit le rayonnement infrarouge.' }),
+    ...presenter({ schema: { type: 'thermos' }, contexte: 'Un thermos est formé de deux parois de verre séparées par du vide. Les faces des parois tournées vers le vide sont recouvertes d’une couche d’argent qui réfléchit le rayonnement infrarouge.' }),
     q: 'On passe de l’air au vide entre les deux parois : quels transferts disparaissent ?', options: [
       V('la conduction et la convection, pas le rayonnement', 'La conduction et la convection ont besoin d’une matière pour transporter la chaleur. Le rayonnement, lui, se propage dans le vide : c’est pourquoi on réfléchit le rayonnement avec une couche d’argent.'),
       F('la conduction, la convection et le rayonnement', 'Le rayonnement traverse le vide (c’est ainsi que la chaleur du Soleil nous parvient) : le vide seul ne le supprime pas.'),
@@ -159,7 +159,7 @@ export const TSTLB_ANA = [
       F('la conduction n’a pas besoin de matière : elle se propage aussi dans le vide', 'La conduction se fait de proche en proche dans la matière : sans matière, pas de conduction.'),
     ] } },
   { id: 'therm-prev-contre-courant', domaine: 'Transferts thermiques', titre: 'Co-courant ou contre-courant ?',
-    ...presenter({ contexte: 'Dans un échangeur tubulaire, de l’eau chaude (qui entre à 80 °C) cède de la chaleur à de l’eau froide (qui entre à 15 °C). Les deux fluides ont même capacité thermique, l’échangeur est long et les pertes sont négligées.' }),
+    ...presenter({ schema: { type: 'montagesEchangeur' }, contexte: 'Dans un échangeur tubulaire, de l’eau chaude (qui entre à 80 °C) cède de la chaleur à de l’eau froide (qui entre à 15 °C). Les deux fluides ont même capacité thermique, l’échangeur est long et les pertes sont négligées.' }),
     q: 'Pour que l’eau froide puisse sortir plus chaude que l’eau chaude, il faut…', options: [
       V('un montage à contre-courant, avec un échangeur assez long', 'À contre-courant, l’eau froide qui sort rencontre l’eau chaude qui entre : elle peut se réchauffer jusqu’à une température proche de 80 °C, supérieure à celle de l’eau chaude à la sortie. Le second principe n’est pas violé : en chaque point, le fluide chaud est plus chaud que le fluide froid voisin.'),
       F('un montage à co-courant, avec un échangeur plus long', 'À co-courant, les deux fluides se rapprochent d’une température commune, que l’eau froide n’atteint jamais en la dépassant : sa sortie reste inférieure ou égale à celle de l’eau chaude, même avec un échangeur très long.'),

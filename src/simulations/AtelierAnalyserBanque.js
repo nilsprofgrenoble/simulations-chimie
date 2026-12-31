@@ -586,7 +586,7 @@ export const PROBLEMES = [
   },
   {
     id: 'chambrefroide', domaine: 'Transferts thermiques', titre: 'Une chambre froide bien dimensionnée ?',
-    ...presenter({ contexte: 'Une chambre froide est maintenue à basse température alors qu’il fait chaud dehors. Ses parois sont en mousse de polyuréthane.', liste: [['Température intérieure', '−18 °C'], ['Température extérieure', '25 °C'], ['Surface totale des parois', '20 m²'], ['Épaisseur des parois', '10 cm'], ['Conductivité thermique de la mousse', 'λ = 0,025 W·m⁻¹·K⁻¹'], ['Denrées déjà congelées', '300 kg'], ['Puissance que le groupe frigorifique peut extraire', '500 W']], question: 'Le groupe frigorifique suffit-il à compenser la chaleur qui entre par les parois ?' }),
+    ...presenter({ schema: { type: 'chambreFroide' }, contexte: 'Une chambre froide est maintenue à basse température alors qu’il fait chaud dehors. Ses parois sont en mousse de polyuréthane.', liste: [['Température intérieure', '−18 °C'], ['Température extérieure', '25 °C'], ['Surface totale des parois', '20 m²'], ['Épaisseur des parois', '10 cm'], ['Conductivité thermique de la mousse', 'λ = 0,025 W·m⁻¹·K⁻¹'], ['Denrées déjà congelées', '300 kg'], ['Puissance que le groupe frigorifique peut extraire', '500 W']], question: 'Le groupe frigorifique suffit-il à compenser la chaleur qui entre par les parois ?' }),
     cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
       V('Le flux thermique Φ qui traverse les parois, pour le comparer à 500 W', 'En régime permanent, le groupe doit extraire autant de chaleur qu’il en entre.'),
       F('L’énergie nécessaire pour congeler les denrées', 'Elles sont déjà congelées : à température constante, elles n’échangent plus d’énergie.'),
@@ -637,7 +637,7 @@ export const PROBLEMES = [
   },
   {
     id: 'chaufferie', domaine: 'Transferts thermiques', titre: 'La chaudière à vapeur peut-elle être alimentée ?',
-    ...presenter({ contexte: 'Un atelier a besoin de vapeur d’eau à 100 °C. On installe une chaudière à gaz ; la conduite de gaz existante fournit au maximum 45 m³·h⁻¹.', liste: [['Production de vapeur', '500 kg par heure'], ['Eau d’alimentation', '20 °C'], ['Rendement de la chaudière', '90 %'], ['PCI du gaz', '36 MJ·m⁻³'], ['c (eau liquide)', '4 180 J·kg⁻¹·K⁻¹'], ['L_v à 100 °C', '2,26×10⁶ J·kg⁻¹'], ['Coût du gaz', '1,20 € par m³']], question: 'La conduite de gaz suffit-elle ?' }),
+    ...presenter({ schema: { type: 'chaudiereExo', vapeur: true, gaz: true }, contexte: 'Un atelier a besoin de vapeur d’eau à 100 °C. On installe une chaudière à gaz ; la conduite de gaz existante fournit au maximum 45 m³·h⁻¹.', liste: [['Production de vapeur', '500 kg par heure'], ['Eau d’alimentation', '20 °C'], ['Rendement de la chaudière', '90 %'], ['PCI du gaz', '36 MJ·m⁻³'], ['c (eau liquide)', '4 180 J·kg⁻¹·K⁻¹'], ['L_v à 100 °C', '2,26×10⁶ J·kg⁻¹'], ['Coût du gaz', '1,20 € par m³']], question: 'La conduite de gaz suffit-elle ?' }),
     cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
       V('Le débit volumique de gaz nécessaire, pour le comparer à 45 m³·h⁻¹', 'La conduite limite le débit de gaz : c’est lui qu’il faut calculer.'),
       F('La température de la flamme, pour la comparer à 100 °C', 'La température de la flamme ne dit rien du débit de gaz.'),
