@@ -15,7 +15,7 @@ function graduations(min, max, n = 4) {
 const marge = (min, max, f = 0.12) => { const d = (max - min) || Math.abs(max) || 1; return [min - d * f, max + d * f]; };
 
 // ---------- carré / cube(s) : les réponses aux sommets ; l'effet choisi colore les sommets (+) et (−) ----------
-export function Cube({ X, y, colonneEffet, noms }) {
+export function Cube({ X, y, colonneEffet, noms, numeros }) {
   const k = X[0].length, blocs = k <= 3 ? 1 : 2 ** (k - 3);
   const W = 340, H = k === 2 ? 270 : 300;
   const pos = x => {
@@ -46,7 +46,7 @@ export function Cube({ X, y, colonneEffet, noms }) {
                   <g key={i}>
                     <circle cx={px} cy={py} r="21" fill={fond} stroke={s ? fond : ENCRE} strokeWidth="1.6" />
                     <text x={px} y={py + 4.5} textAnchor="middle" fontSize={fmt(y[i]).length > 4 ? 11.5 : 13.5} fontWeight="800" fill={s ? '#fff' : ENCRE}>{fmt(y[i])}</text>
-                    <text x={px} y={py - 25} textAnchor="middle" fontSize="10.5" fill={GRIS}>n°{i + 1}</text>
+                    {!numeros && <text x={px} y={py - 25} textAnchor="middle" fontSize="10.5" fill={GRIS} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">n°{i + 1}</text>}
                   </g>);
               })}
               <g fontSize="12" fontWeight="700" fill={ENCRE}>
