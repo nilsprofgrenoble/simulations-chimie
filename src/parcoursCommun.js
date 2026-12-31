@@ -86,7 +86,10 @@ export function sanitiser(s, items, types) {
   const it = items.find(i => i.id === s.ex);
   if (it) {
     const filtre = types.find(t => t.id === it.type).filtre;
-    const c = it.chapitres.includes(chOk) ? CHAPITRES.find(x => x.id === chOk) : CHAPITRES.find(x => it.chapitres.includes(x.id));
+    // Sans chapitre demandé (code, lien direct) : le chapitre d'origine de l'exercice, pas un chapitre d'un autre niveau qui l'emprunte (« ajouts »),
+    // sinon « exercice suivant » part sur le programme de ce niveau.
+    const cand = CHAPITRES.filter(x => it.chapitres.includes(x.id));
+    const c = cand.find(x => x.id === s.ch) || cand.find(x => !cleDans(it.cle, x.ajouts)) || cand[0];
     const defIt = types.find(t => t.id === it.type);
     return { type: it.type, niv: filtre && c ? c.niveau : '', ens: filtre && c ? enseignementDe(c) : '', ch: filtre && c ? c.id : '', st: defIt.menu && noeudsMenu(defIt.menu).some(n => n.id === it.theme) ? it.theme : '', dif: '', ex: it.id };
   }

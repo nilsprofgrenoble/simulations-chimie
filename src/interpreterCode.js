@@ -11,7 +11,7 @@ export function interpreterCode(saisie, simulations) {
   }
   const r = resoudreCode(t, simulations);
   if (r) return { sim: r.sim, ex: r.ex };
-  return { erreur: 'Ce code n’existe pas. Un code de séance a 6 chiffres (123 456) ; un code de simulation ou d’exercice s’écrit avec des lettres (SAPP, ANA, REA, VAL ou SIM) puis un numéro, par exemple SIM132 ou ANA23.' };
+  return { erreur: 'Ce code n’existe pas. Un code de séance a 6 chiffres (123 456) ; un code de simulation ou d’exercice s’écrit avec des lettres (SAPP, ANA, REA, VAL, SIM ou PAS) puis un numéro, par exemple SIM132 ou ANA23.' };
 }
 
 // Ouvre « Rejoindre une séance » avec le code déjà rempli (la page lit ?code=)

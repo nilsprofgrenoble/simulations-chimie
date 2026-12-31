@@ -1248,6 +1248,8 @@ export default function App() {
       try {
         const u = new URL(window.location.href); u.searchParams.delete('c');
         if (r) { u.searchParams.set('sim', r.sim); if (r.ex) u.searchParams.set('ex', r.ex); }
+        const pas = r && r.ex && r.ex.startsWith('pas.') ? r.ex.split('.') : null;
+        if (pas) { u.searchParams.delete('ex'); u.searchParams.set('chap', pas[1]); u.searchParams.set('pas', pas[2]); }
         window.history.replaceState(null, '', u.toString());
       } catch { /* adresse non modifiable */ }
       if (r) return r.sim;
@@ -1393,6 +1395,9 @@ export default function App() {
     // ex : exercice précis à ouvrir dans un atelier (lu par l'atelier à son ouverture)
     // duDevoir : l'élève vient d'un devoir (l'atelier propose alors « Retour à mon devoir » plutôt que l'exercice suivant)
     // extra : paramètres d'adresse supplémentaires (page d'un chapitre : { chap, depuis })
+    // Code « pas à pas » (ex = « pas.chapitre.famille ») : page du chapitre, et le mode s'ouvre
+    const pas = typeof ex === 'string' && ex.startsWith('pas.') ? ex.split('.') : null;
+    if (pas) { ex = null; extra = { ...extra, chap: pas[1], pas: pas[2] }; setTimeout(() => window.dispatchEvent(new CustomEvent('ouvrir-pas')), 0); }
     // Changer de page ajoute une étape à l'historique du navigateur : le bouton « précédent » ramène à la page d'où l'on vient.
     try {
       const u = new URL(window.location.href);
@@ -1406,6 +1411,7 @@ export default function App() {
       // page d'un thème (110) : ?theme=… et ?carte=… n'appartiennent qu'à elle
       if (id !== ID_PAGE_THEME) { u.searchParams.delete('theme'); u.searchParams.delete('carte'); u.searchParams.delete('niveau'); }
       else { if (extra && extra.theme) u.searchParams.set('theme', extra.theme); else u.searchParams.delete('theme'); if (extra && extra.carte) u.searchParams.set('carte', extra.carte); else u.searchParams.delete('carte'); }
+      if (extra && extra.pas) u.searchParams.set('pas', extra.pas); else u.searchParams.delete('pas');
       if (extra && extra.chap) { u.searchParams.set('chap', extra.chap); if (extra.depuis) u.searchParams.set('depuis', extra.depuis); else u.searchParams.delete('depuis'); }
       // l'adresse doit annoncer dès le départ la simulation d'arrivée (et non celle de la page quittée : ?sim=82 de la page d'un chapitre) :
       // les onglets de la simulation (Exercices, Fiche, retour au chapitre) lisent l'adresse dès leur premier affichage, avant qu'elle ne soit remplacée par l'adresse propre
