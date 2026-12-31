@@ -140,3 +140,33 @@
   .po-guide-num { width: 30px; height: 30px; border-radius: 10px; font-size: 16px; }
 }
 @media print { .po-guide, .po-lecture, .po-bandeau, .po-info { display: none !important; } }
+
+/* ---------- rappel des facteurs, sous-vues des effets, cubes titrés, R² ---------- */
+.po-rappel { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; }
+.po-rappel li { display: flex; gap: 10px; align-items: center; padding: 7px 14px 7px 7px; border: 1.5px solid #d5dfeb; border-radius: 14px; background: #fff; line-height: 1.25; }
+.po-rappel li > b { display: inline-flex; width: 34px; height: 34px; border-radius: 10px; align-items: center; justify-content: center; background: #0b4f94; color: #fff; font-size: 16px; }
+.po-rappel li > span { display: flex; flex-direction: column; font-weight: 800; }
+.po-rappel small { font-weight: 600; font-size: 12.5px; }
+.po-sous { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.po-sous button { display: flex; flex-direction: column; align-items: center; padding: 9px 6px; border: 0; border-bottom: 4px solid #d5dfeb; border-radius: 12px 12px 4px 4px; background: #fff; font: inherit; color: #334155; cursor: pointer; line-height: 1.25; }
+.po-sous button[aria-pressed="true"] { border-bottom-color: #0b4f94; background: #dce9f7; color: #0f172a; }
+.po-sous small { font-size: 12.5px; }
+.po-cube-regle { padding: 8px 12px; border-radius: 10px; background: #f1f5f9; font-size: 14px; }
+.po-cubes.po-deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.po-deux figure { border: 1.5px solid #d5dfeb; border-radius: 16px; padding: 8px; }
+.po .po-cubes figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-weight: 600; }
+.po-cubes figcaption span { padding: 4px 12px; border-radius: 999px; border: 2px solid; }
+.po-cubes figcaption span.bas { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+.po-cubes figcaption span.haut { color: #c2410c; border-color: #fed7aa; background: #fff7ed; }
+.po-vignette { margin: 0; padding: 10px; border: 1px solid #e2e8f0; border-radius: 14px; text-align: center; }
+.po-vignette figcaption { font-size: 14px; margin-bottom: 2px; }
+.po .po-vignette p { margin: 2px 0; font-size: 13px; }
+.po .po-vignette .po-axe { color: #64748b; font-size: 12px; }
+.po-larges { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.po-r2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.po-r2 > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #d5dfeb; background: #f8fafc; }
+.po-r2 small { font-weight: 800; color: #0b4f94; }
+.po-r2 b { font-size: 26px; line-height: 1.15; }
+.po-r2 span { font-size: 13.5px; font-weight: 800; }
+.po-r2 em { font-size: 12.5px; font-style: normal; color: #475569; }
+@media (max-width: 620px) { .po-sous small { display: none; } .po-sous button { font-size: 13px; } }

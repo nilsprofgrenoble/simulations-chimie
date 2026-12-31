@@ -15,7 +15,9 @@ function graduations(min, max, n = 4) {
 const marge = (min, max, f = 0.12) => { const d = (max - min) || Math.abs(max) || 1; return [min - d * f, max + d * f]; };
 
 // ---------- carré / cube(s) : les réponses aux sommets ; l'effet choisi colore les sommets (+) et (−) ----------
-export function Cube({ X, y, colonneEffet, noms, numeros }) {
+const court = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+export function Cube({ X, y, colonneEffet, facteurs, numeros }) {
+  const axe = (j, n = 34) => court(`${LETTRES[j]} : ${facteurs[j].nom} (${facteurs[j].bas} → ${facteurs[j].haut})`, n);
   const k = X[0].length, blocs = k <= 3 ? 1 : 2 ** (k - 3);
   const W = 340, H = k === 2 ? 270 : 300;
   const pos = x => {
@@ -25,7 +27,9 @@ export function Cube({ X, y, colonneEffet, noms, numeros }) {
   };
   const bloc = x => x.slice(3).reduce((s, v, i) => s + (v > 0 ? 2 ** i : 0), 0);
   return (
-    <div className="po-cubes">
+    <>
+    {blocs > 1 && <p className="po-cube-regle">Dans un cube, seuls A, B et C changent. <b>D’un cube à l’autre, {k === 4 ? 'un seul facteur change' : 'ce sont D ou E qui changent'} : {[3, 4].slice(0, k - 3).map(j => `${LETTRES[j]}, ${facteurs[j].nom}`).join(' ; ')}.</b></p>}
+    <div className={`po-cubes${blocs > 1 ? ' po-deux' : ''}`}>
       {Array.from({ length: blocs }, (_, b) => {
         const ess = X.map((x, i) => ({ x, i })).filter(e => bloc(e.x) === b);
         const aretes = [];
@@ -36,7 +40,7 @@ export function Cube({ X, y, colonneEffet, noms, numeros }) {
         }));
         return (
           <figure key={b}>
-            {blocs > 1 && <figcaption>{[3, 4].slice(0, k - 3).map(j => `${LETTRES[j]} = ${b & (2 ** (j - 3)) ? '+1' : '−1'}`).join(' et ')}</figcaption>}
+            {blocs > 1 && <figcaption>{[3, 4].slice(0, k - 3).map(j => { const h = !!(b & (2 ** (j - 3))); return <span key={j} className={h ? 'haut' : 'bas'}>{LETTRES[j]} · {facteurs[j].nom} = <b>{h ? facteurs[j].haut : facteurs[j].bas}</b></span>; })}</figcaption>}
             <svg viewBox={`0 -10 ${W} ${H + 10}`} role="img" aria-label="Réponses aux sommets du plan">
               {aretes.map((e, i) => { const [x1, y1] = pos(e.a.x), [x2, y2] = pos(e.c.x); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth="1.6" strokeDasharray={e.cache ? '5 5' : undefined} />; })}
               {ess.map(({ x, i }) => {
@@ -50,21 +54,22 @@ export function Cube({ X, y, colonneEffet, noms, numeros }) {
                   </g>);
               })}
               <g fontSize="12" fontWeight="700" fill={ENCRE}>
-                <text x={k === 2 ? 170 : 144} y={k === 2 ? 258 : 281} textAnchor="middle">A : {noms[0]} →</text>
-                <text x="12" y={k === 2 ? 130 : 163} textAnchor="middle" transform={`rotate(-90 12 ${k === 2 ? 130 : 163})`}>B : {noms[1]} →</text>
-                {k > 2 && <text x="286" y="235" textAnchor="middle" transform="rotate(-41 286 235)">C : {noms[2]} →</text>}
+                <text x={k === 2 ? 170 : 144} y={k === 2 ? 258 : 281} textAnchor="middle">{axe(0, 44)}</text>
+                <text x="12" y={k === 2 ? 130 : 163} textAnchor="middle" transform={`rotate(-90 12 ${k === 2 ? 130 : 163})`}>{axe(1, 40)}</text>
+                {k > 2 && <text x="284" y="232" textAnchor="middle" transform="rotate(-41 284 232)">{axe(2, 22)}</text>}
               </g>
             </svg>
           </figure>);
       })}
-    </div>);
+    </div>
+    </>);
 }
 
 // ---------- Pareto des |coefficients| ----------
-export function Pareto({ effets, seuil, choisi, choisir }) {
+export function Pareto({ effets, seuil, choisi, choisir, noms }) {
   const tri = [...effets].sort((a, b) => Math.abs(b.a) - Math.abs(a.a));
   const max = Math.max(...tri.map(e => Math.abs(e.a)), seuil?.demi || 0) || 1;
-  const W = 420, g = 62, l = W - g - 62, h = 24, H = tri.length * h + 30;
+  const W = 420, g = 138, l = W - g - 62, h = 24, H = tri.length * h + 30;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="po-graphe" role="group" aria-label="Effets classés du plus grand au plus petit">
       {seuil && seuil.demi > 0 && <g>
@@ -76,7 +81,7 @@ export function Pareto({ effets, seuil, choisi, choisir }) {
         return (
           <g key={e.cle} role="button" tabIndex="0" aria-label={`Effet ${e.nom} : ${signe(e.a)}`} aria-pressed={choisi === e.cle} style={{ cursor: 'pointer' }} onClick={() => choisir(e.cle)} onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choisir(e.cle); } }}>
             <rect x="0" y={yy - 1} width={W} height={h - 2} rx="6" fill={choisi === e.cle ? '#dce9f7' : 'transparent'} />
-            <text x={g - 8} y={yy + 15} textAnchor="end" fontSize="13" fontWeight="800" fill={ENCRE}>{e.nom}</text>
+            <text x={g - 8} y={yy + 15} textAnchor="end" fontSize="12.5" fill={ENCRE}><tspan fontWeight="800">{e.t.map(i => LETTRES[i]).join('×')}</tspan>{e.t.length === 1 ? ` ${court(noms[e.t[0]], 17)}` : ''}</text>
             <rect x={g} y={yy + 3} width={Math.max(w, 1.5)} height={h - 10} rx="3" fill={e.a >= 0 ? ORANGE : BLEU} opacity={e.significatif === false ? 0.35 : 1} />
             <text x={g + w + 6} y={yy + 15} fontSize="12" fill={ENCRE} stroke="#fff" strokeWidth="4" paintOrder="stroke">{signe(e.a)}</text>
           </g>);
@@ -92,7 +97,7 @@ export function Droites({ series, yMin, yMax, gauche, droite, titre, repere, alt
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="po-mini" role="img" aria-label={alt}>
       <text x={(x0 + x1) / 2} y="15" textAnchor="middle" fontSize="12.5" fontWeight="800" fill={ENCRE}>{titre}</text>
-      {graduations(a, b, 3).map(v => <g key={v}><line x1={x0} x2={x1} y1={py(v)} y2={py(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={py(v) + 3.5} textAnchor="end" fontSize="10" fill={GRIS}>{fmt(v)}</text></g>)}
+      {graduations(a, b, 4).map(v => <g key={v}><line x1={x0} x2={x1} y1={py(v)} y2={py(v)} stroke="#e2e8f0" /><text x={x0 - 5} y={py(v) + 3.5} textAnchor="end" fontSize="10" fill={GRIS}>{fmt(v)}</text></g>)}
       <line x1={x0} x2={x1} y1={y1} y2={y1} stroke={TRAIT} strokeWidth="1.5" />
       {series.map((s, i) => (
         <g key={i}>

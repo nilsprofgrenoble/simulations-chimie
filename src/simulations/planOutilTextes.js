@@ -9,7 +9,7 @@ export const GLOSSAIRE = {
   interaction: ['Interaction', 'L’effet d’un facteur change selon le niveau d’un autre. Sur le graphique, les deux droites ne sont pas parallèles.'],
   seuil: ['Seuil de décision', 'Un effet plus petit que ce seuil peut venir de la seule dispersion des mesures. Au-delà, on le dit significatif (risque de 5 % de se tromper).'],
   modele: ['Modèle', 'Une formule qui prévoit la réponse à partir des niveaux : la moyenne, plus chaque effet multiplié par sa variable codée.'],
-  r2: ['R²', 'La part des variations mesurées que le modèle reproduit (1 : toutes). R² ajusté tient compte du nombre de termes. Un bon R² ne garantit pas de bonnes prévisions.'],
+  r2: ['Les trois R²', 'R² = 1 − somme des carrés des écarts / somme des carrés totale. Ajusté : on divise chacune par ses degrés de liberté. Prévisionnel : on remplace les écarts par ceux d’essais prévus sans avoir servi au calcul (PRESS).'],
   isoreponse: ['Courbe d’isoréponse', 'Une ligne qui relie les réglages donnant la même réponse prévue, comme une courbe de niveau sur une carte.'],
   compromis: ['Compromis', 'La formule qui satisfait le mieux plusieurs objectifs à la fois, parfois contradictoires.'],
 };

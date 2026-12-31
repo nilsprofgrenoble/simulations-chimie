@@ -106,6 +106,10 @@ export function analyse(X, res, cles = null, { methode = 'auto', sigma = null } 
   const r2 = sct > 0 ? 1 - sce / sct : null;
   const r2aj = sct > 0 && ddlRes > 0 ? 1 - (sce / ddlRes) / (sct / (n - 1)) : null;
   const sRes = ddlRes > 0 ? Math.sqrt(sce / ddlRes) : null;
+  // R² prévisionnel (PRESS) : chaque essai est prévu par le modèle recalculé sans lui. Pour un plan complet orthogonal, tous les
+  // essais ont le même levier p/n : l'écart de prévision vaut eᵢ / (1 − p/n), sans avoir à recalculer n modèles.
+  const press = ddlRes > 0 ? sce / (1 - (gardes.length + 1) / n) ** 2 : null;
+  const r2pred = sct > 0 && press != null ? 1 - press / sct : null;
 
   const invR = Math.sqrt(res.r.reduce((s, v) => s + 1 / v, 0)) / n;   // erreur-type d'un coefficient pour σ = 1
   const sig = nombre(sigma);
@@ -129,7 +133,7 @@ export function analyse(X, res, cles = null, { methode = 'auto', sigma = null } 
   if (seuil) { seuil.t = seuil.ddl === Infinity ? 1.96 : student(seuil.ddl); seuil.demi = seuil.t * seuil.se; }
   effets.forEach(e => { e.significatif = seuil ? Math.abs(e.a) > seuil.demi + 1e-12 : null; });
 
-  return { k, n, a0, effets, gardes, coefs, pred, residus, sce, sct, ddlRes, r2, r2aj, sRes, methode: choix, possibles, seuil,
+  return { k, n, a0, effets, gardes, coefs, pred, residus, sce, sct, ddlRes, r2, r2aj, r2pred, press, sRes, methode: choix, possibles, seuil,
     predire: x => predit(coefs, gardes, x) };
 }
 
