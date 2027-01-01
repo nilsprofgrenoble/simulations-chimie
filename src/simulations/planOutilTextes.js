@@ -11,6 +11,14 @@ export const GLOSSAIRE = {
   modele: ['Modèle', 'Une formule qui prévoit la réponse à partir des niveaux : la moyenne, plus chaque effet multiplié par sa variable codée.'],
   r2: ['Les trois R²', 'R² = 1 − somme des carrés des écarts / somme des carrés totale. Ajusté : on divise chacune par ses degrés de liberté. Prévisionnel : on remplace les écarts par ceux d’essais prévus sans avoir servi au calcul (PRESS).'],
   isoreponse: ['Courbe d’isoréponse', 'Une ligne qui relie les réglages donnant la même réponse prévue, comme une courbe de niveau sur une carte.'],
+  constituant: ['Constituant', 'Un ingrédient dont vous faites varier la part. Les autres ingrédients de la formule gardent la même quantité dans tous les essais.'],
+  minimum: ['Part minimale', 'La plus petite part acceptée pour ce constituant. Les trois minimums fixent le triangle étudié : le maximum de chacun s’en déduit, puisque le total fait 100 %.'],
+  melange: ['Plan de mélange', 'Un plan où les facteurs sont des proportions. Leur somme vaut 100 % : si l’une monte, une autre baisse. On ne peut pas les régler séparément, d’où le triangle.'],
+  synergie: ['Interaction dans un mélange', 'Le mélange de deux constituants donne une réponse différente de la moyenne des deux. Plus haute ou plus basse : c’est un effet du mélange lui-même.'],
+  degmel: ['Trois modèles', 'Linéaire : la réponse est la moyenne des constituants, pondérée par leurs parts. Quadratique : on ajoute un terme par paire. Cubique spécial : on ajoute un terme pour les trois ensemble.'],
+  ddl: ['Degrés de liberté', 'Le nombre de mesures moins le nombre de coefficients calculés. À zéro, le modèle repasse par toutes les mesures : plus rien ne permet de le vérifier.'],
+  ajustement: ['Test d’ajustement', 'Il compare les écarts au modèle à la dispersion des essais refaits. Si les écarts sont nettement plus grands, il manque quelque chose au modèle.'],
+  cahier: ['Cahier des charges', 'Les limites à respecter pour chaque réponse : au moins telle valeur, au plus telle autre.'],
   compromis: ['Compromis', 'La formule qui satisfait le mieux plusieurs objectifs à la fois, parfois contradictoires.'],
 };
 
