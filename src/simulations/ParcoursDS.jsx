@@ -29,6 +29,9 @@ function FichierIA({ classe }) {
   const enCours = chapitresDe(classe?.chapitres || []);
   const [niveau, setNiveau] = useState(enCours[0]?.niveau || '');
   const [coches, setCoches] = useState(() => new Set(enCours.map(c => c.id)));
+  // Partie du programme (SPCL · Ondes, PCM…) : ne filtre que l’affichage, un contrôle peut en couvrir plusieurs. D’office celle des chapitres en cours.
+  const [partie, setPartie] = useState(() => { const r = [...new Set(enCours.filter(c => c.niveau === enCours[0]?.niveau).map(c => c.rubrique))]; return r.length === 1 ? r[0] || '' : ''; });
+  const parties = [...new Set(chapitresDuNiveau(niveau).map(c => c.rubrique).filter(Boolean))];
   const choisis = chapitresDuNiveau(niveau).filter(c => coches.has(c.id));
   const telecharger = () => {
     const exos = tousLesExercices();
@@ -50,14 +53,20 @@ function FichierIA({ classe }) {
         <li>Collez ci-dessous le bloc qu’elle vous rend, relisez, créez le devoir.</li>
       </ol>
       <label style={{ fontWeight: 700 }}>Niveau{' '}
-        <select value={niveau} onChange={e => setNiveau(e.target.value)} style={champ} data-niveau-ia>
+        <select value={niveau} onChange={e => { setNiveau(e.target.value); setPartie(''); }} style={champ} data-niveau-ia>
           <option value="">Choisir…</option>
           {NIVEAUX_CHAPITRES.map(n => <option key={n.key} value={n.key}>{n.label}</option>)}
         </select></label>
+      {parties.length > 1 && <label style={{ fontWeight: 700, display: 'block', marginTop: 8 }}>Partie{' '}
+        <select value={partie} onChange={e => setPartie(e.target.value)} style={{ ...champ, maxWidth: '100%' }} data-partie-ia>
+          <option value="">Toutes les parties</option>
+          {parties.map(x => <option key={x} value={x}>{x}</option>)}
+        </select></label>}
       {niveau && <div style={{ display: 'grid', gap: 2, margin: '8px 0', maxHeight: 220, overflowY: 'auto' }}>
-        {[...chapitresDuNiveau(niveau)].sort((a, b) => enCours.some(x => x.id === b.id) - enCours.some(x => x.id === a.id)).map(c => <label key={c.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
+        {chapitresDuNiveau(niveau).filter(c => !partie || c.rubrique === partie).sort((a, b) => enCours.some(x => x.id === b.id) - enCours.some(x => x.id === a.id)).map(c => <label key={c.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
           <input type="checkbox" checked={coches.has(c.id)} onChange={() => setCoches(s => { const n = new Set(s); if (!n.delete(c.id)) n.add(c.id); return n; })} />{sansEmoji(c.label)}</label>)}
       </div>}
+      {choisis.length > 0 && <div role="status" data-coches-ia style={{ margin: '0 0 8px', color: KIT.txt2 }}>{choisis.length} chapitre{choisis.length > 1 ? 's cochés' : ' coché'}{partie && choisis.some(c => c.rubrique !== partie) ? ', dont certains dans une autre partie' : ''}.</div>}
       <button type="button" data-telecharger-ia disabled={!choisis.length} onClick={telecharger} style={{ ...styleBouton(true, '#0b4f94'), opacity: choisis.length ? 1 : 0.5 }}>
         Télécharger le fichier pour mon IA</button>
     </div>);
