@@ -35,14 +35,11 @@ B : CODE, CODE, …
 C : CODE, CODE, …
 Repères : CODE, CODE, CODE
 Revoir : SIMn, SIMn
-\`\`\`
-
-Puis ce second bloc, que je collerai après le contrôle pour voir si la préparation a servi (une ligne par question préparée, avec les numéros de mon énoncé) :
-
-\`\`\`
 Question 1 : CODE
 Question 2 : CODE, CODE
 \`\`\`
+
+Les lignes « Question » reprennent les numéros de mon énoncé, une ligne par question préparée, avec uniquement des codes des parcours. Les élèves y verront seulement combien de questions ils ont préparées, jamais leur contenu.
 
 Ensuite : un tableau « question du contrôle → exercices », les questions qu’aucun exercice ne prépare, et les erreurs ou incohérences que tu as repérées dans mon énoncé ou mon corrigé.
 
