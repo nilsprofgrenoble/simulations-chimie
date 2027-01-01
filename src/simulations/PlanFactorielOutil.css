@@ -220,3 +220,20 @@
 @media print { .po-temps, .po-lien, .po-bascule, .po-sous { display: none !important; } }
 @media (min-width: 1000px) { .po-large-droite { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } .po-suit { position: sticky; top: 76px; align-self: start; } }
 @media (max-width: 620px) { .po-rappel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .po-rappel li { padding-right: 6px; font-size: 14px; } .po-rappel li > span { min-width: 0; overflow-wrap: anywhere; } .po-sous button { justify-content: center; } }
+
+/* ---------- choisir l'effet étudié, sur le cube ou au-dessus du graphique ---------- */
+.po-touche, .po-face-touche { cursor: pointer; }
+.po-face-touche { fill: #0b4f94; fill-opacity: 0; transition: fill-opacity .2s; }
+@media (hover: hover) { .po-face-touche:hover { fill-opacity: .12; } }
+.po-glisse { transition: transform .9s cubic-bezier(.45, .05, .2, 1); }
+.po-etudier { margin: 12px 0 8px; }
+.po .po-etudier p { margin: 0 0 6px; font-size: 14px; }
+.po-etudier > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.po-etudier button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 5px; border: 2px solid #d5dfeb; border-radius: 13px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: #0f172a; text-align: left; line-height: 1.2; cursor: pointer; }
+.po-etudier button > b { flex: none; display: inline-flex; width: 30px; height: 30px; border-radius: 9px; align-items: center; justify-content: center; background: #e3ebf6; color: #0b4f94; }
+.po-etudier button[aria-pressed="true"] { border-color: #0b4f94; background: #dce9f7; }
+.po-etudier button[aria-pressed="true"] > b { background: #0b4f94; color: #fff; }
+.po .po-etudier select { min-height: 44px; border-width: 2px; border-radius: 13px; font-size: 14px; }
+.po .po-etudier select.actif { border-color: #0b4f94; background: #dce9f7; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .po-glisse { transition: none; } }
+@media (max-width: 620px) { .po-etudier > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .po-etudier button > span { min-width: 0; overflow-wrap: anywhere; } .po-etudier select { width: 100%; } }

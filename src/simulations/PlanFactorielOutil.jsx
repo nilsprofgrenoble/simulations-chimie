@@ -317,12 +317,22 @@ export function SimulationPlanFactorielOutil() {
             </details>
           </div>
           <div className="po-carte">
-            <h3>{principal ? `Effet de ${nomF(f, e.t[0])} (${e.nom})` : `Interaction ${e.t.map(i => L[i]).join('×')} : ${e.t.map(i => nomF(plan.facteurs[i], i)).join(' × ')}`}</h3>
-            <Cube X={X} y={res.y} colonneEffet={col} terme={e.t} facteurs={pourCube} />
+            <h3>{principal ? `Effet du facteur ${e.nom} : ${nomF(f, e.t[0])}` : `Interaction ${e.t.map(i => L[i]).join('×')} : ${e.t.map(i => nomF(plan.facteurs[i], i)).join(' × ')}`}</h3>
+            <Cube X={X} y={res.y} colonneEffet={col} terme={e.t} facteurs={pourCube} choisir={j => setChoisi(String(j))} />
             {!principal && <p className="po-aide">{e.t.length === 2
               ? <><span className="po-plus">Orange</span> : {L[e.t[0]]} et {L[e.t[1]]} sont au même niveau (tous deux bas, ou tous deux hauts). <span className="po-moins">Bleu</span> : ils sont à des niveaux opposés.</>
               : <>La couleur est le produit des signes de {e.t.map(i => L[i]).join(', ')} : <span className="po-plus">orange</span> s’il vaut +1, <span className="po-moins">bleu</span> s’il vaut −1.</>}</p>}
-            <Origine key={`${rep.id}-${e.cle}`} y={res.y} col={col} effet={e} unite={unite(rep)}
+            <div className="po-etudier">
+              <p><b>Effet étudié</b>{k === 3 ? ' : chaque facteur compare deux faces du cube. Touchez-en un, ou une face.' : ' : touchez un facteur pour comparer ses deux niveaux.'}</p>
+              <div role="group" aria-label="Effet étudié">
+                {plan.facteurs.map((q, i) => <button key={i} type="button" aria-pressed={e.cle === String(i)} onClick={() => setChoisi(String(i))}><b>{L[i]}</b><span>{nomF(q, i)}</span></button>)}
+                <select aria-label="Ou une interaction" className={principal ? '' : 'actif'} value={principal ? '' : e.cle} onChange={ev => setChoisi(ev.target.value)}>
+                  <option value="" disabled>interactions…</option>
+                  {A.effets.filter(q => q.t.length > 1).map(q => <option key={q.cle} value={q.cle}>interaction {q.t.map(i => L[i]).join('×')}</option>)}
+                </select>
+              </div>
+            </div>
+            <Origine key={rep.id} y={res.y} col={col} effet={e} unite={unite(rep)}
               bas={principal ? niveau(f, -1) : e.t.length === 2 ? 'niveaux opposés' : 'produit −1'} haut={principal ? niveau(f, 1) : e.t.length === 2 ? 'même niveau' : 'produit +1'} />
             <p className="po-phrase">{principal
               ? <>Passer de {niveau(f, -1)} à {niveau(f, 1)} fait {e.a >= 0 ? 'monter' : 'baisser'} la réponse de <b>{fmt(Math.abs(2 * e.a))}{unite(rep)}</b> en moyenne.</>
