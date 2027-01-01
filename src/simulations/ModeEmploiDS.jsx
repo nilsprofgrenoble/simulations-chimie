@@ -85,7 +85,7 @@ export default function ModeEmploiDS({ fermer }) {
           <h2 id="me-avant"><Pic n="compass"/> Avant le contrôle <small>une semaine avant</small></h2>
           <Etapes liste={[
             ['Ouvrir la préparation', <>Dans la classe, onglet <B>Donner du travail</B>, puis <B>Nouveau devoir ▾</B> et <B>Préparer un contrôle (3 parcours)</B>.</>],
-            ['Télécharger le fichier pour l’IA', <>Dans « Comment faire ? », choisissez le niveau, cochez les chapitres, puis <B>Télécharger le fichier pour mon IA</B>.</>],
+            ['Télécharger le fichier pour l’IA', <>Dans « Comment faire ? », choisissez le niveau et la partie, cochez les chapitres, puis <B>Télécharger le fichier pour mon IA</B>.</>],
             ['Interroger votre IA', <>Donnez-lui ce fichier et votre énoncé, avec la phrase « Suis la consigne du fichier ». Retirez avant tout nom d’élève.</>],
             ['Coller la réponse', <>Collez le bloc qui commence par « A : ». Gardez de côté les lignes « Question 1 : … » : elles serviront après le contrôle.</>],
             ['Relire, puis créer', <>L’IA ne connaît que les titres des exercices : vérifiez-les. Ajoutez un titre, une date limite, puis <B>Créer le devoir</B>.</>],
