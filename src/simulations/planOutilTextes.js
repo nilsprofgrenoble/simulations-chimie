@@ -7,7 +7,7 @@ export const GLOSSAIRE = {
   repetition: ['Répétition', 'Le même essai mesuré plusieurs fois. L’écart entre les valeurs montre la dispersion : on sait alors si un effet est plus grand que le hasard.'],
   effet: ['Effet (coefficient)', 'La moitié de l’écart entre la réponse moyenne à +1 et la réponse moyenne à −1. Son signe donne le sens : positif, la réponse monte.'],
   interaction: ['Interaction', 'L’effet d’un facteur change selon le niveau d’un autre. Sur le graphique, les deux droites ne sont pas parallèles.'],
-  seuil: ['Seuil de décision', 'Un effet plus petit que ce seuil peut venir de la seule dispersion des mesures. Au-delà, on le dit significatif (risque de 5 % de se tromper).'],
+  seuil: ['Seuil de décision', 'Un effet plus petit que ce seuil peut venir de la seule dispersion des mesures. Au-delà, on le dit significatif (risque de 5 % de se tromper, pour chaque effet : plus on en teste, plus un faux signal est probable).'],
   modele: ['Modèle', 'Une formule qui prévoit la réponse à partir des niveaux : la moyenne, plus chaque effet multiplié par sa variable codée.'],
   r2: ['Les trois R²', 'R² = 1 − somme des carrés des écarts / somme des carrés totale. Ajusté : on divise chacune par ses degrés de liberté. Prévisionnel : on remplace les écarts par ceux d’essais prévus sans avoir servi au calcul (PRESS).'],
   isoreponse: ['Courbe d’isoréponse', 'Une ligne qui relie les réglages donnant la même réponse prévue, comme une courbe de niveau sur une carte.'],
