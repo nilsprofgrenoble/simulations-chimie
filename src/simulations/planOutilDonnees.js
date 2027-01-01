@@ -10,7 +10,7 @@ export const nouvelId = () => `r${Date.now().toString(36)}${(compteur++).toStrin
 
 const facteur = (nom = '', unite = '', bas = '', haut = '') => ({ nom, unite, bas, haut });
 export const reponse = (nom = '', unite = '', but = 'aucun') => ({ id: nouvelId(), nom, unite, but, cible: '', poids: 1 });
-const base = () => ({ v: 1, titre: '', facteurs: [], reponses: [], ordre: 'AC', cases: {}, gardes: {}, methode: {}, sigma: {}, verif: {} });
+const base = () => ({ v: 1, titre: '', facteurs: [], reponses: [], ordre: 'AC', cases: {}, gardes: {}, methode: {}, sigma: {}, verif: {}, refait: {} });   // refait[réponse] : true, essais refaits ; false, même échantillon remesuré ; absent, pas encore répondu
 
 export const planVide = () => ({ ...base(), facteurs: [facteur(), facteur()], reponses: [reponse()] });
 
@@ -21,10 +21,12 @@ function rempli(titre, ordre, facteurs, reponses, mesures) {
   return p;
 }
 
+const refaits = p => ({ ...p, refait: Object.fromEntries(p.reponses.map(r => [r.id, true])) });
+
 // Valeurs inventées pour apprendre (annoncées comme telles) : les mêmes que la découverte animée
-export const planComprime = () => rempli('Comprimé effervescent (valeurs inventées pour apprendre)', 'AC',
+export const planComprime = () => refaits(rempli('Comprimé effervescent (valeurs inventées pour apprendre)', 'AC',
   [facteur('Température de l’eau', '°C', '20', '40'), facteur('Agitation', '', 'sans', 'avec')],
-  [reponse('Temps de dissolution', 's', 'min')], [['95 ; 99', '62 ; 66', '54 ; 58', '39 ; 41']]);
+  [reponse('Temps de dissolution', 's', 'min')], [['95 ; 99', '62 ; 66', '54 ; 58', '39 ; 41']]));
 
 // Données réelles du TP « flan au chocolat » (les mêmes que la simulation guidée sur les plans factoriels)
 export const planFlan = () => rempli('Flan au chocolat', 'AC',
@@ -72,7 +74,7 @@ export function valide(p) {
   if (!p.facteurs.every(f => f && [f.nom, f.unite, f.bas, f.haut].every(texte))) return null;
   if (!p.reponses.every(r => r && [r.id, r.nom, r.unite, r.but].every(texte))) return null;
   if (p.notes != null && (typeof p.notes !== 'object' || !Object.values(p.notes).every(t => typeof t === 'string' && t.length <= 800))) return null;
-  for (const k of ['cases', 'gardes', 'methode', 'sigma', 'verif']) if (p[k] != null && typeof p[k] !== 'object') return null;
+  for (const k of ['cases', 'gardes', 'methode', 'sigma', 'verif', 'refait']) if (p[k] != null && typeof p[k] !== 'object') return null;
   return { ...base(), ...p, ordre: p.ordre === 'CA' ? 'CA' : 'AC' };
 }
 

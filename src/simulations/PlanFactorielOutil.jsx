@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pic } from '../Pictos';
 import * as M from './planOutilModele.js';
 import * as D from './planOutilDonnees.js';
-import { Cube, Pareto, Droites, PrevuMesure, Isoreponses } from './PlanOutilGraphes';
+import { Cube, Pareto, Droites, PrevuMesure, Isoreponses, DessinOrigine } from './PlanOutilGraphes';
 import { BLEU, ORANGE, fmt, signe } from './planOutilFormat.js';
 import { Origine, Aretes, Contributions, Relief } from './PlanOutilVivant';
 import { Rapport } from './PlanOutilRapport';
@@ -17,9 +17,9 @@ import './PlanFactorielOutil.css';
 // ============================================================
 const ETAPES = ['Le plan', 'Les mesures', 'Les effets', 'Le modèle', 'Le compromis'];
 const METHODES = {
-  repetitions: 'la dispersion de vos répétitions',
+  repetitions: 'la dispersion de vos essais refaits',
   sigma: 'un écart-type de mesure que vous connaissez',
-  lenth: 'la méthode de Lenth, sans répétition',
+  lenth: 'la méthode de Lenth, sans essai refait',
   residus: 'les écarts au modèle réduit',
   aucun: 'aucun seuil',
 };
@@ -73,7 +73,7 @@ export function SimulationPlanFactorielOutil() {
   const rep = plan.reponses.find(r => r.id === idRep) || plan.reponses[0];
   const iRep = plan.reponses.indexOf(rep);
   const casesDe = id => cles.map(c => plan.cases[id]?.[c] ?? '');
-  const resumes = Object.fromEntries(plan.reponses.map(r => [r.id, M.resumeReponse(casesDe(r.id))]));
+  const resumes = Object.fromEntries(plan.reponses.map(r => [r.id, M.resumeReponse(casesDe(r.id), plan.refait?.[r.id] !== true)]));
   const analyseDe = r => (resumes[r.id].complet ? M.analyse(X, resumes[r.id], plan.gardes[r.id] ?? null, { methode: plan.methode[r.id] || 'auto', sigma: plan.sigma[r.id] }) : null);
   const res = resumes[rep.id], A = analyseDe(rep);
   const xx = x.slice(0, k).map((v, i) => (M.estQuanti(plan.facteurs[i]) ? v : (v <= 0 ? -1 : 1)));
@@ -169,7 +169,7 @@ export function SimulationPlanFactorielOutil() {
         { texte: <>En bas de page, la liste des <b>essais</b> <Info t="essai" /> à réaliser s’écrit : imprimez-la pour la paillasse.</> }] },
     { titre: 'Saisissez vos mesures', voir: `Une ligne par essai, une colonne par réponse : ${remplies} case${remplies > 1 ? 's' : ''} remplie${remplies > 1 ? 's' : ''} sur ${attendues}.`,
       faire: [{ fait: complets > 0, texte: <>Remplissez tous les essais d’au moins une réponse ({complets} réponse{complets > 1 ? 's' : ''} complète{complets > 1 ? 's' : ''}).</> },
-        { texte: <>Vous avez mesuré plusieurs fois ? Écrivez <b>45,5 ; 47</b> : ce sont des <b>répétitions</b> <Info t="repetition" />.</> }] },
+        { texte: <>Vous avez refait un essai ? Écrivez les deux résultats dans sa case : <b>45,5 ; 47</b>. C’est une <b>répétition</b> <Info t="repetition" />.</> }] },
     {
       classement: { titre: 'Qu’est-ce qui agit ?', voir: 'Tous les effets, du plus grand au plus petit. On les regarde avant de choisir un modèle : avec un plan complet, la valeur d’un effet ne dépend pas des autres termes.',
         faire: [{ texte: <>Touchez une barre : le schéma montre d’où vient cet <b>effet</b> <Info t="effet" />.</> },
@@ -252,10 +252,11 @@ export function SimulationPlanFactorielOutil() {
     </>);
 
   // ---------- 2. les mesures ----------
+  const multiples = plan.reponses.map((r, i) => ({ r, i })).filter(({ r }) => casesDe(r.id).some(c => (M.lireMesures(c) || []).length > 1));
   const vueMesures = (
     <div className="po-carte">
       <h2>Vos mesures</h2>
-      <p className="po-aide">Une valeur par case. Pour des répétitions, séparez-les par un point-virgule : <b>45,5 ; 47</b> (les calculs utilisent la moyenne). Un bloc copié depuis un tableur se colle d’un coup.</p>
+      <p className="po-aide">Une valeur par case, ou plusieurs séparées par un point-virgule : <b>45,5 ; 47</b> (les calculs utilisent la moyenne). Un bloc copié depuis un tableur se colle d’un coup.</p>
       <div className="po-defile"><table>
         <thead><tr><th>essai</th>{L.slice(0, k).map(l => <th key={l}>{l}</th>)}{plan.reponses.map((r, i) => <th key={r.id}>{nomR(r, i)}{r.unite ? ` (${r.unite})` : ''}</th>)}</tr></thead>
         <tbody>{X.map((r, n) => (
@@ -264,7 +265,20 @@ export function SimulationPlanFactorielOutil() {
               <td key={q.id}><input inputMode="text" value={v} maxLength={120} className={M.lireMesures(v) === undefined ? 'faux' : ''} aria-label={`${nomR(q, j)}, essai ${n + 1}`} onChange={e => majCase(q.id, cles[n], e.target.value)} onPaste={e => coller(e, n, j)} /></td>); })}
           </tr>))}</tbody>
       </table></div>
-      <p className="po-aide" style={{ marginTop: 10 }}>Répéter la mesure sur la même éprouvette donne la dispersion de l’appareil seulement. Pour juger aussi la fabrication, il faut refaire l’essai complet.</p>
+      {multiples.map(({ r, i }) => {
+        const v = plan.refait?.[r.id];
+        return (
+          <fieldset key={r.id} className={`po-origine${v == null ? ' attente' : ''}`}>
+            <legend>{nomR(r, i)} : d’où viennent vos valeurs multiples ?</legend>
+            <div>
+              <button type="button" aria-pressed={v === true} onClick={() => majDico('refait', r.id, true)}><DessinOrigine refait /><b>L’essai a été refait</b><small>Nouvelles pesées, nouvel échantillon, puis mesure.</small></button>
+              <button type="button" aria-pressed={v === false} onClick={() => majDico('refait', r.id, false)}><DessinOrigine /><b>Le même échantillon</b><small>Un seul échantillon, mesuré plusieurs fois.</small></button>
+            </div>
+            <p className={v == null ? 'po-alerte' : 'po-aide'}>{v == null ? 'Répondez pour que l’outil sache comment utiliser ces valeurs. En attendant, il garde seulement leur moyenne.'
+              : v ? 'L’écart entre vos valeurs contient toute la dispersion, fabrication comprise. Il sert à calculer le seuil. Si vous avez aussi mesuré plusieurs fois chaque échantillon, écrivez d’abord sa moyenne.'
+                : 'L’écart entre vos valeurs ne montre que la dispersion de l’appareil. L’outil garde leur moyenne, sans en tirer de seuil. Pour savoir si un effet est réel, refaites quelques essais.'}</p>
+          </fieldset>);
+      })}
     </div>);
 
   // ---------- 3. les effets ----------
@@ -299,9 +313,10 @@ export function SimulationPlanFactorielOutil() {
             <p className="po-aide">Touchez une barre pour voir d’où elle vient. <span style={{ color: ORANGE, fontWeight: 800 }}>Orange</span> : la réponse monte quand on passe à +1. <span style={{ color: BLEU, fontWeight: 800 }}>Bleu</span> : elle baisse.</p>
             <Pareto effets={A.effets} seuil={s} choisi={e.cle} choisir={setChoisi} noms={plan.facteurs.map(nomF)} />
             <p className="po-phrase">{s ? <>Une barre qui dépasse le trait est <b>significative</b>. Une barre plus courte ne prouve pas l’absence d’effet : on ne peut pas le distinguer de la dispersion.</> : 'Sans seuil, on classe les effets par taille, sans dire lesquels sont réels.'}</p>
-            {!s && <div className="po-alerte">Pas de seuil pour l’instant : rien ne mesure ici la dispersion. Répétez des essais, indiquez un écart-type de mesure, ou retirez un terme négligeable à l’étape « Le modèle ».</div>}
+            {!s && <div className="po-alerte">Pas de seuil pour l’instant : rien ne mesure ici la dispersion. Refaites quelques essais, indiquez un écart-type connu, ou retirez un terme négligeable à l’étape « Le modèle ».</div>}
             {plan.methode[rep.id] === 'sigma' && !A.possibles.sigma && <p className="po-alerte">Indiquez l’écart-type ci-dessous : en attendant, le seuil affiché est celui de {METHODES[A.methode]}.</p>}
-            {res.ddlPur > 0 && !A.possibles.repetitions && <p className="po-alerte">Vos répétitions sont toutes identiques : elles ne mesurent aucune dispersion (résolution de l’appareil, par exemple). Elles ne servent donc pas au seuil.</p>}
+            {res.multiples > 0 && plan.refait?.[rep.id] == null && <p className="po-alerte">Vous avez plusieurs valeurs par essai. Dites d’abord d’où elles viennent, à l’étape « Les mesures ». <button type="button" className="po-lien" onClick={() => setEtape(1)}>Répondre</button></p>}
+            {res.ddlPur > 0 && !A.possibles.repetitions && <p className="po-alerte">Vos essais refaits donnent tous la même valeur : ils ne mesurent aucune dispersion (résolution de l’appareil, par exemple). Ils ne servent donc pas au seuil.</p>}
             <details className="po-plus-loin" open={plan.methode[rep.id] === 'sigma' || undefined}><summary>D’où vient le seuil ? Le changer</summary>
             <label className="champ" style={{ marginTop: 10 }}>Un effet se compare à
               <select value={plan.methode[rep.id] || 'auto'} onChange={ev => majDico('methode', rep.id, ev.target.value)}>
@@ -310,16 +325,16 @@ export function SimulationPlanFactorielOutil() {
               </select>
             </label>
             {(plan.methode[rep.id] === 'sigma' || (!A.possibles.repetitions && plan.sigma[rep.id] !== undefined)) && (
-              <label className="champ" style={{ marginTop: 6 }}>Écart-type d’une mesure{unite(rep)} (notice de l’appareil ou série répétée)
+              <label className="champ" style={{ marginTop: 6 }}>Écart-type entre deux essais refaits{unite(rep)}, connu par une série antérieure (celui de la notice ne compte que l’appareil)
                 <input inputMode="decimal" value={plan.sigma[rep.id] ?? ''} maxLength={20} onChange={ev => majDico('sigma', rep.id, ev.target.value)} />
               </label>)}
             {s && <div className="po-calcul">
               <div><b>Seuil = {fmt(s.demi)}{unite(rep)}</b> (risque 5 %)</div>
               <div>{s.ddl === Infinity ? '1,96' : `t (${fmt(s.ddl)} degrés de liberté) = ${fmt(s.t)}`}{s.ddl === Infinity ? '' : ''} × erreur-type d’un coefficient {fmt(s.se)}</div>
-              <div className="po-aide">{A.methode === 'repetitions' && `Écart-type de vos répétitions : ${fmt(s.s)}${unite(rep)}.`}
+              <div className="po-aide">{A.methode === 'repetitions' && `Écart-type de vos essais refaits : ${fmt(s.s)}${unite(rep)}.`}
                 {A.methode === 'sigma' && 'Avec l’écart-type que vous avez indiqué.'}
-                {A.methode === 'lenth' && 'Les essais ne sont pas répétés : la dispersion est estimée à partir des petits effets, en supposant que la plupart des effets sont négligeables. Ce seuil est approximatif.'}
-                {A.methode === 'residus' && 'La dispersion vient des écarts au modèle réduit. Si vous avez retiré les termes après avoir vu les résultats, ce seuil est trop bas : il fait passer du hasard pour un effet. Préférez des essais répétés.'}</div>
+                {A.methode === 'lenth' && 'Aucun essai n’a été refait : la dispersion est estimée à partir des petits effets, en supposant que la plupart des effets sont négligeables. Ce seuil est approximatif.'}
+                {A.methode === 'residus' && 'La dispersion vient des écarts au modèle réduit. Si vous avez retiré les termes après avoir vu les résultats, ce seuil est trop bas : il fait passer du hasard pour un effet. Préférez des essais refaits.'}</div>
             </div>}
             </details>
           </div>
@@ -498,7 +513,7 @@ export function SimulationPlanFactorielOutil() {
               <div>Mesuré {fmt(vy)} ; prévu {fmt(vPred)} ; écart <b>{signe(vy - vPred)}{unite(rep)}</b>.</div>
               <div>{vTol != null
                 ? (Math.abs(vy - vPred) <= vTol ? <><b>Compatible avec le modèle</b> : l’écart reste sous ± {fmt(vTol)}, la marge à 95 % pour une nouvelle mesure.</> : <><b>Le modèle est mis en défaut</b> : l’écart dépasse ± {fmt(vTol)}, la marge à 95 % pour une nouvelle mesure.</>)
-                : 'Comparez cet écart à la dispersion de vos mesures. Avec des répétitions ou un écart-type connu, l’outil calcule la marge.'}</div>
+                : 'Comparez cet écart à la dispersion de vos mesures. Avec des essais refaits ou un écart-type connu, l’outil calcule la marge.'}</div>
             </div>}
           </div>
         </div>
@@ -593,7 +608,7 @@ export function SimulationPlanFactorielOutil() {
           ? <Decouverte fermer={accueil} voirExemple={exemple(D.planComprime, 2)} creer={() => creer()} />
           : <Accueil reprise={garde} reprendre={() => ouvrir(D.planGarde() || D.planVide(), D.planGarde() && D.aDesMesures(D.planGarde()) ? 1 : 0)} decouvrir={() => setVue('decouverte')} creer={() => creer()}
             exemples={[
-              { k: 2, niveau: 'Pour débuter · 4 essais', titre: 'Le comprimé effervescent', texte: 'Deux facteurs, des répétitions, une interaction. Valeurs inventées.', ouvrir: exemple(D.planComprime, 0) },
+              { k: 2, niveau: 'Pour débuter · 4 essais', titre: 'Le comprimé effervescent', texte: 'Deux facteurs, des essais refaits, une interaction. Valeurs inventées.', ouvrir: exemple(D.planComprime, 0) },
               { k: 3, niveau: 'Niveau BTS · 8 essais', titre: 'Le flan au chocolat', texte: 'Trois facteurs, deux réponses. Données d’un TP.', ouvrir: exemple(D.planFlan, 0) },
               { k: 3, niveau: 'Aller plus loin · 16 essais', titre: 'La vinaigrette allégée', texte: 'Quatre facteurs : quels épaississants comptent ?', ouvrir: exemple(D.planVinaigrette, 0) },
               { k: 3, niveau: 'Modèle à remplir · 8 essais', titre: 'TP lasure alkyde', texte: 'Facteurs et réponses prêts, sans aucune mesure.', ouvrir: () => creer(D.planLasure) },
@@ -604,7 +619,7 @@ export function SimulationPlanFactorielOutil() {
   const ouvrirRapport = () => { setVue('rapport'); window.scrollTo({ top: 0 }); };
   if (vue === 'rapport') {
     const { objectifs, libres, meilleur } = choixFormule();
-    const reponses = plan.reponses.map((r, i) => ({ id: r.id, code: `Y${plan.reponses.length > 1 ? i + 1 : ''}`, nom: nomR(r, i), unite: unite(r), A: analyseDe(r), y: resumes[r.id].complet ? resumes[r.id].y : null, repetee: resumes[r.id].complet && resumes[r.id].ddlPur > 0 }));
+    const reponses = plan.reponses.map((r, i) => ({ id: r.id, code: `Y${plan.reponses.length > 1 ? i + 1 : ''}`, nom: nomR(r, i), unite: unite(r), A: analyseDe(r), y: resumes[r.id].complet ? resumes[r.id].y : null, repetee: resumes[r.id].complet && resumes[r.id].multiples > 0 }));
     return (
       <div className="po sans-zoom">
         <Rapport titre={plan.titre} X={X} facteurs={plan.facteurs.map((f, i) => ({ ...f, nom: nomF(f, i) }))} reponses={reponses} detail={reponses[iRep]}

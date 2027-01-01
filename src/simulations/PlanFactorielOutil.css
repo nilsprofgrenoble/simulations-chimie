@@ -303,3 +303,14 @@
   .po-f-long .po-f-lignes { font-size: 8.4pt; line-height: 4.5mm; background-size: 100% 4.5mm; background-image: linear-gradient(transparent 4.2mm, #a3b1c2 4.2mm); }
   .po-papier .po-feuille footer { margin-top: 2mm; font-size: 6.8pt; }
 }
+
+/* ---------- d'où viennent les valeurs multiples ---------- */
+.po-origine { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px 14px; margin: 12px 0 0; min-width: 0; }
+.po-origine.attente { border-color: #c2410c; }
+.po-origine legend { font-weight: 800; padding: 0 6px; }
+.po-origine > div { display: grid; grid-template-columns: repeat(2, minmax(0, 250px)); gap: 10px; }
+.po-origine > div button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px 10px; border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.po-origine > div button[aria-pressed="true"] { border-color: #0b4f94; background: #e0edf9; }
+.po-origine small { color: #475569; line-height: 1.3; }
+.po-dessin-origine { width: 100%; max-width: 170px; height: auto; }
+.po-origine > p { margin: 8px 0 0; }
