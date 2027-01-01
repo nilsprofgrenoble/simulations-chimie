@@ -137,6 +137,15 @@ export function analyse(X, res, cles = null, { methode = 'auto', sigma = null } 
     predire: x => predit(coefs, gardes, x) };
 }
 
+// Effet arête par arête : pour chaque réglage des autres facteurs, l'écart de réponse quand f passe de −1 à +1. g sert à trier les
+// arêtes en deux groupes ; la moyenne d'un groupe vaut 2(a_f ± a_fg), celle de toutes les arêtes 2·a_f.
+export function aretes(X, y, f, g) {
+  return X.map((x, i) => ({ x, i })).filter(e => e.x[f] < 0).map(({ x, i }) => {
+    const j = X.findIndex(z => z.every((v, n) => (n === f ? v > 0 : v === x[n])));
+    return { bas: i, haut: j, ecart: y[j] - y[i], g: x[g] };
+  });
+}
+
 // Variance de la réponse moyenne prévue en x, pour un écart-type de mesure égal à 1 : Ŷ(x) = Σ hᵢ ȳᵢ avec
 // hᵢ = (1 + Σ signe_t(i)·x_t)/n, et ȳᵢ moyenne de rᵢ mesures. Exact aussi quand les répétitions sont inégales.
 export function variancePred(X, gardes, r, x) {

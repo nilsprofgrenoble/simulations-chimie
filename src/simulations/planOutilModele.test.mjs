@@ -75,4 +75,11 @@ for (let i = 0; i < 8; i++) {
 }
 pres(sans.press, press, 1e-9); pres(sans.r2pred, 1 - press / yy.reduce((s, v) => s + (v - ym) ** 2, 0), 1e-9);
 assert.equal(f.r2pred, null);
+// Arêtes : moyenne par groupe = 2(a_f ± a_fg), moyenne générale = 2·a_f
+for (const [f1, g1] of [[0, 1], [2, 0], [1, 2]]) {
+  const Ar = M.aretes(X, res.y, f1, g1), eff = c => sans.effets.find(e => e.cle === c).a, afg = eff([f1, g1].sort().join(''));
+  assert.equal(Ar.length, 4);
+  for (const s of [-1, 1]) pres(M.moyenne(Ar.filter(a => a.g === s).map(a => a.ecart)), 2 * (eff(String(f1)) + s * afg), 1e-9);
+  pres(M.moyenne(Ar.map(a => a.ecart)), 2 * eff(String(f1)), 1e-9);
+}
 console.log('planOutilModele : OK');

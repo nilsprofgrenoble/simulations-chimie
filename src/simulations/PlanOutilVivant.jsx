@@ -1,6 +1,7 @@
 // Schémas animés de l'outil « Plan factoriel » : d'où vient un effet, part de chaque terme, surface de réponse en relief
 import { useEffect, useRef, useState } from 'react';
-import { LETTRES, predit } from './planOutilModele.js';
+import { LETTRES, aretes, moyenne, predit } from './planOutilModele.js';
+import { Cube } from './PlanOutilGraphes';
 import { BLEU, ORANGE, ENCRE, GRIS, TRAIT, fmt, signe, teinte, graduations, court } from './planOutilFormat.js';
 
 const sansMouvement = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -71,6 +72,68 @@ export function Origine({ y, col, effet, bas, haut, unite }) {
         : t === 1 ? 'On sépare les essais en deux moitiés : les bleus et les orange du cube.'
           : <>L’<b>écart</b> entre les deux moyennes vaut {signe(ecart)}{unite}. L’<b>effet</b> est la moitié : <b>{signe(effet.a)}{unite}</b>.</>}
       {t === 2 && <button type="button" className="po-lien" onClick={jouer}>Revoir l’animation</button>}</p>
+    </div>);
+}
+
+// ---------- l'effet d'un facteur, arête par arête : se ressemblent-ils, ou dépendent-ils d'un autre facteur ? ----------
+// facteurs : [{ nom, bas, haut }] ; f : le facteur qui change ; g : celui qui trie les arêtes ; effet : l'interaction f×g
+export function Aretes({ X, y, facteurs, f, g, effet, unite, choisirF, choisirG }) {
+  const k = X[0].length;
+  // le cube est toujours tourné de la même façon : f vers la droite, g vers le haut (flèches bleues en bas, orange en haut)
+  const axes = [f, g, ...X[0].map((_, n) => n).filter(n => n !== f && n !== g)];
+  const A = aretes(X, y, f, g), groupe = s => A.filter(a => a.g === s), m = s => moyenne(groupe(s).map(a => a.ecart)), mb = m(-1), mh = m(1);
+  const W = 420, H = 300, x0 = 50, y0 = 14, y1 = 262, xs = { '-1': 142, 1: 328 }, lp = Math.max(...A.map(a => signe(a.ecart).length)) * 7.6 + 12;
+  const vals = [0, ...A.map(a => a.ecart)], mn = Math.min(...vals), mx = Math.max(...vals), d = (mx - mn) || 1, a0 = mn - d * 0.12, b0 = mx + d * 0.12;
+  const py = v => y1 - (v - a0) / (b0 - a0) * (y1 - y0);
+  const poses = [];
+  const place = {};
+  [...A].sort((u, v) => u.ecart - v.ecart).forEach(a => {
+    const n = [0, 1, -1].find(e => !poses.some(p => p.g === a.g && p.e === e && Math.abs(p.y - py(a.ecart)) < 21)) ?? 0;
+    poses.push({ g: a.g, e: n, y: py(a.ecart) }); place[a.bas] = n * (lp + 3);
+  });
+  const F = facteurs[f], G = facteurs[g], choix = (actif, exclu, choisir, nom) => (
+    <div role="group" aria-label={nom}>{facteurs.map((q, i) => (i === exclu ? null : <button key={i} type="button" aria-pressed={actif === i} onClick={() => choisir(i)}><b>{LETTRES[i]}</b><span>{q.nom}</span></button>))}</div>);
+  return (
+    <div className="po-aretes">
+      <div>
+        <div className="po-etudier"><p><b>1. Le facteur qui change</b> : suivez ses flèches sur le cube.</p>{choix(f, null, choisirF, 'Facteur qui change')}</div>
+        <Cube X={X.map(x => axes.map(n => x[n]))} y={y} facteurs={axes.map(n => facteurs[n])} lettres={axes.map(n => LETTRES[n])}
+          fleches={{ axe: 0, groupe: 1 }} choisir={n => choisirF(axes[n])} />
+        <p className="po-aide">Le long d’une flèche, seul « {F.nom} » change, de {F.bas} à {F.haut}. Le nombre est l’écart de réponse{unite ? ` (en${unite})` : ''}. En bas, {G.nom} = {G.bas} ; en haut, {G.nom} = {G.haut}.</p>
+      </div>
+      <div>
+        {k > 2
+          ? <div className="po-etudier"><p><b>2. Son effet dépend-il d’un autre facteur ?</b> Choisissez lequel.</p>{choix(g, f, choisirG, 'Facteur qui trie les arêtes')}</div>
+          : <p className="po-phrase"><b>2. Son effet dépend-il du facteur {LETTRES[g]}, {G.nom} ?</b></p>}
+        <div className="po-origine">
+          <svg viewBox={`0 0 ${W} ${H}`} className="po-graphe" role="img" aria-label={`Écart moyen ${signe(mb)} quand ${G.nom} vaut ${G.bas}, ${signe(mh)} quand ${G.nom} vaut ${G.haut}`}>
+            {[-1, 1].map(s => <rect key={s} x={xs[s] - 80} y={y0 - 8} width="160" height={y1 - y0 + 16} rx="14" fill={s < 0 ? '#eff6ff' : '#fff7ed'} />)}
+            {graduations(a0, b0, 4).map(v => <g key={v}><line x1={x0} x2={W - 8} y1={py(v)} y2={py(v)} stroke={v === 0 ? GRIS : TRAIT} strokeWidth={v === 0 ? 1.6 : 0.8} /><text x={x0 - 6} y={py(v) + 4} textAnchor="end" fontSize="14" fill={GRIS}>{fmt(v)}</text></g>)}
+            {[-1, 1].map(s => { const v = s < 0 ? mb : mh, c = s < 0 ? BLEU : ORANGE; return (
+              <g key={s} className="po-glisse" style={{ transform: `translateY(${py(v)}px)` }}>
+                <line x1={xs[s] - 76} x2={xs[s] + 76} stroke={c} strokeWidth="4" strokeLinecap="round" />
+              </g>); })}
+            <line x1={xs[-1] + 76} y1={py(mb)} x2={xs[1] - 76} y2={py(mh)} stroke={ENCRE} strokeWidth="1.8" strokeDasharray="5 4" />
+            {A.map(a => (
+              <g key={a.bas} className="po-bille" style={{ transform: `translate(${xs[a.g] + place[a.bas]}px, ${py(a.ecart)}px)` }}>
+                <rect x={-lp / 2} y="-10.5" width={lp} height="21" rx="10.5" fill="#fff" stroke={a.g < 0 ? BLEU : ORANGE} strokeWidth="1.8" /><text y="4.8" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={a.g < 0 ? BLEU : ORANGE}>{signe(a.ecart)}</text>
+              </g>))}
+            {[-1, 1].map(s => <text key={s} x={xs[s]} y={y1 + 28} textAnchor="middle" fontSize="16" fontWeight="800" fill={s < 0 ? BLEU : ORANGE}>{LETTRES[g]} = {court(s < 0 ? G.bas : G.haut, 15)}</text>)}
+          </svg>
+          <p className="po-aide">On retrouve ici les écarts écrits sur les flèches du cube. Le trait épais est la moyenne de chaque groupe.</p>
+        </div>
+        <ul className="po-conclusion" aria-live="polite">
+          <li className="bas">Quand {G.nom} = {G.bas}, l’écart vaut <b>{signe(mb)}{unite}</b> en moyenne.</li>
+          <li className="haut">Quand {G.nom} = {G.haut}, il vaut <b>{signe(mh)}{unite}</b>.</li>
+        </ul>
+        <p className="po-phrase">{effet.significatif === true ? <><b>L’effet du facteur {LETTRES[f]} dépend du facteur {LETTRES[g]}</b> : c’est une interaction.</>
+          : effet.significatif === false ? <>Cette différence reste <b>sous le seuil</b> : on ne peut pas la distinguer de la dispersion des mesures.</>
+            : <>Plus ces deux moyennes diffèrent, plus l’interaction est forte. Sans seuil, on ne peut pas dire si la différence est réelle.</>}</p>
+        <details className="po-plus-loin"><summary>Voir le calcul</summary><div className="po-calcul">
+          <div>a<sub>{effet.nom}</sub> = <span className="po-frac"><span>{fmt(mh)} − ({fmt(mb)})</span><span>4</span></span> = <b>{signe(effet.a)}{unite}</b></div>
+          <div className="po-aide">On divise par 2 parce qu’un effet est la moitié d’un écart, et encore par 2 parce que l’on compare ici deux écarts.</div>
+        </div></details>
+      </div>
     </div>);
 }
 
