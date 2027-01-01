@@ -1,9 +1,10 @@
 // Fichier « pour mon IA » : la consigne et le catalogue des chapitres choisis, en un seul texte que le professeur joint à son énoncé.
 // Fonction pure (testée par fichierIA.test.mjs). L’énoncé du contrôle ne passe jamais par le site.
-// chapitres : [{ titre, exercices: [{ code, comp, titre }], simulations: [{ id, titre }] }]
+// chapitres : [{ titre, exercices: [{ code, comp, titre }], pas?: [{ code, titre }], simulations: [{ id, titre }] }]
 export function texteIA(chapitres, max = 40) {
   const blocs = chapitres.map(c => [
     `## ${c.titre}`,
+    ...(c.pas || []).map(p => `${p.code} | PAS À PAS | ${p.titre}`),
     ...c.exercices.map(e => `${e.code} | ${e.comp} | ${e.titre}`),
     ...c.simulations.map(s => `SIM${s.id} | SIMULATION | ${s.titre}`),
   ].join('\n'));
@@ -15,7 +16,8 @@ Tu es professeur de physique-chimie. Je te joins l’énoncé de mon contrôle (
 ## Ce que tu fais
 1. Liste chaque question du contrôle avec la notion et la compétence attendue (S’APP, ANA, REA, VAL).
 2. Pour chaque question, cherche dans le catalogue les exercices qui la préparent vraiment. Vérifie qu’ils sont pertinents et au bon niveau.
-3. Compose trois parcours de 10 à 15 exercices : A (les bases, à faire absolument), B (le cœur du contrôle), C (aller plus loin, pour viser une très bonne note). Un exercice peut figurer dans plusieurs parcours.
+3. Compose trois parcours courts : trop d’exercices décourage, garde seulement le plus pertinent. A (les bases, à faire absolument) : une dizaine. B (le cœur du contrôle) : un exercice par question, le meilleur, 20 au maximum. C (aller plus loin, pour viser une très bonne note) : environ 8. Un exercice peut figurer dans plusieurs parcours.
+   Au début de A et de B, mets deux ou trois « pas à pas » (codes PAS, un exemple résolu puis de moins en moins d’aide) sur les savoir-faire les plus difficiles du contrôle, quand le catalogue en propose.
 4. Mets dans chaque parcours des exercices de calcul (REA) si le contrôle en demande.
 5. Choisis trois « repères » : des exercices courts, un par grand thème du contrôle, que l’élève essaie en premier. Si tous sont réussis, on lui conseille C ; tous sauf un, B ; sinon A.
 6. Propose une à trois simulations pour revoir (facultatif).

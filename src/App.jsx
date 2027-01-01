@@ -42,6 +42,8 @@ function BandeauDirect({ naviguer }) {
   const sess = useSession();
   return estEleve(sess) ? <Suspense fallback={null}><BandeauDirectCharge naviguer={naviguer} /></Suspense> : null;
 }
+// Accueil d’un élève : la préparation de son prochain contrôle (chargé à part, il entraîne le catalogue des exercices)
+const RappelControleCharge = paresseux(() => import("./simulations/RappelControle"), "RappelControle");
 const SimulationAptitude = paresseux(() => import("./simulations/Aptitude"), "SimulationAptitude");
 const Simulation1 = paresseux(() => import("./simulations/Avancement"), "Simulation1");
 const SimulationDosageEtalonnage = paresseux(() => import("./simulations/DosageEtalonnage"), "SimulationDosageEtalonnage");
@@ -1553,7 +1555,10 @@ export default function App() {
           {outilRefuse
             ? <OutilSansCompte id={activeIdBrut} session={sessionSb} onStart={id => naviguer(id)} />
             : activeId === 0
-            ? <AccueilPortes onStart={(id, extra) => naviguer(id || 1, undefined, false, false, extra)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
+            ? <>
+              {estEleve(sessionSb) && <Suspense fallback={null}><RappelControleCharge naviguer={naviguer} /></Suspense>}
+              <AccueilPortes onStart={(id, extra) => naviguer(id || 1, undefined, false, false, extra)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
+            </>
             : <div style={{ textAlign: "left" }}>
                 {/* Le fichier App.css du modèle Vite centre tout le texte (#root) : on rétablit l'alignement
                     à gauche pour les simulations ; la page d'accueil garde sa mise en page centrée. */}
