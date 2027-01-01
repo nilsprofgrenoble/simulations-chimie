@@ -32,6 +32,14 @@ assert.equal(f.effets[0].significatif, true);
 
 // Répétitions : erreur pure et erreur-type
 const rep = M.resumeReponse(['10 12', '20 22', '10 12', '20 22', '10 12', '20 22', '10 12', '20 22']);
+{ // le même échantillon remesuré : moyenne gardée, aucun seuil tiré de ces écarts, et une seule mesure compte par essai
+  const c = ['10 12', '20 22', '10 12', '20 22', '10 12', '20 22', '10 12', '20 22'], m = M.resumeReponse(c, true);
+  assert.deepEqual(m.y, rep.y); assert.equal(m.ddlPur, 0); assert.deepEqual(m.r, Array(8).fill(1)); assert.equal(m.multiples, 8);
+  assert.equal(M.analyse(M.matrice(3), m).possibles.repetitions, false);
+  // quatre essais refaits sur huit (demi-plan équilibré) : 4 degrés de liberté, erreur-type s·√(4·½ + 4)/8
+  const q = M.resumeReponse(['20', '23 25', '29 31', '33', '25 27', '29', '37', '40 42']), a = M.analyse(M.matrice(3), q);
+  assert.equal(a.methode, 'repetitions'); assert.equal(a.seuil.ddl, 4); assert.ok(Math.abs(a.seuil.se - Math.SQRT2 * Math.sqrt(6) / 8) < 1e-12);
+}
 assert.equal(rep.ddlPur, 8); pres(rep.sPur, Math.SQRT2);
 const a = M.analyse(X, rep);
 assert.equal(a.methode, 'repetitions');

@@ -30,16 +30,20 @@ export function lireMesures(s) {
 }
 export const moyenne = a => a.reduce((s, v) => s + v, 0) / a.length;
 
-export function resumeReponse(cases) {
+// memeEchantillon : les mesures d'une case viennent du même échantillon (même film, même éprouvette). Elles ne montrent que la
+// dispersion de l'appareil : l'essai n'a été fait qu'une fois. On garde leur moyenne, comme une seule mesure, et aucun seuil n'en sort.
+export function resumeReponse(cases, memeEchantillon = false) {
   const lus = cases.map(lireMesures);
   const manquants = [], illisibles = [];
   lus.forEach((v, i) => { if (v === null) manquants.push(i + 1); else if (v === undefined) illisibles.push(i + 1); });
   const complet = !manquants.length && !illisibles.length;
   if (!complet) return { complet, manquants, illisibles, lus };
-  const y = lus.map(moyenne), r = lus.map(v => v.length);
+  const y = lus.map(moyenne), multiples = lus.filter(v => v.length > 1).length;
+  if (memeEchantillon) return { complet, manquants, illisibles, lus, y, r: lus.map(() => 1), ddlPur: 0, sPur: null, multiples };
+  const r = lus.map(v => v.length);
   const ddlPur = r.reduce((s, n) => s + n - 1, 0);
   const scePur = lus.reduce((s, v, i) => s + v.reduce((t, x) => t + (x - y[i]) ** 2, 0), 0);
-  return { complet, manquants, illisibles, lus, y, r, ddlPur, sPur: ddlPur > 0 ? Math.sqrt(scePur / ddlPur) : null };
+  return { complet, manquants, illisibles, lus, y, r, ddlPur, sPur: ddlPur > 0 ? Math.sqrt(scePur / ddlPur) : null, multiples };
 }
 
 // ---------- loi de Student (quantile exact, degrés de liberté quelconques) ----------

@@ -12,7 +12,7 @@ const QUESTIONS = [
   ['conclusion', 'Ma formule et mes réserves', 'Quelle formule gardez-vous, et pourquoi ? Que faudrait-il vérifier par un essai de plus ?'],
 ];
 const DISPERSION = {
-  repetitions: 'd’après les essais répétés', sigma: 'd’après l’écart-type de mesure indiqué', lenth: 'estimé par la méthode de Lenth, faute de répétitions : seuil approché',
+  repetitions: 'd’après les essais refaits', sigma: 'd’après l’écart-type de mesure indiqué', lenth: 'estimé par la méthode de Lenth, faute d’essais refaits : seuil approché',
   residus: 'd’après les écarts au modèle réduit : seuil optimiste si les termes ont été choisis au vu des résultats',
 };
 
@@ -72,7 +72,7 @@ function Feuille({ titre, X, facteurs, reponses, detail, formule, notes, ecrire 
             {ecrire ? <textarea aria-label={t} rows="4" maxLength={400} value={notes[c] || ''} onChange={e => ecrire(c, e.target.value)} placeholder="Écrivez ici, ou laissez vide pour écrire à la main." /> : <div className="po-f-lignes">{notes[c] || ''}</div>}
           </div>))}
       </section>
-      <footer>paillasse-virtuelle.fr, outil Plan factoriel. Les variables x sont codées : −1 au niveau bas, +1 au niveau haut. {reponses.some(r => r.repetee) ? 'Les mesures répétées sont remplacées par leur moyenne.' : ''}</footer>
+      <footer>paillasse-virtuelle.fr, outil Plan factoriel. Les variables x sont codées : −1 au niveau bas, +1 au niveau haut. {reponses.some(r => r.repetee) ? 'Quand un essai a plusieurs valeurs, le tableau donne leur moyenne.' : ''}</footer>
     </article>);
 }
 

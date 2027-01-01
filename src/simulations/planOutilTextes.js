@@ -4,7 +4,7 @@ export const GLOSSAIRE = {
   niveau: ['Niveau', 'Chacune des deux valeurs essayées pour un facteur. On les note −1 (bas, ou premier choix) et +1 (haut, ou second choix).'],
   reponse: ['Réponse', 'Ce que vous mesurez sur chaque essai : une durée, une viscosité, une note.'],
   essai: ['Essai', 'Une combinaison précise des niveaux, réalisée puis mesurée. Un plan complet à k facteurs en compte 2ᵏ.'],
-  repetition: ['Répétition', 'Le même essai mesuré plusieurs fois. L’écart entre les valeurs montre la dispersion : on sait alors si un effet est plus grand que le hasard.'],
+  repetition: ['Répétition', 'Le même essai refait entièrement : nouvelles pesées, nouveau mélange. L’écart entre les deux résultats montre la dispersion : on sait alors si un effet est plus grand que le hasard. Mesurer deux fois le même échantillon ne montre que la dispersion de l’appareil.'],
   effet: ['Effet (coefficient)', 'La moitié de l’écart entre la réponse moyenne à +1 et la réponse moyenne à −1. Son signe donne le sens : positif, la réponse monte.'],
   interaction: ['Interaction', 'L’effet d’un facteur change selon le niveau d’un autre. Sur le graphique, les deux droites ne sont pas parallèles.'],
   seuil: ['Seuil de décision', 'Un effet plus petit que ce seuil peut venir de la seule dispersion des mesures. Au-delà, on le dit significatif (risque de 5 % de se tromper, pour chaque effet : plus on en teste, plus un faux signal est probable).'],

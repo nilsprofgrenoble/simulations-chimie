@@ -195,3 +195,16 @@ export function Isoreponses({ coefs, termes, x, i, j, etiquettes }) {
       </g>
     </svg>);
 }
+
+// Deux façons d'obtenir deux valeurs : refaire l'essai (deux pots, deux films, une mesure chacun) ou remesurer le même film
+export function DessinOrigine({ refait }) {
+  const pot = x => <g key={`p${x}`}><path d={`M${x - 11} 8h22v20a4 4 0 0 1-4 4h-14a4 4 0 0 1-4-4z`} fill="#fff" stroke="#334155" strokeWidth="1.8" /><path d={`M${x - 11} 17h22v11a4 4 0 0 1-4 4h-14a4 4 0 0 1-4-4z`} fill="#f2b67c" stroke="#334155" strokeWidth="1.8" /></g>;
+  const film = (x, l) => <g key={`f${x}`}><rect x={x - l / 2} y="62" width={l} height="5" rx="1" fill="#d97b2b" /><rect x={x - l / 2} y="67" width={l} height="6" rx="1" fill="#cbd5e1" stroke="#64748b" /></g>;
+  const fleche = (x, y, h) => <path key={`a${x}${y}`} d={`M${x} ${y}v${h}m-4 -5l4 5l4 -5`} fill="none" stroke="#64748b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />;
+  const valeur = (x, t) => <text key={`v${x}`} x={x} y="92" textAnchor="middle" fontSize="14" fontWeight="800" fill="#0b4f94">{t}</text>;
+  return (
+    <svg viewBox="0 0 170 98" aria-hidden="true" className="po-dessin-origine">
+      {refait ? <>{[45, 125].map(x => [pot(x), fleche(x, 37, 19), film(x, 54)])}{valeur(45, '45,5')}{valeur(125, '47')}</>
+        : <>{pot(85)}{fleche(85, 37, 19)}{film(85, 110)}{valeur(58, '45,5')}{valeur(112, '45,9')}</>}
+    </svg>);
+}
