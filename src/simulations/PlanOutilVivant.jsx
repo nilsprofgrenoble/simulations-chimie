@@ -6,7 +6,7 @@ import { BLEU, ORANGE, ENCRE, GRIS, TRAIT, fmt, signe, teinte, graduations, cour
 const sansMouvement = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- d'où vient un effet : les essais se séparent en deux groupes, puis on compare les deux moyennes ----------
-// À monter avec key={cle de l'effet} : l'animation repart à chaque effet choisi
+// Quand on change d'effet, le composant reste monté : les essais glissent d'un groupe à l'autre, sans tout rejouer
 const TEMPS = ['Tous les essais', 'Deux groupes', 'L’écart des moyennes'];
 export function Origine({ y, col, effet, bas, haut, unite }) {
   const [t, setT] = useState(() => (sansMouvement() ? 2 : 0));
@@ -54,8 +54,8 @@ export function Origine({ y, col, effet, bas, haut, unite }) {
             </g>);
         })}
         <g className="po-fondu" style={{ opacity: t === 2 ? 1 : 0 }}>
-          <line x1={xg - 50} x2={xg + 50} y1={ym} y2={ym} stroke={BLEU} strokeWidth="4" strokeLinecap="round" />
-          <line x1={xd - 50} x2={xd + 50} y1={yp} y2={yp} stroke={ORANGE} strokeWidth="4" strokeLinecap="round" />
+          <line className="po-glisse" x1={xg - 50} x2={xg + 50} style={{ transform: `translateY(${ym}px)` }} stroke={BLEU} strokeWidth="4" strokeLinecap="round" />
+          <line className="po-glisse" x1={xd - 50} x2={xd + 50} style={{ transform: `translateY(${yp}px)` }} stroke={ORANGE} strokeWidth="4" strokeLinecap="round" />
           <line x1={xg + 50} x2={xc + 8} y1={ym} y2={ym} stroke={BLEU} strokeWidth="1.6" strokeDasharray="4 4" />
           <line x1={xc - 8} x2={xd - 50} y1={yp} y2={yp} stroke={ORANGE} strokeWidth="1.6" strokeDasharray="4 4" />
           {Math.abs(yp - ym) > 12 && <path d={`M${xc} ${ym} V${yp + Math.sign(ym - yp) * 3} m-6 ${Math.sign(ym - yp) * 9} l6 ${-Math.sign(ym - yp) * 9} l6 ${Math.sign(ym - yp) * 9}`} fill="none" stroke={ENCRE} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}
