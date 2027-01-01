@@ -5,6 +5,7 @@ import { KIT, styleBouton } from '../commun';
 import { useCarnet } from '../carnetEleves';
 import { lireExport, lireCorrespondance, relierNoms, bilan, MIN_GROUPE } from '../bilanDS';
 import { codesParcours } from './ParcoursDS';
+import { questionsDevoir } from '../parcoursDS';
 
 const CLE = 'paillasse-bilan-ds-';
 const lire = id => { try { return JSON.parse(window.localStorage.getItem(CLE + id) || '{}') || {}; } catch { return {}; } };
@@ -16,7 +17,10 @@ export function BilanDS({ d, eleves, lignes }) {
   const [memo, setMemo] = useState(() => lire(d.id));
   const [donnees, setDonnees] = useState(null);
   const garder = m => { const n = { ...memo, ...m }; setMemo(n); try { window.localStorage.setItem(CLE + d.id, JSON.stringify(n)); } catch { /* stockage refusé */ } };
-  const corr = useMemo(() => lireCorrespondance(memo.texte, codesParcours()), [memo.texte]);
+  // d’office : les lignes « Question » données à la création du devoir
+  const prevu = useMemo(() => { const code = Object.fromEntries(Object.entries(codesParcours()).map(([k, v]) => [v, k])); return questionsDevoir(d).map(x => `Question ${x.q} : ${x.cles.map(c => code[c]).filter(Boolean).join(', ')}`).join('\n'); }, [d]);
+  const texte = memo.texte ?? prevu;
+  const corr = useMemo(() => lireCorrespondance(texte, codesParcours()), [texte]);
   const ids = eleves.map(e => e.identifiant);
   const lien = donnees?.eleves ? relierNoms(donnees.eleves.map(e => e.nom), ids, carnet, memo.liens || {}) : {};
   const res = donnees?.eleves ? bilan(d, eleves, lignes, donnees, corr.corr, lien) : null;
@@ -33,7 +37,7 @@ export function BilanDS({ d, eleves, lignes }) {
       <input type="file" accept=".csv,text/csv" aria-label="Fichier exporté de Trajectoire" onChange={x => charger(x.target.files?.[0])} style={{ maxWidth: '100%' }}/>
       {donnees?.erreur && <p style={{ color: '#991b1b', fontWeight: 700 }}>{donnees.erreur}</p>}
       <div style={titre}>Quel exercice préparait quelle question ?</div>
-      <textarea aria-label="Correspondance entre les questions du DS et les exercices" value={memo.texte || ''} onChange={x => garder({ texte: x.target.value })} rows={6}
+      <textarea aria-label="Correspondance entre les questions du DS et les exercices" value={texte} onChange={x => garder({ texte: x.target.value })} rows={6}
         placeholder={'Question 1 : ANA2096\nQuestion 11 : SAPP1176'} style={{ width: '100%', boxSizing: 'border-box', font: 'inherit', padding: 8, borderRadius: 8, border: `1.5px solid ${KIT.bord}` }}/>
       {corr.erreurs.map(e => <div key={e} style={{ color: '#991b1b', fontSize: 13 }}>{e}</div>)}
       {res && aRelier.length > 0 && <>

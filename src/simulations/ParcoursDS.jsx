@@ -13,6 +13,7 @@ import { imprimerPage, enteteImpression, echapper, MSG_FENETRE_BLOQUEE } from ".
 import { nomAffiche } from "../carnetEleves";
 import { infoEcheance, finEcheance, cleBase, MAX_EXOS } from "../devoirs";
 import { PARCOURS, NOM_PARCOURS, AVERTISSEMENT, lireSaisie, etatParcours, difficultesDevoir, clesDe, compte } from "../parcoursDS";
+import { Jauge, Seance, Refaire, Repetition } from './SeancesDS';
 
 // Préparation d'un contrôle en trois parcours (règles : ../parcoursDS.js) : saisie par le professeur, carte de l'élève,
 // suivi de la classe et feuille à imprimer.
@@ -79,10 +80,10 @@ export function SaisieParcours({ texte, setTexte, classe }) {
       <FichierIA classe={classe} />
       <label style={{ fontSize: 13, fontWeight: 700 }}>Les codes des exercices, une ligne par rubrique
         <textarea value={texte} onChange={e => setTexte(e.target.value)} rows={6} data-texte-parcours spellCheck={false}
-          placeholder={'A : SAPP89, SAPP7, …\nB : …\nC : …\nRepères : SAPP89, VAL5, ANA1755\nRevoir : SIM429'}
+          placeholder={'A : SAPP89, SAPP7, …\nB : …\nC : …\nRepères : SAPP89, VAL5, ANA1755\nRevoir : SIM429\nQuestion 1 : ANA2096'}
           style={{ ...champ, width: '100%', display: 'block', marginTop: 4, fontFamily: 'ui-monospace, monospace' }} /></label>
-      <div style={{ fontSize: 12.5, color: KIT.txt2 }}>« Repères » : trois exercices que l’élève essaie d’abord, pour que le site lui conseille un parcours. « Revoir » : simulations facultatives. Tous les parcours restent ouverts à chaque élève.</div>
-      {texte.trim() && <div role="status" data-resume-parcours style={{ fontSize: 13.5, fontWeight: 700 }}>A : {r.nb.a} · B : {r.nb.b} · C : {r.nb.c} · repères : {r.nb.r} · simulations : {r.nb.s}</div>}
+      <div style={{ fontSize: 12.5, color: KIT.txt2 }}>« Repères » : trois exercices que l’élève essaie d’abord, pour que le site lui conseille un parcours. « Revoir » : simulations facultatives. « Question 1 : … » : les élèves voient combien de questions ils ont préparées. Tous les parcours restent ouverts à chaque élève.</div>
+      {texte.trim() && <div role="status" data-resume-parcours style={{ fontSize: 13.5, fontWeight: 700 }}>A : {r.nb.a} · B : {r.nb.b} · C : {r.nb.c} · repères : {r.nb.r} · simulations : {r.nb.s}{r.nb.q > 0 && <> · questions du contrôle reliées : {r.nb.q}</>}</div>}
       {r.erreurs.length > 0 && <ul role="alert" style={{ margin: 0, paddingLeft: 18, color: '#b91c1c', fontSize: 13.5 }}>{r.erreurs.slice(0, 6).map(x => <li key={x}>{x}</li>)}</ul>}
     </div>);
 }
@@ -114,13 +115,16 @@ export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) 
         <div style={titre}>{e.conseille ? <>Tes repères sont faits : on te conseille le parcours {e.conseille.toUpperCase()}.</> : <>Commence par ces {e.reperes.length} exercices repères, sans regarder la correction avant d’avoir répondu.</>}</div>
         {!e.conseille && <div style={{ display: 'grid', gap: 6 }}>{e.reperes.map(x => ligne({ ...x, fait: x.essaye }, x.cle))}</div>}
       </>}
+      <Jauge d={d} lignes={lignes || []} />
       <div role="group" aria-label="Choisir un parcours" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '12px 0 8px' }}>
         {PARCOURS.map(([p, nom]) => (
           <button key={p} type="button" aria-pressed={vu === p} data-parcours={p} onClick={() => setChoisi(p)}
             style={{ border: `2px solid ${vu === p ? '#0b4f94' : '#cdd9e8'}`, background: vu === p ? '#eaf2fb' : '#fff', borderRadius: 14, padding: '7px 12px', font: '700 13.5px Inter, system-ui, sans-serif', color: '#0c1a2e', cursor: 'pointer', textAlign: 'left' }}>
             {nom}<span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b' }}>{compte(e.listes[p])} réussis{e.courant === p ? ' · pour toi maintenant' : ''}</span></button>))}
       </div>
-      <Suite liste={e.listes[vu]} ligne={ligne} par={par} attendre={e.reperes.length > 0 && !e.conseille && !choisi} tout={tout} setTout={setTout} />
+      <Suite liste={e.listes[vu]} echeance={d.echeance} maintenant={maintenant} ligne={ligne} par={par} attendre={e.reperes.length > 0 && !e.conseille && !choisi} tout={tout} setTout={setTout} />
+      <Refaire d={d} lignes={lignes || []} maintenant={maintenant} ligne={ligne} />
+      <Repetition d={d} lignes={lignes || []} liste={e.listes[vu]} maintenant={maintenant} ligne={ligne} />
       {suivant && e.reste(vu) <= 1 && <div role="status" data-monter style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, background: '#dcfce7', border: '1px solid #86efac', color: '#14532d', fontSize: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ flex: '1 1 220px' }}><b>Bravo, monte d’un cran !</b> Pour viser une très bonne note, va jusqu’au bout du parcours C.</span>
         <button type="button" className="dv-btn" onClick={() => setChoisi(suivant)}>Passer au parcours {suivant.toUpperCase()}</button></div>}
@@ -133,17 +137,15 @@ export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) 
 }
 
 // Ce qu’on voit d’un parcours : une barre et le seul exercice suivant ; la liste complète, rangée par thème, se déplie à la demande.
-function Suite({ liste, ligne, par, attendre, tout, setTout }) {
-  const faits = liste.filter(x => x.fait).length, prochain = liste.find(x => !x.fait);
+function Suite({ liste, echeance, maintenant, ligne, par, attendre, tout, setTout }) {
+  const faits = liste.filter(x => x.fait).length;
   const themes = new Map();
   for (const x of liste) { const t = par.get(cleBase(x.cle))?.domaine || 'Autres'; themes.set(t, [...(themes.get(t) || []), x]); }
   return (
     <div data-suite-parcours>
       <div role="progressbar" aria-valuemin={0} aria-valuemax={liste.length} aria-valuenow={faits} aria-label="Avancement du parcours" className="dv-barre" style={{ marginBottom: 8 }}>
         <i style={{ width: `${liste.length ? (100 * faits) / liste.length : 0}%`, background: '#16a34a' }} /></div>
-      {prochain && !attendre && <div data-prochain style={{ border: '2px solid #f5a31a', borderRadius: 14, padding: '10px 12px', display: 'grid', gap: 6 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 800, color: '#7a4b00', textAlign: 'left' }}>Ton prochain exercice ({faits + 1} sur {liste.length})</div>
-        {ligne(prochain)}</div>}
+      {!attendre && <Seance liste={liste} echeance={echeance} maintenant={maintenant} ligne={ligne} />}
       <button type="button" className="dv-lien" aria-expanded={tout} onClick={() => setTout(!tout)}>{tout ? 'Replier la liste' : `Voir les ${liste.length} exercices, par thème`}</button>
       {tout && [...themes].map(([t, l]) => <div key={t} style={{ marginTop: 8 }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: '#0b4f94', textAlign: 'left', margin: '0 0 4px' }}>{t} · {compte(l)}</div>

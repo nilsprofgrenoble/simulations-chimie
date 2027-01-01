@@ -87,14 +87,20 @@ export default function ModeEmploiDS({ fermer }) {
             ['Ouvrir la préparation', <>Dans la classe, onglet <B>Donner du travail</B>, puis <B>Nouveau devoir ▾</B> et <B>Préparer un contrôle (3 parcours)</B>.</>],
             ['Télécharger le fichier pour l’IA', <>Dans « Comment faire ? », choisissez le niveau et la partie, cochez les chapitres, puis <B>Télécharger le fichier pour mon IA</B>.</>],
             ['Interroger votre IA', <>Donnez-lui ce fichier et votre énoncé, avec la phrase « Suis la consigne du fichier ». Retirez avant tout nom d’élève.</>],
-            ['Coller la réponse', <>Collez le bloc qui commence par « A : ». Gardez de côté les lignes « Question 1 : … » : elles serviront après le contrôle.</>],
-            ['Relire, puis créer', <>L’IA ne connaît que les titres des exercices : vérifiez-les. Ajoutez un titre, une date limite, puis <B>Créer le devoir</B>.</>],
+            ['Coller la réponse', <>Collez tout le bloc, de « A : » jusqu’à la dernière ligne « Question … ». Ces lignes disent quel exercice prépare quelle question.</>],
+            ['Relire, puis créer', <>L’IA ne connaît que les titres des exercices : vérifiez-les. Ajoutez un titre et, comme date limite, le jour du contrôle, puis <B>Créer le devoir</B>.</>],
           ]}/>
         </section>
 
         <section style={{ '--c': '#b45309' }}>
           <h2 id="me-eleve"><Pic n="user"/> Ce que voit l’élève <small>à la maison</small></h2>
           <div className="me-carte">Le devoir apparaît sur son accueil. Il fait d’abord les <b>exercices repères</b>, sans regarder la correction. Le site lui conseille alors un parcours.</div>
+          <div className="me-grille" style={{ marginTop: 12 }}>
+            <div className="me-carte"><b className="t">Des séances</b>Quatre au plus, prévues 7, 5, 3 et 1 jours avant le contrôle, avec la méthode à suivre sur la feuille.</div>
+            <div className="me-carte"><b className="t">Une jauge</b>« Questions du contrôle préparées : 12 sur 18 ». Une question compte si un de ses exercices est réussi sans la correction.</div>
+            <div className="me-carte"><b className="t">À refaire</b>Ce qui a été réussi avec de l’aide revient deux jours plus tard.</div>
+            <div className="me-carte"><b className="t">Un DS blanc</b>Six exercices en 15 minutes, les deux derniers jours ou dès que tout est fait.</div>
+          </div>
           <div className="me-parcours">
             <div style={{ borderColor: '#93c5fd' }}><b style={{ color: '#1d4ed8' }}>A</b>au moins deux repères manqués</div>
             <div style={{ borderColor: '#5eead4' }}><b style={{ color: '#0f766e' }}>B</b>un seul repère manqué</div>
@@ -117,7 +123,7 @@ export default function ModeEmploiDS({ fermer }) {
           <Etapes liste={[
             ['Exporter depuis Trajectoire', <>Version 3.24 ou plus récente : <B>Résultats</B>, <B>Par devoir</B>, puis <B>Exporter pour la Paillasse</B>.</>],
             ['Déposer le fichier', <>Sous le devoir, ouvrez <B>Après le DS</B>. Le fichier est lu sur votre ordinateur, il n’est pas envoyé au site.</>],
-            ['Dire quel exercice préparait quoi', <>Collez les lignes « Question 1 : … » que vous aviez gardées.</>],
+            ['Vérifier les questions', <>La case « Quel exercice préparait quelle question ? » est déjà remplie avec les lignes données à la création.</>],
             ['Relier les noms', <>Dans « Qui est qui ? ». Si les prénoms de la classe sont déjà saisis, il ne reste presque rien à faire.</>],
           ]}/>
           <div className="me-carte">Vous voyez, question par question, la réussite des élèves qui avaient fait l’exercice et celle des autres. Et pour chaque élève, sa note et l’écart à sa moyenne.</div>
