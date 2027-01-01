@@ -417,6 +417,7 @@ const SimulationPolymerisation = paresseux(() => import("./simulations/Polymeris
 const SimulationChateauLabo = paresseux(() => import("./simulations/ChateauLabo"), "SimulationChateauLabo");
 const SimulationRegulTempLabo = paresseux(() => import("./simulations/RegulTempLabo"), "SimulationRegulTempLabo");
 const SimulationPlanFactorielOutil = paresseux(() => import("./simulations/PlanFactorielOutil"), "SimulationPlanFactorielOutil");   // outil 604 : exploiter un plan factoriel avec ses mesures
+const SimulationPlanMelangeOutil = paresseux(() => import("./simulations/PlanMelangeOutil"), "SimulationPlanMelangeOutil");   // outil 606 : exploiter un plan de mélange avec ses mesures
 const SimulationSimulateurTitrage = paresseux(() => import("./simulations/SimulateurTitrage"), "SimulateurTitrage");   // outil 436 : simulateur de titrages (logiciel paramétrable, sans parcours)
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
@@ -1121,6 +1122,7 @@ const SIMULATIONS = [
   { id:437, label:"Thermogramme DSC : transition vitreuse, cristallisation et fusion", niveau:"BTS", icon:"🌡️", color:"#0369a1", component: SimulationDsc },
   { id:436, label:"Simulateur de titrages", niveau:"OUTIL", icon:"🧪", color:"#0369a1", component: SimulationSimulateurTitrage },
   { id:604, label:"Plan factoriel : effets, modèle et compromis", niveau:"OUTIL", icon:"🔺", color:"#0b4f94", component: SimulationPlanFactorielOutil },
+  { id:606, label:"Plan de mélange : modèle, carte et formule", niveau:"OUTIL", icon:"🔺", color:"#0b4f94", component: SimulationPlanMelangeOutil },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
 
@@ -1305,7 +1307,7 @@ export default function App() {
   useEffect(() => {
     const racine = document.getElementById('root');
     if (!racine) return;
-    racine.classList.toggle('page-large', [324, 325, 604].includes(idAffiche));
+    racine.classList.toggle('page-large', [324, 325, 604, 606].includes(idAffiche));
     return () => racine.classList.remove('page-large');
   }, [idAffiche]);
   useEffect(() => {
@@ -1531,7 +1533,7 @@ export default function App() {
             {/* pas de ligne sur les pages (COMPTE) ni sur les outils (OUTIL : simulateur de titrages…), qui n'ont pas de prérequis à vérifier (Nils, 21 déc. 2026) */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && active.niveau !== 'OUTIL' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
             </div>
-            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 601 && activeId !== 602 && activeId !== 603 && activeId !== 604 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
+            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 601 && activeId !== 602 && activeId !== 603 && activeId !== 604 && activeId !== 606 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}

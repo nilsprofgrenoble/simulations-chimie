@@ -1,0 +1,55 @@
+/* Outil « Plan de mélange » (sim 606) : ce qui s'ajoute aux styles communs des plans d'expériences (PlanFactorielOutil.css) */
+.pm-triangle { display: block; width: 100%; max-width: 560px; margin: 0 auto; user-select: none; }
+.pm-triangle.touche { touch-action: none; cursor: crosshair; }
+.pm-verre { width: 100%; max-width: 130px; display: block; margin: 0 auto; }
+.pm-couche { transition: y .2s, height .2s; }
+.pm-situation { width: 150px; flex: none; }
+.pm-scene-verre { padding: 14px; }
+.pm-scene-triangle { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 6px; align-items: center; }
+.pm-parts { display: grid; gap: 6px; margin: 8px 0; }
+.po .pm-parts label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; padding: 8px 12px 4px; border: 1.5px solid #d5dfeb; border-radius: 13px; background: #fff; border-left: 6px solid var(--teinte); }
+.pm-parts span { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; line-height: 1.2; }
+.pm-parts span b { color: var(--teinte); font-size: 17px; }
+.pm-parts strong { font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pm-parts strong small { font-size: 13px; color: #475569; margin-left: 8px; font-weight: 700; }
+.po .pm-parts input { grid-column: 1 / -1; accent-color: var(--teinte); min-height: 30px; }
+.pm-const { display: grid; grid-template-columns: 34px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px; align-items: end; margin-bottom: 8px; }
+.pm-const .po-plage { min-height: 38px; display: flex; align-items: center; font-weight: 800; font-size: 14px; }
+.pm-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.pm-plans button, .pm-modeles button { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 2px solid #d5dfeb; border-radius: 14px; background: #fff; font: inherit; color: #0f172a; text-align: left; cursor: pointer; line-height: 1.3; }
+.pm-plans button[aria-pressed="true"], .pm-modeles button[aria-pressed="true"] { border-color: #0b4f94; background: #e0edf9; }
+.pm-plans b { font-size: 17px; }
+.pm-modeles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.pm-modeles button { position: relative; gap: 4px; }
+.pm-modeles b { font-size: 17px; }
+.pm-modeles dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; margin: 4px 0 0; font-size: 14px; width: 100%; }
+.pm-modeles dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pm-modeles .po-etat { margin: 0; align-self: flex-start; }
+.pm-jauge { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; width: 100%; }
+.pm-jauge i { display: block; height: 100%; background: #0b4f94; }
+.pm-limites { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; margin-bottom: 10px; }
+.pm-limites b small { display: block; font-weight: 600; color: #475569; }
+.pm-legende { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; margin: 0; }
+.pm-legende i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+.pm-barre-couleur { display: flex; align-items: center; gap: 8px; max-width: 420px; margin: 4px auto 0; font-weight: 800; font-size: 13.5px; }
+.pm-barre-couleur i { flex: 1; height: 12px; border-radius: 6px; }
+.po-vedette-note .pm-verre { max-width: 130px; }
+.po-vedette-note .pm-verre > path { stroke: #e2e8f0; }
+.po-papier .pm-triangle { max-height: 76mm; }
+.pm-etude { --teinte: #0b4f94; }
+.po .pm-etude button > b { color: var(--teinte); }
+.po .pm-etude button[aria-pressed="true"] > b { background: var(--teinte); color: #fff; }
+@media (min-width: 1000px) { .pm-suit { position: sticky; top: 76px; align-self: start; } }
+@media (max-width: 620px) {
+  .pm-const { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); }
+  .pm-const label:first-of-type { grid-column: 2 / -1; }
+  .pm-const label:nth-of-type(2) { grid-column: 2 / 3; }
+  .pm-plans button { padding: 9px; }
+  .pm-plans small { font-size: 12.5px; }
+  .pm-limites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pm-limites b { grid-column: 1 / -1; }
+  .pm-scene-triangle { grid-template-columns: minmax(0, 1fr) 56px; }
+  .pm-scene-verre .pm-verre { max-width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .pm-couche { transition: none; } }
+@media (max-width: 620px) { .po-carte:has(> .pm-triangle) { padding: 10px 6px; } }

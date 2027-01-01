@@ -55,7 +55,7 @@ export const FERMETE = [752, 146, 346, 443, 536, 154, 348];
 export const NOTE = [5, 2, 8, 8, 6, 0, 10];
 
 // ---------- algèbre linéaire minimale ----------
-function inverse(M) {
+export function inverse(M) {
   const n = M.length, A = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
   for (let c = 0; c < n; c++) {
     let p = c;
