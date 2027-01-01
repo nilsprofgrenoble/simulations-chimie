@@ -71,6 +71,7 @@ export function valide(p) {
   if (!p || p.v !== 1 || !Array.isArray(p.facteurs) || p.facteurs.length < 2 || p.facteurs.length > 5 || !Array.isArray(p.reponses) || !p.reponses.length || p.reponses.length > 12) return null;
   if (!p.facteurs.every(f => f && [f.nom, f.unite, f.bas, f.haut].every(texte))) return null;
   if (!p.reponses.every(r => r && [r.id, r.nom, r.unite, r.but].every(texte))) return null;
+  if (p.notes != null && (typeof p.notes !== 'object' || !Object.values(p.notes).every(t => typeof t === 'string' && t.length <= 800))) return null;
   for (const k of ['cases', 'gardes', 'methode', 'sigma', 'verif']) if (p[k] != null && typeof p[k] !== 'object') return null;
   return { ...base(), ...p, ordre: p.ordre === 'CA' ? 'CA' : 'AC' };
 }

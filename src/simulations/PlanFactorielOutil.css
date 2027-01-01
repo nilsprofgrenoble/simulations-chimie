@@ -252,3 +252,54 @@
 .po-carte { scroll-margin-top: 76px; }
 @media (prefers-reduced-motion: reduce) { .po-fleche * { animation: none !important; } }
 @media (min-width: 1000px) { .po-aretes > div:last-child { position: sticky; top: 76px; } }
+
+/* ---------- sous le seuil, à part ---------- */
+.po-ecartes { padding: 4px 12px; border-radius: 12px; background: #f1f5f9; }
+.po-ecartes .po-vignette { opacity: .75; }
+
+/* ---------- compte rendu d'une page A4 ---------- */
+.po-papier { display: none; }
+.po-feuille { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 10px 30px rgba(15, 23, 42, .12); padding: 22px 24px; max-width: 900px; margin: 0 auto 16px; font-size: 13.5px; line-height: 1.35; }
+.po-feuille header { border-bottom: 3px solid #0b4f94; margin-bottom: 10px; }
+.po-feuille h1 { font: 800 22px/1.2 'Nunito', sans-serif; margin: 0 0 8px; color: #0b4f94; letter-spacing: 0; }
+.po-feuille header i { display: inline-block; width: 34%; border-bottom: 1px solid #64748b; margin-right: 10px; }
+.po-feuille header i.court { width: 14%; }
+.po .po-feuille h2 { font-size: 15px; margin: 4px 0; color: #0b4f94; }
+.po .po-feuille p { margin: 3px 0; }
+.po-f2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 22px; margin-bottom: 6px; }
+.po-f2 > div { min-width: 0; }
+.po-f-deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.po .po-feuille th, .po .po-feuille td { padding: 2px 4px; font-size: 12px; white-space: normal; line-height: 1.25; }
+.po-f-fact { margin-bottom: 8px; }
+.po .po-f-fact td:nth-child(2), .po .po-f-fact th:nth-child(2) { text-align: left; }
+.po-f-eq { padding: 6px 10px; border-radius: 8px; background: #f1f5f9; font-size: 14px; }
+.po-feuille .po-carre { max-width: 250px; }
+.po-feuille .po-graphe [role="button"] { pointer-events: none; }
+.po-f-formule { padding: 6px 12px; border-left: 5px solid #c2410c; background: #fff7ed; border-radius: 6px; margin-bottom: 8px; }
+.po-f-question { color: #475569; }
+.po-f-notes textarea { width: 100%; font: inherit; font-size: 15px; padding: 8px; border: 1.5px solid #cbd5e1; border-radius: 9px; resize: vertical; }
+.po-f-lignes { white-space: pre-wrap; }
+.po-feuille footer { margin-top: 8px; font-size: 11px; color: #64748b; }
+@media (max-width: 620px) { .po-feuille { padding: 12px; } .po-f2 { grid-template-columns: minmax(0, 1fr); } .po-feuille table { display: block; overflow-x: auto; } }
+@media print {
+  body.impression-po > *:not(.po-papier) { display: none !important; }
+  body.impression-po .po-papier { display: block !important; }
+  .po-papier * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .po-papier .po-feuille { border: 0; box-shadow: none; padding: 0; margin: 0; max-width: none; font-size: 8.6pt; min-height: 272mm; display: flex; flex-direction: column; }
+  .po-papier .po-f2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .po .po-papier h1, .po-papier .po-feuille h1 { font-size: 15pt; }
+  .po-papier.po .po-feuille h2 { font-size: 10pt; }
+  .po-papier.po .po-feuille th, .po-papier.po .po-feuille td { font-size: 7.6pt; padding: .35mm .8mm; }
+  .po-papier .po-feuille table { display: table; }
+  .po-papier .po-f-eq { font-size: 9pt; }
+  .po-papier .po-feuille .po-carre { max-width: 50mm; }
+  .po-papier .po-graphe { max-height: 58mm; }
+  .po-f-notes { flex: 1; display: flex; flex-direction: column; min-height: 62mm; }
+  .po-f-notes > div { flex: 1; display: flex; flex-direction: column; }
+  .po-f-lignes { flex: 1; min-height: 12mm; line-height: 6.5mm; font-size: 10pt; background: linear-gradient(transparent 6.1mm, #a3b1c2 6.1mm, #a3b1c2 6.4mm, transparent 6.4mm) 0 0 / 100% 6.5mm; }
+  .po-papier .po-f-serre .po-graphe { max-height: 46mm; }
+  .po-papier .po-f-serre .po-carre { max-width: 42mm; }
+  .po-papier.po .po-f-long .po-f-question { display: none; }
+  .po-f-long .po-f-lignes { font-size: 8.4pt; line-height: 4.5mm; background-size: 100% 4.5mm; background-image: linear-gradient(transparent 4.2mm, #a3b1c2 4.2mm); }
+  .po-papier .po-feuille footer { margin-top: 2mm; font-size: 6.8pt; }
+}

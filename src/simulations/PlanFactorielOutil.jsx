@@ -5,6 +5,7 @@ import * as D from './planOutilDonnees.js';
 import { Cube, Pareto, Droites, PrevuMesure, Isoreponses } from './PlanOutilGraphes';
 import { BLEU, ORANGE, fmt, signe } from './planOutilFormat.js';
 import { Origine, Aretes, Contributions, Relief } from './PlanOutilVivant';
+import { Rapport } from './PlanOutilRapport';
 import { Info, Guide, Decouverte, Accueil } from './PlanOutilAide';
 import { lecture } from './planOutilTextes.js';
 import './PlanFactorielOutil.css';
@@ -114,7 +115,7 @@ export function SimulationPlanFactorielOutil() {
   const suivante = vues && A ? vues[0][vues[0].findIndex(v => v[0] === vues[1]) + 1] : null;
   const aller = i => { setEtape(i); setAide(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   async function partager() {
-    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#plan=${D.versLien(plan)}`;
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#plan=${D.versLien({ ...plan, notes: {} })}`;
     try { await navigator.clipboard.writeText(url); setMessage('Lien copié : il contient le plan et les mesures. Envoyez-le à votre groupe ou à votre enseignant·e.'); }
     catch { window.prompt('Copiez ce lien :', url); }
   }
@@ -280,6 +281,11 @@ export function SimulationPlanFactorielOutil() {
     const yMin = Math.min(...res.y), yMax = Math.max(...res.y);
     const moy = cond => M.moyenne(res.y.filter((_, i) => cond(X[i])));
     const paires = [];
+    // sous le seuil : visible, mais à part, pour qu'on n'interprète pas ce qui peut n'être que de la dispersion
+    const ecartes = (L0, un, plusieurs, larges) => L0.length > 0 && (
+      <details className="po-plus-loin po-ecartes"><summary>{L0.length} {L0.length > 1 ? plusieurs : un} sous le seuil : à ne pas interpréter</summary>
+        <p className="po-aide">Ces écarts peuvent venir de la seule dispersion des mesures. Cela ne prouve pas qu’ils sont nuls.</p>
+        <div className={`po-minis${larges ? ' po-larges' : ''}`}>{L0}</div></details>);
     for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) paires.push([i, j]);
     return (
       <>
@@ -313,7 +319,7 @@ export function SimulationPlanFactorielOutil() {
               <div className="po-aide">{A.methode === 'repetitions' && `Écart-type de vos répétitions : ${fmt(s.s)}${unite(rep)}.`}
                 {A.methode === 'sigma' && 'Avec l’écart-type que vous avez indiqué.'}
                 {A.methode === 'lenth' && 'Les essais ne sont pas répétés : la dispersion est estimée à partir des petits effets, en supposant que la plupart des effets sont négligeables. Ce seuil est approximatif.'}
-                {A.methode === 'residus' && 'La dispersion vient des écarts au modèle réduit. Ce seuil est trop optimiste si les termes ont été retirés après avoir vu les résultats.'}</div>
+                {A.methode === 'residus' && 'La dispersion vient des écarts au modèle réduit. Si vous avez retiré les termes après avoir vu les résultats, ce seuil est trop bas : il fait passer du hasard pour un effet. Préférez des essais répétés.'}</div>
             </div>}
             </details>
           </div>
@@ -347,20 +353,27 @@ export function SimulationPlanFactorielOutil() {
             </div></details>
           </div>
         </div>}
+        {sousVue !== 'classement' && !s && <p className="po-alerte"><b>Description seulement.</b> Rien ne mesure ici la dispersion : on peut dire ce que montrent ces essais, pas si les effets sont réels. Il faudrait répéter des essais.</p>}
         {sousVue === 'facteurs' && <div className="po-carte">
           <h3>Effets principaux</h3>
           <p className="po-aide">Réponse moyenne à chaque niveau. Plus la droite est inclinée, plus le facteur agit.</p>
-          <div className="po-minis">{plan.facteurs.map((q, i) => {
-            const ef = A.effets.find(z => z.cle === String(i));
-            return (
-              <figure className="po-vignette" key={i}>
-                <figcaption><b>{L[i]}</b> {nomF(q, i)}</figcaption>
-                <Droites alt={`Effet principal de ${nomF(q, i)}`} yMin={yMin} yMax={yMax} gauche={niveau(q, -1)} droite={niveau(q, 1)}
-                  series={[{ couleur: '#0f172a', bouts: true, pts: [[-1, moy(r => r[i] < 0)], [1, moy(r => r[i] > 0)]] }]} />
-                <p>{niveau(q, -1)} → {niveau(q, 1)} : <b>{signe(2 * ef.a)}{unite(rep)}</b> en moyenne</p>
-                <p>effet {signe(ef.a)}{unite(rep)}{ef.significatif != null && <span className={`po-etat ${ef.significatif ? 'oui' : ''}`}>{ef.significatif ? 'significatif' : 'sous le seuil'}</span>}</p>
-              </figure>);
-          })}</div>
+          {(() => {
+            const vignette = i => {
+              const q = plan.facteurs[i], ef = A.effets.find(z => z.cle === String(i));
+              return (
+                <figure className="po-vignette" key={i}>
+                  <figcaption><b>{L[i]}</b> {nomF(q, i)}</figcaption>
+                  <Droites alt={`Effet principal de ${nomF(q, i)}`} yMin={yMin} yMax={yMax} gauche={niveau(q, -1)} droite={niveau(q, 1)}
+                    series={[{ couleur: '#0f172a', bouts: true, pts: [[-1, moy(r => r[i] < 0)], [1, moy(r => r[i] > 0)]] }]} />
+                  <p>{niveau(q, -1)} → {niveau(q, 1)} : <b>{signe(2 * ef.a)}{unite(rep)}</b> en moyenne</p>
+                  <p>effet {signe(ef.a)}{unite(rep)}{ef.significatif != null && <span className={`po-etat ${ef.significatif ? 'oui' : ''}`}>{ef.significatif ? 'significatif' : 'sous le seuil'}</span>}</p>
+                </figure>);
+            };
+            // un facteur sous le seuil reste à lire s'il prend part à une interaction au-dessus du seuil
+            const aLire = i => A.effets.some(z => z.significatif !== false && z.t.includes(i) && z.t.length <= 2);
+            const tous = plan.facteurs.map((_, i) => i), bas = tous.filter(i => !aLire(i));
+            return <>{bas.length < k ? <div className="po-minis">{tous.filter(aLire).map(vignette)}</div> : <p className="po-phrase">Aucun facteur ne se distingue de la dispersion.</p>}{ecartes(bas.map(vignette), 'facteur', 'facteurs')}</>;
+          })()}
         </div>}
         {sousVue === 'interactions' && <div className="po-carte" ref={carteAretes}>
           <h3>L’effet d’un facteur, arête par arête</h3>
@@ -375,7 +388,7 @@ export function SimulationPlanFactorielOutil() {
         {sousVue === 'interactions' && <div className="po-carte">
           <h3>Toutes les interactions entre deux facteurs <Info t="interaction" /></h3>
           <p className="po-aide">Des droites <b>parallèles</b> : pas d’interaction. Des droites d’inclinaisons <b>différentes</b> : l’effet du premier facteur dépend du second. Les plus fortes sont en tête.</p>
-          <div className="po-minis po-larges">{paires.map(([i, j]) => ({ i, j, ef: A.effets.find(z => z.cle === `${i}${j}`) })).sort((u, v) => Math.abs(v.ef.a) - Math.abs(u.ef.a)).map(({ i, j, ef }) => (
+          {(() => { const toutes = paires.map(([i, j]) => ({ i, j, ef: A.effets.find(z => z.cle === `${i}${j}`) })).sort((u, v) => Math.abs(v.ef.a) - Math.abs(u.ef.a)); const vignette = ({ i, j, ef }) => (
             <figure className="po-vignette" key={`${i}${j}`}>
               <figcaption><b>{L[i]}×{L[j]}</b> {nomF(plan.facteurs[i], i)} × {nomF(plan.facteurs[j], j)}</figcaption>
               <Droites alt={`Interaction entre ${nomF(plan.facteurs[i], i)} et ${nomF(plan.facteurs[j], j)}`} yMin={yMin} yMax={yMax} gauche={niveau(plan.facteurs[i], -1)} droite={niveau(plan.facteurs[i], 1)}
@@ -385,7 +398,10 @@ export function SimulationPlanFactorielOutil() {
               {[-1, 1].map(v => <p key={v} className={v < 0 ? 'po-moins' : 'po-plus'}>{v < 0 ? '┅' : '━'} {signe(moy(r => r[i] > 0 && r[j] === v) - moy(r => r[i] < 0 && r[j] === v))}{unite(rep)} si {nomF(plan.facteurs[j], j)} = {niveau(plan.facteurs[j], v)}</p>)}
               <p>interaction {signe(ef.a)}{unite(rep)}{ef.significatif != null && <span className={`po-etat ${ef.significatif ? 'oui' : ''}`}>{ef.significatif ? 'significative' : 'sous le seuil'}</span>}</p>
               <button type="button" className="po-lien" onClick={() => { setArete([i, j]); carteAretes.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>Voir sur le cube</button>
-            </figure>))}</div>
+            </figure>);
+            const lues = toutes.filter(z => z.ef.significatif !== false), bas = toutes.filter(z => z.ef.significatif === false);
+            return <>{lues.length ? <div className="po-minis po-larges">{lues.map(vignette)}</div> : <p className="po-phrase">Aucune interaction entre deux facteurs ne se distingue de la dispersion.</p>}{ecartes(bas.map(vignette), 'interaction', 'interactions', true)}</>;
+          })()}
         </div>}
       </>);
   }
@@ -514,7 +530,7 @@ export function SimulationPlanFactorielOutil() {
   }
 
   // ---------- 5. le compromis ----------
-  function vueCompromis() {
+  function choixFormule() {
     const prets = plan.reponses.map((r, i) => ({ r, i, a: analyseDe(r), res: resumes[r.id] })).filter(o => o.a);
     const objectifs = prets.filter(o => o.r.but !== 'aucun' && (o.r.but !== 'cible' || Number.isFinite(M.nombre(o.r.cible))))
       .map(o => ({ ...o, but: o.r.but, poids: o.r.poids || 1, cible: M.nombre(o.r.cible), mini: Math.min(...o.res.y), maxi: Math.max(...o.res.y) }));
@@ -522,6 +538,10 @@ export function SimulationPlanFactorielOutil() {
     const points = objectifs.length ? M.grille(plan.facteurs.map(M.estQuanti)).map(p => M.notesDe(p, objectifs.map(o => ({ ...o, predire: o.a.predire })))) : [];
     const libres = plan.facteurs.map((_, i) => !objectifs.some(o => o.a.gardes.some(t => t.includes(i))));   // facteurs absents de tous les modèles utilisés
     const meilleur = points.reduce((m, p) => (!m || p.total > m.total + 1e-9 ? p : m), null);
+    return { prets, objectifs, essais, libres, meilleur };
+  }
+  function vueCompromis() {
+    const { prets, objectifs, essais, libres, meilleur } = choixFormule();
     return (
       <>
         <div className="po-carte">
@@ -564,7 +584,7 @@ export function SimulationPlanFactorielOutil() {
       </>);
   }
 
-  if (vue !== 'travail') {
+  if (vue !== 'travail' && vue !== 'rapport') {
     const exemple = (p, et) => () => ouvrir(p(), et);
     return (
       <div className="po sans-zoom">
@@ -581,6 +601,19 @@ export function SimulationPlanFactorielOutil() {
       </div>);
   }
 
+  const ouvrirRapport = () => { setVue('rapport'); window.scrollTo({ top: 0 }); };
+  if (vue === 'rapport') {
+    const { objectifs, libres, meilleur } = choixFormule();
+    const reponses = plan.reponses.map((r, i) => ({ id: r.id, code: `Y${plan.reponses.length > 1 ? i + 1 : ''}`, nom: nomR(r, i), unite: unite(r), A: analyseDe(r), y: resumes[r.id].complet ? resumes[r.id].y : null, repetee: resumes[r.id].complet && resumes[r.id].ddlPur > 0 }));
+    return (
+      <div className="po sans-zoom">
+        <Rapport titre={plan.titre} X={X} facteurs={plan.facteurs.map((f, i) => ({ ...f, nom: nomF(f, i) }))} reponses={reponses} detail={reponses[iRep]}
+          formule={meilleur && { reglages: plan.facteurs.map((f, i) => `${nomF(f, i)} : ${libres[i] ? 'au choix' : M.estQuanti(f) ? `${fmt(M.reel(f, meilleur.x[i]))} ${f.unite}`.trim() : niveau(f, meilleur.x[i])}`), prevues: objectifs.map((o, m) => `${nomR(o.r, o.i)} ${fmt(meilleur.notes[m].v)}${unite(o.r)}`) }}
+          notes={plan.notes || {}} ecrire={(c, v) => maj(p => ({ notes: { ...p.notes, [c]: v } }))}
+          choisirReponse={c => setIdRep(reponses.find(r => r.code === c).id)} retour={() => { setVue('travail'); window.scrollTo({ top: 0 }); }} />
+      </div>);
+  }
+
   return (
     <div className="po sans-zoom">
       <div className="po-barre">
@@ -589,6 +622,7 @@ export function SimulationPlanFactorielOutil() {
         <button type="button" className="po-btn" onClick={partager}><Pic n="link" />Copier le lien</button>
         <button type="button" className="po-btn" onClick={exporter}><Pic n="download" />Tableur (CSV)</button>
         <button type="button" className="po-btn" onClick={() => window.print()}><Pic n="printer" />Imprimer</button>
+        <button type="button" className="po-btn plein" onClick={ouvrirRapport}><Pic n="pencil" />Compte rendu</button>
       </div>
       {plan.exemple && <div className="po-bandeau"><span><b>Exemple : {plan.titre}.</b> Vous pouvez tout essayer, votre travail n’est pas touché.</span><button type="button" className="po-btn" onClick={() => creer()}>Créer mon plan</button></div>}
       {message && <p className="po-alerte" role="status">{message}</p>}
@@ -608,6 +642,7 @@ export function SimulationPlanFactorielOutil() {
       {etape === 4 && vueCompromis()}
       <div className="po-barre" style={{ justifyContent: 'space-between' }}>
         <button type="button" className="po-btn" onClick={() => avancer(-1)}>{etape ? 'Précédent' : 'Retour à l’accueil'}</button>
+        {etape === 4 && <button type="button" className="po-btn plein" onClick={ouvrirRapport}>Faire mon compte rendu</button>}
         {etape < 4 && <button type="button" className="po-btn plein" onClick={() => avancer(1)}>{suivante ? `Suite : ${suivante[1].toLowerCase()}` : `Étape suivante : ${ETAPES[etape + 1].toLowerCase()}`}</button>}
       </div>
     </div>
