@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, lireNombre, attrTest } from "../commun";
 import { useSuivi } from "../suivi";
 import { SCENARIOS, nouveauGraphique, questions, verifierNum, nb, decimales, fmtAxe } from "./AtelierGraphiqueBanque";
@@ -10,11 +10,15 @@ import { Pic } from "../Pictos";
 // Démarche travaillée : 1. identifier les grandeurs, les unités et l'échelle de chaque axe ; 2. lire une valeur (directe, inverse, à l'origine) ;
 // 3. interpréter l'allure ; 4. exploiter : coefficient directeur, extrapolation (et ses limites).
 
-const W = 700, H = 430, ML = 74, MR = 22, MT = 44, MB = 64;
+const ML = 64, MR = 18, MT = 44, MB = 60;
 
 function GrapheLecture({ g, reticule, marques }) {
   const [cur, setCur] = useState(null);
   const ref = useRef(null);
+  // sur un écran étroit, dessin plus ramassé : les textes et les carreaux restent lisibles
+  const [etroit, setEtroit] = useState(() => typeof window !== 'undefined' && window.innerWidth < 560);
+  useEffect(() => { const maj = () => setEtroit(window.innerWidth < 560); window.addEventListener('resize', maj); return () => window.removeEventListener('resize', maj); }, []);
+  const W = etroit ? 460 : 700, H = etroit ? 440 : 470;
   const { x, y } = g;
   const sx = v => ML + (v - x.min) / (x.max - x.min) * (W - ML - MR);
   const sy = v => H - MB - (v - y.min) / (y.max - y.min) * (H - MT - MB);
@@ -24,7 +28,7 @@ function GrapheLecture({ g, reticule, marques }) {
     for (let i = 0; i <= N; i++) { const v = x.min + (x.max - x.min) * i / N; d += `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(g.f(v)).toFixed(1)}`; }
     return d;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [g]);
+  }, [g, W]);
   const survol = e => {          // souris : au survol ; doigt ou stylet : en touchant puis en glissant (le repère reste affiché)
     const r = ref.current.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
     if (px < ML || px > W - MR || py < MT || py > H - MB) { setCur(null); return; }
@@ -36,16 +40,16 @@ function GrapheLecture({ g, reticule, marques }) {
       role="img" aria-label={`Graphique : ${g.titre}`} onPointerDown={reticule ? survol : undefined} onPointerMove={reticule ? survol : undefined}
       onPointerLeave={e => { if (e.pointerType === 'mouse') setCur(null); }}>
       <defs><clipPath id="atg-clip"><rect x={ML} y={MT} width={W - ML - MR} height={H - MT - MB}/></clipPath></defs>
-      <text x={W / 2} y={24} textAnchor="middle" fontSize="15.5" fontWeight="700" fill={KIT.txt}>{g.titre}</text>
+      <text x={W / 2} y={24} textAnchor="middle" fontSize={etroit ? 18 : 15.5} fontWeight="700" fill={KIT.txt}>{g.titre}</text>
       {Array.from({ length: nx + 1 }, (_, i) => { const v = x.min + i * x.minor, maj = i % x.div === 0; return (
         <g key={'x' + i}><line x1={sx(v)} x2={sx(v)} y1={MT} y2={H - MB} stroke={maj ? '#94a3b8' : '#e2e8f0'} strokeWidth={maj ? 1.2 : 0.8}/>
-          {maj && <text x={sx(v)} y={H - MB + 18} textAnchor="middle" fontSize="13" fill={KIT.txt}>{fmtAxe(v, x.major)}</text>}</g>); })}
+          {maj && <text x={sx(v)} y={H - MB + 18} textAnchor="middle" fontSize={etroit ? 16 : 13} fill={KIT.txt}>{fmtAxe(v, x.major)}</text>}</g>); })}
       {Array.from({ length: ny + 1 }, (_, i) => { const v = y.min + i * y.minor, maj = i % y.div === 0; return (
         <g key={'y' + i}><line x1={ML} x2={W - MR} y1={sy(v)} y2={sy(v)} stroke={maj ? '#94a3b8' : '#e2e8f0'} strokeWidth={maj ? 1.2 : 0.8}/>
-          {maj && <text x={ML - 8} y={sy(v) + 4.5} textAnchor="end" fontSize="13" fill={KIT.txt}>{fmtAxe(v, y.major)}</text>}</g>); })}
+          {maj && <text x={ML - 8} y={sy(v) + 4.5} textAnchor="end" fontSize={etroit ? 16 : 13} fill={KIT.txt}>{fmtAxe(v, y.major)}</text>}</g>); })}
       <rect x={ML} y={MT} width={W - ML - MR} height={H - MT - MB} fill="none" stroke={KIT.txt2} strokeWidth="1.6"/>
-      <text x={(ML + W - MR) / 2} y={H - 14} textAnchor="middle" fontSize="14.5" fontWeight="700" fill={KIT.txt}>{x.sym}{x.u ? ` (${x.u})` : ''}</text>
-      <text transform={`translate(18 ${(MT + H - MB) / 2}) rotate(-90)`} textAnchor="middle" fontSize="14.5" fontWeight="700" fill={KIT.txt}>{y.sym}{y.u ? ` (${y.u})` : ''}</text>
+      <text x={(ML + W - MR) / 2} y={H - 14} textAnchor="middle" fontSize={etroit ? 17 : 14.5} fontWeight="700" fill={KIT.txt}>{x.sym}{x.u ? ` (${x.u})` : ''}</text>
+      <text transform={`translate(18 ${(MT + H - MB) / 2}) rotate(-90)`} textAnchor="middle" fontSize={etroit ? 17 : 14.5} fontWeight="700" fill={KIT.txt}>{y.sym}{y.u ? ` (${y.u})` : ''}</text>
       <g clipPath="url(#atg-clip)">
         <path d={courbe} fill="none" stroke="#0369a1" strokeWidth={g.sc.type === 'droite' ? 1.8 : 2.6}/>
         {g.pts.map((p, i) => <g key={i}><circle cx={sx(p.x)} cy={sy(p.y)} r="4.5" fill="#dc2626" stroke="white" strokeWidth="1"/></g>)}
@@ -94,7 +98,8 @@ export function ExerciceGraphique({ id, entete, navigation }) {
   const ok = q => (q.type === 'qcm' ? rep[q.id] === q.bonne : verifierNum(q, lireNombre(rep[q.id])).ok);
   const reussi = Q.every(q => chk[q.id] && ok(q));
   const suivi = useSuivi(`35:${choix}`, reussi);
-  const corriger = (id, vue = false) => { (vue ? suivi.vue : suivi.essai)(); setChk(c => ({ ...c, [id]: true })); };
+  // une réponse juste ne coûte pas d'essai : seules les corrections fausses retirent des étoiles
+  const corriger = (id, vue = false) => { if (vue) suivi.vue(); else suivi.etape(ok(Q.find(q => q.id === id))); setChk(c => ({ ...c, [id]: true })); };
 
   // ── Carte d'une question (exploration et défi) ──
   const carte = (q, i) => {
@@ -151,9 +156,10 @@ export function ExerciceGraphique({ id, entete, navigation }) {
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       <style>{`
-        .atg-l1 { display: grid; align-items: start; gap: 12px; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
-        .atg-g { position: sticky; top: 8px; }
-        @media (max-width: 960px) { .atg-l1 { grid-template-columns: minmax(0, 1fr); } .atg-g { position: static; } }
+        .atg-l1 { display: grid; align-items: start; gap: 12px; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); }
+        .atg-g { position: sticky; top: calc(var(--entete-h, 0px) + 4px); z-index: 5; }
+        @media (max-width: 960px) { .atg-l1 { grid-template-columns: minmax(0, 1fr); } .atg-g { background: #fff; padding-bottom: 4px; } }
+        @media (max-height: 620px) { .atg-g { position: static; } }
       `}</style>
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>

@@ -1269,6 +1269,8 @@ export default function App() {
   };
 
   const [activeIdBrut, setActiveId] = useState(getInitialId);
+  // exercice ouvert depuis un devoir : un bouton reste à l'écran pour y revenir (toutes les pages, pas seulement en fin d'exercice)
+  const [retourDevoir, setRetourDevoir] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('devoir') === '1' ? getInitialId() : null));
   const [ouvertureCode, setOuvertureCode] = useState(0);   // +1 à chaque code saisi : rouvre l'atelier même quand la simulation est déjà à l'écran
   const sessionSb = useSession();
   const jeuxOuverts = JEUX_VISIBLES || !!sessionSb?.profil?.admin;
@@ -1392,6 +1394,7 @@ export default function App() {
   // Ferme le menu et navigue
   confierNavigation(naviguer);
   function naviguer(id, ex, duDevoir, viaCode, extra) {
+    setRetourDevoir(duDevoir ? id : null);
     // ex : exercice précis à ouvrir dans un atelier (lu par l'atelier à son ouverture)
     // duDevoir : l'élève vient d'un devoir (l'atelier propose alors « Retour à mon devoir » plutôt que l'exercice suivant)
     // extra : paramètres d'adresse supplémentaires (page d'un chapitre : { chap, depuis })
@@ -1492,6 +1495,10 @@ export default function App() {
   return (
     <div style={{ ...styles.root, '--entete-h': '60px' }}>
       <PictosSprite/>
+      {retourDevoir !== null && retourDevoir === activeId && activeId !== 39 && (
+        <button type="button" data-retour-devoir onClick={() => naviguer(39)}
+          style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', zIndex: 900, whiteSpace: 'nowrap', minHeight: 46, padding: '0 20px', borderRadius: 999, border: '2px solid #fff', background: '#0b4f94', color: '#fff', font: '800 14.5px Inter, system-ui, sans-serif', boxShadow: '0 6px 20px rgba(12,26,46,.3)', cursor: 'pointer' }}>
+          ↩ Retour à mes devoirs</button>)}
       <div style={styles.bgBlob1} />
       <div style={styles.bgBlob2} />
 
