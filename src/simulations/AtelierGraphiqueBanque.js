@@ -199,7 +199,9 @@ export function questions(g) {
     Q.push({ id: 'ech', comp: 1, type: 'num', q: `Sur l’axe ${ax === x ? 'horizontal' : 'vertical'}, que vaut un petit carreau (la plus petite graduation) ?`, unite: ax.u, vrai: ax.minor, tol: ax.minor * 0.02,
       pieges: [[ax.major, `C’est l’écart entre deux grandes graduations (${nb(ax.major)}). Combien de petits carreaux y a-t-il entre elles ? (${ax.div})`]],
       aide: 'Repérez deux grandes graduations voisines, puis comptez les petits carreaux qui les séparent.', marques: [],
-      expl: `Entre deux grandes graduations (${nb(ax.major)}), il y a ${ax.div} petits carreaux : frac(${nb(ax.major)}|${ax.div}) = ${nb(ax.minor)}.` }); }
+      expl: `Entre deux grandes graduations (${nb(ax.major)}), il y a ${ax.div} petits carreaux : chacun vaut donc ${nb(ax.minor)}.` }); }
+  // Réponse à un échelon : une marche à la fois jusqu’au temps de réponse, sans lectures redondantes
+  if (sc.id === 'capteur') return [...Q, ...questionsEchelon(g)];
   // 3. lecture directe
   let xLu;                                                        // abscisse déjà demandée : la lecture avec conversion en prend une autre
   const bornes = (a, lo, hi) => { const n = Math.round((a.max - a.min) / a.minor); return a.min + a.minor * Math.max(1, Math.round(n * (lo + (hi - lo) * rnd()))); };
@@ -264,6 +266,29 @@ export function questions(g) {
       expl: sc.prop ? 'Oui : la droite passe par l’origine (0 ; 0). Une droite qui ne passe pas par l’origine n’est pas une proportionnalité.'
         : `Non : pour ${x.sym} = 0, ${y.sym} ne vaut pas 0 (et l’axe vertical ne commence pas à 0 : regardez la graduation du bas). Une droite qui ne passe pas par l’origine n’est pas une proportionnalité.` }); }
   return Q;
+}
+
+function questionsEchelon(g) {
+  const { p, x, y, f } = g, dx = decimales(x.minor), dy = decimales(y.minor);
+  const t1 = p.t0 + p.tau * Math.log(20), u95 = p.Ui + 0.95 * (p.Uf - p.Ui);
+  const tolT = 0.55 * x.minor + 0.25 * y.minor / (0.05 * (p.Uf - p.Ui) / p.tau);
+  const q = (id, texte, unite, vrai, tol, aide, expl, marques = [], pieges = [], dec = dy + 1) => ({ id, comp: 1, type: 'num', q: texte, unite, vrai, tol, dec, aide, expl, marques, pieges });
+  return [
+    q('orig', 'Quelle est la tension initiale, avant l’échelon (à t = 0) ?', y.u, p.Ui, 0.55 * y.minor,
+      'Regardez où la courbe coupe l’axe vertical.', `Avant l’échelon, la courbe est horizontale à U = ${nb(p.Ui)} V.`, [{ x: 0, y: p.Ui }]),
+    q('t0', 'À quel instant t0 la tension commence-t-elle à monter ?', x.u, p.t0, 0.55 * x.minor,
+      'Cherchez le point où la courbe quitte son palier de départ.', `La courbe quitte son palier à t0 = ${nb(p.t0)} s : c’est l’instant de l’échelon.`, [{ x: p.t0, y: p.Ui }], [], dx + 1),
+    q('fin', 'Vers quelle tension finale la courbe tend-elle ?', y.u, p.Uf, 0.55 * y.minor,
+      'Regardez le palier à droite du graphique.', `La courbe se stabilise vers U = ${nb(p.Uf)} V.`, [{ x: x.max, y: f(x.max) }]),
+    q('u95', 'Calculez la tension atteinte à 95 % de la variation totale.', y.u, u95, 0.015,
+      'Variation totale = tension finale − tension initiale. Ajoutez 95 % de cette variation à la tension initiale.',
+      `U95 = U initiale + 0,95 × (U finale − U initiale) = ${nb(p.Ui)} + 0,95 × (${nb(p.Uf)} − ${nb(p.Ui)}) = ${nb(u95)} V.`, [],
+      [[0.95 * p.Uf, 'Vous avez pris 95 % de la valeur finale. Les 95 % portent sur la variation, à partir de la valeur initiale.'], [0.95 * (p.Uf - p.Ui), 'C’est 95 % de la variation : ajoutez la tension initiale.']], 3),
+    q('inv', `À quel instant t1 la tension atteint-elle cette valeur (U = ${nb(u95)} V) ?`, x.u, t1, tolT,
+      'Partez de l’axe vertical, rejoignez la courbe, puis descendez lire l’instant.', `On lit t1 ≈ ${nb(t1, dx + 1)} s.`, [{ x: t1, y: u95 }], [], dx + 1),
+    q('tr', 'Quel est le temps de réponse à 95 % du capteur ?', x.u, t1 - p.t0, tolT,
+      'Le temps de réponse se compte à partir de l’échelon, pas à partir de t = 0.', `Temps de réponse = t1 − t0 ≈ ${nb(t1, dx + 1)} − ${nb(p.t0)} = ${nb(t1 - p.t0, dx + 1)} s.`, [], [[t1, 'C’est l’instant t1. Retranchez l’instant t0 de l’échelon.']], dx + 1),
+  ];
 }
 
 // Vérifie une réponse numérique : { ok, msg }

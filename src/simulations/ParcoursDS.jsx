@@ -94,7 +94,7 @@ export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) 
   const [tout, setTout] = useState(false);
   const vu = choisi || e.courant, info = infoEcheance(d.echeance, maintenant, e.termine), fin = finEcheance(d.echeance);
   const rang = PARCOURS.findIndex(([p]) => p === vu), suivant = PARCOURS[rang + 1]?.[0];
-  const ouvrir = cle => { const it = par.get(cleBase(cle)); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4))); };
+  const ouvrir = cle => { const it = par.get(cleBase(cle)); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4)), null, true); };
   const ligne = (x, cle = x.cle) => { const it = par.get(cleBase(cle)); return (
     <div key={cle} data-exo-parcours={cleBase(cle)} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: x.fait ? 0.7 : 1 }}>
       <span aria-label={x.fait ? 'fait' : 'à faire'} style={{ fontSize: 17 }}><Pic n={x.fait ? 'ok' : 'empty'} /></span>
