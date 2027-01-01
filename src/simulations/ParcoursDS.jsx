@@ -14,6 +14,7 @@ import { nomAffiche } from "../carnetEleves";
 import { infoEcheance, finEcheance, cleBase, MAX_EXOS } from "../devoirs";
 import { PARCOURS, NOM_PARCOURS, AVERTISSEMENT, lireSaisie, etatParcours, difficultesDevoir, clesDe, compte } from "../parcoursDS";
 import { Jauge, Seance, Refaire, Repetition } from './SeancesDS';
+import { itemsPas, avecPas } from "../pasParcours";
 
 // Préparation d'un contrôle en trois parcours (règles : ../parcoursDS.js) : saisie par le professeur, carte de l'élève,
 // suivi de la classe et feuille à imprimer.
@@ -21,8 +22,8 @@ const champ = { padding: '8px 10px', fontSize: 14, borderRadius: 12, border: `1p
 const nomSim = (par, cle) => par.get(cle)?.titre || `Simulation ${cle.slice(4)}`;
 // code court → clé enregistrée (celle du catalogue : « 37:prevoir:… », pas « 37:prevoir.… » de src/codes.js)
 let parCode = null;
-const codeItem = i => codeDe(`${i.atelier}:${i.ex}`);
-export const codesParcours = () => (parCode ||= Object.fromEntries(catalogue().filter(codeItem).map(i => [codeItem(i), i.cle])));
+const codeItem = i => i.codeCourt || codeDe(`${i.atelier}:${i.ex}`);
+export const codesParcours = () => (parCode ||= Object.fromEntries([...catalogue(), ...itemsPas()].filter(codeItem).map(i => [codeItem(i), i.cle])));
 export const lireParcours = texte => lireSaisie(texte, codesParcours(), MAX_EXOS);
 
 // « Faire préparer les listes par une IA » : un seul fichier (consigne + catalogue des chapitres cochés) à joindre à son énoncé.
@@ -38,6 +39,7 @@ function FichierIA({ classe }) {
     const exos = tousLesExercices();
     const txt = texteIA(choisis.map(c => ({ titre: sansEmoji(c.label),
       exercices: exosPageChapitre(exos, chapitreDe(c.id)).map(e => ({ code: codeItem(e), comp: e.comp, titre: e.titre })).filter(e => e.code),
+      pas: itemsPas().filter(i => i.chap === c.id).map(i => ({ code: i.codeCourt, titre: i.titre })),
       simulations: c.sims.filter(id => nomsSim[id]).map(id => ({ id, titre: nomsSim[id] })) })), MAX_EXOS);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' }));
@@ -88,13 +90,15 @@ export function SaisieParcours({ texte, setTexte, classe }) {
     </div>);
 }
 
-export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) {
+export const ouvrirExo = (par, cle, naviguer) => { const it = par.get(cleBase(cle)); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4)), null, true); };
+export function CarteParcours({ d, par: exos, naviguer, maintenant, lignes, auteur }) {
+  const par = avecPas(exos);
   const e = etatParcours(d, lignes || []);
   const [choisi, setChoisi] = useState(null);
   const [tout, setTout] = useState(false);
   const vu = choisi || e.courant, info = infoEcheance(d.echeance, maintenant, e.termine), fin = finEcheance(d.echeance);
   const rang = PARCOURS.findIndex(([p]) => p === vu), suivant = PARCOURS[rang + 1]?.[0];
-  const ouvrir = cle => { const it = par.get(cleBase(cle)); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4)), null, true); };
+  const ouvrir = cle => ouvrirExo(par, cle, naviguer);
   const ligne = (x, cle = x.cle) => { const it = par.get(cleBase(cle)); return (
     <div key={cle} data-exo-parcours={cleBase(cle)} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: x.fait ? 0.7 : 1 }}>
       <span aria-label={x.fait ? 'fait' : 'à faire'} style={{ fontSize: 17 }}><Pic n={x.fait ? 'ok' : 'empty'} /></span>
@@ -169,7 +173,8 @@ export function SuiviParcours({ d, eleves, lignes, carnet }) {
 }
 
 // Avant le contrôle : quoi reprendre en classe (les exercices du devoir les plus ratés).
-export function DifficultesParcours({ d, eleves, lignes, carnet, par }) {
+export function DifficultesParcours({ d, eleves, lignes, carnet, par: exos }) {
+  const par = avecPas(exos);
   const liste = difficultesDevoir(d, eleves, lignes);
   const [tout, setTout] = useState(false);
   if (!liste.length) return <p data-difficultes style={{ fontSize: 13.5, color: KIT.txt2, margin: '6px 0 0' }}>Aucune difficulté repérée pour l’instant : soit les élèves réussissent, soit ils n’ont pas encore travaillé.</p>;
@@ -196,7 +201,8 @@ export function DifficultesParcours({ d, eleves, lignes, carnet, par }) {
     </div>);
 }
 
-export function corpsFeuille(d, par) {
+export function corpsFeuille(d, exos) {
+  const par = avecPas(exos);
   const liste = cles => cles.map(c => `<tr><td style="width:1.2em">☐</td><td style="width:6em"><b>${echapper(par.get(cleBase(c)) ? codeItem(par.get(cleBase(c))) || '' : '')}</b></td><td style="text-align:left">${echapper(par.get(cleBase(c))?.titre || c)}</td></tr>`).join('');
   const table = cles => `<table class="imp-table" style="width:100%">${liste(cles)}</table>`;
   const reperes = clesDe(d, 'r'), revoir = d.cles.filter(c => c.startsWith('sim:'));

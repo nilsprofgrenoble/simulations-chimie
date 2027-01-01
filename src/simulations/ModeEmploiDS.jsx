@@ -94,7 +94,7 @@ export default function ModeEmploiDS({ fermer }) {
 
         <section style={{ '--c': '#b45309' }}>
           <h2 id="me-eleve"><Pic n="user"/> Ce que voit l’élève <small>à la maison</small></h2>
-          <div className="me-carte">Le devoir apparaît sur son accueil. Il fait d’abord les <b>exercices repères</b>, sans regarder la correction. Le site lui conseille alors un parcours.</div>
+          <div className="me-carte">Dès qu’il est connecté, son <b>accueil</b> affiche « Contrôle dans … jours », sa séance et un bouton <b>Commencer</b>. Il fait d’abord les <b>exercices repères</b>, sans regarder la correction. Le site lui conseille alors un parcours. Les parcours A et B peuvent s’ouvrir par deux ou trois « pas à pas » (codes PAS) : un exemple résolu, puis de moins en moins d’aide.</div>
           <div className="me-grille" style={{ marginTop: 12 }}>
             <div className="me-carte"><b className="t">Des séances</b>Quatre au plus, prévues 7, 5, 3 et 1 jours avant le contrôle, avec la méthode à suivre sur la feuille.</div>
             <div className="me-carte"><b className="t">Une jauge</b>« Questions du contrôle préparées : 12 sur 18 ». Une question compte si un de ses exercices est réussi sans la correction.</div>

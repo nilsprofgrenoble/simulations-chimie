@@ -65,3 +65,14 @@ assert.deepEqual(choisirRepetition(dq, [ok('34:a')], liste), ['34:b', '34:a']);
 assert.equal(choisirRepetition({ cles: ['34:a:par-a'], cree_le: dq.cree_le }, [], Array.from({ length: 20 }, (_, i) => ({ cle: '34:' + i }))).length, 6);
 assert.deepEqual(reussisDepuis(['34:a'], [ok('34:a')], Date.parse('2026-12-03')), [{ cle: '34:a', fait: false }]);
 console.log('parcoursDS : OK');
+
+// l’ordre de chaque parcours saisi est gardé, et un « pas à pas » réussi avant le devoir compte
+{
+  const codes = { P1: '0:aide.s.f', X1: '35:a', X2: '35:b', X3: '35:c' };
+  const r = lireSaisie('A : P1, X1, X3\nB : P1, X2, X3\nC : X3', codes);
+  assert.deepEqual(r.cles.filter(c => /par-[a-z]*b/.test(c)).map(sansParcours), ['0:aide.s.f', '35:b', '35:c']);
+  assert.deepEqual(r.cles.filter(c => /par-a/.test(c)).map(sansParcours), ['0:aide.s.f', '35:a', '35:c']);
+  const e = etatParcours({ cles: r.cles, cree_le: '2027-01-10' }, [{ cle: '0:aide.s.f', reussi: true, essais: 1, corrections_vues: 0, debut: '2027-01-01' }]);
+  assert.equal(e.listes.a[0].fait, true);
+}
+console.log('ordre et pas à pas : OK');

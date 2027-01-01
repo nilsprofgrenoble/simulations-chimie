@@ -30,7 +30,7 @@ const LIGNES = [['a', /^(?:parcours\s*)?a\b/i], ['b', /^(?:parcours\s*)?b\b/i], 
 // codes : { CODE: clé de l’exercice } (la clé enregistrée dans les réussites). Les lignes « Question 3 : REA16, VAL98 » relient
 // des exercices des parcours aux questions du contrôle. Retourne { cles, nb: { a, b, c, r, s, q }, erreurs }.
 export function lireSaisie(texte, codes, max = 40) {
-  const m = new Map(), revoir = [], erreurs = [], nb = { a: 0, b: 0, c: 0, r: 0, s: 0, q: 0 }, questions = new Map();
+  const m = new Map(), listes = { a: [], b: [], c: [], r: [] }, revoir = [], erreurs = [], nb = { a: 0, b: 0, c: 0, r: 0, s: 0, q: 0 }, questions = new Map();
   for (const ligne of String(texte || '').split('\n').map(l => l.trim()).filter(Boolean)) {
     const i = ligne.indexOf(':'), tete = ligne.slice(0, Math.max(i, 0)).trim();
     const rubrique = i < 0 ? null : (LIGNES.find(([, re]) => re.test(tete)) || [])[0];
@@ -43,11 +43,23 @@ export function lireSaisie(texte, codes, max = 40) {
       if (!cle) { erreurs.push(sim ? `${code} : mettez les simulations sur la ligne « Revoir ».` : `Code inconnu : ${brut}.`); continue; }
       if (rubrique === 'q') { questions.set(cle, (questions.get(cle) || new Set()).add(q)); continue; }
       if (!m.has(cle)) m.set(cle, new Set());
+      if (!m.get(cle).has(rubrique)) listes[rubrique].push(cle);
       m.get(cle).add(rubrique);
     }
   }
   const suite = cle => { const q = [...(questions.get(cle) || [])].sort((x, y) => x - y).slice(0, MAX_Q_PAR_EXO); return q.length ? `-q${q.join('.')}` : ''; };
-  const cles = [...m].map(([cle, s]) => {
+  // ordre de la liste enregistrée : les parcours fusionnés, pour que chacun garde l’ordre saisi (les séances le suivent)
+  const ordre = [];
+  for (const l of 'abcr') {   // les nouveaux se glissent près de leurs voisins déjà placés ; sans voisin commun, à la suite
+    let pos = -1, attente = [];
+    for (const cle of listes[l]) {
+      const i = ordre.indexOf(cle);
+      if (i < 0) attente.push(cle);
+      else if (i > pos) { ordre.splice(i, 0, ...attente); pos = i + attente.length; attente = []; }
+    }
+    ordre.splice(pos < 0 ? ordre.length : pos + 1, 0, ...attente);
+  }
+  const cles = ordre.map(cle => { const s = m.get(cle);
     const base = `${cle}:par-${'abcr'.split('').filter(l => s.has(l)).join('')}`;
     let q = suite(cle);
     while (q && (base + q).replace(/^[0-9]+:/, '').length > 70) q = q.includes('.') ? q.slice(0, q.lastIndexOf('.')) : '';   // limite du serveur (supabase/06)
@@ -65,7 +77,7 @@ export function lireSaisie(texte, codes, max = 40) {
 const t = x => new Date(x).getTime();
 // Où en est un élève : lignes = ses séances (table « activites »)
 export function etatParcours(devoir, lignes) {
-  const depuis = t(devoir.cree_le), apres = (lignes || []).filter(l => t(l.maj || l.debut) >= depuis);
+  const apres = depuisCreation(devoir, lignes);
   const de = cle => apres.filter(l => l.cle === sansParcours(cle));
   const fait = cle => de(cle).some(l => l.reussi);
   const listes = {};
@@ -106,7 +118,8 @@ export function difficultesDevoir(devoir, eleves, lignes) {
   return res.sort((x, y) => y.nb - x.nb || y.nb / y.travailles - x.nb / x.travailles || y.bloque.length - x.bloque.length);
 }
 // ── Aider à s’entraîner : jauge des questions, séances, refaire sans la correction, DS blanc ──
-const depuisCreation = (devoir, lignes) => (lignes || []).filter(l => t(l.maj || l.debut) >= t(devoir.cree_le));
+// Un « pas à pas » déjà réussi n’est pas réenregistré (on n’envoie que les étoiles gagnées en plus) : il compte quelle que soit sa date.
+const depuisCreation = (devoir, lignes) => (lignes || []).filter(l => String(l.cle).startsWith('0:aide.') || t(l.maj || l.debut) >= t(devoir.cree_le));
 const net = l => l.reussi && !l.corrections_vues;   // réussi sans avoir affiché la correction
 const exosDe = devoir => (devoir.cles || []).filter(c => !estSim(c));
 
