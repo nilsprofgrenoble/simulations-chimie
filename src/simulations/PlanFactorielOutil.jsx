@@ -4,7 +4,7 @@ import * as M from './planOutilModele.js';
 import * as D from './planOutilDonnees.js';
 import { Cube, Pareto, Droites, PrevuMesure, Isoreponses } from './PlanOutilGraphes';
 import { BLEU, ORANGE, fmt, signe } from './planOutilFormat.js';
-import { Origine, Contributions, Relief } from './PlanOutilVivant';
+import { Origine, Aretes, Contributions, Relief } from './PlanOutilVivant';
 import { Info, Guide, Decouverte, Accueil } from './PlanOutilAide';
 import { lecture } from './planOutilTextes.js';
 import './PlanFactorielOutil.css';
@@ -44,9 +44,10 @@ export function SimulationPlanFactorielOutil() {
   const [x, setX] = useState([0, 0, 0, 0, 0]);
   const [paire, setPaire] = useState(null);   // null : les deux premiers facteurs chiffrés
   const [vueModele4, setVueModele4] = useState('termes');
+  const [arete, setArete] = useState(null);   // [facteur qui change, facteur qui trie] ; null : la plus forte interaction
   const [relief, setRelief] = useState(true);
   const [message, setMessage] = useState('');
-  const lienLu = useRef(false);
+  const lienLu = useRef(false), carteAretes = useRef(null);
 
   // seul le travail de l'élève est gardé : ni les exemples, ni un plan vierge
   useEffect(() => {
@@ -85,10 +86,10 @@ export function SimulationPlanFactorielOutil() {
   function nombreFacteurs(n) {
     if (n !== k && D.aDesMesures(plan) && !window.confirm('Changer le nombre de facteurs change la liste des essais : les mesures saisies seront effacées. Continuer ?')) return;
     maj(p => ({ facteurs: Array.from({ length: n }, (_, i) => p.facteurs[i] || { nom: '', unite: '', bas: '', haut: '' }), cases: {}, gardes: {}, verif: {} }));
-    setPaire(null); setChoisi(null);
+    setPaire(null); setChoisi(null); setArete(null);
   }
   function ouvrir(nouveau, aLEtape = 0) {
-    setPlan(nouveau); setIdRep(null); setChoisi(null); setPaire(null); setX([0, 0, 0, 0, 0]); setAide(false); setSousVue('classement'); setVueModele4('termes'); setMessage('');
+    setPlan(nouveau); setArete(null); setIdRep(null); setChoisi(null); setPaire(null); setX([0, 0, 0, 0, 0]); setAide(false); setSousVue('classement'); setVueModele4('termes'); setMessage('');
     setEtape(aLEtape); setVue('travail'); window.scrollTo({ top: 0 });
   }
   // Un nouveau plan remplace le travail gardé sur l'appareil : on prévient s'il contient des mesures
@@ -174,8 +175,8 @@ export function SimulationPlanFactorielOutil() {
           { texte: <>Repérez les barres qui dépassent le <b>seuil</b> <Info t="seuil" />{significatifs != null ? ` (${significatifs} ici)` : ''}.</> }] },
       facteurs: { titre: 'Dans quel sens agit chaque facteur ?', voir: 'Chaque droite relie la réponse moyenne au niveau −1 et au niveau +1.',
         faire: [{ texte: <>Cherchez la droite la plus inclinée : ce facteur agit le plus, en moyenne.</> }] },
-      interactions: { titre: 'Un facteur en influence-t-il un autre ?', voir: 'Le même facteur est étudié deux fois : quand un autre est au niveau bas, puis au niveau haut.',
-        faire: [{ texte: <>Comparez les deux droites : si elles ne sont pas parallèles, il y a une <b>interaction</b> <Info t="interaction" />.</> }] },
+      interactions: { titre: 'Un facteur en influence-t-il un autre ?', voir: 'On refait la même expérience, changer un seul facteur, à plusieurs endroits du plan. Si le résultat change d’un endroit à l’autre, un autre facteur s’en mêle.',
+        faire: [{ texte: <>Comparez les flèches bleues aux flèches orange : se ressemblent-elles ?</> }, { texte: <>Si elles diffèrent nettement, il y a une <b>interaction</b> <Info t="interaction" />.</> }] },
     }[sousVue],
     {
       termes: { titre: 'Quels termes garder ?', voir: 'Le modèle est une formule qui prévoit la réponse. On garde les termes utiles, on retire ceux qui n’apportent presque rien.',
@@ -361,8 +362,18 @@ export function SimulationPlanFactorielOutil() {
               </figure>);
           })}</div>
         </div>}
+        {sousVue === 'interactions' && <div className="po-carte" ref={carteAretes}>
+          <h3>L’effet d’un facteur, arête par arête</h3>
+          {(() => {
+            const forte = A.effets.filter(q => q.t.length === 2).reduce((m, q) => (Math.abs(q.a) > Math.abs(m.a) ? q : m));
+            const [u, v] = arete && arete.every(n => n < k) ? arete : forte.t;
+            const avec = n => paires.filter(p => p.includes(n)).map(p => A.effets.find(z => z.cle === p.join(''))).reduce((m, q) => (Math.abs(q.a) > Math.abs(m.a) ? q : m)).t.find(w => w !== n);
+            return <Aretes X={X} y={res.y} facteurs={pourCube} f={u} g={v} unite={unite(rep)} effet={A.effets.find(z => z.cle === [u, v].sort().join(''))}
+              choisirF={n => { if (n !== u) setArete([n, avec(n)]); }} choisirG={n => setArete([u, n])} />;
+          })()}
+        </div>}
         {sousVue === 'interactions' && <div className="po-carte">
-          <h3>Interactions entre deux facteurs <Info t="interaction" /></h3>
+          <h3>Toutes les interactions entre deux facteurs <Info t="interaction" /></h3>
           <p className="po-aide">Des droites <b>parallèles</b> : pas d’interaction. Des droites d’inclinaisons <b>différentes</b> : l’effet du premier facteur dépend du second. Les plus fortes sont en tête.</p>
           <div className="po-minis po-larges">{paires.map(([i, j]) => ({ i, j, ef: A.effets.find(z => z.cle === `${i}${j}`) })).sort((u, v) => Math.abs(v.ef.a) - Math.abs(u.ef.a)).map(({ i, j, ef }) => (
             <figure className="po-vignette" key={`${i}${j}`}>
@@ -373,6 +384,7 @@ export function SimulationPlanFactorielOutil() {
               <p>Passer de {niveau(plan.facteurs[i], -1)} à {niveau(plan.facteurs[i], 1)} change la réponse de :</p>
               {[-1, 1].map(v => <p key={v} className={v < 0 ? 'po-moins' : 'po-plus'}>{v < 0 ? '┅' : '━'} {signe(moy(r => r[i] > 0 && r[j] === v) - moy(r => r[i] < 0 && r[j] === v))}{unite(rep)} si {nomF(plan.facteurs[j], j)} = {niveau(plan.facteurs[j], v)}</p>)}
               <p>interaction {signe(ef.a)}{unite(rep)}{ef.significatif != null && <span className={`po-etat ${ef.significatif ? 'oui' : ''}`}>{ef.significatif ? 'significative' : 'sous le seuil'}</span>}</p>
+              <button type="button" className="po-lien" onClick={() => { setArete([i, j]); carteAretes.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>Voir sur le cube</button>
             </figure>))}</div>
         </div>}
       </>);

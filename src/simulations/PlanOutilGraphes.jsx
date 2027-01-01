@@ -9,25 +9,25 @@ const marge = (min, max, f = 0.12) => { const d = (max - min) || Math.abs(max) |
 
 // ---------- carré / cube(s) : les réponses aux sommets ; l'effet choisi colore les sommets (+) et (−) ----------
 // nom d'un facteur coupé en lignes courtes
-function lignes(t, n = 14, max = 3) {
+function lignes(t, n = 14, max = 3, long = n + 3) {
   const L = [''];
   t.split(' ').forEach(m => { if (L[L.length - 1] && (L[L.length - 1] + ' ' + m).length > n) L.push(m); else L[L.length - 1] = `${L[L.length - 1]} ${m}`.trim(); });
-  return L.length > max ? [...L.slice(0, max - 1), court(L.slice(max - 1).join(' '), n)] : L.map(l => court(l, n + 3));
+  return L.length > max ? [...L.slice(0, max - 1), court(L.slice(max - 1).join(' '), n)] : L.map(l => court(l, long));
 }
 // facteurs : [{ nom, bas, haut }] ; terme : l'effet montré (indices), pour teinter les deux faces ou les deux plans comparés
 // choisir(j) : toucher une face (ou la lettre d'un axe) montre l'effet de ce facteur
-export function Cube({ X, y, colonneEffet, terme, facteurs, numeros, choisir }) {
+export function Cube({ X, y, colonneEffet, terme, facteurs, numeros, choisir, lettres = LETTRES, fleches }) {
   const id = useId();
   const k = X[0].length, blocs = k <= 3 ? 1 : 2 ** (k - 3), plat = k === 2;
   const xg = 96, xd = plat ? 290 : 262, yb = plat ? 236 : 262, yh = plat ? 62 : 106, dx = 90, dy = -46;
   const pos = x => { const w = k > 2 ? (x[2] + 1) / 2 : 0; return [xg + (x[0] + 1) / 2 * (xd - xg) + w * dx, yb + (x[1] + 1) / 2 * (yh - yb) + w * dy]; };   // A vers la droite, B vers le haut, C en profondeur
   const bloc = x => x.slice(3).reduce((s, v, i) => s + (v > 0 ? 2 ** i : 0), 0);
-  const faces = !plat && terme && terme.length <= 2 && terme.every(j => j < 3);
+  const faces = !plat && terme && terme.length <= 2 && terme.every(j => j < 3) && colonneEffet;
   const actif = j => terme?.length === 1 && terme[0] === j;
-  const pastille = (cx, cy, j) => <g className={choisir ? 'po-touche' : undefined} onClick={choisir ? () => choisir(j) : undefined}>{choisir && <rect x={cx - 20} y={cy - 20} width="40" height="40" fill="transparent" />}{choisir && actif(j) && <rect x={cx - 14.5} y={cy - 14.5} width="29" height="29" rx="10" fill="none" stroke="#0b4f94" strokeWidth="2" />}<rect x={cx - 11} y={cy - 11} width="22" height="22" rx="7" fill="#0b4f94" /><text x={cx} y={cy + 4.8} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#fff">{LETTRES[j]}</text></g>;
+  const pastille = (cx, cy, j) => <g className={choisir ? 'po-touche' : undefined} onClick={choisir ? () => choisir(j) : undefined}>{choisir && <rect x={cx - 20} y={cy - 20} width="40" height="40" fill="transparent" />}{choisir && actif(j) && <rect x={cx - 14.5} y={cy - 14.5} width="29" height="29" rx="10" fill="none" stroke="#0b4f94" strokeWidth="2" />}<rect x={cx - 11} y={cy - 11} width="22" height="22" rx="7" fill="#0b4f94" /><text x={cx} y={cy + 4.8} textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#fff">{lettres[j]}</text></g>;
   return (
     <>
-    {blocs > 1 && <p className="po-cube-regle">Dans un cube, seuls A, B et C changent. <b>D’un cube à l’autre, {k === 4 ? 'un seul facteur change' : 'ce sont D ou E qui changent'} : {[3, 4].slice(0, k - 3).map(j => `${LETTRES[j]}, ${facteurs[j].nom}`).join(' ; ')}.</b></p>}
+    {blocs > 1 && <p className="po-cube-regle">Dans un cube, seuls {lettres[0]}, {lettres[1]} et {lettres[2]} changent. <b>D’un cube à l’autre, {k === 4 ? 'un seul facteur change' : `ce sont ${lettres[3]} ou ${lettres[4]} qui changent`} : {[3, 4].slice(0, k - 3).map(j => `${lettres[j]}, ${facteurs[j].nom}`).join(' ; ')}.</b></p>}
     <div className={`po-cubes${blocs > 1 ? ' po-deux' : ''}`}>
       {Array.from({ length: blocs }, (_, b) => {
         const ess = X.map((x, i) => ({ x, i })).filter(e => bloc(e.x) === b);
@@ -43,20 +43,33 @@ export function Cube({ X, y, colonneEffet, terme, facteurs, numeros, choisir }) 
         };
         return (
           <figure key={b}>
-            {blocs > 1 && <figcaption>{[3, 4].slice(0, k - 3).map(j => { const h = !!(b & (2 ** (j - 3))); return <span key={j} className={h ? 'haut' : 'bas'}>{LETTRES[j]} · {facteurs[j].nom} = <b>{h ? facteurs[j].haut : facteurs[j].bas}</b></span>; })}</figcaption>}
+            {blocs > 1 && <figcaption>{[3, 4].slice(0, k - 3).map(j => { const h = !!(b & (2 ** (j - 3))); return <span key={j} className={h ? 'haut' : 'bas'}>{lettres[j]} · {facteurs[j].nom} = <b>{h ? facteurs[j].haut : facteurs[j].bas}</b></span>; })}</figcaption>}
             <svg viewBox={plat ? '0 20 440 288' : '0 0 480 332'} role="img" aria-label="Réponses aux sommets du plan">
               <defs>{[['b', '#7da2f8', BLEU], ['o', '#f59a62', ORANGE], ['n', '#fff', '#e8eef6']].map(([n, c1, c2]) => <radialGradient key={n} id={`${id}${n}`} cx=".34" cy=".28" r=".85"><stop offset="0" stopColor={c1} /><stop offset=".62" stopColor={c2} /></radialGradient>)}</defs>
               {faces && <><polygon className="po-face" points={face(-1)} fill={BLEU} /><polygon className="po-face" points={face(1)} fill={ORANGE} /></>}
               {aretes.map((e, i) => { const [x1, y1] = pos(e.a.x), [x2, y2] = pos(e.c.x); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth="2" strokeDasharray={e.cache ? '5 5' : undefined} />; })}
-              {choisir && !plat && [[0, [[1, -1, -1], [1, -1, 1], [1, 1, 1], [1, 1, -1]]], [1, [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]]], [2, [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]]]].map(([j, c]) =>
-                <polygon key={j} className="po-face-touche" points={c.map(p => pos(p).join(',')).join(' ')} onClick={() => choisir(j)}><title>{`Comparer les deux faces du facteur ${LETTRES[j]}, ${facteurs[j].nom}`}</title></polygon>)}
+              {choisir && !plat && !fleches && [[0, [[1, -1, -1], [1, -1, 1], [1, 1, 1], [1, 1, -1]]], [1, [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]]], [2, [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]]]].map(([j, c]) =>
+                <polygon key={j} className="po-face-touche" points={c.map(p => pos(p).join(',')).join(' ')} onClick={() => choisir(j)}><title>{`Comparer les deux faces du facteur ${lettres[j]}, ${facteurs[j].nom}`}</title></polygon>)}
               {[...ess].sort((u, v) => (v.x[2] || 0) - (u.x[2] || 0)).map(({ x, i }) => {
                 const [px, py] = pos(x), s = colonneEffet ? colonneEffet[i] : 0;
                 return (
                   <g key={i} pointerEvents="none">
                     <circle cx={px} cy={py} r="23" fill={`url(#${id}${s > 0 ? 'o' : s < 0 ? 'b' : 'n'})`} stroke={s ? '#fff' : ENCRE} strokeWidth={s ? 2.5 : 1.6} />
                     <text x={px} y={py + 5} textAnchor="middle" fontSize={fmt(y[i]).length > 4 ? 12.5 : 15} fontWeight="800" fill={s ? '#fff' : ENCRE}>{fmt(y[i])}</text>
-                    {!numeros && <text x={px - 19} y={py - 21} textAnchor="end" fontSize="12" fill={GRIS} stroke="#fff" strokeWidth="4" paintOrder="stroke">n°{i + 1}</text>}
+                    {!numeros && !fleches && <text x={px - 19} y={py - 21} textAnchor="end" fontSize="12" fill={GRIS} stroke="#fff" strokeWidth="4" paintOrder="stroke">n°{i + 1}</text>}
+                  </g>);
+              })}
+              {fleches && ess.filter(e => e.x[fleches.axe] < 0).map(e => {
+                const h = ess.find(q => q.x.every((v, n) => (n === fleches.axe ? v > 0 : v === e.x[n])));
+                const [x1, y1] = pos(e.x), [x2, y2] = pos(h.x), l = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / l, uy = (y2 - y1) / l;
+                const c = e.x[fleches.groupe] < 0 ? BLEU : ORANGE, t = signe(y[h.i] - y[e.i]), w = t.length * 8.2 + 12;
+                const mx = (x1 + x2) / 2 + (fleches.axe === 1 ? w / 2 + 6 : 0), my = (y1 + y2) / 2;
+                return (
+                  <g key={`${fleches.axe}-${e.i}`} className="po-fleche" pointerEvents="none">
+                    <line pathLength="1" x1={x1 + ux * 25} y1={y1 + uy * 25} x2={x2 - ux * 36} y2={y2 - uy * 36} stroke={c} strokeWidth="5" />
+                    <path d={`M${x2 - ux * 25} ${y2 - uy * 25} l${-ux * 14 - uy * 8} ${-uy * 14 + ux * 8} l${uy * 16} ${-ux * 16}z`} fill={c} />
+                    <rect x={mx - w / 2} y={my - 11} width={w} height="22" rx="11" fill="#fff" stroke={c} strokeWidth="1.8" />
+                    <text x={mx} y={my + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={c}>{t}</text>
                   </g>);
               })}
               <g fontSize="15" fontWeight="700" fill={ENCRE}>
@@ -65,7 +78,7 @@ export function Cube({ X, y, colonneEffet, terme, facteurs, numeros, choisir }) 
                 <text x={Math.max(36, 179 - facteurs[0].nom.length * 3.6) + 17} y={yb + 61}>{court(facteurs[0].nom, 48)}</text>
                 <text x={xg - 30} y={yb + 5} textAnchor="end" fill={BLEU}>{court(facteurs[1].bas, 9)}</text><text x={xg - 30} y={yh + 5} textAnchor="end" fill={ORANGE}>{court(facteurs[1].haut, 9)}</text>
                 {pastille(16, (yb + yh) / 2 - 27, 1)}
-                {lignes(facteurs[1].nom, 10).map((l, n) => <text key={n} x="5" y={(yb + yh) / 2 + 1 + n * 15}>{l}</text>)}
+                {lignes(facteurs[1].nom, 10, 3, 16).map((l, n) => <text key={n} x="5" fontSize={l.length > 11 ? 11.5 : undefined} y={(yb + yh) / 2 + 1 + n * 15}>{l}</text>)}
                 {k > 2 && <>
                   <text x={xd + 28} y={yb + 21} fill={BLEU}>{court(facteurs[2].bas, 14)}</text><text x={xd + dx + 28} y={yb + dy + 5} fill={ORANGE}>{court(facteurs[2].haut, 9)}</text>
                   {pastille(xd + dx / 2 + 34, yb + dy / 2 + 20, 2)}
