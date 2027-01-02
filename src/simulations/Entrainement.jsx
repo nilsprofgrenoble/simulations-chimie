@@ -12,7 +12,7 @@ import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
 import { exosDuChapitre, exosAuDela, exosCalcul, exosReaDuChapitre, exosPageChapitre, prochainExercice, avancementChapitre } from "../chapitre";
 import { estAuDela } from "../auDela";
 import { repartir } from "../sousThemes";
-import { DOMAINES_CACHES, domaineCache, NIVEAUX_CHAPITRES, CHAPITRES, SIMS_HORS_MENU, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
+import { DOMAINES_CACHES, domaineCache, NIVEAUX_CHAPITRES, CHAPITRES, SIMS_HORS_MENU, OUTILS_DE_CHAPITRE, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
 import { nomsSim } from "../suivi";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
 import { exosDeSim } from "../exosDeSim";
@@ -335,7 +335,8 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
     if (e.ex) { try { const u = new URL(window.location.href); if (e.chapitres) u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
   };
   const exosChap = exosDuChapitre(exos, c), exosRea = exosReaDuChapitre(exos, c);
-  const simsListees = c.sims.filter(id => !SIMS_HORS_MENU.has(id));   // les jumelles de TP (435, 492) s’ouvrent depuis leur page Arduino
+  const simsListees = c.sims.filter(id => !SIMS_HORS_MENU.has(id) && !OUTILS_DE_CHAPITRE.has(id));
+  const outilsListes = c.sims.filter(id => OUTILS_DE_CHAPITRE.has(id));   // les jumelles de TP (435, 492) s’ouvrent depuis leur page Arduino
   const exosPage = exosPageChapitre(exos, c), av = avecAide(c.id, avancementChapitre(exosPage, etoilesDe), eleve, etoilesSrv), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;
   const enCours = idsEnCours.includes(c.id);
   const validees = useSimsValidees(c.id);
@@ -412,6 +413,15 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
             <summary className="en-repli"><Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
             <Rail className="en-sims en-lame" nom="Simulations d’application">{c.simsAudela.map(boutonSim)}</Rail>
           </details>}
+        </div>)}
+      {outilsListes.length > 0 && (
+        <div data-outils-chapitre style={{ margin: '4px 0 14px' }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, fontFamily: TITRE_B }}><Pic n="wrench"/>Les outils du chapitre</div>
+          <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px' }}>Pour exploiter vos propres mesures, par exemple en TP.</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{outilsListes.map(id => { const nom = nomsSim[id] || `Outil ${id}`; return (
+            <a key={id} href={cheminSimulation(id, nom, import.meta.env.BASE_URL)} data-outil={id} className="en-simcarte" onClick={clicInterne(() => naviguer(id))} style={{ flex: '1 1 240px', maxWidth: 380 }}>
+              <span className="en-simcarte-nom" style={{ alignItems: 'center', minHeight: 48 }}><span><Pic n={id === 606 ? 'drops' : 'cube'}/> {nom}</span><span aria-hidden="true">›</span></span>
+            </a>); })}</div>
         </div>)}
       {c.sims.length === 0 && exosChap.some(e => e.montage) && (
         <div data-montages-chap style={{ marginBottom: 12 }}>
