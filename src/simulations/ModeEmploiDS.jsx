@@ -106,6 +106,7 @@ export default function ModeEmploiDS({ fermer }) {
             <div style={{ borderColor: '#5eead4' }}><b style={{ color: '#0f766e' }}>B</b>un seul repère manqué</div>
             <div style={{ borderColor: '#c4b5fd' }}><b style={{ color: '#6d28d9' }}>C</b>tous réussis</div>
           </div>
+          <div className="me-carte">Sur papier : sous le devoir, <b>Parcours sur papier</b> donne les énoncés à imprimer ou à mettre en PDF, sans corrigés. L’élève les a aussi. Les valeurs sont les mêmes qu’à l’écran quand il ouvre l’exercice depuis sa préparation.</div>
           <div className="me-carte">Personne n’est enfermé : tous les parcours restent ouverts, et l’élève peut monter d’un cran.</div>
         </section>
 

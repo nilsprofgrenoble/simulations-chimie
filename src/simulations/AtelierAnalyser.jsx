@@ -1,5 +1,6 @@
+import { Papier } from '../papier';
 import CodeExo from '../CodeExo';
-import { useState, useMemo } from "react";
+import { useState, useMemo, useContext } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, venantDuDevoir, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { CHAPITRES } from "../chapitres";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
@@ -208,7 +209,7 @@ function etapesDe(fam, it) {
 const permsDe = etapes => Object.fromEntries(etapes.map(e => [e.id,
   e.type === 'ordre' ? melange(e.dem.etapes.length + e.dem.pieges.length) : e.o ? melange(e.o.length) : null]));
 
-function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
+export function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
   const [duDevoir] = useState(venantDuDevoir);
   const famille = FAMILLES.find(f => f.id === fam);
   const etapes = useMemo(() => etapesDe(fam, it), [fam, it]);
@@ -217,7 +218,8 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
   const [rep, setRep] = useState({});
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
-  const [etp, setEtp] = useState(0);
+  const papier = useContext(Papier);
+  const [etp, setEtp] = useState(papier ? 99 : 0);
   const [essais, setEssais] = useState({});       // corrections demandées par étape : retour détaillé à partir du 2e essai
 
   const majRep = (id, v) => { setRep(r => ({ ...r, [id]: v })); setChk(c => ({ ...c, [id]: false })); };
@@ -257,7 +259,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
         {e.type === 'barrer' && <Barrer b={e.b} sel={rep[e.id] || {}} chk={c} ok={r.ok} vu={v} toggle={id => majRep(e.id, { ...(rep[e.id] || {}), [id]: !(rep[e.id] || {})[id] })}/>}
         {e.type === 'ordre' && <Ordre dem={e.dem} perm={perms[e.id]} seq={rep[e.id] || []} chk={c} vu={v} setSeq={s => majRep(e.id, s)}/>}
         {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(e.type === 'qcm' || e.type === 'barrer' || detail(e) ? r.msg : 'Relisez la question et vérifiez chaque proposition.')}</span> : null}</Verdict>}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+        <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setEssais(x => ({ ...x, [e.id]: (x[e.id] || 0) + 1 })); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
           {c && !v && (r.ok || aRepondu(e)) && <button onClick={() => { if (!r.ok) suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
           {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
@@ -286,7 +288,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
         @media (max-width: 960px) { .ata-l1 { grid-template-columns: minmax(0, 1fr); } .ata-g { position: static; } }
       `}</style>
       {entete}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
       <BandeauCompetence nom="Analyser" aide={it.familleAide ?? famille.aide} couleur="#c2410c"/>
       <div className={fam === 'probleme' ? 'ata-l1' : ''} style={fam === 'probleme' ? {} : { maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {fam === 'probleme' ? <div className="ata-g">{enonce}{methode}</div> : enonce}

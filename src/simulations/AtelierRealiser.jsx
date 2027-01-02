@@ -1,7 +1,8 @@
+import { Papier, tirage } from '../papier';
 import CodeExo from '../CodeExo';
 import { FormuleNotee } from "../FormulePliee";
 import { PLIEES } from "../formuleExos";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useContext } from "react";
 import { CHAPITRES } from "../chapitres";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, indicesProfond, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
@@ -26,13 +27,14 @@ const Correction = ({ children }) => (
   <div style={{ fontSize: 13.5, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', color: KIT.txt, lineHeight: 1.7 }}>{children}</div>
 );
 
-function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
+export function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
   const choix = id;
-  const [exo, setExo] = useState(() => FAMILLES.find(f => f.id === id).gen(ch));
+  const papier = useContext(Papier);
+  const [exo, setExo] = useState(() => tirage(`36:${id}`, papier, () => FAMILLES.find(f => f.id === id).gen(ch)));
   const [rep, setRep] = useState({});
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
-  const [etp, setEtp] = useState(0);
+  const [etp, setEtp] = useState(papier ? 99 : 0);
   const [indice, setIndice] = useState({});
   const Q = exo.questions;
 
@@ -71,7 +73,7 @@ function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
         {affichee && !bon && !r.msg && !vu[q.id] && <div style={{ fontSize: 13.5, color: '#9a3412', marginTop: 4 }}>Pour trouver où ça coince, clique sur « voir le calcul pas à pas ».</div>}
         {affichee && !bon && r.msg && <div style={{ fontSize: 13.5, color: '#9a3412', background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 6, padding: '4px 8px', marginTop: 4 }}>{txtVec(avecIndices(r.msg))}</div>}
         {((vu[q.id] && !bon) || (affichee && bon)) && <Correction>{q.type === 'num' && !bon ? <>Réponse attendue : <b>{reponseAttendue(q)}</b>. </> : null}{indicesProfond(q.expl)}</Correction>}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+        <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           <button onClick={() => corriger(q.id)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
           {affichee && !bon && (rep[q.id] != null && rep[q.id] !== '') && <button onClick={() => { corriger(q.id, true); setVu(x => ({ ...x, [q.id]: true })); }}
             style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>{q.type === 'trace' ? 'voir la correction' : 'voir le calcul pas à pas'}</button>}
@@ -93,7 +95,7 @@ function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
       {entete}
       <h2 style={{ margin: '0 0 4px', fontSize: 19, color: KIT.txt, fontWeight: 800 }}>{titre}<CodeExo cle={`36:${id}`} /></h2>
       {detail && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10 }}>Tu calcules : {avecIndices(detail)}.</div>}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         {navigation}
         <button onClick={() => charger(choix)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Autres valeurs</button>
       </div>
@@ -157,7 +159,7 @@ export function SimulationAtelierRealiser() {
     <div key={it.id} style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
       <h2 style={{ margin: '0 0 8px', fontSize: 19, color: KIT.txt, fontWeight: 800 }}>{it.titre}<CodeExo cle={it.cle} /></h2>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>{navigation}</div>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>{navigation}</div>
       <div style={{ maxWidth: 640 }}><FormuleNotee chap={it.chapitres[0]} /></div>
     </div>);
   return (

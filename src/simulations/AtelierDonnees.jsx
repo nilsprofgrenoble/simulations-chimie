@@ -1,5 +1,6 @@
+import { Papier, tirage } from '../papier';
 import CodeExo from '../CodeExo';
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, lireNombre, proche, avecIndices, indicesProfond, attrTest, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { useSuivi } from "../suivi";
 import { ENONCES, nouvelEnonce, melange, nb, DOMAINES_NOUVEAU_DEROULE } from "./AtelierDonneesBanque";
@@ -120,7 +121,7 @@ export function ExerciceSituation({ id, entete, navigation }) {
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
       <BandeauCompetence nom="S’approprier" aide="Comprendre ce que fait le système, repérer l’événement important et choisir la bonne instruction ou la bonne explication." couleur="#0369a1"/>
       <SituationCarte key={id} def={def}/>
     </div>
@@ -130,11 +131,12 @@ export function ExerciceSituation({ id, entete, navigation }) {
 // Un énoncé et l'une de ses questions (S'APP) : entête et navigation fournis par le parcours (AtelierSapp.jsx)
 export function ExerciceDonnees({ id, q, entete, navigation }) {
   const choix = { id, q };
-  const [ex, setEx] = useState(() => nouvelEnonce(id, q));
+  const papier = useContext(Papier);
+  const [ex, setEx] = useState(() => tirage(`34:${id}.${q}`, papier, () => nouvelEnonce(id, q)));
   const [rep, setRep] = useState(repVide);
   const [chk, setChk] = useState({});             // étapes corrigées
   const [vu, setVu] = useState({});               // corrections demandées
-  const [etp, setEtp] = useState(0);              // dernière étape ouverte
+  const [etp, setEtp] = useState(papier ? 99 : 0);  // dernière étape ouverte
   const [indice, setIndice] = useState({});
   const [essais, setEssais] = useState({});          // nombre de corrections demandées par étape (retour détaillé à partir du 2e essai)
   const [formuleVue, setFormuleVue] = useState(false);
@@ -162,7 +164,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
   const aRepondu = k => (k === 'cherche' ? rep.cherche != null : k === 'sel' ? rep.sel.length > 0 : k === 'tab' ? Object.values(rep.tab || {}).some(r => r && (r.quoi || r.val)) || (nouveau && rep.manque != null) : k === 'der' ? Object.values(rep.der || {}).some(v => v !== '' && v != null) : rep.manque != null);
 
   const barre = (k, i) => (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+    <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
       <button onClick={() => corriger(k)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
       {chk[k] && !okEtape[k] && aRepondu(k) && <button onClick={() => { corriger(k, true); setVu(v => ({ ...v, [k]: true })); }}
         style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
@@ -290,7 +292,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         {navigation}
         <button onClick={() => charger(choix.id, choix.q)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelles valeurs</button>
       </div>

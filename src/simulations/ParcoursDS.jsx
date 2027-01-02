@@ -1,5 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState } from "react";
+import { useState, useCallback, Suspense } from "react";
+import { paresseux } from "../chargement";
+import { figerValeurs } from "../papier";
 import { KIT, styleBouton } from "../commun";
 import { Pic, sansEmoji } from "../Pictos";
 import { catalogue } from "./catalogue";
@@ -90,7 +92,18 @@ export function SaisieParcours({ texte, setTexte, classe }) {
     </div>);
 }
 
-export const ouvrirExo = (par, cle, naviguer) => { const it = par.get(cleBase(cle)); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4)), null, true); };
+// chargé à la demande : le cahier entraîne les ateliers d’exercices
+const CahierCharge = paresseux(() => import('./Cahier'), 'Cahier');
+export function BoutonCahier({ d, p, par }) {
+  const [ouvert, setOuvert] = useState(false);
+  const fermer = useCallback(() => setOuvert(false), []);
+  return (<>
+    <button type="button" data-cahier={p} onClick={() => setOuvert(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, border: '1.5px solid #cfdcec', background: '#fff', borderRadius: 12, padding: '6px 12px', cursor: 'pointer', font: '700 14px Inter, system-ui, sans-serif', color: '#0c1a2e', textAlign: 'left' }}><Pic n="printer" /><span>Parcours {p.toUpperCase()} sur papier<small style={{ display: 'block', font: '500 12px Inter, sans-serif', color: '#64748b' }}>Énoncés à imprimer ou en PDF, sans corrigés</small></span></button>
+    {ouvert && <Suspense fallback={null}><CahierCharge d={d} p={p} par={par} onFermer={fermer} /></Suspense>}
+  </>);
+}
+
+export const ouvrirExo = (par, cle, naviguer) => { const it = par.get(cleBase(cle)); if (it?.atelier) figerValeurs(`${it.atelier}:${it.ex}`); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4)), null, true); };
 export function CarteParcours({ d, par: exos, naviguer, maintenant, lignes, auteur }) {
   const par = avecPas(exos);
   const e = etatParcours(d, lignes || []);
@@ -127,6 +140,7 @@ export function CarteParcours({ d, par: exos, naviguer, maintenant, lignes, aute
             {nom}<span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b' }}>{compte(e.listes[p])} réussis{e.courant === p ? ' · pour toi maintenant' : ''}</span></button>))}
       </div>
       <Suite liste={e.listes[vu]} echeance={d.echeance} maintenant={maintenant} ligne={ligne} par={par} attendre={e.reperes.length > 0 && !e.conseille && !choisi} tout={tout} setTout={setTout} />
+      <div style={{ marginTop: 10 }}><BoutonCahier key={vu} d={d} p={vu} par={par} /></div>
       <Refaire d={d} lignes={lignes || []} maintenant={maintenant} ligne={ligne} />
       <Repetition d={d} lignes={lignes || []} liste={e.listes[vu]} maintenant={maintenant} ligne={ligne} />
       {suivant && e.reste(vu) <= 1 && <div role="status" data-monter style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, background: '#dcfce7', border: '1px solid #86efac', color: '#14532d', fontSize: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
