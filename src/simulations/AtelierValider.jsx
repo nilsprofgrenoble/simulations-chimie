@@ -1,5 +1,6 @@
+import { Papier } from '../papier';
 import CodeExo from '../CodeExo';
-import { useState, useMemo } from "react";
+import { useState, useMemo, useContext } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, ExempleResolu, avecIndices, venantDuDevoir, lireNombre, proche, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { CHAPITRES } from "../chapitres";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
@@ -110,7 +111,7 @@ const EXEMPLES = {
     </ExempleResolu>),
 };
 
-function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
+export function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
   const [duDevoir] = useState(venantDuDevoir);
   const etapes = useMemo(() => etapesDe(fam, it), [fam, it]);
   const [graine] = useState(0);
@@ -119,7 +120,8 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
   const [aide, setAide] = useState({});
-  const [etp, setEtp] = useState(0);
+  const papier = useContext(Papier);
+  const [etp, setEtp] = useState(papier ? 99 : 0);
 
   const majRep = (id, v) => { setRep(r => ({ ...r, [id]: v })); setChk(c => ({ ...c, [id]: false })); };
 
@@ -143,7 +145,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
         {aide[e.id] && <div data-aide style={{ fontSize: 13.5, color: '#92400e', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '4px 8px', marginTop: 6 }}><Pic n="bulb"/>{T(e.aide)}</div>}
         {e.conclusion && c && r.ok && <div data-conclusion style={{ fontSize: 14.5, color: KIT.txt, background: it.plausible ? '#f0fdf4' : '#fff7ed', border: `1px solid ${it.plausible ? '#bbf7d0' : '#fdba74'}`, borderRadius: 8, padding: '6px 10px', marginTop: 8, lineHeight: 1.5 }}><b>{avecIndices(it.estimation.conclusion) || (it.plausible ? 'Le résultat annoncé est du même ordre de grandeur : il est plausible.' : 'Le résultat annoncé est très éloigné de cet ordre de grandeur : il n’est pas plausible.')}</b></div>}
         {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(r.msg)}</span> : null}</Verdict>}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+        <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
           {e.aide && !aide[e.id] && !(c && r.ok) && <button onClick={() => setAide(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Coup de pouce</button>}
           {c && !v && (r.ok || (e.type === 'qcm' ? rep[e.id] != null : !!rep[e.id])) && <button onClick={() => { if (!r.ok) suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
@@ -156,7 +158,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
       <BandeauCompetence nom="Valider" aide={FAMILLES.find(f => f.id === fam).aide} couleur={COULEUR}/>
       <div style={{ maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <details data-methode style={{ ...styleBoite, fontSize: 13.5, color: KIT.txt }}>

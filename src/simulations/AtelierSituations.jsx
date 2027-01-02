@@ -1,6 +1,7 @@
+import { Papier, tirage } from '../papier';
 import CodeExo from '../CodeExo';
 import { TrousEtape, ChronoEtape, trousOk, chronoOk } from './EtapesDsReg';
-import { useMemo, useState } from "react";
+import { useMemo, useState, useContext } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, attrTest } from "../commun";
 import { useSuivi } from "../suivi";
 import { Pic } from "../Pictos";
@@ -54,19 +55,20 @@ function SchemaIndice({ schema }) {
 
 export function SituationCarte({ def }) {
   const [graine, setGraine] = useState(0);
+  const papier = useContext(Papier);
   const [impose] = useState(() => (def.montage ? lireImpose(def.id) : null));
   const [niveauLibre, setNiveau] = useState(lireNiveau);
   const niveau = impose || niveauLibre;
   const exBase = useMemo(() => {
-    const c = def.construire();
+    const c = graine ? def.construire() : tirage(`34:${def.id}`, papier, () => def.construire());
     return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' || e.type === 'montage' || e.type === 'legendeMontage' || e.type === 'trous' || e.type === 'chrono' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
-  }, [def, graine]);              // eslint-disable-line react-hooks/exhaustive-deps
+  }, [def, graine, papier]);       // eslint-disable-line react-hooks/exhaustive-deps
   // niveau de difficulté : réserve et règles de chaque étape « montage » (facile, intermédiaire ou expert)
   const ex = useMemo(() => ({ ...exBase, etapes: exBase.etapes.map(st => (st.type === 'montage' && st.niveaux ? { ...st, ...st.niveaux[niveau] } : st)) }), [exBase, niveau]);
   const [rep, setRep] = useState({});       // QCM : indice de l'option choisie ; saisie : { champ: texte }
   const [chk, setChk] = useState({});       // étapes corrigées
   const [vu, setVu] = useState({});         // corrections demandées
-  const [etp, setEtp] = useState(0);
+  const [etp, setEtp] = useState(papier ? 99 : 0);
   const [indice, setIndice] = useState({});
   const [dernier, setDernier] = useState({});   // montages : dernier retour de vérification { ok, n, id, niveau, cibles }
   const [paliers, setPaliers] = useState({});
@@ -127,7 +129,7 @@ export function SituationCarte({ def }) {
         )}
         {ex.schemaEnIndice ? <SchemaIndice key={graine} schema={{ ...ex.schema, sansReperes: true }}/>
           : <Visuel schema={ex.schema} revele={reussi || ex.etapes.every(e => chk[e.id] && (ok(e) || vu[e.id]))}/>}
-        {!def.montage && <div style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelle version</button></div>}
+        {!def.montage && <div className="hors-papier" style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelle version</button></div>}
       </div>
       {ex.etapes.filter((_, i) => i <= etp).map((e, i) => {
         const bon = ok(e, i), corrigee = chk[e.id], voir = vu[e.id];
@@ -198,7 +200,7 @@ export function SituationCarte({ def }) {
                 {corrigee && <Verdict ok={bon}>{bon ? 'Exact.' : 'Pas encore : relisez l’énoncé ou demandez un indice.'}</Verdict>}
               </div>
             )}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+            <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
               <button onClick={() => corriger(e, i)} disabled={!!enRoute[e.id]} style={styleBouton(true, '#16a34a')} data-corriger={e.id}>{e.type === 'montage' ? <><Pic n="play"/> Mettre en route le montage</> : '✓ Corriger'}</button>
               {corrigee && !bon && !enRoute[e.id] && (e.type === 'montage' ? true : e.type === 'legendeMontage' ? Object.keys((rep[e.id] || {}).poses || {}).length > 0 : e.type === 'saisie' || e.type === 'legende' ? Object.values(rep[e.id] || {}).some(v => v !== '' && v != null) : e.type === 'trous' || e.type === 'chrono' ? Object.values(rep[e.id] || {}).some(Boolean) : rep[e.id] != null) && <button data-voir={e.id} onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
                 style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>{e.type === 'montage' ? 'voir un montage correct' : 'voir la correction'}</button>}

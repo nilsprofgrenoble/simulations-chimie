@@ -912,7 +912,7 @@ export const BandeauRetour = ({ ok, children }) => (
 export function BandeauCompetence({ nom, aide, couleur = '#0369a1' }) {
   const [ouvert, setOuvert] = useState(false);
   return (
-    <div style={{ margin: '0 0 12px' }}>
+    <div data-bandeau-competence style={{ margin: '0 0 12px' }}>
       <button type="button" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', padding: 0, cursor: aide ? 'pointer' : 'default' }}>
         <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: couleur, background: `${couleur}14`, border: `1.5px solid ${couleur}55`, borderRadius: 999, padding: '3px 10px' }}>{nom}</span>
         {aide && <span style={{ fontSize: 12.5, color: KIT.txt2, textDecoration: 'underline' }}>{ouvert ? 'masquer' : 'qu’est-ce que c’est ?'}</span>}

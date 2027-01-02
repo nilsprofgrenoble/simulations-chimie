@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { Papier, tirage } from '../papier';
+import { useState, useMemo, useRef, useEffect, useContext } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, lireNombre, attrTest } from "../commun";
 import { useSuivi } from "../suivi";
 import { SCENARIOS, nouveauGraphique, questions, verifierNum, nb, decimales, fmtAxe } from "./AtelierGraphiqueBanque";
@@ -83,11 +84,12 @@ const nouveau = id => nouveauGraphique(id);
 // Un graphique à lire (S'APP) : entête et navigation fournis par le parcours (AtelierSapp.jsx)
 export function ExerciceGraphique({ id, entete, navigation }) {
   const choix = id;
-  const [g, setG] = useState(() => nouveau(id));
+  const papier = useContext(Papier);
+  const [g, setG] = useState(() => tirage(`35:${id}`, papier, () => nouveau(id)));
   const [rep, setRep] = useState({});
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
-  const [etp, setEtp] = useState(0);
+  const [etp, setEtp] = useState(papier ? 99 : 0);
   const [indice, setIndice] = useState({});
   const [reticule, setReticule] = useState(false);
   const Q = useMemo(() => questions(g), [g]);
@@ -128,7 +130,7 @@ export function ExerciceGraphique({ id, entete, navigation }) {
         {(vu[q.id] || (enDefi && defiFini)) && !bon && <Correction>{q.type === 'num' ? <>Réponse attendue : ≈ {nb(q.vrai, q.dec ?? undefined)} {q.unite} (à ± {nb(q.tol)} près). </> : null}{q.expl}</Correction>}
         {(affichee && bon && !enDefi) && <Correction>{q.expl}</Correction>}
         {!enDefi && (
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+          <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
             <button onClick={() => corriger(q.id)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
             {!(affichee && bon) && <button onClick={() => { corriger(q.id, true); setVu(x => ({ ...x, [q.id]: true })); }}
               style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
@@ -162,7 +164,7 @@ export function ExerciceGraphique({ id, entete, navigation }) {
         @media (max-height: 620px) { .atg-g { position: static; } }
       `}</style>
       {entete}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+      <div className="hors-papier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         {navigation}
         <button onClick={() => charger(choix)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouveau graphique</button>
       </div>

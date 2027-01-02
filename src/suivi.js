@@ -7,7 +7,8 @@
 //  Temps actif = onglet visible ET une action de l'élève (clic, frappe, défilement) dans la dernière minute.
 //  Un enseignant ou un visiteur non connecté n'envoie rien.
 // ════════════════════════════════════════════════════════════════════════════
-import { useLayoutEffect, useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react';
+import { Papier } from './papier.js';
+import { useLayoutEffect, useEffect, useRef, useState, useCallback, useSyncExternalStore, useContext } from 'react';
 import { noterReussite } from './commun';
 import { annoncerReussite, etoilesReussite } from './carnet';
 import { DEFIS_DECLARES } from './defisDeclares.js';
@@ -36,6 +37,7 @@ function horodaterReussite(cle) {
 }
 
 export function useSuivi(cle, reussi, { temps = false } = {}) {
+  const papier = useContext(Papier);   // cahier à imprimer : rien n’est noté ni envoyé
   const e = useRef(null);                      // état de l'exercice courant ; remplacé (et non modifié) quand on change d'exercice
   if (e.current == null) e.current = nouvelEtat(cle);
   const vuNonReussi = useRef(new Set());       // clés vues au moins une fois « non réussies » pendant cette visite
@@ -91,6 +93,7 @@ export function useSuivi(cle, reussi, { temps = false } = {}) {
 
   // Horloge du temps actif + envoi toutes les 30 s
   useEffect(() => {
+    if (papier) return undefined;
     const action = () => { e.current.dernier = Date.now(); };
     const evts = ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'];
     evts.forEach(n => window.addEventListener(n, action, { passive: true }));
@@ -116,7 +119,7 @@ export function useSuivi(cle, reussi, { temps = false } = {}) {
       window.removeEventListener('pagehide', fermeture);
       envoyer(true);
     };
-  }, [envoyer]);
+  }, [envoyer, papier]);
 
   // Temps de simulation : peut être envoyé sur demande (réussite d'un défi)
   useEffect(() => {
