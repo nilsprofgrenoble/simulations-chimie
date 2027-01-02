@@ -1,5 +1,5 @@
 // « L'aide qui s'efface » : TSTL (SPCL, systèmes et procédés), chaîne de mesure et filtrage. Capacités : sousThemes.tstl-signaux.js.
-import { NB, ecrire, nombre, choix } from './aideModele.js';
+import { NB, n, ecrire, nombre, choix, arrondi } from './aideModele.js';
 import { tourner } from './aideOutils.js';
 
 const v = (x, d) => (d === undefined ? String(x) : x.toFixed(d)).replace('.', ',');
@@ -122,4 +122,24 @@ const ampli = {
   },
 };
 
-export const SIGNAUX_TSTL = { id: 'tstl-signaux', sur: 'TSTL · Chaîne de mesure', familles: [capteur, pont, can, shannon, filtre, ampli] };
+const signe = x => (x < 0 ? `− ${ecrire(-x, 2, 3)}` : `+ ${ecrire(x, 2, 3)}`);
+const etalonnage = {
+  id: 'etalonnage', court: 'Étalonnage', titre: 'Étalonner un capteur de niveau',
+  // deux points de la droite d’étalonnage (h en cm, tension en V), puis la tension mesurée
+  cas: [[5, '0,42', 25, '1,30', '1,05'], [5, '0,43', 30, '1,53', '0,98'], [10, '0,64', 25, '1,30', '1,16'], [5, '0,41', 20, '1,07', '0,85'], [10, '0,65', 30, '1,55', '1,00'], [5, '0,44', 25, '1,34', '1,10'], [10, '0,62', 20, '1,07', '0,95']],
+  faire([h1, U1, h2, U2, Um]) {
+    const V1 = n(U1), V2 = n(U2), Vm = n(Um), a = arrondi((h2 - h1) / (V2 - V1)), b = arrondi(h1 - a * V1), h = a * Vm + b, as = ecrire(a, 2, 3);
+    return {
+      enonce: `Un capteur de pression placé au fond d’une cuve délivre une tension V qui dépend de la hauteur d’eau h au-dessus de lui. Pour l’étalonner, on relève V = ${U1}${NB}V quand h = ${h1}${NB}cm, et V = ${U2}${NB}V à h = ${h2}${NB}cm. Ces deux points sont sur la droite d’étalonnage. Trouvez son coefficient directeur a en cm/V, son ordonnée à l’origine b en cm, puis la hauteur d’eau h en cm quand V = ${Um}${NB}V.`,
+      schema: { type: 'tension', h1, V1, h2, V2, Vm, U1, U2, Um, resultat: `${ecrire(h, 3, 3)} cm` },
+      lignes: [
+        choix('modele', 'Le modèle', 'La tension est une fonction affine de la profondeur. La droite d’étalonnage s’écrit donc :', ['h = a × V + b', 'h = a × V', 'h = a / V'], 'h = a × V + b', 'Une fonction affine ne passe pas forcément par l’origine.'),
+        nombre('a', 'Le coefficient directeur', { avant: `a = (${h2} − ${h1}) / (${U2} − ${U1}) =`, vrai: a, texte: as, unite: 'cm/V', aide: 'Écart des profondeurs divisé par l’écart des tensions.', pieges: [[(V2 - V1) / (h2 - h1), 'C’est l’inverse : h est en ordonnée.']] }),
+        nombre('b', 'L’ordonnée à l’origine', { avant: `b = ${h1} − ${as} × ${U1} =`, vrai: b, texte: b < 0 ? `−${NB}${ecrire(-b, 2, 3)}` : ecrire(b, 2, 3), unite: 'cm', aide: 'Le premier point vérifie h = a × V + b.' }),
+        nombre('h', 'La profondeur mesurée', { avant: `h = ${as} × ${Um} ${signe(b)} =`, vrai: h, texte: ecrire(h, 3, 3), unite: 'cm', aide: 'Remplacez V dans l’équation de la droite.' }),
+      ],
+    };
+  },
+};
+
+export const SIGNAUX_TSTL = { id: 'tstl-signaux', sur: 'TSTL · Chaîne de mesure', familles: [capteur, etalonnage, pont, can, shannon, filtre, ampli] };

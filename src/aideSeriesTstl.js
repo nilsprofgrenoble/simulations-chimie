@@ -241,34 +241,14 @@ const courbe = {
   },
 };
 
-// ───────── le TP du château d’eau : étalonnage, débit de la pompe, pourcentage d’utilisation ─────────
-const signe = x => (x < 0 ? `− ${ecrire(-x, 2, 3)}` : `+ ${ecrire(x, 2, 3)}`);
-const etalonnage = {
-  id: 'etalonnage', court: 'Étalonnage', titre: 'De la tension à la hauteur d’eau',
-  // deux points de la droite d’étalonnage (h en cm, tension en V), puis la tension mesurée
-  cas: [[5, '0,42', 25, '1,30', '1,05'], [5, '0,43', 30, '1,53', '0,98'], [10, '0,64', 25, '1,30', '1,16'], [5, '0,41', 20, '1,07', '0,85'], [10, '0,65', 30, '1,55', '1,00'], [5, '0,44', 25, '1,34', '1,10'], [10, '0,62', 20, '1,07', '0,95']],
-  faire([h1, U1, h2, U2, Um]) {
-    const V1 = n(U1), V2 = n(U2), Vm = n(Um), a = arrondi((h2 - h1) / (V2 - V1)), b = arrondi(h1 - a * V1), h = a * Vm + b, as = ecrire(a, 2, 3);
-    return {
-      enonce: `Lors de l’étalonnage du capteur de pression, on a relevé V = ${U1}${NB}V à la profondeur h = ${h1}${NB}cm, et V = ${U2}${NB}V à h = ${h2}${NB}cm. Ces deux points sont sur la droite d’étalonnage. Trouvez son coefficient directeur a en cm/V, son ordonnée à l’origine b en cm, puis la profondeur h en cm quand V = ${Um}${NB}V.`,
-      schema: { type: 'tension', h1, V1, h2, V2, Vm, U1, U2, Um, resultat: `${ecrire(h, 3, 3)} cm` },
-      lignes: [
-        choix('modele', 'Le modèle', 'La tension est une fonction affine de la profondeur. La droite d’étalonnage s’écrit donc :', ['h = a × V + b', 'h = a × V', 'h = a / V'], 'h = a × V + b', 'Une fonction affine ne passe pas forcément par l’origine.'),
-        nombre('a', 'Le coefficient directeur', { avant: `a = (${h2} − ${h1}) / (${U2} − ${U1}) =`, vrai: a, texte: as, unite: 'cm/V', aide: 'Écart des profondeurs divisé par l’écart des tensions.', pieges: [[(V2 - V1) / (h2 - h1), 'C’est l’inverse : h est en ordonnée.']] }),
-        nombre('b', 'L’ordonnée à l’origine', { avant: `b = ${h1} − ${as} × ${U1} =`, vrai: b, texte: b < 0 ? `−${NB}${ecrire(-b, 2, 3)}` : ecrire(b, 2, 3), unite: 'cm', aide: 'Le premier point vérifie h = a × V + b.' }),
-        nombre('h', 'La profondeur mesurée', { avant: `h = ${as} × ${Um} ${signe(b)} =`, vrai: h, texte: ecrire(h, 3, 3), unite: 'cm', aide: 'Remplacez V dans l’équation de la droite.' }),
-      ],
-    };
-  },
-};
-
+// ───────── étalonnage d’un capteur (chapitre signaux), débit d’une pompe (fluides), pourcentage d’utilisation (régulation) ─────────
 const debitPompe = {
   id: 'debit', court: 'Débit pompe', titre: 'Mesurer le débit de la pompe',
   cas: [{ m: '4,6', t: '15,0' }, { m: '3,1', t: '10,0' }, { m: '3,9', t: '12,0' }, { m: '5,0', t: '16,0' }, { m: '2,5', t: '8,0' }, { m: '6,2', t: '20,0' }, { m: '3,7', t: '12,5' }],
   faire(c) {
     const V = n(c.m), dt = n(c.t), Q = arrondi(V / dt), Qh = Q * 3600, Qs = ecrire(Q, 3, 3);
     return {
-      enonce: `La pompe remplit un seau posé sur une balance tarée : en ${c.t}${NB}s, on recueille ${c.m}${NB}kg d’eau (ρ = 1,0${NB}kg/L). Trouvez le volume V en L, puis le débit volumique Q_V de la pompe en L/s et en L/h.`,
+      enonce: `Pour mesurer le débit d’une pompe, on lui fait remplir un seau posé sur une balance tarée : en ${c.t}${NB}s, on recueille ${c.m}${NB}kg d’eau (ρ = 1,0${NB}kg/L). Trouvez le volume V en L, puis le débit volumique Q_V de la pompe en L/s et en L/h.`,
       schema: { type: 'pompe', valeurs: [['m', `${c.m} kg`, null], ['Δt', `${c.t} s`, null], ['Q_V', `${ecrire(Qh, 3, 3)} L/h`, 'calcul']] },
       lignes: [
         nombre('volume', 'Le volume d’eau', { avant: `V = m / ρ = ${c.m} / 1,0 =`, vrai: V, texte: ecrire(V, 2, 2), unite: 'L', aide: `1${NB}L d’eau a une masse de 1,0${NB}kg.` }),
@@ -287,13 +267,13 @@ const utilisation = {
   faire([u1, u2, u3]) {
     const t1 = n(u1), t2 = n(u2), t3 = n(u3), T = t3 - t1, marche = t2 - t1, p = arrondi(100 * marche / T), Ts = T.toFixed(1).replace('.', ','), ms = marche.toFixed(1).replace('.', ',');
     return {
-      enonce: `En régulation à deux seuils, la pompe démarre à t = ${u1}${NB}s, s’arrête à t = ${u2}${NB}s, puis redémarre à t = ${u3}${NB}s. Trouvez la durée d’un cycle en s, la durée de fonctionnement de la pompe en s, puis son pourcentage d’utilisation en %.`,
+      enonce: `Une pompe commandée en tout ou rien maintient le niveau d’eau d’un réservoir entre deux seuils, pendant qu’un robinet le vide. La pompe démarre à t = ${u1}${NB}s, s’arrête à t = ${u2}${NB}s, puis redémarre à t = ${u3}${NB}s. Trouvez la durée d’un cycle en s, la durée de fonctionnement de la pompe en s, puis son pourcentage d’utilisation en %.`,
       schema: { type: 'marche', t1, t2, t3, u1, u2, u3, resultat: `${ecrire(p, 3, 3)} %` },
       lignes: [
         nombre('cycle', 'La durée d’un cycle', { avant: `T = ${u3} − ${u1} =`, vrai: T, texte: Ts, unite: 's', aide: 'Un cycle va d’une mise en route à la suivante.' }),
         nombre('marche', 'La durée de fonctionnement', { avant: `Δt = ${u2} − ${u1} =`, vrai: marche, texte: ms, unite: 's', aide: 'La pompe tourne de sa mise en route à son arrêt.' }),
         nombre('calcul', 'Le pourcentage', { avant: `p = ${ms} / ${Ts} × 100 =`, vrai: p, texte: ecrire(p, 3, 3), unite: '%', aide: 'Durée de fonctionnement divisée par la durée du cycle, fois 100.' }),
-        choix('robinet', 'Robinet plus ouvert', 'Si l’on ouvre davantage le robinet de puisage, le pourcentage d’utilisation de la pompe :', ['augmente', 'diminue', 'ne change pas'], 'augmente', 'Il faut alors fournir plus d’eau avec la même pompe.'),
+        choix('robinet', 'Robinet plus ouvert', 'Si l’on ouvre davantage le robinet, le pourcentage d’utilisation de la pompe :', ['augmente', 'diminue', 'ne change pas'], 'augmente', 'Il faut alors fournir plus d’eau avec la même pompe.'),
       ],
     };
   },
@@ -301,7 +281,7 @@ const utilisation = {
 
 export const THERMIQUE_TSTL = { id: 'tstl-thermique', sur: 'TSTL · Transferts thermiques', familles: [resistance, flux, puissance, surface] };
 export const MACHINES_TSTL = { id: 'tstl-machines', sur: 'TSTL · Machines thermiques', familles: [cop] };
-export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [commande, programme, trace, boucle, courbe, etalonnage, debitPompe, utilisation] };
+export const REGULATION_TSTL = { id: 'tstl-regulation', sur: 'TSTL · Régulation tout ou rien', familles: [commande, programme, trace, boucle, courbe, utilisation] };
 
 // ═══════════ Transport des fluides ═══════════
 const vitesse = {
@@ -395,5 +375,5 @@ const rendement = {
   },
 };
 
-export const FLUIDES_TSTL = { id: 'tstl-fluides', sur: 'TSTL · Transport des fluides', familles: [vitesse, pression, pompe] };
+export const FLUIDES_TSTL = { id: 'tstl-fluides', sur: 'TSTL · Transport des fluides', familles: [vitesse, pression, pompe, debitPompe] };
 export const DISTILLATION_TSTL = { id: 'tstl-distillation', sur: 'TSTL · Distillation', familles: [fractionMolaire, rendement] };
