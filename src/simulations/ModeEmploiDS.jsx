@@ -99,7 +99,6 @@ export default function ModeEmploiDS({ fermer }) {
             <div className="me-carte"><b className="t">Des séances</b>Quatre au plus, prévues 7, 5, 3 et 1 jours avant le contrôle, avec la méthode à suivre sur la feuille.</div>
             <div className="me-carte"><b className="t">Une jauge</b>« Questions du contrôle préparées : 12 sur 18 ». Une question compte si un de ses exercices est réussi sans la correction.</div>
             <div className="me-carte"><b className="t">À refaire</b>Ce qui a été réussi avec de l’aide revient deux jours plus tard.</div>
-            <div className="me-carte"><b className="t">Un DS blanc</b>Six exercices en 15 minutes, les deux derniers jours ou dès que tout est fait.</div>
           </div>
           <div className="me-parcours">
             <div style={{ borderColor: '#93c5fd' }}><b style={{ color: '#1d4ed8' }}>A</b>au moins deux repères manqués</div>

@@ -117,7 +117,7 @@ export function difficultesDevoir(devoir, eleves, lignes) {
   }
   return res.sort((x, y) => y.nb - x.nb || y.nb / y.travailles - x.nb / x.travailles || y.bloque.length - x.bloque.length);
 }
-// ── Aider à s’entraîner : jauge des questions, séances, refaire sans la correction, DS blanc ──
+// ── Aider à s’entraîner : jauge des questions, séances, refaire sans la correction ──
 // Un « pas à pas » déjà réussi n’est pas réenregistré (on n’envoie que les étoiles gagnées en plus) : il compte quelle que soit sa date.
 const depuisCreation = (devoir, lignes) => (lignes || []).filter(l => String(l.cle).startsWith('0:aide.') || t(l.maj || l.debut) >= t(devoir.cree_le));
 const net = l => l.reussi && !l.corrections_vues;   // réussi sans avoir affiché la correction
@@ -163,16 +163,4 @@ export function aRefaire(devoir, lignes, maintenant = new Date()) {
   }
   return { prets, plusTard };
 }
-// DS blanc : six exercices au plus, d’abord un par question pas encore préparée, puis répartis sur le reste.
-const etale = (l, n) => (l.length <= n ? l : Array.from({ length: n }, (_, i) => l[Math.floor(i * l.length / n)]));
-export function choisirRepetition(devoir, lignes, liste, n = 6) {
-  const q = questionsDevoir(devoir);
-  if (!q.length) return etale(liste.map(x => sansParcours(x.cle)), n);
-  const dansListe = new Set(liste.map(x => sansParcours(x.cle))), { reste } = preparation(devoir, lignes);
-  const exo = x => x.cles.find(c => dansListe.has(c)) || x.cles[0];
-  const manque = [...new Set(etale(q.filter(x => reste.includes(x.q)), n).map(exo))];
-  const autres = [...new Set(q.filter(x => !reste.includes(x.q)).map(exo))].filter(c => !manque.includes(c));
-  return [...manque, ...etale(autres, n - manque.length)];
-}
-export const reussisDepuis = (cles, lignes, debut) => cles.map(cle => ({ cle, fait: (lignes || []).some(l => l.cle === sansParcours(cle) && net(l) && t(l.maj || l.debut) >= debut) }));
 export const compte = liste => `${liste.filter(x => x.fait).length}/${liste.length}`;

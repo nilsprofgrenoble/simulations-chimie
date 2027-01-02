@@ -37,8 +37,8 @@ const df = difficultesDevoir(d, cl, [de('u1', '34:a', { reussi: false }), de('u2
 assert.deepEqual(df.map(x => [x.cle, x.nb, x.travailles]), [['34:a', 2, 2], ['35:c', 1, 2]]);
 assert.deepEqual([df[0].bloque, df[0].correction, df[1].essais], [['e1'], ['e2'], ['e2']]);
 assert.deepEqual(difficultesDevoir(d, cl, [de('u1', '34:a', { reussi: false, maj: '2026-11-01T00:00:00Z' })]), []);
-// questions du contrôle, jauge, séances, refaire, DS blanc
-import { questionsDevoir, preparation, seances, aRefaire, choisirRepetition, reussisDepuis, joursAvant, questionsDeCle } from './parcoursDS.js';
+// questions du contrôle, jauge, séances, refaire
+import { questionsDevoir, preparation, seances, aRefaire, joursAvant, questionsDeCle } from './parcoursDS.js';
 const rq = lireSaisie('A : X1, X2\nB : X3\nC : X4\nQuestion 2 : X1, X3\nQuestion 1 : X2\nQ3 : X1', CODES);
 assert.deepEqual(rq.erreurs, []);
 assert.deepEqual(rq.cles, ['34:a:par-a-q2.3', '34:b:par-a-q1', '35:c:par-b-q2', '37:prevoir:d:par-c']);
@@ -60,10 +60,6 @@ const aide = [ok('34:a', { corrections_vues: 1, maj: '2026-12-02T10:00:00' })];
 assert.deepEqual(aRefaire(dq, aide, new Date('2026-12-03T10:00:00')), { prets: [], plusTard: 1 });
 assert.deepEqual(aRefaire(dq, aide, new Date('2026-12-04T08:00:00')), { prets: ['34:a'], plusTard: 0 });
 assert.deepEqual(aRefaire(dq, [...aide, ok('34:a', { maj: '2026-12-05T10:00:00' })], new Date('2026-12-09')), { prets: [], plusTard: 0 });
-const liste = ['34:a', '34:b', '35:c'].map(cle => ({ cle }));
-assert.deepEqual(choisirRepetition(dq, [ok('34:a')], liste), ['34:b', '34:a']);
-assert.equal(choisirRepetition({ cles: ['34:a:par-a'], cree_le: dq.cree_le }, [], Array.from({ length: 20 }, (_, i) => ({ cle: '34:' + i }))).length, 6);
-assert.deepEqual(reussisDepuis(['34:a'], [ok('34:a')], Date.parse('2026-12-03')), [{ cle: '34:a', fait: false }]);
 console.log('parcoursDS : OK');
 
 // l’ordre de chaque parcours saisi est gardé, et un « pas à pas » réussi avant le devoir compte

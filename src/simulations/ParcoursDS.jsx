@@ -15,7 +15,7 @@ import { imprimerPage, enteteImpression, echapper, MSG_FENETRE_BLOQUEE } from ".
 import { nomAffiche } from "../carnetEleves";
 import { infoEcheance, finEcheance, cleBase, MAX_EXOS } from "../devoirs";
 import { PARCOURS, NOM_PARCOURS, AVERTISSEMENT, lireSaisie, etatParcours, difficultesDevoir, clesDe, compte } from "../parcoursDS";
-import { Jauge, Seance, Refaire, Repetition } from './SeancesDS';
+import { Jauge, Seance, Refaire } from './SeancesDS';
 import { itemsPas, avecPas } from "../pasParcours";
 
 // Préparation d'un contrôle en trois parcours (règles : ../parcoursDS.js) : saisie par le professeur, carte de l'élève,
@@ -142,7 +142,6 @@ export function CarteParcours({ d, par: exos, naviguer, maintenant, lignes, aute
       <Suite liste={e.listes[vu]} echeance={d.echeance} maintenant={maintenant} ligne={ligne} par={par} attendre={e.reperes.length > 0 && !e.conseille && !choisi} tout={tout} setTout={setTout} />
       <div style={{ marginTop: 10 }}><BoutonCahier key={vu} d={d} p={vu} par={par} /></div>
       <Refaire d={d} lignes={lignes || []} maintenant={maintenant} ligne={ligne} />
-      <Repetition d={d} lignes={lignes || []} liste={e.listes[vu]} maintenant={maintenant} ligne={ligne} />
       {suivant && e.reste(vu) <= 1 && <div role="status" data-monter style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, background: '#dcfce7', border: '1px solid #86efac', color: '#14532d', fontSize: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ flex: '1 1 220px' }}><b>Bravo, monte d’un cran !</b> Pour viser une très bonne note, va jusqu’au bout du parcours C.</span>
         <button type="button" className="dv-btn" onClick={() => setChoisi(suivant)}>Passer au parcours {suivant.toUpperCase()}</button></div>}
