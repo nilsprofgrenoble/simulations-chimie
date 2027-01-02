@@ -12,7 +12,7 @@ import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
 import { exosDuChapitre, exosAuDela, exosCalcul, exosReaDuChapitre, exosPageChapitre, prochainExercice, avancementChapitre } from "../chapitre";
 import { estAuDela } from "../auDela";
 import { repartir } from "../sousThemes";
-import { DOMAINES_CACHES, domaineCache, NIVEAUX_CHAPITRES, CHAPITRES, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
+import { DOMAINES_CACHES, domaineCache, NIVEAUX_CHAPITRES, CHAPITRES, SIMS_HORS_MENU, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
 import { nomsSim } from "../suivi";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
 import { exosDeSim } from "../exosDeSim";
@@ -335,6 +335,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
     if (e.ex) { try { const u = new URL(window.location.href); if (e.chapitres) u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
   };
   const exosChap = exosDuChapitre(exos, c), exosRea = exosReaDuChapitre(exos, c);
+  const simsListees = c.sims.filter(id => !SIMS_HORS_MENU.has(id));   // les jumelles de TP (435, 492) s’ouvrent depuis leur page Arduino
   const exosPage = exosPageChapitre(exos, c), av = avecAide(c.id, avancementChapitre(exosPage, etoilesDe), eleve, etoilesSrv), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;
   const enCours = idsEnCours.includes(c.id);
   const validees = useSimsValidees(c.id);
@@ -403,10 +404,10 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
       <Suspense fallback={null}><EncartSelon chap={c.id} prof={prof} naviguer={naviguer} /></Suspense>
       {((c.niveau === 'BTS' && c.rubrique === 'Formulation') || CHAPITRES_LYCEE_DEMONTER.includes(c.id)) && <Suspense fallback={null}><EncartDemonter key={c.id} chap={c.id} /></Suspense>}
       {CHAPITRES_OBJETS.includes(c.id) && <Suspense fallback={null}><EncartObjet key={c.id} chap={c.id} /></Suspense>}
-      {c.sims.length > 0 && (
+      {simsListees.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre{c.sims.length > 1 && <span style={{ fontWeight: 600, color: KIT.txt2 }}> · {c.sims.length - (c.simsAudela || []).length}</span>}</div>
-          <Rail className="en-sims en-lame" nom="Simulations">{c.sims.filter(id => !(c.simsAudela || []).includes(id)).map(boutonSim)}</Rail>
+          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre{simsListees.length > 1 && <span style={{ fontWeight: 600, color: KIT.txt2 }}> · {simsListees.length - (c.simsAudela || []).length}</span>}</div>
+          <Rail className="en-sims en-lame" nom="Simulations">{simsListees.filter(id => !(c.simsAudela || []).includes(id)).map(boutonSim)}</Rail>
           {(c.simsAudela || []).length > 0 && <details data-sims-plus-loin style={{ marginTop: 8 }}>
             <summary className="en-repli"><Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
             <Rail className="en-sims en-lame" nom="Simulations d’application">{c.simsAudela.map(boutonSim)}</Rail>
