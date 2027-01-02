@@ -1,4 +1,4 @@
-import { Papier } from '../papier';
+import { Papier, tirage } from '../papier';
 import CodeExo from '../CodeExo';
 import { useState, useMemo, useContext } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, venantDuDevoir, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
@@ -214,11 +214,11 @@ export function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo 
   const famille = FAMILLES.find(f => f.id === fam);
   const etapes = useMemo(() => etapesDe(fam, it), [fam, it]);
   const [graine] = useState(0);
-  const perms = useMemo(() => permsDe(etapes), [etapes, graine]); // eslint-disable-line react-hooks/exhaustive-deps
+  const papier = useContext(Papier);   // sur papier et à l’écran, les propositions sont dans le même ordre
+  const perms = useMemo(() => tirage(`37:${fam}.${it.id}`, papier, () => permsDe(etapes)), [etapes, graine, papier]); // eslint-disable-line react-hooks/exhaustive-deps
   const [rep, setRep] = useState({});
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
-  const papier = useContext(Papier);
   const [etp, setEtp] = useState(papier ? 99 : 0);
   const [essais, setEssais] = useState({});       // corrections demandées par étape : retour détaillé à partir du 2e essai
 

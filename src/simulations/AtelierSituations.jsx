@@ -60,8 +60,11 @@ export function SituationCarte({ def }) {
   const [niveauLibre, setNiveau] = useState(lireNiveau);
   const niveau = impose || niveauLibre;
   const exBase = useMemo(() => {
-    const c = graine ? def.construire() : tirage(`34:${def.id}`, papier, () => def.construire());
-    return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' || e.type === 'montage' || e.type === 'legendeMontage' || e.type === 'trous' || e.type === 'chrono' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
+    const tirer = () => {
+      const c = def.construire();
+      return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' || e.type === 'montage' || e.type === 'legendeMontage' || e.type === 'trous' || e.type === 'chrono' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
+    };
+    return graine ? tirer() : tirage(`34:${def.id}`, papier, tirer);   // mêmes valeurs et même ordre sur papier et à l’écran
   }, [def, graine, papier]);       // eslint-disable-line react-hooks/exhaustive-deps
   // niveau de difficulté : réserve et règles de chaque étape « montage » (facile, intermédiaire ou expert)
   const ex = useMemo(() => ({ ...exBase, etapes: exBase.etapes.map(st => (st.type === 'montage' && st.niveaux ? { ...st, ...st.niveaux[niveau] } : st)) }), [exBase, niveau]);

@@ -1,4 +1,4 @@
-import { Papier } from '../papier';
+import { Papier, tirage } from '../papier';
 import CodeExo from '../CodeExo';
 import { useState, useMemo, useContext } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, ExempleResolu, avecIndices, venantDuDevoir, lireNombre, proche, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
@@ -115,12 +115,12 @@ export function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo 
   const [duDevoir] = useState(venantDuDevoir);
   const etapes = useMemo(() => etapesDe(fam, it), [fam, it]);
   const [graine] = useState(0);
-  const perms = useMemo(() => permsDe(etapes), [etapes, graine]); // eslint-disable-line react-hooks/exhaustive-deps
+  const papier = useContext(Papier);   // sur papier et à l’écran, les propositions sont dans le même ordre
+  const perms = useMemo(() => tirage(`77:${fam}.${it.id}`, papier, () => permsDe(etapes)), [etapes, graine, papier]); // eslint-disable-line react-hooks/exhaustive-deps
   const [rep, setRep] = useState({});
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
   const [aide, setAide] = useState({});
-  const papier = useContext(Papier);
   const [etp, setEtp] = useState(papier ? 99 : 0);
 
   const majRep = (id, v) => { setRep(r => ({ ...r, [id]: v })); setChk(c => ({ ...c, [id]: false })); };
