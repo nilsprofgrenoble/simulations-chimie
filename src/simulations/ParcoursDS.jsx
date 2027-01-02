@@ -126,8 +126,8 @@ export function CarteParcours({ d, par: exos, naviguer, maintenant, lignes, aute
         <span className="dv-puce" style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#475569' }}>{fin ? `${fin.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ` : ''}{info.texte}</span>
       </div>
       {auteur && <div style={{ fontSize: 13, color: '#475569' }}>Donné par <b>{auteur}</b></div>}
-      <div data-avertissement style={{ margin: '10px 0 0', padding: '10px 12px', borderRadius: 14, background: '#fff7e6', border: '1px solid #f5d28a', color: '#5c3b00', fontSize: 13.5, lineHeight: 1.5 }}>
-        <Pic n="pencil" /><b>Ta feuille et ton stylo d’abord.</b> {AVERTISSEMENT.replace(/^Avant de commencer : p/, 'P')}</div>
+      <div data-avertissement style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 14, background: '#fff7e6', border: '1px solid #f5d28a', color: '#5c3b00', fontSize: 13.5, lineHeight: 1.5 }}>
+        <Pic n="pencil" /><b>Feuille et stylo d’abord</b>, puis réponds à l’écran.</div>
       {e.reperes.length > 0 && <>
         <div style={titre}>{e.conseille ? <>Tes repères sont faits : on te conseille le parcours {e.conseille.toUpperCase()}.</> : <>Commence par ces {e.reperes.length} exercices repères, sans regarder la correction avant d’avoir répondu.</>}</div>
         {!e.conseille && <div style={{ display: 'grid', gap: 6 }}>{e.reperes.map(x => ligne({ ...x, fait: x.essaye }, x.cle))}</div>}
@@ -146,10 +146,10 @@ export function CarteParcours({ d, par: exos, naviguer, maintenant, lignes, aute
         <span style={{ flex: '1 1 220px' }}><b>Bravo, monte d’un cran !</b> Pour viser une très bonne note, va jusqu’au bout du parcours C.</span>
         <button type="button" className="dv-btn" onClick={() => setChoisi(suivant)}>Passer au parcours {suivant.toUpperCase()}</button></div>}
       {e.termine && <div style={{ marginTop: 8, fontWeight: 700, color: '#166534' }}>Parcours C réussi en entier, bravo !</div>}
-      {e.revoir.length > 0 && <>
-        <div style={titre}>Pour revoir (facultatif)</div>
+      {e.revoir.length > 0 && <details data-revoir style={{ marginTop: 10 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#475569', padding: '10px 0' }}>Pour revoir (facultatif)</summary>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{e.revoir.map(cle => <button key={cle} type="button" className="dv-doc" onClick={() => ouvrir(cle)}>{nomSim(par, cle)}</button>)}</div>
-      </>}
+      </details>}
     </div>);
 }
 
