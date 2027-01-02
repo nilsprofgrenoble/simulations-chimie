@@ -23,6 +23,8 @@ export const NIVEAUX_CHAPITRES = [
 ];
 
 // Champ facultatif « simsAudela » d'un chapitre : ids de simulations (déjà dans « sims ») rangées dans un bloc replié « Pour aller plus loin » du menu et de la page du chapitre (illustrations supplémentaires d'un même point du programme).
+// Outils (l'élève y entre ses propres mesures) rattachés à un chapitre : montrés à part, sous « Les outils du chapitre », et non parmi les simulations
+export const OUTILS_DE_CHAPITRE = new Set([604, 606]);
 // Simulations temporairement masquées du menu et de l'accueil (accessibles par ?sim=N) ; vide = tout est visible
 export const SIMS_HORS_MENU = new Set([435, 492]);   // 492 : enceinte chauffée, même principe ; 435 : château d’eau, ouverte depuis la page Arduino (« Comparer à un modèle ») ; hors du menu Régulation (Nils, 16 déc. 2026)
 

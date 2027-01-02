@@ -104,6 +104,7 @@ export function SimulationPlanMelange() {
   const [gConf, setGConf] = useEtatPersistant('plan-melange-guide-conf-v1', ETAT0);
   const [gExp, setGExp] = useEtatPersistant('plan-melange-guide-exp-v1', ETAT0);
   const [pt, setPt] = useState(P0);
+  const [constr, setConstr] = useState(false), [rejeu, setRejeu] = useState(0);
   const [explo, setExplo] = useState({ degre: 'quadratique', controle: true, reponse: 'fermete', domaine: true, essais: true, iso: true, carte: false, zone: false, region: false });
   const [rep, setRep] = useState(0), [sigma, setSigma] = useState(SIGMA0);
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('lire');
@@ -161,7 +162,15 @@ export function SimulationPlanMelange() {
   const vCompo = !enGuide || !dev || apres('deduireB');
   const vSliders = !enGuide || (dev ? des('placer') : conf ? des('plan') : des('cout'));
   const vMes = !enGuide || (dev ? (parcDeb > 1 || etape >= 1) : conf ? des('plan') : des('cout'));
-  const vGuides = enGuide && dev && des('placer') && !des('ref');
+  // construction de lecture : dessinée d'office aux premières étapes, puis à la demande
+  const etapeId = enGuide ? IDS[etape] : null;
+  const p100 = i => (i === 2 ? 100 - Math.round(100 * pt[0]) - Math.round(100 * pt[1]) : Math.round(100 * pt[i]));   // somme affichée toujours égale à 100
+  const auto = !enGuide || !dev ? null : etapeId === 'lireC' ? [{ i: 2, valeur: null }]
+    : etapeId === 'deduireB' ? [{ i: 0, valeur: 50 }, { i: 2, valeur: 30 }, ...(guide.reussies?.[etape] ? [{ i: 1, valeur: 20 }] : [])]
+      : etapeId === 'placer' || etapeId === 'placerRef' ? [0, 1, 2].map(i => ({ i, valeur: p100(i) })) : null;
+  const peutMontrer = !auto && vMes && !(enDefi && defi?.type === 'lire') && etapeId !== 'sommets';
+  const lire = auto || (peutMontrer && constr ? [0, 1, 2].map(i => ({ i, valeur: enDefi ? null : p100(i) })) : null);
+  const construction = lire ? { lire, cle: `${etapeId || mode}-${rejeu}` } : null;
   const interactif = enDefi ? defi?.type === 'cible' : (!enGuide || vSliders);
   const vFermIso = enGuide ? (dev ? des('iso') : conf ? des('maximum') : !des('cout')) : (rk === 'fermete' && explo.iso);
   const vNoteIso = enGuide ? (exp && des('note')) : (rk === 'note' && explo.iso);
@@ -243,20 +252,21 @@ export function SimulationPlanMelange() {
       tache: { type: 'qcm', q: 'Au sommet « huile de ricin » (en bas à gauche), le mélange contient…', options: ['100 % d’huile de ricin, et rien d’autre', 'un tiers de chacun des trois constituants', '50 % d’huile de ricin et 50 % de cire d’abeille'], bonne: 0,
         expl: 'Un sommet est un constituant pur. Plus on s’éloigne d’un sommet, moins il y a de ce constituant.', indice: 'Un sommet est l’endroit où un seul constituant est présent.' } },
     { id: 'lireC', titre: 'Lire une proportion', focus: ['scene'],
-      texte: <>Le point orange <strong>P</strong> est un mélange. Pour lire un constituant, suivez la <strong>ligne de la grille</strong> qui passe par P, parallèle au côté opposé à son sommet, jusqu’à son échelle (même couleur que son nom). La grille est tracée tous les 10{NB}%. La <strong>cire d’abeille</strong> (violet) se lit sur le côté droit, en suivant la ligne parallèle au côté gauche.</>,
+      texte: <>Le point orange <strong>P</strong> est un mélange. Pour lire sa proportion de <strong>cire d’abeille</strong> (en violet), suivez le tracé du diagramme :
+        <ol style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.6 }}><li>le côté <strong>opposé au sommet</strong> « cire d’abeille » : sur ce côté, il n’y en a pas du tout (0{NB}%) ;</li><li>la <strong>parallèle</strong> à ce côté qui passe par P : tous ses points ont la même proportion de cire d’abeille ;</li><li>la <strong>lecture</strong>, là où cette parallèle arrive sur l’échelle violette.</li></ol></>,
       tache: { type: 'num', q: 'Quelle est la proportion de cire d’abeille au point P ?', unite: '%', vrai: 30, tol: 0.1, affiche: v => nbf(v, 0),
         calcul: () => ['On suit la ligne violette parallèle au côté gauche qui passe par P, jusqu’à l’échelle violette du côté droit : on lit 30 %.'],
         pieges: [[50, 'Vous avez lu l’échelle de la candelilla (marron, côté gauche). La cire d’abeille se lit sur le côté droit.'], [20, 'Vous avez lu l’échelle de l’huile de ricin (vert, base).']],
         expl: 'La ligne parallèle au côté gauche qui passe par P rejoint l’échelle de la cire d’abeille à 30 %.', indice: 'Cherchez l’échelle violette, sur le côté droit du triangle.' } },
     { id: 'deduireB', titre: 'Déduire la troisième proportion', focus: ['scene'],
-      texte: <>La proportion de <strong>candelilla</strong> au point P est de 50{NB}% et celle de <strong>cire d’abeille</strong> de 30{NB}%. Les trois proportions d’un mélange ont toujours pour somme <strong>100{NB}%</strong> : on peut donc calculer la troisième sans la lire.</>,
+      texte: <>La même construction, faite pour la <strong>candelilla</strong> (en marron), donne 50{NB}%. Pour la <strong>cire d’abeille</strong>, on a lu 30{NB}%. Les trois proportions d’un mélange font toujours <strong>100{NB}%</strong> : calculez la troisième.</>,
       tache: { type: 'num', q: 'Quelle est la proportion d’huile de ricin au point P ?', unite: '%', vrai: 20, tol: 0.05, affiche: v => nbf(v, 0),
         calcul: () => ['La somme des trois proportions vaut 100 %.', 'Huile de ricin = 100 − 50 − 30 = 20 %.'],
         pieges: [[80, 'C’est la somme candelilla + cire d’abeille (50 + 30). Retranchez-la de 100 %.']],
         expl: '100 − 50 − 30 = 20 %. On peut le vérifier sur l’échelle verte de la base.', indice: 'Huile de ricin = 100 % − candelilla − cire d’abeille.' } },
     { id: 'placer', titre: 'Placer un mélange', focus: ['scene', 'reglages'],
       retenirTitre: 'Lire un diagramme ternaire', retenir: <><CarteLire/><ul style={{ margin: '4px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>sommet = constituant seul (100 %) ; côté opposé = constituant absent (0 %)</li><li>chaque proportion se lit sur <strong>son</strong> échelle, le long de la ligne parallèle au côté opposé</li><li>la somme des trois proportions fait toujours 100 %</li></ul></>,
-      texte: <>À vous : placez le point sur le mélange <strong>20{NB}% de candelilla, 50{NB}% d’huile de ricin et 30{NB}% de cire d’abeille</strong>. Faites-le glisser avec la souris ou le doigt, ou utilisez les curseurs. Les lignes pointillées montrent comment lire chaque proportion.</>,
+      texte: <>À vous : placez le point sur le mélange <strong>20{NB}% de candelilla, 50{NB}% d’huile de ricin et 30{NB}% de cire d’abeille</strong>. Faites-le glisser avec la souris ou le doigt, ou utilisez les curseurs. Les trois traits colorés suivent le point : chacun arrive sur son échelle, à la valeur lue.</>,
       tache: { type: 'action', ok: Math.abs(pt[0] - 0.2) <= 0.03 && Math.abs(pt[1] - 0.5) <= 0.03 && Math.abs(pt[2] - 0.3) <= 0.03, label: 'Placer le point pour moi', faire: () => setPt([0.2, 0.5, 0.3]), consigne: 'Placez le point sur 20 % / 50 % / 30 %' } },
     { id: 'ref', titre: 'La formule de départ', focus: ['scene'],
       texte: <>Le chef de laboratoire propose une <strong>formule de départ</strong>, notée <strong>Fref</strong> : 1,088{NB}g de cire de candelilla, 0,704{NB}g d’huile de ricin et 1,408{NB}g de cire d’abeille, soit 3,2{NB}g de corps gras. On ne compte que ces trois corps gras : les autres ingrédients du rouge à lèvres restent identiques.</>,
@@ -585,8 +595,12 @@ export function SimulationPlanMelange() {
   const titreSc = enDefi && defi?.type === 'lire' ? 'Diagramme ternaire : un point orange à lire' : undefined;
   const scene = (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
-      <Ternaire point={vMes || enDefi ? pt : null} onPoint={interactif ? setPt : null} guides={vGuides || (enExplo && false)} dom={DOM} domaine={vDomaine ? DOM.sommets : null} region={vRegion ? REGION : null}
+      <Ternaire point={vMes || enDefi ? pt : null} onPoint={interactif ? setPt : null} construction={construction} dom={DOM} domaine={vDomaine ? DOM.sommets : null} region={vRegion ? REGION : null}
         plan={vPlan ? planPts : null} fref={vFref ? FREF : false} isos={isos.length ? isos : null} carte={carte} zone={zone} clair={!!carte} titre={titreSc}/>
+      {(construction || peutMontrer) && <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+        {peutMontrer && <button type="button" data-construction aria-pressed={constr} onClick={() => setConstr(v => !v)} style={stylePetitBouton(constr, '#0369a1')}>{constr ? 'Masquer la construction' : 'Montrer la construction de lecture'}</button>}
+        {construction && <button type="button" data-revoir onClick={() => setRejeu(r => r + 1)} style={stylePetitBouton(false, '#0369a1')}>Revoir le tracé</button>}
+      </div>}
       {!enDefi && !(enGuide && dev && !vSliders) && <div style={{ fontSize: 12.5, color: KIT.txt2, textAlign: 'center', marginTop: 4 }}>{interactif ? 'Faites glisser le point orange (ou utilisez les curseurs).' : ''}</div>}
     </div>);
   const controlesExplo = enExplo && (

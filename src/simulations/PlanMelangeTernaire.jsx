@@ -28,7 +28,38 @@ function cellules(f, n, dom, garde) {
   return out;
 }
 
-export default function Ternaire({ point, onPoint, guides = false, dom = null, domaine = null, region = null, plan = null, fref = false, isos = null, carte = null, zone = null, titre, clair = false }) {
+const NOMS_C = ['candelilla', 'huile de ricin', 'cire d’abeille'], COULEURS = [CA, CB, CC];
+const LECTURE = [   // pour chaque constituant : côté où il est absent, point d'arrivée sur son échelle, place de l'étiquette
+  { cote: [[0, 1, 0], [0, 0, 1]], bout: v => [v, 1 - v, 0], etiq: [-22, 0], texte: [0, -12, 0] },
+  { cote: [[1, 0, 0], [0, 0, 1]], bout: v => [0, v, 1 - v], etiq: [0, 17], texte: [-15, 9, 60] },
+  { cote: [[1, 0, 0], [0, 1, 0]], bout: v => [1 - v, 0, v], etiq: [22, 0], texte: [15, 9, -60] },
+];
+function Construction({ x, i, valeur, retard, detail }) {
+  const L = LECTURE[i], col = COULEURS[i], v = x[i], p = xy(x);
+  const [q1, q2] = [0, 1, 2].filter(k => k !== i).map(k => { const z = [0, 0, 0]; z[i] = v; z[k] = 1 - v; return xy(z); });
+  const bout = xy(L.bout(v)), autre = Math.hypot(q1[0] - bout[0], q1[1] - bout[1]) < 1 ? q2 : q1;
+  const [a, b] = L.cote.map(xy), m = [(a[0] + b[0]) / 2 + L.texte[0], (a[1] + b[1]) / 2 + L.texte[1]];
+  const dx = bout[0] - p[0], dy = bout[1] - p[1], n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
+  const trait = (d, w, quand, extra) => <path d={d} pathLength="1" className="pm-trace" style={{ animationDelay: `${retard + quand}s` }} stroke={col} strokeWidth={w} fill="none" strokeLinecap="round" {...extra} />;
+  const ligne = (u, w) => `M${u[0]} ${u[1]}L${w[0]} ${w[1]}`;
+  return (
+    <g>
+      {detail && <g>
+        {trait(ligne(a, b), 7, 0, { opacity: 0.45 })}
+        <text className="pm-parait" style={{ animationDelay: `${retard + 0.5}s` }} transform={`translate(${m[0]} ${m[1]}) rotate(${L.texte[2]})`} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={col} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">① ici : 0 % de {NOMS_C[i]}</text>
+      </g>}
+      {trait(ligne(autre, bout), 3.6, detail ? 1.2 : 0)}
+      {n > 14 && <path className="pm-parait" style={{ animationDelay: `${retard + (detail ? 2.1 : 0.9)}s` }} d={`M${bout[0] - 12 * ux + 5.5 * uy} ${bout[1] - 12 * uy - 5.5 * ux}L${bout[0] - ux} ${bout[1] - uy}L${bout[0] - 12 * ux - 5.5 * uy} ${bout[1] - 12 * uy + 5.5 * ux}`} stroke={col} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+      {detail && <text className="pm-parait" style={{ animationDelay: `${retard + 1.7}s` }} x={(p[0] + autre[0]) / 2 + 48} y={(p[1] + autre[1]) / 2 + 12} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={col} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">② parallèle</text>}
+      <g className="pm-parait" style={{ animationDelay: `${retard + (detail ? 2.3 : 1)}s` }}>
+        {valeur == null
+          ? <><circle cx={bout[0]} cy={bout[1]} r="8" fill="#fff" stroke={col} strokeWidth="2.6" /><text x={bout[0]} y={bout[1] + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={col}>③</text></>
+          : <><rect x={bout[0] + L.etiq[0] - 21} y={bout[1] + L.etiq[1] - 10} width="42" height="20" rx="10" fill={col} /><text x={bout[0] + L.etiq[0]} y={bout[1] + L.etiq[1] + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#fff">{valeur} %</text></>}
+      </g>
+    </g>);
+}
+
+export default function Ternaire({ point, onPoint, dom = null, domaine = null, region = null, plan = null, fref = false, isos = null, carte = null, zone = null, titre, clair = false, construction = null }) {
   const ref = useRef(null), glisse = useRef(false);
   const interactif = !!onPoint;
   const celCarte = useMemo(() => (carte ? cellules(carte.f, 30, dom) : null), [carte, dom]);
@@ -55,6 +86,7 @@ export default function Ternaire({ point, onPoint, guides = false, dom = null, d
       onPointerDown={interactif ? e => { glisse.current = true; e.currentTarget.setPointerCapture(e.pointerId); lire(e); } : undefined}
       onPointerMove={interactif ? e => { if (glisse.current) lire(e); } : undefined}
       onPointerUp={interactif ? () => { glisse.current = false; } : undefined}>
+      <style>{'.pm-trace{stroke-dasharray:1;animation:pm-trace .8s ease-out both}.pm-parait{animation:pm-parait .4s ease-out both}@keyframes pm-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes pm-parait{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.pm-trace,.pm-parait{animation:none}}'}</style>
       <polygon points={pts(sommets)} fill="#fbfdff"/>
       {celCarte && celCarte.map((c, i) => <polygon key={i} points={pts(c.t)} fill={couleurCarte(c.v)} stroke={couleurCarte(c.v)} strokeWidth="0.6"/>)}
       {ticks.map(k => <g key={k}>{gl([k / 10, 1 - k / 10, 0], [k / 10, 0, 1 - k / 10], k === 5)}{gl([1 - k / 10, 0, k / 10], [0, 1 - k / 10, k / 10], k === 5)}{gl([1 - k / 10, k / 10, 0], [0, k / 10, 1 - k / 10], k === 5)}</g>)}
@@ -84,11 +116,8 @@ export default function Ternaire({ point, onPoint, guides = false, dom = null, d
           {(() => { const obst = [...(plan || []).map(e => xy(e.x)), ...(fref ? [xy(fref)] : [])]; let s = segs[Math.floor(segs.length / 2)], best = -1; segs.forEach(sg => { const q = xy(sg[0]), d = Math.min(99, ...obst.map(o => Math.hypot(o[0] - q[0], o[1] - q[1] + 5))); if (d > best + 1e-9) { best = d; s = sg; } }); const p = xy(s[0]); return <text x={p[0]} y={p[1] - 5} textAnchor="middle" fontSize="13" fontWeight="800" fill={iso.coul || '#1d4ed8'} stroke="white" strokeWidth="3.5" paintOrder="stroke">{nf(nv * (iso.echelle || 1), iso.dec || 0)}</text>; })()}
         </g>
       ))}
-      {/* lignes de lecture du point */}
-      {guides && point && (() => {
-        const [a, b, c] = point, p = xy(point), l = [xy([a, 1 - a, 0]), xy([1 - c, 0, c]), xy([0, b, 1 - b])], cols = [CA, CC, CB];
-        return l.map((q, i) => <line key={i} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={cols[i]} strokeWidth="1.8" strokeDasharray="4 3"/>);
-      })()}
+      {/* construction de lecture : côté où le constituant est absent, parallèle par le point, arrivée sur son échelle */}
+      {construction && point && construction.lire.map(({ i, valeur }, rang) => <Construction key={`${construction.cle}-${i}`} x={point} i={i} valeur={valeur} retard={rang * 0.5} detail={construction.lire.length === 1} />)}
       {/* essais du plan */}
       {plan && plan.map(e => { const p = xy(e.x); return (
         <g key={e.n}><circle cx={p[0]} cy={p[1]} r="10.5" fill="white" stroke="#0f172a" strokeWidth="2"/><text x={p[0]} y={p[1] + 4.5} textAnchor="middle" fontSize="13" fontWeight="800" fill="#0f172a">{e.n}</text></g>); })}

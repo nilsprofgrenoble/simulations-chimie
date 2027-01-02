@@ -61,6 +61,12 @@ if (typeof window !== 'undefined') {
     abonnes.forEach(f => f());
   });
 }
+// Un lien du site ouvert dans un nouvel onglet doit garder la connexion. Sans « rester connecté », elle est dans sessionStorage, que le
+// navigateur ne copie PAS vers un onglet ouvert par target="_blank" (noopener implicite) : on demande la copie, pour nos propres pages seulement.
+if (typeof document !== 'undefined' && !EN_RECOLTE) for (const type of ['click', 'auxclick']) document.addEventListener(type, e => {
+  const a = e.target?.closest?.('a[target="_blank"]');
+  if (a && a.origin === window.location.origin) a.rel = 'opener';
+}, true);
 export const getSession = () => session;
 const abonner = f => { abonnes.add(f); return () => abonnes.delete(f); };
 export const surSession = abonner;      // abonnement aux changements de session (connexion, déconnexion, profil chargé)
@@ -91,13 +97,22 @@ function adopterJetons(ancien, j) {
   return true;
 }
 const attentes = new Map();
+let demandeConnexion = null;
 if (canal) canal.onmessage = e => {
   const m = e.data || {};
+  // onglet ouvert depuis un lien du site (Ctrl-clic, clic molette) : il n'a pas reçu la copie de la connexion, il la demande
+  if (m.type === 'connexion?') { if (session) canal.postMessage({ type: 'connexion', n: m.n, session }); return; }
+  if (m.type === 'connexion') { if (!session && m.n === demandeConnexion && m.session?.refresh_token) ecrireSession(m.session); return; }
   if (!session || m.uid !== session.user?.id) return;   // seulement entre onglets du même compte
   if (m.type === 'renouvele') adopterJetons(m.de, m.jetons);   // un autre onglet vient de renouveler le jeton que cet onglet utilise aussi
   else if (m.type === 'demande' && lignee.has(m.rt)) canal.postMessage({ type: 'reponse', n: m.n, uid: m.uid, de: m.rt, jetons: jetonsDe(session) });
   else if (m.type === 'reponse' && attentes.has(m.n)) { attentes.get(m.n)(m); attentes.delete(m.n); }
 };
+// seulement pour un onglet neuf venu d'une page du site : une adresse tapée à la main ou un favori ne récupère aucune connexion
+if (canal && !session && typeof document !== 'undefined' && window.history.length === 1 && document.referrer.startsWith(`${window.location.origin}/`)) {
+  demandeConnexion = Math.random().toString(36).slice(2);
+  canal.postMessage({ type: 'connexion?', n: demandeConnexion });
+}
 // Un autre onglet a-t-il déjà renouvelé ce jeton ? (réponse attendue au plus 250 ms)
 function demanderAutresOnglets(rt) {
   if (!canal || !rt) return Promise.resolve(null);
